@@ -5,9 +5,9 @@ services:
     environment:
       POSTGRES_DB: hale
       POSTGRES_USER: hale
-      POSTGRES_PASSWORD: hale_dev_password
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-hale_dev_password}
     ports:
-      - "5433:5432"
+      - "${DB_PORT:-5433}:5432"
     volumes:
       - hale_pgdata:/var/lib/postgresql/data
 
