@@ -75,7 +75,10 @@ Customer accounts are optional: guests can order and request bookings. Guest ord
 - Start each phase by reading the relevant section of the project document, then propose a short plan and wait for approval before writing code.
 - Build one vertical slice at a time: migration, entity, repository, service, controller, test, then the frontend page.
 - For each business rule (R1 to R7), write the failing test first, then the code.
-- Never commit directly to `main`. Use a branch per change (`feature/...`, `fix/...`, `chore/...`) and a pull request. Short, present-tense commit messages ("Add product entity").
+- Branches: `main` is stable, demo-ready code. `development` is the integration branch. Never commit directly to `main` or `development`.
+- Branch from `development` for every change (`feature/...`, `fix/...`, `chore/...`, `docs/...`, `ci/...`) and open the pull request into `development`. Short, present-tense commit messages ("Add product entity").
+- When a phase is complete and CI is green on `development`, merge `development` into `main` through a pull request.
+- CI (`.github/workflows/ci.yml`) runs on every pull request and every push to `development` and `main`. It has three checks: "Backend tests", "Frontend build" and "Repo rules". All three must be green before merging. Run the repo rules locally with `BASE_REF=development bash .github/scripts/check-repo-rules.sh`.
 - Before committing, run `git status` and check that no `.env`, `local.properties`, `node_modules`, `target` or `.next` is staged.
 - Do not run `npm audit fix --force` or upgrade major dependency versions without asking.
 - Update this file when a decision changes.
