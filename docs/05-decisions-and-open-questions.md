@@ -61,6 +61,22 @@ Phase 2 is built as eight pull requests: 0 test foundation, 1 catalogue read API
 | Treatment durations and consultation | The treatments are seeded with the design's placeholder durations (60, 45 and 90 minutes). A Consultation row (kind `CONSULTATION`, 30 minutes, 2,500) lives in `services` | Consultations have a price that invoices can copy; to confirm with the owner |
 | Product text | `products.how_to_use` is added, and the seed uses the design's wording, marked provisional. Minoxidil Serum is neutral and has no usage text | The owner reviews all copy before launch (open question 15) |
 
+### Decision log, phase 2 pull request 2 (shop pages), 2026-11-09
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Plate tint | Taken from the category by name: Serums sand, Sun care champagne, Whitening blush, Blemish care sage, Soaps champagne, Hair sand, Body blush. A category the owner adds later falls back to sand. The map is `frontend/src/lib/plate.ts` | No backend change. The prototype's per-product tones are not reproduced. A tone column on categories can come with category admin (pull request 6) |
+| Soap bar colour | Read from the product name (charcoal, kojic), any other soap gets a plain bar | The API has no colour field |
+| Add to cart | The product page shows price, stock and Ask on WhatsApp. The quantity stepper, Add to cart and the line "Price comes from the catalogue and cannot be changed at checkout" join in phase 3 | No control that does nothing before the cart exists |
+| Treatments | A read-only list of name, duration, description, price and the "Consultation first" or "No gate" label. The detail page and the request buttons arrive in phase 4 with the consultation form and the R1 gate | The prototype's detail page text ("who it suits", "what happens next") is placeholder |
+| Header and footer | Only pages that exist: the nav is Shop and Treatments, with no Account or Cart icons yet, and the footer has the Shop category links (from the API), Treatments and the phone number. Phones get the Landing design's menu overlay, because the Public Screens design has no narrow nav | Items are added as their pages ship |
+| Shop list | One request for up to 100 products and no pager (the API maximum). Category chips and the name search live in the address (`/shop?category=3&q=serum`), and the search runs when Enter is pressed | Add a pager when the catalogue nears 100 products, and live search if the owner wants it |
+| Out of stock on a card | A muted "Out of stock" next to the price. Out-of-stock products stay listed (API design) | The prototype shows no marker |
+| Fetching | Server-side from `API_BASE_URL`, never cached, 3 second timeout. Pages are rendered per request, so the build needs no API | The owner's changes show at once |
+| Error and loading states | The prototype's clay error box and skeleton grid. The product and treatments pages reuse the error box with their own title. The sentence "Nothing has been lost from your cart" is left out until the cart exists | A product that does not exist is a real HTTP 404 |
+| Shades beyond the colour table | `espresso-800` (dark button hover), `champagne-300` and `on-espresso` (footer gold and text) are added to the tokens. The tests name the design file each comes from | |
+| Business details | `frontend/src/lib/business.ts` holds the name, the phone number and its WhatsApp link only | The address, hours, email and bank details come when the owner confirms them |
+
 ## 3. Development workflow
 
 | Topic | Decision |

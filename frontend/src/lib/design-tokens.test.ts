@@ -74,8 +74,26 @@ describe("shades the screens use that the token list does not name", () => {
     ["forest-700", "#2F4A3B"],
     ["clay-700", "#8E432F"],
     ["champagne-900", "#7F6128"],
+    ["espresso-800", "#44392F"],
+    ["champagne-300", "#C9A765"],
+    ["on-espresso", "#EFE9DF"],
   ])("colour %s is %s", (name, hex) => {
     expect(declared(`--color-${name}`)?.toUpperCase()).toBe(hex);
+  });
+
+  // Where the screens use them: the hover colour of the dark button, and the footer's text and gold.
+  const landing = readFileSync(
+    new URL("../../../design/claude-design/Landing page with 3D splash/Hale Landing.dc.html", import.meta.url),
+    "utf8",
+  );
+
+  it("takes espresso-800 from the dark button's hover state in the Design System", () => {
+    expect(designSystem.toUpperCase()).toContain("#44392F");
+  });
+
+  it("takes champagne-300 and on-espresso from the footer in the Landing design", () => {
+    expect(landing.toUpperCase()).toContain("#C9A765");
+    expect(landing.toUpperCase()).toContain("#EFE9DF");
   });
 });
 

@@ -1,0 +1,425 @@
+/*
+ * The product plate: a packshot drawn in code, used until the owner uploads a photo.
+ * Source of truth: design/claude-design/Landing page with 3D splash/ProductPlate.dc.html.
+ * src/lib/plate-colours.test.ts checks that every colour below is one the design draws with, and the reverse.
+ *
+ * This file is the one place the drawing's colours live, so no component needs a hex value. Sizes are in
+ * cqw (1% of the plate's own width), so the same drawing scales from the 60px cart thumbnail to the product page.
+ */
+.plate {
+  /* Ink and gold, shared by every packaging type */
+  --plate-ink: #2A2420;
+  --plate-gold: #B8934A;
+  --plate-gold-light: #EFDCAE;
+  --plate-gold-dark: #7F6128;
+  --plate-gold-lid-light: #F0DEB2;
+  --plate-gold-ring-light: #E0C788;
+  --plate-gold-ring-dark: #9A7833;
+
+  /* Amber glass (dropper and hair-oil bottle) */
+  --plate-amber-light: #DDA254;
+  --plate-amber-mid: #A75F1C;
+  --plate-amber-dark: #743D0D;
+  --plate-amber-edge: #93531A;
+  --plate-amber-neck-light: #C88B3F;
+  --plate-amber-neck-dark: #8A4C14;
+
+  /* White bulb, jar, tube and soap box */
+  --plate-white: #FFFFFF;
+  --plate-bulb-mid: #F4F0E8;
+  --plate-bulb-dark: #D7D0C2;
+  --plate-jar-mid: #F8F4ED;
+  --plate-jar-dark: #DFD8CB;
+  --plate-tube-mid: #F7F2EA;
+  --plate-tube-dark: #DCD4C5;
+  --plate-box-light: #FDFAF4;
+  --plate-box-mid: #F3ECE0;
+  --plate-box-dark: #DFD6C6;
+
+  /* Background tones: the top of the frame, then the plinth. The category picks one (src/lib/plate.ts). */
+  --plate-ground-sand-top: #F3EBDD;
+  --plate-ground-sand-base: #EADFCB;
+  --plate-ground-blush-top: #F6EAE4;
+  --plate-ground-blush-base: #EEDCD3;
+  --plate-ground-sage-top: #E9EEE8;
+  --plate-ground-sage-base: #DCE5DA;
+  --plate-ground-champagne-top: #F6EEDE;
+  --plate-ground-champagne-base: #EEE2C9;
+
+  /* The soap bar in front of its box */
+  --plate-bar-charcoal-a: #4A4540;
+  --plate-bar-charcoal-b: #241F1B;
+  --plate-bar-kojic-a: #F2E2B4;
+  --plate-bar-kojic-b: #D6BA72;
+  --plate-bar-plain-a: #EADFC9;
+  --plate-bar-plain-b: #CCB999;
+
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--plate-ground-top);
+  perspective: 800px;
+  container-type: inline-size;
+  font-family: var(--font-jost), Helvetica, Arial, sans-serif;
+}
+
+.plate[data-tone="sand"] {
+  --plate-ground-top: var(--plate-ground-sand-top);
+  --plate-ground-base: var(--plate-ground-sand-base);
+}
+.plate[data-tone="blush"] {
+  --plate-ground-top: var(--plate-ground-blush-top);
+  --plate-ground-base: var(--plate-ground-blush-base);
+}
+.plate[data-tone="sage"] {
+  --plate-ground-top: var(--plate-ground-sage-top);
+  --plate-ground-base: var(--plate-ground-sage-base);
+}
+.plate[data-tone="champagne"] {
+  --plate-ground-top: var(--plate-ground-champagne-top);
+  --plate-ground-base: var(--plate-ground-champagne-base);
+}
+
+/* Plinth, its edge line, and the light from the upper left */
+.plate__plinth {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 26%;
+  background: var(--plate-ground-base);
+}
+.plate__plinth-line {
+  position: absolute;
+  inset: auto 0 26% 0;
+  height: 1px;
+  background: rgba(42, 36, 32, 0.06);
+}
+.plate__light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 95% at 18% 6%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 60%);
+}
+
+/* An uploaded photo fills the same frame, contained, on the tinted ground */
+.plate__photo {
+  position: absolute;
+  inset: 8%;
+  display: block;
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+}
+
+/* The packaging stands on the plinth and leans toward the cursor */
+.plate__stage {
+  position: absolute;
+  inset: auto 0 22% 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transform: rotateX(var(--plate-rx, 0deg)) rotateY(var(--plate-ry, 0deg));
+  transition: transform 420ms var(--ease-hale, cubic-bezier(0.22, 1, 0.36, 1));
+}
+.plate[data-active] .plate__stage {
+  transition-duration: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate__stage {
+    transition: none;
+  }
+}
+
+.plate__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -2.2cqw;
+  translate: -50% 0;
+  width: 34cqw;
+  height: 4cqw;
+  border-radius: 50%;
+  background: rgba(42, 36, 32, 0.2);
+  filter: blur(2.2cqw);
+}
+.plate__stage[data-wide] .plate__shadow {
+  width: 52cqw;
+}
+
+/* The text on every label is real text, never part of an image */
+.plate__brand {
+  font-size: var(--plate-brand-size);
+  letter-spacing: var(--plate-brand-track);
+  text-transform: uppercase;
+  color: var(--plate-gold);
+}
+.plate__name {
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  font-size: var(--plate-name-size);
+  line-height: var(--plate-name-line);
+  color: var(--plate-ink);
+}
+.plate__size {
+  font-size: var(--plate-size-size);
+  letter-spacing: var(--plate-size-track);
+  text-transform: uppercase;
+  color: rgba(42, 36, 32, 0.5);
+}
+
+.plate__pack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Dropper: amber glass, gold collar, white bulb (serums) */
+.plate-dropper {
+  --plate-brand-size: 2cqw;
+  --plate-brand-track: 0.26em;
+  --plate-name-size: 3.6cqw;
+  --plate-name-line: 1.1;
+  --plate-size-size: 1.8cqw;
+  --plate-size-track: 0.18em;
+}
+.plate-dropper__bulb {
+  width: 11cqw;
+  height: 9.5cqw;
+  border-radius: 42% 42% 46% 46% / 56% 56% 42% 42%;
+  background: linear-gradient(118deg, var(--plate-white) 0%, var(--plate-bulb-mid) 44%, var(--plate-bulb-dark) 100%);
+}
+.plate-dropper__collar {
+  width: 15cqw;
+  height: 5cqw;
+  margin-top: -0.4cqw;
+  border-radius: 0.6cqw;
+  background: linear-gradient(118deg, var(--plate-gold-light) 0%, var(--plate-gold) 46%, var(--plate-gold-dark) 100%);
+}
+.plate-dropper__ring {
+  width: 12.5cqw;
+  height: 2.2cqw;
+  background: linear-gradient(118deg, var(--plate-gold-ring-light) 0%, var(--plate-gold-ring-dark) 100%);
+}
+.plate-dropper__bottle {
+  position: relative;
+  width: 30cqw;
+  height: 50cqw;
+  border-radius: 1.6cqw 1.6cqw 2.4cqw 2.4cqw;
+  background: linear-gradient(
+    112deg,
+    var(--plate-amber-light) 0%,
+    var(--plate-amber-mid) 36%,
+    var(--plate-amber-dark) 76%,
+    var(--plate-amber-edge) 100%
+  );
+  box-shadow:
+    inset -2.4cqw 0 4.6cqw rgba(56, 26, 3, 0.5),
+    inset 2.2cqw 0 4cqw rgba(255, 216, 155, 0.42);
+}
+.plate-dropper__shine {
+  position: absolute;
+  left: 13%;
+  top: 5%;
+  bottom: 8%;
+  width: 7%;
+  border-radius: 1cqw;
+  background: linear-gradient(180deg, rgba(255, 246, 228, 0.85), rgba(255, 246, 228, 0.05));
+}
+.plate-dropper__label {
+  position: absolute;
+  inset: 24% 9% 12% 9%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4cqw;
+  padding: 1.5cqw 1cqw;
+  text-align: center;
+  background: rgba(252, 249, 243, 0.95);
+}
+
+/* Slim bottle: the hair-oil bottle (OIL_BOTTLE) */
+.plate-slim {
+  --plate-brand-size: 1.7cqw;
+  --plate-brand-track: 0.24em;
+  --plate-name-size: 3cqw;
+  --plate-name-line: 1.1;
+}
+.plate-slim__cap {
+  width: 8cqw;
+  height: 5.5cqw;
+  border-radius: 0.6cqw;
+  background: linear-gradient(118deg, var(--plate-gold-light) 0%, var(--plate-gold) 48%, var(--plate-gold-dark) 100%);
+}
+.plate-slim__neck {
+  width: 6.5cqw;
+  height: 4cqw;
+  background: linear-gradient(112deg, var(--plate-amber-neck-light) 0%, var(--plate-amber-neck-dark) 100%);
+}
+.plate-slim__body {
+  position: relative;
+  width: 19cqw;
+  height: 44cqw;
+  border-radius: 1.4cqw;
+  background: linear-gradient(
+    112deg,
+    var(--plate-amber-light) 0%,
+    var(--plate-amber-mid) 38%,
+    var(--plate-amber-dark) 78%,
+    var(--plate-amber-edge) 100%
+  );
+  box-shadow:
+    inset -1.8cqw 0 3.6cqw rgba(56, 26, 3, 0.5),
+    inset 1.6cqw 0 3cqw rgba(255, 216, 155, 0.4);
+}
+.plate-slim__shine {
+  position: absolute;
+  left: 15%;
+  top: 5%;
+  bottom: 8%;
+  width: 8%;
+  border-radius: 1cqw;
+  background: linear-gradient(180deg, rgba(255, 246, 228, 0.82), rgba(255, 246, 228, 0.04));
+}
+.plate-slim__label {
+  position: absolute;
+  inset: 28% 7% 14% 7%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2cqw;
+  padding: 1.2cqw 0.8cqw;
+  text-align: center;
+  background: rgba(252, 249, 243, 0.95);
+}
+
+/* Jar: white jar with a gold lid (creams and butters) */
+.plate-jar {
+  --plate-brand-size: 1.9cqw;
+  --plate-brand-track: 0.26em;
+  --plate-name-size: 4cqw;
+  --plate-name-line: 1.08;
+  --plate-size-size: 1.7cqw;
+  --plate-size-track: 0.18em;
+}
+.plate-jar__lid {
+  width: 42cqw;
+  height: 8cqw;
+  border-radius: 1.4cqw 1.4cqw 0.6cqw 0.6cqw;
+  background: linear-gradient(118deg, var(--plate-gold-lid-light) 0%, var(--plate-gold) 44%, var(--plate-gold-dark) 100%);
+  box-shadow: inset 0 -1cqw 1.8cqw rgba(74, 54, 16, 0.28);
+}
+.plate-jar__body {
+  position: relative;
+  width: 39cqw;
+  height: 26cqw;
+  border-radius: 0.8cqw 0.8cqw 2.2cqw 2.2cqw;
+  background: linear-gradient(112deg, var(--plate-white) 0%, var(--plate-jar-mid) 40%, var(--plate-jar-dark) 100%);
+  box-shadow: inset -2.6cqw 0 4.4cqw rgba(42, 36, 32, 0.09);
+}
+.plate-jar__label {
+  position: absolute;
+  inset: 50% 0 auto 0;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqw;
+  padding: 0 2.5cqw;
+  text-align: center;
+}
+
+/* Tube: sun care */
+.plate-tube {
+  --plate-brand-size: 1.7cqw;
+  --plate-brand-track: 0.26em;
+  --plate-name-size: 3.3cqw;
+  --plate-name-line: 1.1;
+  --plate-size-size: 1.6cqw;
+  --plate-size-track: 0.16em;
+}
+.plate-tube__cap {
+  width: 9cqw;
+  height: 5cqw;
+  border-radius: 0.6cqw 0.6cqw 0.3cqw 0.3cqw;
+  background: linear-gradient(118deg, var(--plate-gold-light) 0%, var(--plate-gold) 50%, var(--plate-gold-dark) 100%);
+}
+.plate-tube__body {
+  position: relative;
+  width: 25cqw;
+  height: 48cqw;
+  border-radius: 10cqw 10cqw 1cqw 1cqw;
+  background: linear-gradient(112deg, var(--plate-white) 0%, var(--plate-tube-mid) 38%, var(--plate-tube-dark) 100%);
+  box-shadow: inset -2.4cqw 0 4.2cqw rgba(42, 36, 32, 0.09);
+}
+.plate-tube__crimp {
+  position: absolute;
+  inset: auto 0 1.6cqw 0;
+  height: 2cqw;
+  background: repeating-linear-gradient(90deg, rgba(42, 36, 32, 0.1) 0 1px, transparent 1px 4px);
+}
+.plate-tube__label {
+  position: absolute;
+  inset: 46% 0 auto 0;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2cqw;
+  padding: 0 2cqw;
+  text-align: center;
+}
+
+/* Soap: a box with the bar in front of it */
+.plate-soap {
+  --plate-brand-size: 1.7cqw;
+  --plate-brand-track: 0.26em;
+  --plate-name-size: 3.3cqw;
+  --plate-name-line: 1.1;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.plate-soap[data-bar="charcoal"] {
+  --plate-bar-a: var(--plate-bar-charcoal-a);
+  --plate-bar-b: var(--plate-bar-charcoal-b);
+}
+.plate-soap[data-bar="kojic"] {
+  --plate-bar-a: var(--plate-bar-kojic-a);
+  --plate-bar-b: var(--plate-bar-kojic-b);
+}
+.plate-soap[data-bar="plain"] {
+  --plate-bar-a: var(--plate-bar-plain-a);
+  --plate-bar-b: var(--plate-bar-plain-b);
+}
+.plate-soap__box {
+  position: relative;
+  width: 25cqw;
+  height: 36cqw;
+  translate: 5cqw 0;
+  border-radius: 0.8cqw;
+  background: linear-gradient(112deg, var(--plate-box-light) 0%, var(--plate-box-mid) 44%, var(--plate-box-dark) 100%);
+  box-shadow: inset -2.2cqw 0 3.8cqw rgba(42, 36, 32, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6cqw;
+  padding: 0 2cqw;
+  text-align: center;
+}
+.plate-soap__rule {
+  width: 5cqw;
+  height: 1px;
+  background: rgba(184, 147, 74, 0.6);
+}
+.plate-soap__bar {
+  position: relative;
+  width: 22cqw;
+  height: 13cqw;
+  translate: -5cqw 0;
+  border-radius: 1.2cqw;
+  background: linear-gradient(112deg, var(--plate-bar-a) 0%, var(--plate-bar-b) 100%);
+  box-shadow: inset -1.8cqw -1.2cqw 3cqw rgba(42, 36, 32, 0.16);
+}
