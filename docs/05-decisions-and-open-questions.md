@@ -58,7 +58,8 @@ Phase 2 is built as eight pull requests: 0 test foundation, 1 catalogue read API
 | Token lifetime | Owner 2 hours, customer 7 days, no refresh tokens in v1 | Short owner session, as the security notes require |
 | Auth cookie | httpOnly, Secure, `SameSite=Strict`; `Secure` can be switched off for local http if a browser refuses it | Works across the `www` and `api` subdomains of one site |
 | Product images | JPG, PNG or WebP up to 5 MB, alt text required, stored through the `ImageStorage` interface | |
-| Treatment durations | The three treatments are seeded with the design's placeholder durations (60, 45 and 90 minutes); consultation is not a service row | To confirm with the owner |
+| Treatment durations and consultation | The treatments are seeded with the design's placeholder durations (60, 45 and 90 minutes). A Consultation row (kind `CONSULTATION`, 30 minutes, 2,500) lives in `services` | Consultations have a price that invoices can copy; to confirm with the owner |
+| Product text | `products.how_to_use` is added, and the seed uses the design's wording, marked provisional. Minoxidil Serum is neutral and has no usage text | The owner reviews all copy before launch (open question 15) |
 
 ## 3. Development workflow
 
