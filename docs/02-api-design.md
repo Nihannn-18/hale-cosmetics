@@ -83,23 +83,39 @@ Creates a `users` row (`CUSTOMER`) and links it to an existing guest `customers`
 
 | Method and path | Purpose |
 | --- | --- |
-| `GET /products?category=&q=&page=&size=` | Active products; `category` is a category id; `q` searches name |
+| `GET /products?category=&q=&page=&size=&sort=` | Active products in a page; `category` is a category id; `q` is a case-insensitive search on the name; `sort` is `name` or `price`, optionally followed by `,asc` or `,desc` |
 | `GET /products/{id}` | One active product |
 | `GET /categories` | Categories in `sort_order` |
-| `GET /services` | Active services |
+| `GET /services?kind=` | Active services; `kind` is `TREATMENT` or `CONSULTATION` |
 | `GET /services/{id}` | One active service |
 
 Product response
 
 ```json
 {
-  "id": 4, "name": "Alpha Arbutin Serum", "description": "…", "sizeLabel": "15 ml",
+  "id": 4, "name": "Alpha Arbutin Serum", "description": "…", "howToUse": "…", "sizeLabel": "15 ml",
   "price": "2000.00", "categoryId": 1, "categoryName": "Serums",
   "packagingType": "DROPPER", "imageUrl": null, "imageAlt": null, "inStock": true
 }
 ```
 
 When `imageUrl` is null the frontend draws the product plate from `packagingType` and the category (see the design file).
+
+How the product list behaves:
+
+- Only active products are listed. Out-of-stock products stay in the list, marked `inStock: false`.
+- Without `sort`, products come in category order (`sort_order`), then by id.
+- `page` starts at 0, `size` defaults to 20 and may be at most 100, and `sort` accepts only `name` or `price`. Anything else returns `400 VALIDATION_FAILED` and names the field in `fieldErrors`.
+- `q` matches anywhere in the name and treats `%` and `_` as plain characters.
+- An unknown or inactive id returns `404 NOT_FOUND`.
+
+Categories and services are short lists, so they return plain arrays instead of the page envelope. A service looks like this:
+
+```json
+{ "id": 2, "name": "Hydra Facial", "description": "…", "price": "15000.00", "durationMinutes": 60, "kind": "TREATMENT" }
+```
+
+`kind` is `CONSULTATION` for the consultation row, so a consultation request, and its invoice, copy a price like any other service (rule R7).
 
 ## 4. Catalogue admin (Owner)
 
@@ -116,7 +132,7 @@ When `imageUrl` is null the frontend draws the product plate from `packagingType
 Product request (`POST` and `PUT`)
 
 ```json
-{ "categoryId": 1, "name": "Alpha Arbutin Serum", "description": "…", "sizeLabel": "15 ml",
+{ "categoryId": 1, "name": "Alpha Arbutin Serum", "description": "…", "howToUse": "…", "sizeLabel": "15 ml",
   "packagingType": "DROPPER", "price": "2000.00", "inStock": true, "active": true }
 ```
 

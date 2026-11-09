@@ -30,3 +30,5 @@ description: Use when working on login, registration, roles, sessions or cookies
 
 ## Tests
 Write tests for: wrong role gets 403, unauthenticated gets 401, guest lookup fails with only one of the two identifiers, cross-customer access to `/me/**` data is impossible, CORS rejects another origin.
+
+Write 401 and 403 bodies directly, as JSON, in an `AuthenticationEntryPoint` and an `AccessDeniedHandler`, never with `response.sendError`. In a real server `sendError` starts an error dispatch to `/error`, which the deny-by-default rule turns into a 401. In phase 2 a token-less POST gave 403 in MockMvc but 401 over real HTTP, so test the 401, 403 and CSRF cases with a real-server test (`RANDOM_PORT`) as well as MockMvc.

@@ -89,6 +89,7 @@ CREATE TABLE products (
   category_id BIGINT NOT NULL REFERENCES product_categories(id),
   name VARCHAR(150) NOT NULL,
   description TEXT,
+  how_to_use TEXT,
   size_label VARCHAR(50),                           -- e.g. '15 ml'
   packaging_type VARCHAR(20) NOT NULL DEFAULT 'JAR' -- drives the product plate render
     CHECK (packaging_type IN ('DROPPER','JAR','TUBE','SOAP','OIL_BOTTLE')),
@@ -109,13 +110,14 @@ CREATE TABLE services (
   description TEXT,
   price NUMERIC(12,2) NOT NULL CHECK (price >= 0),
   duration_minutes INT NOT NULL CHECK (duration_minutes > 0),
+  kind VARCHAR(15) NOT NULL DEFAULT 'TREATMENT' CHECK (kind IN ('TREATMENT','CONSULTATION')),
   active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 ```
 
-`packaging_type` and `size_label` are small additions to the original column list, needed by the product plate image system (see design file). Products are never hard-deleted; set `active = false`.
+`packaging_type` and `size_label` are small additions to the original column list, needed by the product plate image system (see design file). Products are never hard-deleted; set `active = false`. `products.how_to_use` and `services.kind` were added in phase 2: the product page shows usage text, and a consultation has a priced row that invoices can copy (rule R7).
 
 ### 4.3 Orders
 
@@ -337,7 +339,7 @@ The partial unique indexes allow one live invoice per order or appointment; void
 
 - `resources`: one `STAFF` ("Owner / therapist") and one `ROOM` ("Treatment room").
 - `product_categories`: Serums, Sun care, Whitening, Blemish care, Soaps, Hair, Body.
-- `products`, `services`: the catalogue in the specification file (prices to confirm).
+- `products`, `services`: the catalogue in the specification file (prices to confirm), with the design's wording. The services include a Consultation row with kind `CONSULTATION`.
 - The owner user is **not** seeded in SQL. It is created at startup from environment variables so no password lives in Git.
 
 ## 6. Reports
