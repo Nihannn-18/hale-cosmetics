@@ -33,7 +33,13 @@ function errorCode(body: unknown): string | undefined {
 }
 
 // GET /api/v1<path>. Never cached (the owner's changes show at once) and never waits forever.
-export async function apiGet<T>(path: string, query: Record<string, QueryValue> = {}): Promise<T> {
+// options.cookie is passed on as the Cookie header: a page built on the server uses it to speak for the logged-in
+// visitor, whose browser cookie the API would otherwise never see.
+export async function apiGet<T>(
+  path: string,
+  query: Record<string, QueryValue> = {},
+  options: { cookie?: string } = {},
+): Promise<T> {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined) search.set(key, String(value));
@@ -45,7 +51,7 @@ export async function apiGet<T>(path: string, query: Record<string, QueryValue> 
   try {
     response = await fetch(url, {
       cache: "no-store",
-      headers: { Accept: "application/json" },
+      headers: options.cookie ? { Accept: "application/json", Cookie: options.cookie } : { Accept: "application/json" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (cause) {

@@ -68,9 +68,19 @@ export function SiteHeader() {
           })}
         </nav>
 
-        {/* The design puts the Account and Cart icons here. They join when their pages exist, and until then
-            this slot keeps their width so the nav stays where the design puts it. */}
-        <div className="flex items-center gap-0.5 min-[820px]:w-[88px] min-[820px]:justify-end">
+        {/* The design puts the Account and Cart icons here. The Cart joins with the cart (phase 3); until then its
+            half of this slot stays empty so the nav stays where the design puts it. */}
+        <div className="flex items-center gap-0.5 min-[820px]:w-[88px]">
+          <Link
+            href="/account"
+            aria-label="Account"
+            className="grid size-11 place-items-center transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
+              <circle cx="12" cy="8.5" r="4" />
+              <path d="M4.5 20c1.4-4 4.1-6 7.5-6s6.1 2 7.5 6" />
+            </svg>
+          </Link>
           <button
             type="button"
             aria-label="Menu"

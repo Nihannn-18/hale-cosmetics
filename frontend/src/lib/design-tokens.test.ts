@@ -77,6 +77,9 @@ describe("shades the screens use that the token list does not name", () => {
     ["espresso-800", "#44392F"],
     ["champagne-300", "#C9A765"],
     ["on-espresso", "#EFE9DF"],
+    ["sand-250", "#EDE4D4"],
+    ["sand-400", "#E7DAC4"],
+    ["sand-500", "#D6C4A8"],
   ])("colour %s is %s", (name, hex) => {
     expect(declared(`--color-${name}`)?.toUpperCase()).toBe(hex);
   });
@@ -89,6 +92,25 @@ describe("shades the screens use that the token list does not name", () => {
 
   it("takes espresso-800 from the dark button's hover state in the Design System", () => {
     expect(designSystem.toUpperCase()).toContain("#44392F");
+  });
+
+  it("takes sand-250 from the active menu item in the Dashboard design", () => {
+    const dashboard = readFileSync(
+      new URL("../../../design/claude-design/Landing page with 3D splash/Hale Dashboard.dc.html", import.meta.url),
+      "utf8",
+    );
+
+    expect(dashboard.toUpperCase()).toContain("#EDE4D4");
+  });
+
+  it("takes sand-400 and sand-500 from the placeholder panel beside the sign-in form in the Dashboard design", () => {
+    const dashboard = readFileSync(
+      new URL("../../../design/claude-design/Landing page with 3D splash/Hale Dashboard.dc.html", import.meta.url),
+      "utf8",
+    ).toUpperCase();
+
+    expect(dashboard).toContain("#E7DAC4");
+    expect(dashboard).toContain("#D6C4A8");
   });
 
   it("takes champagne-300 and on-espresso from the footer in the Landing design", () => {
