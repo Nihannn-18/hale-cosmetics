@@ -224,7 +224,7 @@ Taken from the owner's WhatsApp Business catalogue screenshots. Prices in LKR an
 | Hair | Minoxidil Serum | Medicine-like product; label neutrally ("hair growth support"), confirm wording with the owner | 4,500 |
 | Body | Stretch Mark Serum | | 2,250 |
 
-Services (Hale Aesthetic): Hydra Facial 15,000; Facials 7,500; Lip Blushing 10,000. Durations and consultation fee are not yet known.
+Services (Hale Aesthetic): Hydra Facial 15,000; Facials 7,500; Lip Blushing 10,000. Durations and consultation fee are not yet known. The seed uses the design's placeholders: Consultation 2,500 (30 minutes), Hydra Facial 60 minutes, Facials 45 minutes and Lip Blushing 90 minutes. Product and service wording in the seed comes from the design prototype and must be reviewed by the owner before launch.
 
 Catalogue tagline: "Elevating your natural beauty through advanced, personalized aesthetic treatments and expert skincare."
 
