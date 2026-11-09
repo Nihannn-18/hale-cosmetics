@@ -6,7 +6,7 @@ description: Use when working on login, registration, roles, sessions or cookies
 # Hale authentication and security
 
 ## Design
-- Roles: `OWNER` and `CUSTOMER`. Guests have no account and can still order and request bookings.
+- Roles: `OWNER` and `CUSTOMER`. Guests have no account and can still order and request consultations. Treatment requests need a logged-in customer.
 - Passwords hashed with BCrypt. Never log or return password hashes.
 - Login sets a JWT in an httpOnly, Secure, SameSite cookie. The frontend never reads or stores the token in JavaScript or localStorage.
 - Frontend (www) and API (api) are subdomains of the same site so the cookie works; configure CORS to allow ONLY the site origin, with credentials.
@@ -18,13 +18,13 @@ description: Use when working on login, registration, roles, sessions or cookies
 ## Privacy and data access
 - Consultation notes are visible to the OWNER only.
 - Guest order lookup requires BOTH the reference number and the phone number.
-- Normalise phone and email on save so returning guests and new accounts link to one customer record.
+- Normalise phone and email on save so returning guests link to one customer record. A new account links to an existing guest record only when both the normalised email and phone match; otherwise it gets a fresh record.
 - Never store card data. Store only name, phone, email, address and consultation notes.
 
 ## Secrets
 - No real secrets in Git: no production or personal passwords, JWT signing keys, API keys or tokens in code, `application.properties`, `docker-compose.yml`, tests, CI files or the README.
 - The one exception is the throwaway development database password `hale_dev_password`. It is a placeholder that is already committed in `application.properties`, `docker-compose.yml` (as the default), `.env.example` and the CI Postgres service container (`.github/workflows/ci.yml`), and it only protects an empty local or CI database. Do not remove it (local setup and CI depend on it), do not reuse it for anything real, and never add another password this way.
-- Local secrets go in the git-ignored `backend/src/main/resources/local.properties`; deployed secrets come from environment variables.
+- Secrets come from environment variables, locally and when deployed. There is no `local.properties`. `.env` (git-ignored, read by Docker Compose) holds local values and `.env.example` is the committed template. Spring reads environment variables, not `.env`.
 - The owner account is created by a one-time seed that reads its password from an environment variable. Never hard-code credentials.
 - If a secret is ever committed, rotate it; deleting the file does not remove it from Git history.
 

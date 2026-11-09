@@ -39,7 +39,7 @@ CREATE SEQUENCE appointment_ref_seq START 1;
 CREATE SEQUENCE invoice_no_seq START 1;
 ```
 
-Reference formats (proposed): orders `ORD-000001`, appointments `BKG-000001`, invoices `HC-0001` (the plain sequential default from the owner questions). Numbers are never reused, including for void invoices.
+Reference formats (decided 2026-11-09): orders `ORD-000001`, appointments `BKG-000001`, invoices `HC-0001`. The sample numbers in the design mock-ups are placeholders. Numbers are never reused, including for void invoices.
 
 ## 4. Table definitions
 
@@ -71,7 +71,7 @@ CREATE INDEX ix_customers_phone ON customers (phone);
 CREATE INDEX ix_customers_email ON customers (lower(email));
 ```
 
-Guests get a `customers` row with `user_id` null, so orders and bookings always link to a customer. Registering links to an existing guest row by normalised email (see decisions file). The owner is a `users` row with no `customers` row.
+Guests get a `customers` row with `user_id` null, so orders and bookings always link to a customer. Registering links to an existing guest row only when both the normalised email and phone match (decided, see decisions file). The owner is a `users` row with no `customers` row.
 
 ### 4.2 Catalogue
 
@@ -221,7 +221,7 @@ CREATE TABLE consultation_records (
 CREATE INDEX ix_consult_customer ON consultation_records (customer_id);
 ```
 
-Eligibility (rule R1): a customer is eligible when a row exists in `consultation_records` for them with `outcome = 'SUITABLE'` and `revoked = FALSE`. If the owner records a later `FOLLOW_UP` or `NOT_SUITABLE` for the same customer, the service treats the most recent non-revoked record as decisive (to confirm, see decisions file).
+Eligibility (rule R1): a customer is eligible when their most recent non-revoked row in `consultation_records` has `outcome = 'SUITABLE'`. A later `FOLLOW_UP` or `NOT_SUITABLE` record therefore removes eligibility until a new `SUITABLE` record is made (decided, see decisions file).
 
 The exclusion constraint is a safety net. The service still checks overlap first so it can return a friendly `APPOINTMENT_CLASH` error. Staff and a room are separate resources; for v1 each confirmed appointment holds one resource (default: one staff resource and one room, seeded).
 
@@ -359,6 +359,8 @@ ORDER BY 1, m.name;
 Month-to-month comparison runs this over a range and the service computes per-month totals and the change versus the previous month.
 
 Low-stock list: `SELECT * FROM raw_materials WHERE active AND current_stock <= low_stock_threshold`.
+
+Dashboard summary (A17): plain count queries over `appointments`, `orders`, `raw_materials` and `invoices`, plus a sum of unpaid balances. No new tables and no profit figure.
 
 ## 7. Integrity checklist (turn each into a test)
 

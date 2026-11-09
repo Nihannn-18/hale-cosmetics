@@ -50,7 +50,7 @@ There is a single owner account in version 1. There are no staff logins. Staff a
 
 | Topic | Decision |
 | --- | --- |
-| Customer accounts | Optional. Guests can order and request bookings; customers may register to see history |
+| Customer accounts | Optional. Guests can order and request consultations; customers may register to see history. Treatment requests need an account |
 | Raw material usage | Not in v1. Purchases and stock received only, plus manual stock adjustments |
 | Order fulfilment | Customer chooses delivery or collection at checkout |
 | Order payment | Cash (on delivery or collection) or bank transfer. Owner marks payment received. No gateway |
@@ -59,6 +59,9 @@ There is a single owner account in version 1. There are no staff logins. Staff a
 | Backend | Spring Boot (Java 21, Maven) REST API |
 | Database | PostgreSQL 17 |
 | Deployment | Deferred; to be decided with the owner (see decisions file) |
+| Reschedule | An action, not a status: the owner picks a new time, the clash check runs, and the appointment stays `CONFIRMED` |
+| Reference numbers | Plain database sequences: `ORD-000123` (orders), `BKG-000045` (appointments), `HC-0007` (invoices); never reused |
+| Messaging | No email or SMS in v1. The owner can open a pre-filled WhatsApp chat with a customer (A18); the system sends nothing |
 
 ### In scope (must-have)
 
@@ -72,10 +75,12 @@ There is a single owner account in version 1. There are no staff logins. Staff a
 8. Invoices for orders and appointments, with payment method and status recording, and a branded printable/PDF invoice
 9. Secure owner login, HTTPS, daily backups
 10. Optional customer accounts (registration, login, order and booking history)
+11. Dashboard overview with summary tiles (built last, in phase 6)
+12. A WhatsApp link on order and appointment detail so the owner can message a customer in one click
 
 ### Next (should-have, after v1)
 
-Raw material usage recording, owner-defined available slots, dashboard summary tiles, CSV/PDF report export.
+Raw material usage recording, owner-defined available slots, CSV/PDF report export.
 
 ### Future (only if the owner confirms)
 
@@ -91,7 +96,7 @@ The backend must enforce these. The UI only reflects them. Every rule gets an au
 
 | # | Rule | Enforcement |
 | --- | --- | --- |
-| R1 | Consultation gate: booking a consultation never unlocks a treatment | Treatment request endpoint rejects any customer without a non-revoked consultation record with outcome `SUITABLE`, recorded by the owner |
+| R1 | Consultation gate: booking a consultation never unlocks a treatment | Treatment request endpoint requires a logged-in customer and rejects anyone whose most recent non-revoked consultation record (recorded by the owner) is not `SUITABLE` |
 | R2 | A request is not a booking | Every appointment starts as `REQUESTED`; only the owner's Confirm moves it to `CONFIRMED` |
 | R3 | No double booking | Confirming (or rescheduling) fails if it overlaps another confirmed appointment on the same resource (staff or room). Checked in the transaction and backed by a database constraint |
 | R4 | An invoice is not a payment | Invoices are created `UNPAID`; only owner-recorded payments change status to `PARTIALLY_PAID` or `PAID`. Overpayment is rejected |
@@ -99,11 +104,11 @@ The backend must enforce these. The UI only reflects them. Every rule gets an au
 | R6 | Sales are not profit | No profit figure anywhere (API or UI). Only sales totals and purchase totals |
 | R7 | Prices come from stored data | Order and invoice totals are calculated server-side from catalogue prices. Client-submitted totals are ignored. Order items and invoice lines copy name and price at creation |
 
-Consultation outcomes: `SUITABLE`, `NOT_SUITABLE`, `FOLLOW_UP`. `FOLLOW_UP` requires a new consultation before treatment. Assumption in v1: one completed `SUITABLE` consultation per customer unlocks treatment requests for all treatments until the owner revokes it. The owner can revoke at any time.
+Consultation outcomes: `SUITABLE`, `NOT_SUITABLE`, `FOLLOW_UP`. `FOLLOW_UP` requires a new consultation before treatment. Decided 2026-11-09: the customer's most recent non-revoked consultation record decides. A completed `SUITABLE` consultation unlocks treatment requests for all treatments; a later `FOLLOW_UP` or `NOT_SUITABLE` record removes access until a new `SUITABLE` record is made. The owner can also revoke a record at any time.
 
 ## 5. Functional requirements
 
-IDs are used in code comments, tests, and the assignment report. Priority M = must-have for v1.
+IDs are used in code comments, tests, and the assignment report. Priority M = must-have for v1. S = in v1 but built last, and the first to be cut if time runs short.
 
 ### Customer website
 
@@ -140,6 +145,8 @@ IDs are used in code comments, tests, and the assignment report. Priority M = mu
 | A14 | Record payment: method (cash, bank transfer), amount, date, reference; status updates | M |
 | A15 | Invoice history with search; print and PDF download | M |
 | A16 | Customer list with linked orders and bookings (name, phone, email) | M |
+| A17 | Dashboard overview: counts of appointment requests and orders awaiting confirmation, low-stock materials, unpaid invoices with the amount outstanding, and today's appointments | S |
+| A18 | WhatsApp link on order and appointment detail that opens a pre-filled chat with the customer; the system itself sends no messages | S |
 
 ## 6. Status lifecycles
 
@@ -148,7 +155,7 @@ Illegal transitions return HTTP 409 with error code `INVALID_STATUS_TRANSITION`.
 | Entity | Statuses and transitions | Who moves it |
 | --- | --- | --- |
 | Order | `PLACED` to `CONFIRMED` to (`READY` for collection or `DISPATCHED` for delivery) to `COMPLETED`. `CANCELLED` from `PLACED` or `CONFIRMED` | Owner |
-| Appointment | `REQUESTED` to `CONFIRMED` to `COMPLETED`. `REJECTED` or `CANCELLED` from `REQUESTED`. `CANCELLED` from `CONFIRMED`. Reschedule moves a confirmed appointment to a new time and stays `CONFIRMED` (see decisions file) | Customer creates; owner changes |
+| Appointment | `REQUESTED` to `CONFIRMED` to `COMPLETED`. `REJECTED` or `CANCELLED` from `REQUESTED`. `CANCELLED` from `CONFIRMED`. Rescheduling is an action: it moves a confirmed appointment to a new time (the clash check applies) and it stays `CONFIRMED` (decided, see decisions file) | Customer creates; owner changes |
 | Invoice | `UNPAID` to `PARTIALLY_PAID` to `PAID`; `VOID` | Owner records payments; status derived from the payments total |
 
 Status words shown in the UI match these, in sentence case (for example "Partially paid").
@@ -252,3 +259,5 @@ The owner can, without help: add a product with an image and see it on the site;
 | C9, A1, A16 | Auth, customers | `users`, `customers` |
 | A8 to A12 | Inventory, reports | `suppliers`, `raw_materials`, `raw_material_purchases`, `stock_movements` |
 | A13 to A15 | Billing | `invoices`, `invoice_lines`, `payments` |
+| A17 | Dashboard summary | none (counts over existing tables) |
+| A18 | none (link built in the frontend from the customer's phone) | none |

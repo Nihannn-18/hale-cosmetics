@@ -25,4 +25,4 @@ Hale Cosmetics is a cosmetics and aesthetic salon in Sri Lanka. The system is a 
 
 ## Status
 
-Version 1 scope agreed. Design screens exist in Claude Design. Repository scaffold, Docker database, and Flyway baseline are in place. Implementation proceeds in the six phases in the decisions file.
+Version 1 scope agreed. Design screens exist in Claude Design. Repository scaffold, Docker database, and Flyway baseline are in place. The open scope questions were settled on 2026-11-09 and are logged in the decisions file. Implementation proceeds in the six phases in that file.

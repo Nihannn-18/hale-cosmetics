@@ -59,7 +59,7 @@ The owner's current product pictures are AI-generated posters with text baked in
 | Area | Screens |
 | --- | --- |
 | Public | Landing page (hero with 3D bottle, featured serums, treatments strip, trust row, testimonials placeholder, WhatsApp call to action); shop list with category filter; product detail; cart (drawer and page); checkout; order confirmation; track order (found and not found); services list; service detail; consultation request; treatment request in two states (eligible form, and locked with the consultation explanation); booking confirmation; login and register; customer account with order and booking history; 404 |
-| Owner dashboard | Login; overview; appointment inbox; appointment detail with consultation outcome form and dialogs (including the room-clash error); week calendar; products list and product form with photo upload guidance; services list and form; orders list and detail; raw materials list; record purchase; stock movements, adjustment, and low-stock list; monthly purchase report titled "Raw material purchase expenditure" with month comparison; invoices list; invoice detail; payment and void dialogs; customers list and detail |
+| Owner dashboard | Login; overview; appointment inbox; appointment detail with consultation outcome form, a Message on WhatsApp button and dialogs (including the room-clash error); week calendar; products list and product form with photo upload guidance; services list and form; orders list and detail (with a Message on WhatsApp button); raw materials list; record purchase; stock movements, adjustment, and low-stock list; monthly purchase report titled "Raw material purchase expenditure" with month comparison; invoices list; invoice detail; payment and void dialogs; customers list and detail |
 | Documents | Branded A4 invoice: product order (partially paid) and treatment (void) variants |
 
 Product shop categories: Serums, Sun care, Whitening, Blemish care, Soaps, Hair, Body. The product detail shows name, price, size, short benefit line, how to use, add to cart, and an "Ask on WhatsApp" link.
@@ -73,6 +73,9 @@ Product shop categories: Serums, Sun care, Whitening, Blemish care, Soaps, Hair,
 - Status badges use the same words as the lifecycles in the specification.
 - Prices are shown as "Rs. 2,000" (LKR); dates and times in Asia/Colombo.
 - No medical claims. The Minoxidil Serum is labelled neutrally ("hair growth support").
+- Dialog copy never promises automatic messages. Wording decided 2026-11-09: the customer checks the status with their reference number, and the owner has a "Message on WhatsApp" button that opens a pre-filled chat. The prototype's "The customer is told once you confirm" wording is replaced.
+- Rescheduling keeps the appointment Confirmed with the new time. The prototype's "moves to Rescheduled until the customer agrees" wording is replaced.
+- Reference numbers use the formats `ORD-000123`, `BKG-000045` and `HC-0007`. The sample numbers in the prototype (`HAL-2411-0184`, `INV-2026-0184`) are placeholders.
 
 ## 7. Component inventory
 

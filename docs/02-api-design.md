@@ -54,7 +54,7 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 { "items": [ ], "page": 0, "size": 20, "totalItems": 134, "totalPages": 7 }
 ```
 
-**Rules for implementers.** Controllers are thin; services hold rules and transactions. Return DTOs, never entities. Never trust client totals or prices (R7). Rate limit login, register, `POST /orders`, and guest order lookup. Consultation notes appear only in `/admin/**` responses.
+**Rules for implementers.** Controllers are thin; services hold rules and transactions. Return DTOs, never entities. Never trust client totals or prices (R7). Rate limit login, register, `POST /orders`, and guest order lookup. Consultation notes appear only in `/admin/**` responses. The API sends no email, SMS or WhatsApp messages in v1; WhatsApp links are built in the frontend from the customer's phone.
 
 ## 2. Auth
 
@@ -71,7 +71,7 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 { "fullName": "Nimali Perera", "email": "nimali@example.com", "phone": "0771234567", "password": "min 10 chars" }
 ```
 
-Creates a `users` row (`CUSTOMER`) and links it to an existing guest `customers` row with the same normalised email, or creates a new one. Returns `201` with the `/auth/me` body. Login returns the same body. Login failures always return a generic `UNAUTHENTICATED` ("email or password is incorrect").
+Creates a `users` row (`CUSTOMER`) and links it to an existing guest `customers` row only when both the normalised email and the normalised phone match, or creates a new one. Returns `201` with the `/auth/me` body. Login returns the same body. Login failures always return a generic `UNAUTHENTICATED` ("email or password is incorrect").
 
 `GET /auth/me` response
 
@@ -349,14 +349,32 @@ The PDF endpoint returns `application/pdf`, built from one Thymeleaf template wi
 | `GET /admin/customers?q=&page=` | List by name, phone, or email |
 | `GET /admin/customers/{id}` | Detail with linked orders, appointments, and eligibility |
 
-## 14. Operations
+## 14. Dashboard summary (Owner)
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /admin/summary` | Counts for the dashboard overview tiles (A17) |
+
+```json
+{
+  "appointmentsAwaitingConfirmation": 4,
+  "ordersAwaitingConfirmation": 2,
+  "lowStockMaterials": 4,
+  "unpaidInvoices": { "count": 3, "amountOutstanding": "24400.00" },
+  "todaysConfirmedAppointments": 2
+}
+```
+
+Counts only, computed over existing tables. The page lists the details with `GET /admin/calendar` (today), `GET /admin/materials/low-stock` and the existing order, appointment and invoice lists. No profit or cost-of-goods figure appears here (R6). Built last, in phase 6.
+
+## 15. Operations
 
 | Path | Purpose |
 | --- | --- |
 | `GET /actuator/health` | Health check (open); other actuator endpoints stay closed |
 | `GET /v3/api-docs` | OpenAPI JSON (development and staging) |
 
-## 15. Rule to endpoint map
+## 16. Rule to endpoint map
 
 | Rule | Endpoint(s) | Test to write first |
 | --- | --- | --- |
@@ -368,7 +386,7 @@ The PDF endpoint returns `application/pdf`, built from one Thymeleaf template wi
 | R6 | All report and dashboard endpoints | No endpoint returns profit |
 | R7 | `POST /orders`, `POST /admin/invoices` | Tampered client total ignored; later price change does not alter existing orders or invoices |
 
-## 16. Security matrix
+## 17. Security matrix
 
 | Endpoint group | Public | Customer | Owner |
 | --- | --- | --- | --- |
