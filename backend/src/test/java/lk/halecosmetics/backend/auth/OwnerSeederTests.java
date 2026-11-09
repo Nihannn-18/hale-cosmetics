@@ -10,12 +10,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.context.ImportTestcontainers;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
 import lk.halecosmetics.backend.PostgresContainer;
 
-// Each test runs in a transaction that is rolled back, so the owner rows made here never reach other tests.
+// Each test runs in a transaction that is rolled back, so the owner rows made here never reach other tests, and the
+// owners removed here come back. Only owners are removed, never every user: other test classes in the same run leave
+// customer accounts (with customer records pointing at them) in the shared database, and deleting those would fail
+// on the foreign key, depending on which class happened to run first.
 @SpringBootTest
 @ImportTestcontainers(PostgresContainer.class)
 @Transactional
@@ -27,9 +31,16 @@ class OwnerSeederTests {
 	@Autowired
 	private PasswordEncoder passwordEncoder;
 
+	@Autowired
+	private JdbcTemplate jdbc;
+
 	@BeforeEach
 	void noOwnersYet() {
-		users.deleteAllInBatch();
+		jdbc.update("DELETE FROM users WHERE role = 'OWNER'");
+	}
+
+	private long owners() {
+		return jdbc.queryForObject("SELECT count(*) FROM users WHERE role = 'OWNER'", Long.class);
 	}
 
 	private OwnerSeeder seederFor(String email, String password) {
@@ -55,7 +66,7 @@ class OwnerSeederTests {
 
 		seederFor("second@hale.local", "another-long-password").seed();
 
-		assertThat(users.count()).isEqualTo(1);
+		assertThat(owners()).isEqualTo(1);
 		assertThat(users.findByEmailIgnoreCase("second@hale.local")).isEmpty();
 	}
 
@@ -63,14 +74,14 @@ class OwnerSeederTests {
 	void doesNothingAndDoesNotFailWhenNoCredentialsAreConfigured() {
 		seederFor(null, null).seed();
 
-		assertThat(users.count()).isZero();
+		assertThat(owners()).isZero();
 	}
 
 	@Test
 	void refusesAPasswordShorterThanTenCharactersInsteadOfCreatingAWeakOwner() {
 		assertThatThrownBy(() -> seederFor("owner@hale.local", "short").seed())
 				.isInstanceOf(IllegalStateException.class).hasMessageContaining("OWNER_PASSWORD");
-		assertThat(users.count()).isZero();
+		assertThat(owners()).isZero();
 	}
 
 	@Test
