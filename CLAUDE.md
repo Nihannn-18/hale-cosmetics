@@ -126,3 +126,16 @@ Project skills live in `.claude/skills/` and are committed so everyone gets the 
 - `hale-invoice-pdf`: the branded invoice and PDF generation.
 
 When a task spans areas (for example a new endpoint plus its page), read every matching skill before planning.
+
+## Project documentation
+
+Full project documentation lives in `docs/`. Read it before starting any task; do not ask the developer to re-explain the project.
+
+1. `docs/README.md`: index and how to use the docs.
+2. `docs/01-specification.md`: scope, business rules R1 to R7, requirements, lifecycles.
+3. `docs/02-api-design.md`: endpoints, payloads, error codes.
+4. `docs/03-database-design.md`: tables, constraints, migrations plan.
+5. `docs/04-design-and-brand.md`: brand, UI direction, product imagery, motion.
+6. `docs/05-decisions-and-open-questions.md`: decisions, assumptions to confirm, phases, risks.
+
+When behaviour, an endpoint, or a table changes, update the matching doc in the same pull request. If code and docs disagree, say so and ask before choosing.

@@ -1,0 +1,380 @@
+# Hale Cosmetics: API Design
+
+Spring Boot REST API. All endpoints live under `/api/v1`, speak JSON, and are documented with springdoc-openapi (Swagger UI at `/swagger-ui.html` in development). The frontend never talks to the database.
+
+Business rules R1 to R7 are defined in the [specification](01-specification.md); this file says where each is enforced.
+
+## 1. Conventions
+
+**Access levels**
+
+| Label | Meaning |
+| --- | --- |
+| Public | No login |
+| Customer | Logged in with role `CUSTOMER` |
+| Owner | Logged in with role `OWNER`; all `/admin/**` endpoints |
+
+**Authentication.** `POST /auth/login` sets a JWT in an httpOnly, Secure, SameSite cookie. The browser sends it automatically; the frontend never reads the token. Cross-origin calls (the site and API are subdomains of one site) need `credentials: 'include'`, and CORS allows only the site origin. State-changing requests also need a CSRF token (header `X-XSRF-TOKEN`, value from the `XSRF-TOKEN` cookie).
+
+**Status codes.** `200` OK, `201` created (with `Location`), `204` no content, `400` validation error, `401` not logged in, `403` wrong role or someone else's data, `404` not found, `409` rule or state conflict, `429` rate limited.
+
+**Error shape (every failure)**
+
+```json
+{
+  "code": "APPOINTMENT_CLASH",
+  "message": "That time overlaps another confirmed appointment.",
+  "fieldErrors": [ { "field": "start", "message": "must be in the future" } ]
+}
+```
+
+`fieldErrors` is an empty array unless `code` is `VALIDATION_FAILED`.
+
+| Code | HTTP | When |
+| --- | --- | --- |
+| `VALIDATION_FAILED` | 400 | Bean Validation failed |
+| `UNAUTHENTICATED` | 401 | No or expired session |
+| `FORBIDDEN` | 403 | Wrong role, or data belongs to someone else |
+| `NOT_FOUND` | 404 | No such resource (also used for guest lookups that do not match) |
+| `INVALID_STATUS_TRANSITION` | 409 | Lifecycle does not allow it |
+| `TREATMENT_REQUIRES_CONSULTATION` | 409 | Rule R1 |
+| `APPOINTMENT_CLASH` | 409 | Rule R3 |
+| `OVERPAYMENT` | 409 | Payment exceeds the balance (rule R4) |
+| `INVOICE_EXISTS` | 409 | A live invoice already exists for that order or appointment |
+| `INSUFFICIENT_STOCK` | 409 | Adjustment would make stock negative |
+| `PRODUCT_UNAVAILABLE` | 409 | Ordered product is inactive or out of stock |
+| `EMAIL_TAKEN` | 409 | Registration with an existing email |
+| `RATE_LIMITED` | 429 | Too many attempts |
+
+**Money** is a JSON string with two decimals (`"2000.00"`, LKR) to avoid floating-point errors. **Times** are ISO-8601 with offset (`2026-11-20T10:00:00+05:30`); dates are `YYYY-MM-DD`. **IDs** are numbers. Reference numbers (`ORD-000123`, `BKG-000045`, `HC-0007`) are strings.
+
+**Pagination** on list endpoints: `?page=0&size=20&sort=createdAt,desc`. Response:
+
+```json
+{ "items": [ ], "page": 0, "size": 20, "totalItems": 134, "totalPages": 7 }
+```
+
+**Rules for implementers.** Controllers are thin; services hold rules and transactions. Return DTOs, never entities. Never trust client totals or prices (R7). Rate limit login, register, `POST /orders`, and guest order lookup. Consultation notes appear only in `/admin/**` responses.
+
+## 2. Auth
+
+| Method and path | Access | Purpose |
+| --- | --- | --- |
+| `POST /auth/register` | Public | Create a customer account |
+| `POST /auth/login` | Public | Log in, set cookie |
+| `POST /auth/logout` | Any | Clear cookie |
+| `GET /auth/me` | Any | Current user, role, linked customer id; 401 if none |
+
+`POST /auth/register`
+
+```json
+{ "fullName": "Nimali Perera", "email": "nimali@example.com", "phone": "0771234567", "password": "min 10 chars" }
+```
+
+Creates a `users` row (`CUSTOMER`) and links it to an existing guest `customers` row with the same normalised email, or creates a new one. Returns `201` with the `/auth/me` body. Login returns the same body. Login failures always return a generic `UNAUTHENTICATED` ("email or password is incorrect").
+
+`GET /auth/me` response
+
+```json
+{ "userId": 12, "role": "CUSTOMER", "email": "nimali@example.com", "customerId": 31, "fullName": "Nimali Perera" }
+```
+
+## 3. Catalogue (public reads)
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /products?category=&q=&page=&size=` | Active products; `category` is a category id; `q` searches name |
+| `GET /products/{id}` | One active product |
+| `GET /categories` | Categories in `sort_order` |
+| `GET /services` | Active services |
+| `GET /services/{id}` | One active service |
+
+Product response
+
+```json
+{
+  "id": 4, "name": "Alpha Arbutin Serum", "description": "…", "sizeLabel": "15 ml",
+  "price": "2000.00", "categoryId": 1, "categoryName": "Serums",
+  "packagingType": "DROPPER", "imageUrl": null, "imageAlt": null, "inStock": true
+}
+```
+
+When `imageUrl` is null the frontend draws the product plate from `packagingType` and the category (see the design file).
+
+## 4. Catalogue admin (Owner)
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /admin/products?active=&page=` | All products including inactive |
+| `POST /admin/products` | Create |
+| `PUT /admin/products/{id}` | Replace fields |
+| `PATCH /admin/products/{id}` | Toggle `active` or `inStock` |
+| `POST /admin/products/{id}/image` | Upload image (multipart: `file`, `alt`); returns the new `imageUrl` |
+| `GET/POST/PUT /admin/categories` | Category management |
+| `GET /admin/services`, `POST`, `PUT /admin/services/{id}`, `PATCH /admin/services/{id}` | Same pattern; `PATCH` toggles `active` |
+
+Product request (`POST` and `PUT`)
+
+```json
+{ "categoryId": 1, "name": "Alpha Arbutin Serum", "description": "…", "sizeLabel": "15 ml",
+  "packagingType": "DROPPER", "price": "2000.00", "inStock": true, "active": true }
+```
+
+Image upload accepts JPG, PNG, or WebP up to a size limit, requires alt text, and stores only the URL. Products are never deleted; set `active` false.
+
+## 5. Orders
+
+| Method and path | Access | Purpose |
+| --- | --- | --- |
+| `POST /orders` | Public or Customer | Place an order |
+| `GET /orders/{refNo}?phone=` | Public | Guest lookup; needs reference and phone |
+| `GET /me/orders` | Customer | Own order history |
+| `GET /me/orders/{refNo}` | Customer | One own order |
+
+`POST /orders` request. Note there is no price or total: the server computes everything (R7).
+
+```json
+{
+  "customer": { "fullName": "Nimali Perera", "phone": "0771234567", "email": "nimali@example.com" },
+  "fulfilmentType": "DELIVERY",
+  "deliveryAddress": "12 Galle Road, Panadura",
+  "paymentPreference": "BANK_TRANSFER",
+  "notes": "Please call before delivery",
+  "items": [ { "productId": 4, "quantity": 2 }, { "productId": 9, "quantity": 1 } ]
+}
+```
+
+For a logged-in customer the `customer` block is ignored and the account's customer record is used. Server steps in one transaction: validate every product is active and in stock (`PRODUCT_UNAVAILABLE`), find or create the customer by normalised phone and email, copy name and price into `order_items`, compute `subtotal`, add the flat delivery fee when `DELIVERY`, insert the order as `PLACED` with a sequence-based `orderNo`.
+
+Response `201`
+
+```json
+{
+  "orderNo": "ORD-000123", "status": "PLACED", "fulfilmentType": "DELIVERY",
+  "paymentPreference": "BANK_TRANSFER",
+  "items": [ { "productName": "Alpha Arbutin Serum", "unitPrice": "2000.00", "quantity": 2, "lineTotal": "4000.00" } ],
+  "subtotal": "5750.00", "deliveryFee": "0.00", "total": "5750.00",
+  "bankTransferDetails": { "bank": "…", "accountName": "…", "accountNumber": "…", "note": "Use your order number as the reference" },
+  "createdAt": "2026-11-20T10:05:00+05:30"
+}
+```
+
+`bankTransferDetails` is present only for `BANK_TRANSFER`. A guest lookup that does not match both reference and phone returns `404 NOT_FOUND`, never a hint about which part was wrong.
+
+## 6. Orders admin (Owner)
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /admin/orders?status=&q=&from=&to=&page=` | List; `q` matches order number, name, or phone |
+| `GET /admin/orders/{id}` | Detail with items and customer |
+| `PATCH /admin/orders/{id}/status` | Move the order along its lifecycle |
+
+```json
+{ "status": "DISPATCHED" }
+```
+
+Allowed: `PLACED→CONFIRMED`, `CONFIRMED→READY` (collection only) or `DISPATCHED` (delivery only), `READY|DISPATCHED→COMPLETED`, `PLACED|CONFIRMED→CANCELLED`. Anything else is `409 INVALID_STATUS_TRANSITION`.
+
+## 7. Booking (customer side)
+
+| Method and path | Access | Purpose |
+| --- | --- | --- |
+| `POST /appointments/consultation` | Public or Customer | Request a consultation |
+| `POST /appointments/treatment` | Customer | Request a treatment (rule R1) |
+| `GET /me/eligibility` | Customer | Whether treatment requests are unlocked |
+| `GET /me/appointments` | Customer | Own appointment history |
+| `GET /appointments/{refNo}?phone=` | Public | Guest lookup of a request status |
+
+`POST /appointments/consultation`
+
+```json
+{
+  "customer": { "fullName": "Nimali Perera", "phone": "0771234567", "email": "nimali@example.com" },
+  "serviceId": null,
+  "requestedStart": "2026-11-25T10:00:00+05:30",
+  "notes": "Pigmentation on my cheeks"
+}
+```
+
+`POST /appointments/treatment`
+
+```json
+{ "serviceId": 2, "requestedStart": "2026-11-28T14:00:00+05:30", "notes": "" }
+```
+
+The treatment endpoint requires a logged-in customer. In one transaction it looks up the customer's most recent non-revoked consultation record; if it is not `SUITABLE` it returns `409 TREATMENT_REQUIRES_CONSULTATION` (R1). Booking a consultation never changes eligibility. Both endpoints create the appointment as `REQUESTED` with a sequence-based `refNo` (R2). The `requestedStart` is only a preference; no clash check happens until the owner confirms.
+
+Response `201` (both)
+
+```json
+{ "refNo": "BKG-000045", "type": "TREATMENT", "status": "REQUESTED", "serviceName": "Facials",
+  "requestedStart": "2026-11-28T14:00:00+05:30", "message": "Your request is pending. We will confirm it with you." }
+```
+
+`GET /me/eligibility`
+
+```json
+{ "eligible": false, "reason": "NO_CONSULTATION" }
+```
+
+`reason` is one of `NO_CONSULTATION`, `NOT_SUITABLE`, `FOLLOW_UP_NEEDED`, `REVOKED`, or null when eligible. It exposes the outcome category only, never the owner's notes.
+
+## 8. Booking admin (Owner)
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /admin/appointments?status=&type=&from=&to=&page=` | Inbox with filters |
+| `GET /admin/appointments/{id}` | Detail with customer, consultation record, eligibility |
+| `POST /admin/appointments/{id}/confirm` | `REQUESTED→CONFIRMED` (R2, R3) |
+| `POST /admin/appointments/{id}/reject` | `REQUESTED→REJECTED` |
+| `POST /admin/appointments/{id}/reschedule` | New time for a confirmed appointment (R3) |
+| `POST /admin/appointments/{id}/cancel` | `REQUESTED|CONFIRMED→CANCELLED` |
+| `POST /admin/appointments/{id}/complete` | `CONFIRMED→COMPLETED` |
+| `GET /admin/calendar?from=&to=` | Confirmed appointments in a range |
+
+`confirm` and `reschedule` request
+
+```json
+{ "start": "2026-11-28T14:00:00+05:30", "end": "2026-11-28T15:00:00+05:30", "resourceId": 1 }
+```
+
+`end` may be omitted; the service then uses the service's duration (or a default for consultations). Inside the transaction the service locks the resource, rejects an overlap with another `CONFIRMED` appointment on the same resource (`409 APPOINTMENT_CLASH`), and sets `confirmed_start`, `confirmed_end`, `resource_id`, and status. The database exclusion constraint is the backstop for concurrent requests. `reject` and `cancel` take `{ "reason": "…" }`. Reschedule keeps the status `CONFIRMED`.
+
+Calendar response
+
+```json
+[ { "id": 17, "refNo": "BKG-000045", "type": "TREATMENT", "title": "Facials · Nimali Perera",
+    "start": "2026-11-28T14:00:00+05:30", "end": "2026-11-28T15:00:00+05:30", "resourceId": 1, "status": "CONFIRMED" } ]
+```
+
+## 9. Consultations (Owner)
+
+| Method and path | Purpose |
+| --- | --- |
+| `POST /admin/consultations` | Record the outcome of a completed consultation |
+| `PATCH /admin/consultations/{id}/revoke` | Revoke eligibility |
+| `GET /admin/customers/{id}/eligibility` | Eligibility with the deciding record |
+
+```json
+{ "appointmentId": 17, "outcome": "SUITABLE", "notes": "Skin assessment, no contraindications." }
+```
+
+The appointment must be a `CONSULTATION`; recording the outcome also moves it to `COMPLETED` if it is still `CONFIRMED`. One record per appointment. Revoke takes `{ "reason": "…" }`.
+
+## 10. Inventory (Owner)
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /admin/suppliers`, `POST /admin/suppliers`, `PUT /admin/suppliers/{id}` | Supplier list and edits |
+| `GET /admin/materials`, `POST /admin/materials`, `PUT /admin/materials/{id}` | Raw material master with `currentStock` |
+| `GET /admin/materials/low-stock` | Active materials at or below threshold |
+| `POST /admin/purchases` | Record a purchase |
+| `GET /admin/purchases?material=&from=&to=&page=` | Purchase history |
+| `POST /admin/stock-adjustments` | Manual adjustment with a reason |
+| `GET /admin/stock-movements?material=&page=` | Full movement history |
+
+`POST /admin/purchases`
+
+```json
+{ "materialId": 3, "supplierId": 1, "purchaseDate": "2026-11-05", "quantity": "2000.000", "unitCost": "1.50" }
+```
+
+The server computes `totalCost`, inserts the purchase, inserts a `PURCHASE` stock movement, and raises `current_stock`, all in one transaction. `POST /admin/stock-adjustments` takes `{ "materialId": 3, "quantityChange": "-50.000", "reason": "Spillage" }` (positive or negative, reason required). Opening stock is entered as the first adjustment. A change that would make stock negative is `409 INSUFFICIENT_STOCK`. There is no endpoint that records usage (R5).
+
+## 11. Reports (Owner)
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /admin/reports/purchases?month=YYYY-MM` | One month, by material |
+| `GET /admin/reports/purchases/compare?from=YYYY-MM&to=YYYY-MM` | Month totals over a range with change versus the previous month |
+
+```json
+{
+  "title": "Raw material purchase expenditure",
+  "month": "2026-11",
+  "lines": [ { "materialId": 3, "material": "Alpha arbutin powder", "unit": "g", "quantity": "2000.000", "totalCost": "3000.00" } ],
+  "total": "3000.00"
+}
+```
+
+The compare response is `{ "title": …, "months": [ { "month": "2026-10", "total": "…", "changeFromPrevious": "…", "changePercent": "…" } ] }`. No endpoint returns profit, cost of goods, or consumption (R5, R6).
+
+## 12. Billing (Owner)
+
+| Method and path | Purpose |
+| --- | --- |
+| `POST /admin/invoices` | Create from an order or an appointment |
+| `GET /admin/invoices?status=&q=&from=&to=&page=` | History with search |
+| `GET /admin/invoices/{id}` | Detail with lines and payments |
+| `GET /admin/invoices/{id}/pdf` | Branded A4 PDF |
+| `POST /admin/invoices/{id}/payments` | Record a payment |
+| `PATCH /admin/invoices/{id}/void` | Void with a reason |
+
+`POST /admin/invoices`
+
+```json
+{ "orderId": 55, "discount": "0.00" }
+```
+
+or `{ "appointmentId": 17, "discount": "500.00" }`. Exactly one source is required. Lines copy descriptions and unit prices from the order items, or from the service name and price for appointments (R7). Invoice number comes from `invoice_no_seq`. Status starts `UNPAID` (R4). A second live invoice for the same source returns `409 INVOICE_EXISTS`.
+
+`POST /admin/invoices/{id}/payments`
+
+```json
+{ "method": "BANK_TRANSFER", "amount": "5000.00", "paidOn": "2026-11-21", "reference": "TXN-889123" }
+```
+
+In one transaction the service inserts the payment and recomputes the invoice status from the payments total. A payment above the remaining balance is `409 OVERPAYMENT`. Void invoices accept no payments. `PATCH …/void` takes `{ "reason": "…" }` and is irreversible.
+
+Invoice response
+
+```json
+{
+  "id": 8, "invoiceNo": "HC-0007", "status": "PARTIALLY_PAID", "issueDate": "2026-11-20",
+  "customer": { "id": 31, "fullName": "Nimali Perera", "phone": "0771234567", "email": "nimali@example.com" },
+  "source": { "type": "ORDER", "refNo": "ORD-000123" },
+  "lines": [ { "description": "Alpha Arbutin Serum", "quantity": 2, "unitPrice": "2000.00", "lineTotal": "4000.00" } ],
+  "subtotal": "5750.00", "discount": "0.00", "total": "5750.00",
+  "paid": "5000.00", "balance": "750.00",
+  "payments": [ { "method": "BANK_TRANSFER", "amount": "5000.00", "paidOn": "2026-11-21", "reference": "TXN-889123" } ]
+}
+```
+
+The PDF endpoint returns `application/pdf`, built from one Thymeleaf template with the owner's logo file embedded. Re-downloading an issued invoice gives identical content.
+
+## 13. Customers (Owner)
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /admin/customers?q=&page=` | List by name, phone, or email |
+| `GET /admin/customers/{id}` | Detail with linked orders, appointments, and eligibility |
+
+## 14. Operations
+
+| Path | Purpose |
+| --- | --- |
+| `GET /actuator/health` | Health check (open); other actuator endpoints stay closed |
+| `GET /v3/api-docs` | OpenAPI JSON (development and staging) |
+
+## 15. Rule to endpoint map
+
+| Rule | Endpoint(s) | Test to write first |
+| --- | --- | --- |
+| R1 | `POST /appointments/treatment`, `GET /me/eligibility` | Rejected with no consultation, `NOT_SUITABLE`, `FOLLOW_UP`, revoked; accepted with `SUITABLE` |
+| R2 | `POST /appointments/*` | A customer cannot create a `CONFIRMED` appointment |
+| R3 | `POST /admin/appointments/{id}/confirm`, `/reschedule` | Overlap fails, adjacent times pass, concurrent confirms cannot both succeed |
+| R4 | `POST /admin/invoices/{id}/payments` | Partial then full payment; overpayment rejected |
+| R5 | `GET /admin/reports/purchases*` | Totals equal the sum of purchases by month and material; no usage data |
+| R6 | All report and dashboard endpoints | No endpoint returns profit |
+| R7 | `POST /orders`, `POST /admin/invoices` | Tampered client total ignored; later price change does not alter existing orders or invoices |
+
+## 16. Security matrix
+
+| Endpoint group | Public | Customer | Owner |
+| --- | --- | --- | --- |
+| `/auth/*` | yes | yes | yes |
+| Catalogue reads, `POST /orders`, `POST /appointments/consultation` | yes | yes | yes |
+| `POST /appointments/treatment`, `/me/**` | no | yes (own data only) | no |
+| `/admin/**` | no | no | yes |
+
+Tests to write: a customer calling `/admin/**` gets `403`; no login gets `401`; a customer cannot read another customer's order; guest lookup with only one of reference or phone gets `404`; CORS rejects another origin; rate limit returns `429`.
