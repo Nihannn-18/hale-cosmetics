@@ -101,6 +101,19 @@ Phase 2 is built as eight pull requests: 0 test foundation, 1 catalogue read API
 | Behind a proxy | The limiter uses the caller's network address. When the site is deployed behind a proxy, forwarded headers must be configured or everyone shares the proxy's address | A deployment task for phase 6 |
 | Email already taken | `409 EMAIL_TAKEN`, settled by the unique index on `lower(email)` even when two people register the same email at once | Tested with five parallel requests |
 
+### Decision log, phase 2 pull request 5 (login pages and dashboard shell), 2026-11-09
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Who calls the API | The browser calls the API directly with `credentials: "include"` and the CSRF header. It reads the address from `NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:8080`). Pages built on the server pass the `hale_session` cookie on by hand to `GET /auth/me` | No second backend in the middle. When deployed, set `COOKIE_DOMAIN` so `www` and `api` share the cookie |
+| Dashboard access | `/admin/(app)` checks the session on the server and sends anyone who is not the owner to `/admin/login`. The API checks the role again on every admin call | The front door is friendly, the API is the lock |
+| Owner form | Refuses a customer's login with the same "Email or password is incorrect." and ends that login | The form never reveals which kinds of account exist |
+| Redirect after login | Only a path on this site is followed (`?next=`); anything else falls back | No open redirect |
+| Customer pages | `/account/login`, `/account/register` and `/account` are **not in the approved designs** (which show only the owner's sign in). They reuse the sign-in form style. `/account` shows name and email and a log out button; order and booking history arrives in phases 3 and 4 | The team should replace these layouts when a design exists |
+| Dashboard menu | Only Overview for now. The overview page says it is being built instead of showing numbers that are not real (A17 is built last) | Products and Services join in pull request 7 |
+| Forms | React Hook Form with Zod. The API stays the judge: its field errors, `EMAIL_TAKEN` and 429 are shown on the form | Phone rules in `src/lib/phone.ts` match the backend's `Normalise.phone` and share its test cases |
+| Colour tokens | `sand-250` (active menu item), `sand-400` and `sand-500` (the sign-in page's placeholder panel) are added, each tested against the Dashboard design | |
+
 ## 3. Development workflow
 
 | Topic | Decision |

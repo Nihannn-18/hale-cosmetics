@@ -15,14 +15,17 @@
   --color-sand-75: #F6EEDE;
   --color-sand-100: #F3EBDD;
   --color-sand-200: #F1E8DA;
+  --color-sand-250: #EDE4D4;
   --color-sand-300: #EADFCB;
+  --color-sand-400: #E7DAC4;
+  --color-sand-500: #D6C4A8;
   --color-blush-100: #F6EAE4;
   --color-champagne-500: #B8934A;
   --color-champagne-700: #8E6E2E;
   --color-champagne-900: #7F6128;
   /* Shades the screens use that the Design System's colour table does not list. The tests name where each
      one comes from: espresso-800 is the dark button's hover, champagne-300 and on-espresso are the footer's
-     gold and text on espresso. */
+     gold and text on espresso, and sand-250 is the active item in the dashboard menu. */
   --color-champagne-300: #C9A765;
   --color-on-espresso: #EFE9DF;
   --color-espresso-800: #44392F;
@@ -129,6 +132,13 @@
     .shimmer {
       animation: none;
     }
+  }
+}
+
+/* The sand-coloured placeholder panel (the sign-in page's right half). The owner's lifestyle imagery replaces it. */
+@layer components {
+  .sand-panel {
+    background: linear-gradient(160deg, var(--color-sand-100) 0%, var(--color-sand-400) 60%, var(--color-sand-500) 100%);
   }
 }
 

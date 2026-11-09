@@ -60,6 +60,16 @@ describe("apiGet", () => {
     expect(options?.signal).toBeInstanceOf(AbortSignal);
   });
 
+  it("passes a Cookie header on when asked to, and sends none otherwise", async () => {
+    const fetchMock = mockFetch(async () => Response.json([]));
+
+    await apiGet("/auth/me", {}, { cookie: "hale_session=abc" });
+    await apiGet("/categories");
+
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=abc");
+    expect((fetchMock.mock.calls[1][1]?.headers as Record<string, string>).Cookie).toBeUndefined();
+  });
+
   it("returns the parsed JSON body", async () => {
     mockFetch(async () => Response.json([{ id: 1, name: "Serums" }]));
 
