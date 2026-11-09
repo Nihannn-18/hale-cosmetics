@@ -125,10 +125,11 @@ Categories and services are short lists, so they return plain arrays instead of 
 
 | Method and path | Purpose |
 | --- | --- |
-| `GET /admin/products?active=&page=` | All products including inactive |
+| `GET /admin/products?active=&page=&size=` | All products including inactive; `active=true` or `false` filters; same page envelope as the shop |
+| `GET /admin/products/{id}` | One product, active or not (for the edit form) |
 | `POST /admin/products` | Create |
 | `PUT /admin/products/{id}` | Replace fields |
-| `PATCH /admin/products/{id}` | Toggle `active` or `inStock` |
+| `PATCH /admin/products/{id}` | Toggle `active`, `inStock` or both (`{ "active": false }`); an empty body is `400` |
 | `POST /admin/products/{id}/image` | Upload image (multipart: `file`, `alt`); returns the new `imageUrl` |
 | `GET/POST/PUT /admin/categories` | Category management |
 | `GET /admin/services`, `POST`, `PUT /admin/services/{id}`, `PATCH /admin/services/{id}` | Same pattern; `PATCH` toggles `active` |
@@ -140,7 +141,11 @@ Product request (`POST` and `PUT`)
   "packagingType": "DROPPER", "price": "2000.00", "inStock": true, "active": true }
 ```
 
-Image upload accepts JPG, PNG, or WebP up to a size limit, requires alt text, and stores only the URL. Products are never deleted; set `active` false.
+Product and service responses in `/admin/**` carry the same fields as the shop plus `active`. A created thing answers `201` with a `Location` header. Text is trimmed and optional text that is only spaces is stored as not set. A price with more than two decimals is `400` on `price`, never rounded, and an unknown `categoryId` is `400` on `categoryId`.
+
+**Photos.** `POST /admin/products/{id}/image` is `multipart/form-data` with a `file` part and an `alt` field (required, up to 200 characters). Only JPG, PNG and WebP up to 5 MB are accepted, and the type is read from the file's own first bytes, never from its name or its Content-Type. SVG and GIF are refused. The stored name is a random UUID, never the uploaded name. The answer is `{ "imageUrl", "imageAlt" }`, and replacing a photo removes the old file. Photos are served read-only and to anyone at `GET /media/products/{uuid}.{jpg|png|webp}` (settings `hale.images.directory`, default `backend/uploads`, git-ignored, and `hale.images.public-base-url`). They are kept behind an `ImageStorage` interface so a cloud bucket can replace the folder when hosting is decided. Products are never deleted; set `active` false.
+
+Categories: `GET /admin/categories` lists them in order, `POST` creates (a new one goes last unless `sortOrder` is given) and `PUT /admin/categories/{id}` renames or reorders. A name that exists, ignoring case, is `409 CATEGORY_EXISTS`. Services: `GET /admin/services/{id}` returns one, active or not; `kind` is `TREATMENT` or `CONSULTATION`, `durationMinutes` is 1 to 1440, and `PATCH` takes `{ "active": false }`.
 
 ## 5. Orders
 

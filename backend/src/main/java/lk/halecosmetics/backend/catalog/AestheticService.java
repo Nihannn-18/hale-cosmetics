@@ -38,6 +38,29 @@ public class AestheticService extends BaseEntity {
 		// JPA needs a no-argument constructor
 	}
 
+	public record Details(String name, String description, BigDecimal price, int durationMinutes, ServiceKind kind,
+			boolean active) {
+	}
+
+	public static AestheticService create(Details details) {
+		AestheticService service = new AestheticService();
+		service.replaceWith(details);
+		return service;
+	}
+
+	public void replaceWith(Details details) {
+		this.name = details.name();
+		this.description = details.description();
+		this.price = details.price().setScale(2);
+		this.durationMinutes = details.durationMinutes();
+		this.kind = details.kind();
+		this.active = details.active();
+	}
+
+	public void setActive(boolean active) {
+		this.active = active;
+	}
+
 	public String getName() {
 		return name;
 	}

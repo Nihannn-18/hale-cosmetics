@@ -1,12 +1,16 @@
 package lk.halecosmetics.backend;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpHeaders;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 // A tiny real-HTTP client for tests. It talks to the running test server the way a browser would, so
 // 401, 403, cookie and CORS behaviour is the real thing (MockMvc differs from a real server on some of these).
@@ -56,6 +60,41 @@ public final class TestHttp {
 	public Reply postWithCsrf(String path, String json) throws IOException, InterruptedException {
 		String token = get("/api/v1/auth/me").cookieValue("XSRF-TOKEN");
 		return post(path, json, "Cookie", cookieHeader(token, null), "X-XSRF-TOKEN", token);
+	}
+
+	public Reply put(String path, String json, String... headers) throws IOException, InterruptedException {
+		return send(builder(path, headers).header("Content-Type", "application/json")
+				.PUT(HttpRequest.BodyPublishers.ofString(json)).build());
+	}
+
+	public Reply patch(String path, String json, String... headers) throws IOException, InterruptedException {
+		return send(builder(path, headers).header("Content-Type", "application/json")
+				.method("PATCH", HttpRequest.BodyPublishers.ofString(json)).build());
+	}
+
+	// A multipart/form-data POST with plain text fields and one file part, the way a browser form sends an upload.
+	public Reply postMultipart(String path, Map<String, String> fields, String fileField, String fileName,
+			String fileContentType, byte[] file, String... headers) throws IOException, InterruptedException {
+		String boundary = "----test" + UUID.randomUUID();
+		ByteArrayOutputStream body = new ByteArrayOutputStream();
+		for (Map.Entry<String, String> field : fields.entrySet()) {
+			body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + field.getKey() + "\"\r\n\r\n"
+					+ field.getValue() + "\r\n").getBytes(StandardCharsets.UTF_8));
+		}
+		if (file != null) {
+			body.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + fileField + "\"; filename=\""
+					+ fileName + "\"\r\nContent-Type: " + fileContentType + "\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+			body.write(file);
+			body.write("\r\n".getBytes(StandardCharsets.UTF_8));
+		}
+		body.write(("--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+		return send(builder(path, headers).header("Content-Type", "multipart/form-data; boundary=" + boundary)
+				.POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray())).build());
+	}
+
+	// GET returning the raw bytes, for checking a served image.
+	public HttpResponse<byte[]> getBytes(String path) throws IOException, InterruptedException {
+		return client.send(builder(path).GET().build(), HttpResponse.BodyHandlers.ofByteArray());
 	}
 
 	public Reply options(String path, String... headers) throws IOException, InterruptedException {

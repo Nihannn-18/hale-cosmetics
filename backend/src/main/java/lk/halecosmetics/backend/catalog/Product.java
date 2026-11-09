@@ -55,6 +55,43 @@ public class Product extends BaseEntity {
 		// JPA needs a no-argument constructor
 	}
 
+	// What the owner can set on a product, as one value, so create and replace share the same list of fields.
+	public record Details(String name, String description, String howToUse, String sizeLabel,
+			PackagingType packagingType, BigDecimal price, boolean inStock, boolean active) {
+	}
+
+	public static Product create(Category category, Details details) {
+		Product product = new Product();
+		product.replaceWith(category, details);
+		return product;
+	}
+
+	public void replaceWith(Category category, Details details) {
+		this.category = category;
+		this.name = details.name();
+		this.description = details.description();
+		this.howToUse = details.howToUse();
+		this.sizeLabel = details.sizeLabel();
+		this.packagingType = details.packagingType();
+		// Prices always have two decimals ("2000.00"), whatever the request sent.
+		this.price = details.price().setScale(2);
+		this.inStock = details.inStock();
+		this.active = details.active();
+	}
+
+	public void setImage(String imageUrl, String imageAlt) {
+		this.imageUrl = imageUrl;
+		this.imageAlt = imageAlt;
+	}
+
+	public void setActive(boolean active) {
+		this.active = active;
+	}
+
+	public void setInStock(boolean inStock) {
+		this.inStock = inStock;
+	}
+
 	public Category getCategory() {
 		return category;
 	}

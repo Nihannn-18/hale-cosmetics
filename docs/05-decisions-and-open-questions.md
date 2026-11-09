@@ -114,6 +114,19 @@ Phase 2 is built as eight pull requests: 0 test foundation, 1 catalogue read API
 | Forms | React Hook Form with Zod. The API stays the judge: its field errors, `EMAIL_TAKEN` and 429 are shown on the form | Phone rules in `src/lib/phone.ts` match the backend's `Normalise.phone` and share its test cases |
 | Colour tokens | `sand-250` (active menu item), `sand-400` and `sand-500` (the sign-in page's placeholder panel) are added, each tested against the Dashboard design | |
 
+### Decision log, phase 2 pull request 6 (catalogue admin backend), 2026-11-09
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Photo checks | The type is read from the file's own bytes (JPEG, PNG or WebP). Name and Content-Type are ignored. SVG and GIF are refused. 5 MB limit. Alt text required. Stored name is a random UUID | A renamed text or script file cannot become a "photo" |
+| Photo storage | `ImageStorage` interface, `LocalImageStorage` writes to `backend/uploads` (git-ignored) and the backend serves it read-only at `/media`, cached for a year because names never change | Swap in a bucket at deployment without touching the rest. Only the URL is in the database |
+| Replacing a photo | The new file is saved and the product updated first, then the old file is removed | A failed upload never leaves a product without its previous photo |
+| Missing files | A path or photo that is not there answers a JSON `404 NOT_FOUND` | Without it the real server's error dispatch turned the 404 into a 401 (same cause as the finding in pull request 3) |
+| Product fields | Price at most two decimals, refused not rounded. Optional text trimmed, blank means not set. Unknown category is a field error on `categoryId` | The dashboard form can show each problem next to its field |
+| Categories | Owner can list, add and rename or reorder them. A duplicate name (ignoring case) is `409 CATEGORY_EXISTS`. A tone per category is still the frontend map | No category screen in the designs, so the dashboard has none yet |
+| Never deleted | Products are only switched off (`active`), as before | Old orders and invoices can always point at them |
+| Tests | Real HTTP, a throwaway photo folder per test class, and test data named `Zz Test...` that each test removes | The seeded catalogue that other tests count is left alone |
+
 ## 3. Development workflow
 
 | Topic | Decision |
