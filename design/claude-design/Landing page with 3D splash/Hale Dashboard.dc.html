@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6EF; }
+  * { box-sizing: border-box; }
+  a { color: #2A2420; text-decoration: none; }
+  a:hover { color: #8E6E2E; }
+  ::selection { background: #B8934A; color: #FAF6EF; }
+  @keyframes haleShimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+</style>
+</helmet>
+
+<div style="font-family: Jost, Helvetica, Arial, sans-serif; color: #2A2420; background: #FAF6EF; min-height: 100vh; -webkit-font-smoothing: antialiased;">
+
+  <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ false }}">
+    <div style="min-height: 100vh; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+      <div style="display: flex; align-items: center; justify-content: center; padding: clamp(32px, 6vw, 80px);">
+        <div style="width: 100%; max-width: 360px;">
+          <img src="uploads/logo.png" alt="HALE" style="height: 24px; width: auto; display: block;" />
+          <h1 style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: 40px; margin: 34px 0 0;">Owner sign in</h1>
+          <p style="font-size: 14px; color: rgba(42,36,32,0.6); margin: 10px 0 0;">This area is for the owner and staff.</p>
+          <div style="display: grid; gap: 20px; margin-top: 32px;">
+            <label style="display: block;">
+              <span style="display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5); margin-bottom: 7px;">Email</span>
+              <input value="owner@placeholder.lk" readonly="readonly" style="width: 100%; min-height: 46px; background: none; border: none; border-bottom: 1px solid rgba(42,36,32,0.25); font-family: inherit; font-size: 16px; outline: none;" />
+            </label>
+            <label style="display: block;">
+              <span style="display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5); margin-bottom: 7px;">Password</span>
+              <input value="••••••••••" readonly="readonly" type="password" style="width: 100%; min-height: 46px; background: none; border: none; border-bottom: 1px solid rgba(42,36,32,0.25); font-family: inherit; font-size: 16px; outline: none;" />
+            </label>
+            <button onClick="{{ signIn }}" style="min-height: 50px; border: none; border-radius: 4px; background: #2A2420; color: #FAF6EF; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;">Sign in</button>
+          </div>
+        </div>
+      </div>
+      <div style="background: linear-gradient(160deg, #F3EBDD 0%, #E7DAC4 60%, #D6C4A8 100%); min-height: 280px;"></div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
+    <div style="display: grid; grid-template-columns: {{ shellCols }}; min-height: 100vh;">
+
+      <aside style="border-right: 1px solid rgba(42,36,32,0.12); background: #F6F1E8; padding: 20px 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto;">
+        <div style="padding: 0 8px 20px;"><img src="uploads/logo.png" alt="HALE" style="height: 20px; width: auto; display: block;" /></div>
+        <div style="display: flex; flex-direction: column; gap: 2px;">
+          <sc-for list="{{ menu }}" as="m" hint-placeholder-count="12">
+            <button onClick="{{ m.go }}" title="{{ m.label }}" style="display: flex; align-items: center; gap: 11px; min-height: 40px; padding: 0 10px; border: none; border-radius: 4px; background: {{ m.bg }}; color: {{ m.color }}; cursor: pointer; font-family: inherit; font-size: 13px; text-align: left; transition: background 180ms cubic-bezier(0.22,1,0.36,1);">
+              <span style="width: 5px; height: 5px; border-radius: 50%; background: {{ m.dot }}; flex: 0 0 auto;"></span>
+              <sc-if value="{{ showLabels }}" hint-placeholder-val="{{ true }}">
+                <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ m.label }}</span>
+              </sc-if>
+              <sc-if value="{{ m.hasCount }}" hint-placeholder-val="{{ false }}">
+                <span style="margin-left: auto; font-size: 11px; color: #7F6128;">{{ m.count }}</span>
+              </sc-if>
+            </button>
+          </sc-for>
+        </div>
+        <button onClick="{{ signOut }}" style="margin-top: 24px; display: flex; align-items: center; gap: 11px; min-height: 40px; padding: 0 10px; border: none; background: none; cursor: pointer; font-family: inherit; font-size: 13px; color: rgba(42,36,32,0.5);">Sign out</button>
+      </aside>
+
+      <div style="min-width: 0;">
+        <header style="position: sticky; top: 0; z-index: 30; background: rgba(250,246,239,0.96); border-bottom: 1px solid rgba(42,36,32,0.12); padding: 14px clamp(18px, 3vw, 36px); display: flex; align-items: center; justify-content: space-between; gap: 20px;">
+          <div style="min-width: 0;">
+            <div style="font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(42,36,32,0.45);">Owner</div>
+            <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; margin-top: 3px;">{{ title }}</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div style="font-size: 12px; color: rgba(42,36,32,0.55);">Sunday 8 November 2026</div>
+          </div>
+        </header>
+
+        <main style="padding: clamp(20px, 3vw, 36px);">
+
+          <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+            <div>
+              <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(26px, 3vw, 36px); font-weight: 300;">Needs your attention</div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1px; background: rgba(42,36,32,0.12); border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; overflow: hidden; margin-top: 24px;">
+                <sc-for list="{{ attention }}" as="a" hint-placeholder-count="5">
+                  <button onClick="{{ a.go }}" style="background: #FAF6EF; border: none; cursor: pointer; font-family: inherit; text-align: left; padding: 22px 20px; transition: background 180ms cubic-bezier(0.22,1,0.36,1);" style-hover="background: #F6F1E8;">
+                    <div style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5);">{{ a.label }}</div>
+                    <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 40px; font-weight: 300; margin-top: 10px; color: {{ a.color }};">{{ a.count }}</div>
+                    <div style="font-size: 12px; color: rgba(42,36,32,0.55); margin-top: 6px;">{{ a.note }}</div>
+                  </button>
+                </sc-for>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px; margin-top: 34px;">
+                <div style="min-width: 0;">
+                  <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42,36,32,0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42,36,32,0.12);">Today's appointments</div>
+                  <sc-for list="{{ todayAppts }}" as="t" hint-placeholder-count="3">
+                    <div style="display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid rgba(42,36,32,0.08);">
+                      <div style="min-width: 0;">
+                        <div style="font-size: 15px;">{{ t.who }}</div>
+                        <div style="font-size: 12px; color: rgba(42,36,32,0.55); margin-top: 4px;">{{ t.what }}</div>
+                      </div>
+                      <div style="text-align: right; white-space: nowrap;">
+                        <div style="font-size: 14px;">{{ t.time }}</div>
+                        <div style="display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 11px; border: 1px solid {{ t.border }}; background: {{ t.bg }}; color: {{ t.color }}; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; margin-top: 6px;">{{ t.status }}</div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="min-width: 0;">
+                  <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42,36,32,0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42,36,32,0.12);">Low stock — raw materials</div>
+                  <sc-for list="{{ lowStock }}" as="l" hint-placeholder-count="4">
+                    <div style="display: flex; justify-content: space-between; gap: 16px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid rgba(42,36,32,0.08);">
+                      <div style="font-size: 15px; min-width: 0;">{{ l.name }}</div>
+                      <div style="font-size: 13px; color: {{ l.color }}; white-space: nowrap;">{{ l.qty }} left · min {{ l.min }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isAppointments }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <sc-for list="{{ apptFilters }}" as="f" hint-placeholder-count="6">
+                  <button onClick="{{ f.go }}" style="min-height: 34px; padding: 0 13px; border-radius: 3px; border: 1px solid {{ f.border }}; background: {{ f.bg }}; color: {{ f.color }}; cursor: pointer; font-family: inherit; font-size: 12px; transition: all 180ms cubic-bezier(0.22,1,0.36,1);">{{ f.label }}</button>
+                </sc-for>
+                <div style="margin-left: auto; display: flex; gap: 8px;">
+                  <sc-for list="{{ typeFilters }}" as="f" hint-placeholder-count="3">
+                    <button onClick="{{ f.go }}" style="min-height: 34px; padding: 0 13px; border-radius: 3px; border: 1px solid {{ f.border }}; background: {{ f.bg }}; color: {{ f.color }}; cursor: pointer; font-family: inherit; font-size: 12px;">{{ f.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+
+              <sc-if value="{{ apptEmpty }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top: 28px; border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; padding: 72px 24px; text-align: center;">
+                  <div style="width: 28px; height: 28px; border: 1px solid rgba(42,36,32,0.25); border-radius: 50%; margin: 0 auto 16px;"></div>
+                  <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px;">Nothing in this view</div>
+                  <div style="font-size: 13px; color: rgba(42,36,32,0.6); margin-top: 8px;">No appointments match these filters.</div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ apptList }}" hint-placeholder-val="{{ true }}">
+                <div style="margin-top: 24px; border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; overflow: hidden;">
+                  <div style="display: grid; grid-template-columns: 1.1fr 1.4fr 1.2fr 1fr 0.9fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid rgba(42,36,32,0.12); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5);">
+                    <div>Reference</div><div>Customer</div><div>Type</div><div>Requested</div><div>Status</div>
+                  </div>
+                  <sc-for list="{{ appointments }}" as="a" hint-placeholder-count="6">
+                    <button onClick="{{ a.open }}" style="width: 100%; display: grid; grid-template-columns: 1.1fr 1.4fr 1.2fr 1fr 0.9fr; gap: 14px; padding: 16px 18px; border: none; border-bottom: 1px solid rgba(42,36,32,0.08); background: {{ a.rowBg }}; cursor: pointer; font-family: inherit; font-size: 14px; text-align: left; align-items: center; transition: background 180ms cubic-bezier(0.22,1,0.36,1);" style-hover="background: #F6F1E8;">
+                      <div style="font-family: ui-monospace, Menlo, monospace; font-size: 12px;">{{ a.ref }}</div>
+                      <div style="min-width: 0;">{{ a.who }}</div>
+                      <div style="color: rgba(42,36,32,0.7);">{{ a.what }}</div>
+                      <div style="color: rgba(42,36,32,0.7);">{{ a.when }}</div>
+                      <div><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid {{ a.border }}; background: {{ a.bg }}; color: {{ a.color }}; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;">{{ a.status }}</span></div>
+                    </button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isAppointment }}" hint-placeholder-val="{{ false }}">
+            <div style="max-width: 980px;">
+              <button onClick="{{ goAppointments }}" style="background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(42,36,32,0.55);">← Appointment inbox</button>
+              <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-start; margin-top: 18px;">
+                <div>
+                  <div style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: rgba(42,36,32,0.6);">BKG-2411-0071</div>
+                  <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; font-weight: 300; margin-top: 8px;">Hydra Facial — Nethmi Perera</div>
+                  <div style="font-size: 14px; color: rgba(42,36,32,0.62); margin-top: 8px;">Requested 14 Nov 2026, 11.00 · 0771234567</div>
+                </div>
+                <div style="display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 14px; border: 1px solid #B8934A; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #7F6128;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #B8934A;"></span>Requested</div>
+              </div>
+
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px;">
+                <sc-for list="{{ apptActions }}" as="a" hint-placeholder-count="5">
+                  <button onClick="{{ a.go }}" style="min-height: 42px; padding: 0 18px; border-radius: 4px; border: 1px solid {{ a.border }}; background: {{ a.bg }}; color: {{ a.color }}; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; transition: all 180ms cubic-bezier(0.22,1,0.36,1);">{{ a.label }}</button>
+                </sc-for>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; margin-top: 34px;">
+                <div style="min-width: 0;">
+                  <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42,36,32,0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42,36,32,0.12);">Consultation outcome</div>
+                  <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 18px;">
+                    <sc-for list="{{ outcomes }}" as="o" hint-placeholder-count="3">
+                      <button onClick="{{ o.go }}" style="display: flex; align-items: center; gap: 11px; background: none; border: 1px solid {{ o.border }}; border-radius: 4px; min-height: 46px; padding: 0 14px; cursor: pointer; font-family: inherit; font-size: 14px; color: #2A2420; text-align: left; transition: all 180ms cubic-bezier(0.22,1,0.36,1);">
+                        <span style="width: 16px; height: 16px; border-radius: 50%; border: 1px solid {{ o.ring }}; display: grid; place-items: center; flex: 0 0 auto;"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ o.dot }};"></span></span>{{ o.label }}
+                      </button>
+                    </sc-for>
+                  </div>
+                  <label style="display: block; margin-top: 20px;">
+                    <span style="display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5); margin-bottom: 8px;">Notes</span>
+                    <textarea rows="5" placeholder="What you observed and advised" style="width: 100%; background: none; border: 1px solid rgba(42,36,32,0.2); border-radius: 4px; font-family: inherit; font-size: 14px; line-height: 1.7; outline: none; padding: 12px 14px; resize: vertical; color: #2A2420;"></textarea>
+                  </label>
+                  <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; align-items: center;">
+                    <button onClick="{{ saveOutcome }}" style="min-height: 44px; padding: 0 20px; border: none; border-radius: 4px; background: #2A2420; color: #FAF6EF; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;">Save outcome</button>
+                    <button onClick="{{ openRevoke }}" style="min-height: 44px; padding: 0 4px; background: none; border: none; cursor: pointer; font-family: inherit; font-size: 12px; color: #8E432F; border-bottom: 1px solid rgba(168,86,63,0.4);">Revoke consultation eligibility</button>
+                  </div>
+                </div>
+                <div style="min-width: 0;">
+                  <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42,36,32,0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42,36,32,0.12);">History</div>
+                  <sc-for list="{{ apptHistory }}" as="h" hint-placeholder-count="4">
+                    <div style="display: flex; gap: 14px; padding: 15px 0; border-bottom: 1px solid rgba(42,36,32,0.08);">
+                      <div style="font-size: 12px; color: rgba(42,36,32,0.5); white-space: nowrap; width: 92px; flex: 0 0 auto;">{{ h.when }}</div>
+                      <div style="font-size: 14px; min-width: 0;">{{ h.what }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isCalendar }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <sc-for list="{{ calViews }}" as="v" hint-placeholder-count="3">
+                  <button onClick="{{ v.go }}" style="min-height: 34px; padding: 0 14px; border-radius: 3px; border: 1px solid {{ v.border }}; background: {{ v.bg }}; color: {{ v.color }}; cursor: pointer; font-family: inherit; font-size: 12px;">{{ v.label }}</button>
+                </sc-for>
+                <div style="margin-left: auto; font-size: 13px; color: rgba(42,36,32,0.6);">9 — 15 November 2026 · confirmed only</div>
+              </div>
+              <div style="margin-top: 22px; border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; overflow: hidden;">
+                <div style="display: grid; grid-template-columns: 62px repeat(7, minmax(0, 1fr));">
+                  <div style="border-bottom: 1px solid rgba(42,36,32,0.12); background: #F6F1E8;"></div>
+                  <sc-for list="{{ weekDays }}" as="d" hint-placeholder-count="7">
+                    <div style="border-bottom: 1px solid rgba(42,36,32,0.12); border-left: 1px solid rgba(42,36,32,0.08); background: #F6F1E8; padding: 10px 12px;">
+                      <div style="font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5);">{{ d.name }}</div>
+                      <div style="font-size: 17px; margin-top: 3px;">{{ d.n }}</div>
+                    </div>
+                  </sc-for>
+                  <sc-for list="{{ calRows }}" as="r" hint-placeholder-count="9">
+                    <div style="border-bottom: 1px solid rgba(42,36,32,0.07); padding: 8px 10px; font-size: 11px; color: rgba(42,36,32,0.45); text-align: right;">{{ r.hour }}</div>
+                    <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="7">
+                      <div style="border-bottom: 1px solid rgba(42,36,32,0.07); border-left: 1px solid rgba(42,36,32,0.08); min-height: 54px; padding: 4px;">
+                        <sc-if value="{{ c.has }}" hint-placeholder-val="{{ false }}">
+                          <div style="height: 100%; border-radius: 3px; border: 1px solid {{ c.border }}; background: {{ c.bg }}; padding: 6px 8px;">
+                            <div style="font-size: 11px; color: {{ c.color }}; line-height: 1.35;">{{ c.who }}</div>
+                            <div style="font-size: 10px; color: rgba(42,36,32,0.5); margin-top: 2px;">{{ c.what }}</div>
+                          </div>
+                        </sc-if>
+                      </div>
+                    </sc-for>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isProducts }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 12px; border: 1px solid rgba(42,36,32,0.2); border-radius: 4px; font-size: 13px; color: rgba(42,36,32,0.6); min-width: 220px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>Search products
+                </div>
+                <button onClick="{{ goProductForm }}" style="min-height: 42px; padding: 0 20px; border: none; border-radius: 4px; background: #2A2420; color: #FAF6EF; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;">New product</button>
+              </div>
+              <div style="margin-top: 22px; border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; overflow: hidden;">
+                <div style="display: grid; grid-template-columns: 58px 1.8fr 1.1fr 0.9fr 0.8fr 0.8fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid rgba(42,36,32,0.12); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5); align-items: center;">
+                  <div></div><div>Product</div><div>Category</div><div>Price</div><div>In stock</div><div>Active</div>
+                </div>
+                <sc-for list="{{ productRows }}" as="p" hint-placeholder-count="8">
+                  <div style="display: grid; grid-template-columns: 58px 1.8fr 1.1fr 0.9fr 0.8fr 0.8fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid rgba(42,36,32,0.08); font-size: 14px; align-items: center;">
+                    <div style="width: 44px;"><dc-import name="ProductPlate" title="{{ p.name }}" size="{{ p.size }}" type="{{ p.type }}" tone="{{ p.tone }}" tilt="{{ false }}" hint-size="44px,44px"></dc-import></div>
+                    <button onClick="{{ goProductForm }}" style="background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; font-size: 14px; text-align: left; color: #2A2420; min-width: 0;">{{ p.name }}<div style="font-size: 11px; color: rgba(42,36,32,0.5); margin-top: 3px;">{{ p.size }}</div></button>
+                    <div style="color: rgba(42,36,32,0.7); font-size: 13px;">{{ p.category }}</div>
+                    <div>{{ p.priceText }}</div>
+                    <div><span style="display: inline-block; width: 36px; height: 20px; border-radius: 10px; background: {{ p.stockBg }}; position: relative;"><span style="position: absolute; top: 3px; left: {{ p.stockX }}; width: 14px; height: 14px; border-radius: 50%; background: #FAF6EF;"></span></span></div>
+                    <div><span style="display: inline-block; width: 36px; height: 20px; border-radius: 10px; background: {{ p.activeBg }}; position: relative;"><span style="position: absolute; top: 3px; left: {{ p.activeX }}; width: 14px; height: 14px; border-radius: 50%; background: #FAF6EF;"></span></span></div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isProductForm }}" hint-placeholder-val="{{ false }}">
+            <div style="max-width: 880px;">
+              <button onClick="{{ goProducts }}" style="background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(42,36,32,0.55);">← Products</button>
+              <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; font-weight: 300; margin-top: 16px;">Alpha Arbutin Serum</div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 36px; margin-top: 28px; align-items: start;">
+                <div style="min-width: 0; display: grid; gap: 20px;">
+                  <sc-for list="{{ productFormFields }}" as="f" hint-placeholder-count="4">
+                    <label style="display: block;">
+                      <span style="display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5); margin-bottom: 7px;">{{ f.label }}</span>
+                      <input value="{{ f.value }}" readonly="readonly" style="width: 100%; min-height: 44px; background: none; border: none; border-bottom: 1px solid rgba(42,36,32,0.25); font-family: inherit; font-size: 15px; outline: none;" />
+                    </label>
+                  </sc-for>
+                  <label style="display: block;">
+                    <span style="display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5); margin-bottom: 7px;">Description</span>
+                    <textarea rows="4" readonly="readonly" style="width: 100%; background: none; border: 1px solid rgba(42,36,32,0.2); border-radius: 4px; font-family: inherit; font-size: 14px; line-height: 1.7; outline: none; padding: 12px 14px; resize: vertical; color: #2A2420;">A light serum for uneven tone and the marks left behind by old breakouts.</textarea>
+                  </label>
+                  <div style="display: flex; gap: 26px; flex-wrap: wrap;">
+                    <sc-for list="{{ productToggles }}" as="t" hint-placeholder-count="2">
+                      <button onClick="{{ t.go }}" style="display: inline-flex; align-items: center; gap: 11px; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; font-size: 14px; color: #2A2420; min-height: 44px;">
+                        <span style="width: 40px; height: 22px; border-radius: 11px; background: {{ t.bg }}; position: relative; transition: background 180ms cubic-bezier(0.22,1,0.36,1);"><span style="position: absolute; top: 3px; left: {{ t.x }}; width: 16px; height: 16px; border-radius: 50%; background: #FAF6EF; transition: left 180ms cubic-bezier(0.22,1,0.36,1);"></span></span>{{ t.label }}
+                      </button>
+                    </sc-for>
+                  </div>
+                  <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px;">
+                    <button onClick="{{ saveProduct }}" style="min-height: 46px; padding: 0 22px; border: none; border-radius: 4px; background: #2A2420; color: #FAF6EF; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;">Save product</button>
+                    <button onClick="{{ goProducts }}" style="min-height: 46px; padding: 0 22px; border: 1px solid rgba(42,36,32,0.25); border-radius: 4px; background: none; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;">Cancel</button>
+                  </div>
+                </div>
+                <div style="min-width: 0;">
+                  <div style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5);">Product photo</div>
+                  <div style="margin-top: 12px;"><dc-import name="ProductPlate" title="Alpha Arbutin Serum" size="15 ml" type="dropper" tone="sand" tilt="{{ false }}" hint-size="100%,100%"></dc-import></div>
+                  <div style="margin-top: 12px; border: 1px dashed rgba(42,36,32,0.3); border-radius: 4px; padding: 20px; text-align: center;">
+                    <div style="font-size: 14px;">Drop a photo here, or browse</div>
+                    <div style="font-size: 12px; color: rgba(42,36,32,0.6); margin-top: 8px; line-height: 1.7;">Square, at least 1200 × 1200. Plain white or soft sand background, product centred, no text on the image. Until you upload one, the plate above is shown.</div>
+                    <button style="margin-top: 14px; min-height: 40px; padding: 0 18px; border: 1px solid rgba(42,36,32,0.25); border-radius: 4px; background: none; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;">Choose file</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isServices }}" hint-placeholder-val="{{ false }}">
+            <div style="max-width: 980px;">
+              <div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center;">
+                <div style="font-size: 13px; color: rgba(42,36,32,0.6);">Treatments offered in the clinic</div>
+                <button style="min-height: 42px; padding: 0 20px; border: none; border-radius: 4px; background: #2A2420; color: #FAF6EF; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;">New service</button>
+              </div>
+              <div style="margin-top: 22px; border-top: 1px solid rgba(42,36,32,0.12);">
+                <sc-for list="{{ serviceRows }}" as="s" hint-placeholder-count="4">
+                  <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) 0.8fr 0.8fr 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid rgba(42,36,32,0.1); align-items: center;">
+                    <div style="min-width: 0;"><div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px;">{{ s.name }}</div><div style="font-size: 12px; color: rgba(42,36,32,0.55); margin-top: 4px;">{{ s.note }}</div></div>
+                    <div style="font-size: 14px;">{{ s.duration }}</div>
+                    <div style="font-size: 14px;">{{ s.price }}</div>
+                    <div style="font-size: 12px; color: {{ s.gateColor }}; letter-spacing: 0.08em; text-transform: uppercase;">{{ s.gate }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isOrders }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <sc-for list="{{ orderFilters }}" as="f" hint-placeholder-count="7">
+                  <button onClick="{{ f.go }}" style="min-height: 34px; padding: 0 13px; border-radius: 3px; border: 1px solid {{ f.border }}; background: {{ f.bg }}; color: {{ f.color }}; cursor: pointer; font-family: inherit; font-size: 12px;">{{ f.label }}</button>
+                </sc-for>
+              </div>
+              <div style="margin-top: 22px; border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; overflow: hidden;">
+                <div style="display: grid; grid-template-columns: 1.1fr 1.5fr 1fr 0.9fr 1fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid rgba(42,36,32,0.12); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5);">
+                  <div>Reference</div><div>Customer</div><div>Date</div><div>Total</div><div>Status</div>
+                </div>
+                <sc-for list="{{ orderRows }}" as="o" hint-placeholder-count="6">
+                  <button onClick="{{ goOrder }}" style="width: 100%; display: grid; grid-template-columns: 1.1fr 1.5fr 1fr 0.9fr 1fr; gap: 14px; padding: 16px 18px; border: none; border-bottom: 1px solid rgba(42,36,32,0.08); background: none; cursor: pointer; font-family: inherit; font-size: 14px; text-align: left; align-items: center;" style-hover="background: #F6F1E8;">
+                    <div style="font-family: ui-monospace, Menlo, monospace; font-size: 12px;">{{ o.ref }}</div>
+                    <div style="min-width: 0;">{{ o.who }}</div>
+                    <div style="color: rgba(42,36,32,0.7);">{{ o.date }}</div>
+                    <div>{{ o.total }}</div>
+                    <div><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid {{ o.border }}; background: {{ o.bg }}; color: {{ o.color }}; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;">{{ o.status }}</span></div>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isOrder }}" hint-placeholder-val="{{ false }}">
+            <div style="max-width: 980px;">
+              <button onClick="{{ goOrders }}" style="background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(42,36,32,0.55);">← Orders</button>
+              <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-start; margin-top: 18px;">
+                <div>
+                  <div style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: rgba(42,36,32,0.6);">HAL-2411-0184</div>
+                  <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; font-weight: 300; margin-top: 8px;">Nethmi Perera</div>
+                  <div style="font-size: 14px; color: rgba(42,36,32,0.62); margin-top: 8px;">Placed 08 Nov 2026 · Delivery · Bank transfer</div>
+                </div>
+                <button onClick="{{ createInvoice }}" style="min-height: 44px; padding: 0 20px; border: none; border-radius: 4px; background: #2A2420; color: #FAF6EF; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;">Create invoice</button>
+              </div>
+              <div style="display: flex; gap: 0; margin-top: 30px; flex-wrap: wrap;">
+                <sc-for list="{{ orderStepper }}" as="st" hint-placeholder-count="6">
+                  <div style="flex: 1 1 110px; min-width: 0;">
+                    <div style="height: 2px; background: {{ st.bar }};"></div>
+                    <div style="font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: {{ st.color }}; margin-top: 10px;">{{ st.label }}</div>
+                    <div style="font-size: 11px; color: rgba(42,36,32,0.45); margin-top: 4px;">{{ st.when }}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="margin-top: 32px; border-top: 1px solid rgba(42,36,32,0.12);">
+                <sc-for list="{{ orderItems }}" as="i" hint-placeholder-count="3">
+                  <div style="display: grid; grid-template-columns: minmax(0, 2fr) 60px 1fr 1fr; gap: 16px; padding: 15px 0; border-bottom: 1px solid rgba(42,36,32,0.08); font-size: 14px; align-items: center;">
+                    <div style="min-width: 0;">{{ i.name }}</div><div style="text-align: right;">{{ i.qty }}</div><div style="text-align: right;">{{ i.unit }}</div><div style="text-align: right;">{{ i.total }}</div>
+                  </div>
+                </sc-for>
+                <div style="display: flex; justify-content: flex-end; padding: 18px 0;">
+                  <div style="width: 260px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0;"><span style="color: rgba(42,36,32,0.6);">Subtotal</span><span>Rs. 14,250</span></div>
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0;"><span style="color: rgba(42,36,32,0.6);">Discount</span><span>− Rs. 750</span></div>
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 5px 0;"><span style="color: rgba(42,36,32,0.6);">Delivery</span><span>Rs. 450</span></div>
+                    <div style="height: 1px; background: #2A2420; margin: 8px 0;"></div>
+                    <div style="display: flex; justify-content: space-between; font-size: 17px;"><span style="font-family: 'Cormorant Garamond', Georgia, serif;">Total</span><span>Rs. 13,950</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isMaterials }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                  <sc-for list="{{ materialTabs }}" as="t" hint-placeholder-count="4">
+                    <button onClick="{{ t.go }}" style="min-height: 34px; padding: 0 13px; border-radius: 3px; border: 1px solid {{ t.border }}; background: {{ t.bg }}; color: {{ t.color }}; cursor: pointer; font-family: inherit; font-size: 12px;">{{ t.label }}</button>
+                  </sc-for>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                  <button onClick="{{ openAdjust }}" style="min-height: 42px; padding: 0 18px; border: 1px solid rgba(42,36,32,0.25); border-radius: 4px; background: none; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;">Manual adjustment</button>
+                  <button onClick="{{ openPurchase }}" style="min-height: 42px; padding: 0 18px; border: none; border-radius: 4px; background: #2A2420; color: #FAF6EF; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;">Record purchase</button>
+                </div>
+              </div>
+
+              <sc-if value="{{ matListView }}" hint-placeholder-val="{{ true }}">
+                <div style="margin-top: 22px; border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; overflow: hidden;">
+                  <div style="display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr 1fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid rgba(42,36,32,0.12); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5);">
+                    <div>Material</div><div>In hand</div><div>Minimum</div><div>Unit cost</div><div>Last purchase</div>
+                  </div>
+                  <sc-for list="{{ materials }}" as="m" hint-placeholder-count="7">
+                    <div style="display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr 1fr; gap: 14px; padding: 15px 18px; border-bottom: 1px solid rgba(42,36,32,0.08); font-size: 14px; background: {{ m.rowBg }};">
+                      <div style="min-width: 0;">{{ m.name }}</div>
+                      <div style="color: {{ m.qtyColor }};">{{ m.qty }}</div>
+                      <div style="color: rgba(42,36,32,0.6);">{{ m.min }}</div>
+                      <div>{{ m.cost }}</div>
+                      <div style="color: rgba(42,36,32,0.6);">{{ m.last }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ matMovesView }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top: 22px; border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; overflow: hidden;">
+                  <div style="display: grid; grid-template-columns: 1fr 1.6fr 1fr 1fr 1.4fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid rgba(42,36,32,0.12); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5);">
+                    <div>Date</div><div>Material</div><div>Type</div><div>Change</div><div>Reason</div>
+                  </div>
+                  <sc-for list="{{ movements }}" as="m" hint-placeholder-count="6">
+                    <div style="display: grid; grid-template-columns: 1fr 1.6fr 1fr 1fr 1.4fr; gap: 14px; padding: 15px 18px; border-bottom: 1px solid rgba(42,36,32,0.08); font-size: 14px;">
+                      <div style="color: rgba(42,36,32,0.65);">{{ m.date }}</div>
+                      <div style="min-width: 0;">{{ m.name }}</div>
+                      <div style="color: rgba(42,36,32,0.7); font-size: 13px;">{{ m.type }}</div>
+                      <div style="color: {{ m.color }};">{{ m.delta }}</div>
+                      <div style="color: rgba(42,36,32,0.6); font-size: 13px; min-width: 0;">{{ m.reason }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ matLowView }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top: 22px; border: 1px solid #E6D3A8; background: #F6EEDE; border-radius: 4px; padding: 20px 22px;">
+                  <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px;">Four materials are at or below their minimum</div>
+                  <div style="margin-top: 16px; display: grid; gap: 10px;">
+                    <sc-for list="{{ lowStock }}" as="l" hint-placeholder-count="4">
+                      <div style="display: flex; justify-content: space-between; gap: 16px; font-size: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(42,36,32,0.1);"><span>{{ l.name }}</span><span style="color: {{ l.color }};">{{ l.qty }} left · min {{ l.min }}</span></div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{ matReportView }}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top: 22px;">
+                  <div style="display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; align-items: flex-end;">
+                    <div>
+                      <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 30px; font-weight: 300;">Raw material purchase expenditure</div>
+                      <div style="font-size: 13px; color: rgba(42,36,32,0.6); margin-top: 6px;">Spend on materials only. No profit or cost-of-goods figures are shown anywhere.</div>
+                    </div>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                      <sc-for list="{{ months }}" as="m" hint-placeholder-count="3">
+                        <button onClick="{{ m.go }}" style="min-height: 36px; padding: 0 14px; border-radius: 3px; border: 1px solid {{ m.border }}; background: {{ m.bg }}; color: {{ m.color }}; cursor: pointer; font-family: inherit; font-size: 12px;">{{ m.label }}</button>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <div style="margin-top: 24px; border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; overflow: hidden;">
+                    <div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid rgba(42,36,32,0.12); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5);">
+                      <div>Material</div><div style="text-align: right;">October</div><div style="text-align: right;">November</div><div style="text-align: right;">Change</div>
+                    </div>
+                    <sc-for list="{{ reportRows }}" as="r" hint-placeholder-count="6">
+                      <div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 14px; padding: 15px 18px; border-bottom: 1px solid rgba(42,36,32,0.08); font-size: 14px; align-items: center;">
+                        <div style="min-width: 0;">{{ r.name }}</div>
+                        <div style="text-align: right; color: rgba(42,36,32,0.65);">{{ r.prev }}</div>
+                        <div style="text-align: right;">{{ r.curr }}</div>
+                        <div style="text-align: right; color: {{ r.color }};">{{ r.change }}</div>
+                      </div>
+                    </sc-for>
+                    <div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 14px; padding: 16px 18px; font-size: 15px; align-items: center; background: #F6F1E8;">
+                      <div>Total spend</div>
+                      <div style="text-align: right; color: rgba(42,36,32,0.65);">Rs. 186,400</div>
+                      <div style="text-align: right;">Rs. 204,900</div>
+                      <div style="text-align: right; color: #8E432F;">+ Rs. 18,500</div>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isInvoices }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+                <div style="display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 0 12px; border: 1px solid rgba(42,36,32,0.2); border-radius: 4px; font-size: 13px; color: rgba(42,36,32,0.6); min-width: 240px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>Search by number, customer or reference
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <sc-for list="{{ invoiceFilters }}" as="f" hint-placeholder-count="5">
+                    <button onClick="{{ f.go }}" style="min-height: 36px; padding: 0 13px; border-radius: 3px; border: 1px solid {{ f.border }}; background: {{ f.bg }}; color: {{ f.color }}; cursor: pointer; font-family: inherit; font-size: 12px;">{{ f.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="margin-top: 22px; border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; overflow: hidden;">
+                <div style="display: grid; grid-template-columns: 1.2fr 1.5fr 1fr 1fr 1fr 1.1fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid rgba(42,36,32,0.12); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5);">
+                  <div>Invoice</div><div>Customer</div><div>Issued</div><div>Total</div><div>Balance</div><div>Payment status</div>
+                </div>
+                <sc-for list="{{ invoiceRows }}" as="i" hint-placeholder-count="6">
+                  <button onClick="{{ goInvoice }}" style="width: 100%; display: grid; grid-template-columns: 1.2fr 1.5fr 1fr 1fr 1fr 1.1fr; gap: 14px; padding: 16px 18px; border: none; border-bottom: 1px solid rgba(42,36,32,0.08); background: none; cursor: pointer; font-family: inherit; font-size: 14px; text-align: left; align-items: center;" style-hover="background: #F6F1E8;">
+                    <div style="font-family: ui-monospace, Menlo, monospace; font-size: 12px;">{{ i.no }}</div>
+                    <div style="min-width: 0;">{{ i.who }}</div>
+                    <div style="color: rgba(42,36,32,0.7);">{{ i.date }}</div>
+                    <div>{{ i.total }}</div>
+                    <div style="color: {{ i.balColor }};">{{ i.balance }}</div>
+                    <div><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid {{ i.border }}; background: {{ i.bg }}; color: {{ i.color }}; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;">{{ i.status }}</span></div>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isInvoice }}" hint-placeholder-val="{{ false }}">
+            <div style="max-width: 980px;">
+              <button onClick="{{ goInvoices }}" style="background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(42,36,32,0.55);">← Invoices</button>
+              <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: flex-start; margin-top: 18px;">
+                <div>
+                  <div style="font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: rgba(42,36,32,0.6);">INV-2026-0184</div>
+                  <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; font-weight: 300; margin-top: 8px;">Nethmi Perera</div>
+                  <div style="font-size: 14px; color: rgba(42,36,32,0.62); margin-top: 8px;">Issued 08 Nov 2026 · Order HAL-2411-0184</div>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                  <div style="display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 13px; border-radius: 15px; border: 1px solid #B8934A; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #7F6128;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #B8934A;"></span>Partially paid</div>
+                  <button onClick="{{ openPayment }}" style="min-height: 42px; padding: 0 18px; border: none; border-radius: 4px; background: #2A2420; color: #FAF6EF; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;">Record payment</button>
+                  <button onClick="{{ openVoid }}" style="min-height: 42px; padding: 0 18px; border: 1px solid rgba(168,86,63,0.45); border-radius: 4px; background: none; color: #8E432F; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;">Void</button>
+                </div>
+              </div>
+              <div style="font-size: 12px; color: rgba(42,36,32,0.55); margin-top: 14px;">The document and its payment status are separate. Voiding the document does not delete recorded payments.</div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; margin-top: 30px;">
+                <div style="min-width: 0;">
+                  <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42,36,32,0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42,36,32,0.12);">Totals</div>
+                  <div style="display: grid; gap: 9px; margin-top: 16px; font-size: 14px;">
+                    <sc-for list="{{ invoiceTotals }}" as="t" hint-placeholder-count="5">
+                      <div style="display: flex; justify-content: space-between; gap: 16px;"><span style="color: rgba(42,36,32,0.62);">{{ t.k }}</span><span style="color: {{ t.color }};">{{ t.v }}</span></div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="min-width: 0;">
+                  <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42,36,32,0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42,36,32,0.12);">Payment history</div>
+                  <sc-for list="{{ payments }}" as="p" hint-placeholder-count="2">
+                    <div style="display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgba(42,36,32,0.08); font-size: 14px;">
+                      <div><div>{{ p.amount }}</div><div style="font-size: 12px; color: rgba(42,36,32,0.55); margin-top: 3px;">{{ p.method }}</div></div>
+                      <div style="font-size: 13px; color: rgba(42,36,32,0.6);">{{ p.date }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isCustomers }}" hint-placeholder-val="{{ false }}">
+            <div>
+              <div style="border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; overflow: hidden;">
+                <div style="display: grid; grid-template-columns: 1.5fr 1.1fr 1fr 1fr 1.2fr; gap: 14px; padding: 12px 18px; border-bottom: 1px solid rgba(42,36,32,0.12); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5);">
+                  <div>Customer</div><div>Phone</div><div>Orders</div><div>Bookings</div><div>Consultation</div>
+                </div>
+                <sc-for list="{{ customers }}" as="c" hint-placeholder-count="6">
+                  <button onClick="{{ goCustomer }}" style="width: 100%; display: grid; grid-template-columns: 1.5fr 1.1fr 1fr 1fr 1.2fr; gap: 14px; padding: 16px 18px; border: none; border-bottom: 1px solid rgba(42,36,32,0.08); background: none; cursor: pointer; font-family: inherit; font-size: 14px; text-align: left; align-items: center;" style-hover="background: #F6F1E8;">
+                    <div style="min-width: 0;">{{ c.name }}</div>
+                    <div style="color: rgba(42,36,32,0.7);">{{ c.phone }}</div>
+                    <div>{{ c.orders }}</div>
+                    <div>{{ c.bookings }}</div>
+                    <div><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid {{ c.border }}; background: {{ c.bg }}; color: {{ c.color }}; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;">{{ c.eligibility }}</span></div>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isCustomer }}" hint-placeholder-val="{{ false }}">
+            <div style="max-width: 920px;">
+              <button onClick="{{ goCustomers }}" style="background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(42,36,32,0.55);">← Customers</button>
+              <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; font-weight: 300; margin-top: 16px;">Nethmi Perera</div>
+              <div style="font-size: 14px; color: rgba(42,36,32,0.62); margin-top: 8px;">0771234567 · nethmi.perera@placeholder.lk · 42/3 Placeholder Avenue, Nugegoda</div>
+              <div style="margin-top: 20px; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 13px; border-radius: 15px; border: 1px solid rgba(63,93,76,0.4); background: rgba(63,93,76,0.08); color: #2F4A3B; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;">Eligible — consultation 28 Oct 2026, suitable</div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; margin-top: 32px;">
+                <div style="min-width: 0;">
+                  <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42,36,32,0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42,36,32,0.12);">Orders</div>
+                  <sc-for list="{{ customerOrders }}" as="o" hint-placeholder-count="3">
+                    <div style="display: flex; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(42,36,32,0.08); font-size: 14px;">
+                      <div style="font-family: ui-monospace, Menlo, monospace; font-size: 12px;">{{ o.ref }}</div>
+                      <div style="color: rgba(42,36,32,0.6);">{{ o.date }}</div>
+                      <div>{{ o.total }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="min-width: 0;">
+                  <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42,36,32,0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42,36,32,0.12);">Bookings</div>
+                  <sc-for list="{{ customerBookings }}" as="b" hint-placeholder-count="3">
+                    <div style="display: flex; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid rgba(42,36,32,0.08); font-size: 14px;">
+                      <div style="min-width: 0;">{{ b.name }}</div>
+                      <div style="color: rgba(42,36,32,0.6);">{{ b.when }}</div>
+                      <div style="font-size: 12px; color: {{ b.color }};">{{ b.status }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+        </main>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ dialogOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeDialog }}" style="position: fixed; inset: 0; z-index: 80; background: rgba(42,36,32,0.32); display: grid; place-items: center; padding: 20px;">
+      <div style="width: min(520px, 100%); background: #FAF6EF; border: 1px solid rgba(42,36,32,0.14); border-radius: 5px; box-shadow: 0 12px 40px rgba(42,36,32,0.14); padding: 26px 28px;">
+        <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26px; font-weight: 300;">{{ dialogTitle }}</div>
+        <div style="font-size: 14px; line-height: 1.75; color: rgba(42,36,32,0.7); margin-top: 10px;">{{ dialogBody }}</div>
+
+        <sc-if value="{{ dialogClash }}" hint-placeholder-val="{{ false }}">
+          <div style="margin-top: 18px; border: 1px solid rgba(168,86,63,0.45); background: rgba(168,86,63,0.06); border-radius: 4px; padding: 16px 18px;">
+            <div style="font-size: 14px; color: #8E432F;">Room 1 is already taken at 11.00</div>
+            <div style="font-size: 13px; color: rgba(42,36,32,0.68); margin-top: 6px;">BKG-2411-0064 — Shanika Fernando, Facials, 11.00–11.45. Choose another room or time.</div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ dialogFields }}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; gap: 18px; margin-top: 20px;">
+            <sc-for list="{{ dialogInputs }}" as="f" hint-placeholder-count="2">
+              <label style="display: block;">
+                <span style="display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5); margin-bottom: 7px;">{{ f.label }}</span>
+                <input value="{{ f.value }}" readonly="readonly" style="width: 100%; min-height: 44px; background: none; border: none; border-bottom: 1px solid rgba(42,36,32,0.25); font-family: inherit; font-size: 15px; outline: none;" />
+              </label>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 26px; flex-wrap: wrap;">
+          <button onClick="{{ closeDialog }}" style="min-height: 44px; padding: 0 18px; border: 1px solid rgba(42,36,32,0.25); border-radius: 4px; background: none; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;">Cancel</button>
+          <button onClick="{{ confirmDialog }}" style="min-height: 44px; padding: 0 20px; border: none; border-radius: 4px; background: {{ dialogBtnBg }}; color: #FAF6EF; cursor: pointer; font-family: inherit; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;">{{ dialogConfirm }}</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div style="position: fixed; top: 20px; right: 20px; z-index: 95; pointer-events: none;">
+    <div style="background: #2A2420; color: #FAF6EF; padding: 13px 18px; border-radius: 4px; font-size: 13px; box-shadow: 0 12px 40px rgba(42,36,32,0.12); opacity: {{ toastO }}; transform: translateY({{ toastY }}); transition: opacity 200ms cubic-bezier(0.22,1,0.36,1), transform 200ms cubic-bezier(0.22,1,0.36,1);">{{ toastText }}</div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440}}">
+class Component extends DCLogic {
+  state = {
+    route: 'overview', signedIn: true, narrow: false, apptFilter: 'All', apptType: 'All type',
+    orderFilter: 'All', invoiceFilter: 'All', matTab: 'Materials', calView: 'Week',
+    outcome: 'Suitable', dialog: '', toast: '', month: 'November', inStock: true, active: true
+  };
+
+  componentDidMount() {
+    this.setState({ narrow: innerWidth < 1100 });
+    this.onResize = () => this.setState({ narrow: innerWidth < 1100 });
+    addEventListener('resize', this.onResize);
+  }
+  componentWillUnmount() {
+    removeEventListener('resize', this.onResize);
+    clearTimeout(this.toastT);
+  }
+
+  go = (route) => () => { this.setState({ route }); scrollTo({ top: 0 }); };
+
+  flash = (msg) => {
+    this.setState({ toast: msg });
+    clearTimeout(this.toastT);
+    this.toastT = setTimeout(() => this.setState({ toast: '' }), 2600);
+  };
+
+  pill = (active) => active
+    ? { bg: '#2A2420', border: '#2A2420', color: '#FAF6EF' }
+    : { bg: 'transparent', border: 'rgba(42,36,32,0.2)', color: '#2A2420' };
+
+  chip = (status) => {
+    const good = ['Confirmed', 'Paid', 'Completed', 'Eligible'];
+    const bad = ['Cancelled', 'Rejected', 'Void'];
+    const pending = ['Requested', 'Rescheduled', 'Unpaid', 'Partially paid', 'Consultation needed'];
+    if (good.includes(status)) return { border: 'rgba(63,93,76,0.4)', bg: 'rgba(63,93,76,0.08)', color: '#2F4A3B' };
+    if (bad.includes(status)) return { border: 'rgba(168,86,63,0.4)', bg: 'rgba(168,86,63,0.07)', color: '#8E432F' };
+    if (pending.includes(status)) return { border: '#B8934A', bg: 'transparent', color: '#7F6128' };
+    return { border: 'rgba(42,36,32,0.25)', bg: 'transparent', color: 'rgba(42,36,32,0.7)' };
+  };
+
+  dialogs = {
+    confirm: { title: 'Confirm this appointment', body: 'Choose who carries it out and where. The customer is told once you confirm.', fields: true, clash: true, btn: 'Confirm appointment', bg: '#2A2420' },
+    reject: { title: 'Reject this request', body: 'The customer is told the time is not available. Give a short reason — it is included in the message.', fields: true, clash: false, btn: 'Reject request', bg: '#A8563F' },
+    reschedule: { title: 'Reschedule', body: 'Pick a new date and time. The appointment moves to Rescheduled until the customer agrees.', fields: true, clash: false, btn: 'Send new time', bg: '#2A2420' },
+    cancel: { title: 'Cancel this appointment', body: 'A reason is required and is kept on the record.', fields: true, clash: false, btn: 'Cancel appointment', bg: '#A8563F' },
+    complete: { title: 'Mark as completed', body: 'This closes the appointment and makes it invoiceable.', fields: false, clash: false, btn: 'Mark completed', bg: '#2A2420' },
+    revoke: { title: 'Revoke consultation eligibility', body: 'The customer will need a new consultation before requesting treatments. A reason is required.', fields: true, clash: false, btn: 'Revoke eligibility', bg: '#A8563F' },
+    adjust: { title: 'Manual stock adjustment', body: 'Adjustments are logged against your name. A reason is required.', fields: true, clash: false, btn: 'Save adjustment', bg: '#2A2420' },
+    purchase: { title: 'Record a purchase', body: 'Add what you bought, how much, and what it cost. This feeds the monthly expenditure report.', fields: true, clash: false, btn: 'Record purchase', bg: '#2A2420' },
+    payment: { title: 'Record a payment', body: 'Payments are recorded against the invoice. The document itself is unchanged.', fields: true, clash: false, btn: 'Record payment', bg: '#2A2420' },
+    void: { title: 'Void this invoice', body: 'A voided invoice is kept and clearly marked Void. Recorded payments stay on the record. A reason is required.', fields: true, clash: false, btn: 'Void invoice', bg: '#A8563F' }
+  };
+
+  dialogFieldSets = {
+    confirm: [{ label: 'Staff', value: 'Practitioner — Ayesha' }, { label: 'Room', value: 'Room 1' }],
+    reject: [{ label: 'Reason', value: 'Fully booked that afternoon' }],
+    reschedule: [{ label: 'New date', value: '16 Nov 2026' }, { label: 'New time', value: '14.00' }],
+    cancel: [{ label: 'Reason (required)', value: 'Customer called to cancel' }],
+    revoke: [{ label: 'Reason (required)', value: 'Skin condition changed since the assessment' }],
+    adjust: [{ label: 'Material', value: 'Alpha arbutin powder' }, { label: 'Change', value: '− 50 g' }, { label: 'Reason (required)', value: 'Spillage during filling' }],
+    purchase: [{ label: 'Material', value: 'Amber dropper bottles, 15 ml' }, { label: 'Quantity', value: '500 units' }, { label: 'Total cost', value: 'Rs. 32,500' }],
+    payment: [{ label: 'Amount', value: 'Rs. 7,950' }, { label: 'Method', value: 'Bank transfer' }, { label: 'Date', value: '08 Nov 2026' }],
+    void: [{ label: 'Reason (required)', value: 'Issued against the wrong order' }]
+  };
+
+  renderVals() {
+    const s = this.state;
+    const d = this.dialogs[s.dialog];
+
+    const titles = {
+      overview: 'Overview', appointments: 'Appointment inbox', appointment: 'Appointment detail',
+      calendar: 'Calendar', products: 'Products', productForm: 'Product', services: 'Services',
+      orders: 'Orders', order: 'Order detail', materials: 'Raw materials',
+      invoices: 'Invoices', invoice: 'Invoice detail', customers: 'Customers', customer: 'Customer'
+    };
+
+    const menuItems = [
+      ['Overview', 'overview', 0], ['Appointments', 'appointments', 4], ['Calendar', 'calendar', 0],
+      ['Orders', 'orders', 2], ['Products', 'products', 0], ['Services', 'services', 0],
+      ['Raw materials', 'materials', 4], ['Invoices', 'invoices', 3], ['Customers', 'customers', 0]
+    ];
+
+    const appts = [
+      { ref: 'BKG-2411-0071', who: 'Nethmi Perera', what: 'Hydra Facial', when: '14 Nov, 11.00', status: 'Requested' },
+      { ref: 'BKG-2411-0070', who: 'Dinuka Jayawardena', what: 'Consultation', when: '12 Nov, 09.30', status: 'Requested' },
+      { ref: 'BKG-2411-0068', who: 'Shanika Fernando', what: 'Facials', when: '11 Nov, 11.00', status: 'Confirmed' },
+      { ref: 'BKG-2411-0064', who: 'Imali Gunasekara', what: 'Lip Blushing', when: '10 Nov, 14.00', status: 'Confirmed' },
+      { ref: 'BKG-2411-0060', who: 'Tharindu Silva', what: 'Consultation', when: '07 Nov, 16.30', status: 'Completed' },
+      { ref: 'BKG-2411-0057', who: 'Kavindi Rathnayake', what: 'Hydra Facial', when: '05 Nov, 10.00', status: 'Cancelled' }
+    ].filter((a) => (s.apptFilter === 'All' || a.status === s.apptFilter) &&
+      (s.apptType === 'All type' || (s.apptType === 'Consultation' ? a.what === 'Consultation' : a.what !== 'Consultation')));
+
+    const materials = [
+      { name: 'Alpha arbutin powder', qty: '120 g', min: '250 g', cost: 'Rs. 42 / g', last: '21 Oct 2026', low: true },
+      { name: 'Amber dropper bottles, 15 ml', qty: '180 units', min: '300 units', cost: 'Rs. 65', last: '29 Oct 2026', low: true },
+      { name: 'Niacinamide', qty: '640 g', min: '400 g', cost: 'Rs. 18 / g', last: '02 Nov 2026', low: false },
+      { name: 'Shea butter, raw', qty: '3.2 kg', min: '5 kg', cost: 'Rs. 2,400 / kg', last: '18 Oct 2026', low: true },
+      { name: 'Virgin coconut oil', qty: '14 l', min: '8 l', cost: 'Rs. 1,150 / l', last: '04 Nov 2026', low: false },
+      { name: 'Activated charcoal', qty: '900 g', min: '1 kg', cost: 'Rs. 9 / g', last: '26 Oct 2026', low: true },
+      { name: 'White jars, 50 g', qty: '410 units', min: '200 units', cost: 'Rs. 48', last: '31 Oct 2026', low: false }
+    ];
+
+    const lowStock = materials.filter((m) => m.low).map((m) => ({ ...m, color: '#8E432F' }));
+
+    const weekDays = ['Mon 9', 'Tue 10', 'Wed 11', 'Thu 12', 'Fri 13', 'Sat 14', 'Sun 15']
+      .map((x) => ({ name: x.split(' ')[0], n: x.split(' ')[1] }));
+
+    const events = {
+      '10-14': { who: 'Imali Gunasekara', what: 'Lip Blushing' },
+      '11-11': { who: 'Shanika Fernando', what: 'Facials' },
+      '12-9': { who: 'Dinuka J.', what: 'Consultation' },
+      '13-15': { who: 'Ruwani Alwis', what: 'Hydra Facial' },
+      '14-11': { who: 'Nethmi Perera', what: 'Hydra Facial' }
+    };
+
+    const calRows = [9, 10, 11, 12, 13, 14, 15, 16, 17].map((hour) => ({
+      hour: hour + '.00',
+      cells: [9, 10, 11, 12, 13, 14, 15].map((day) => {
+        const e = events[day + '-' + hour];
+        return e
+          ? { has: true, who: e.who, what: e.what, border: 'rgba(63,93,76,0.4)', bg: 'rgba(63,93,76,0.08)', color: '#2F4A3B' }
+          : { has: false, who: '', what: '', border: 'transparent', bg: 'transparent', color: '#2A2420' };
+      })
+    }));
+
+    const products = [
+      { name: 'Alpha Arbutin Serum', size: '15 ml', category: 'Serums', price: 2000, type: 'dropper', tone: 'sand', stock: true, active: true },
+      { name: 'Pimple Care Serum', size: '15 ml', category: 'Serums', price: 2500, type: 'dropper', tone: 'sage', stock: true, active: true },
+      { name: 'SPF Cream', size: 'SPF 50', category: 'Sun care', price: 1750, type: 'tube', tone: 'champagne', stock: true, active: true },
+      { name: 'Whitening Body Butter', size: '200 g', category: 'Whitening', price: 4500, type: 'jar', tone: 'blush', stock: true, active: true },
+      { name: 'Pigmentation Cream', size: '30 g', category: 'Whitening', price: 3500, type: 'jar', tone: 'champagne', stock: false, active: true },
+      { name: 'Charcoal Soap', size: '100 g', category: 'Soaps', price: 1000, type: 'soap', tone: 'sage', stock: true, active: true },
+      { name: 'Herbal Hair Oil', size: '100 ml', category: 'Hair', price: 1250, type: 'slim', tone: 'sand', stock: true, active: true },
+      { name: 'Minoxidil Serum', size: '60 ml', category: 'Hair', price: 4500, type: 'dropper', tone: 'sage', stock: true, active: false }
+    ];
+
+    return {
+      isLogin: !s.signedIn,
+      isApp: s.signedIn,
+      signIn: () => this.setState({ signedIn: true, route: 'overview' }),
+      signOut: () => this.setState({ signedIn: false }),
+      shellCols: s.narrow ? '184px minmax(0, 1fr)' : '232px minmax(0, 1fr)',
+      showLabels: true,
+      title: titles[s.route] || 'Overview',
+
+      menu: menuItems.map(([label, r, count]) => ({
+        label, go: this.go(r), count, hasCount: count > 0,
+        bg: s.route === r || s.route === r.replace(/s$/, '') ? '#EDE4D4' : 'transparent',
+        color: s.route === r ? '#2A2420' : 'rgba(42,36,32,0.72)',
+        dot: s.route === r ? '#B8934A' : 'rgba(42,36,32,0.2)'
+      })),
+
+      isOverview: s.route === 'overview',
+      isAppointments: s.route === 'appointments',
+      isAppointment: s.route === 'appointment',
+      isCalendar: s.route === 'calendar',
+      isProducts: s.route === 'products',
+      isProductForm: s.route === 'productForm',
+      isServices: s.route === 'services',
+      isOrders: s.route === 'orders',
+      isOrder: s.route === 'order',
+      isMaterials: s.route === 'materials',
+      isInvoices: s.route === 'invoices',
+      isInvoice: s.route === 'invoice',
+      isCustomers: s.route === 'customers',
+      isCustomer: s.route === 'customer',
+
+      goAppointments: this.go('appointments'), goProducts: this.go('products'),
+      goProductForm: this.go('productForm'), goOrders: this.go('orders'), goOrder: this.go('order'),
+      goInvoices: this.go('invoices'), goInvoice: this.go('invoice'),
+      goCustomers: this.go('customers'), goCustomer: this.go('customer'),
+
+      attention: [
+        { label: 'Awaiting confirmation', count: '4', note: 'Appointment requests', color: '#7F6128', go: this.go('appointments') },
+        { label: 'New orders', count: '2', note: 'Placed, not yet confirmed', color: '#2A2420', go: this.go('orders') },
+        { label: 'Low stock', count: '4', note: 'Raw materials below minimum', color: '#8E432F', go: this.go('materials') },
+        { label: 'Unpaid invoices', count: '3', note: 'Rs. 24,400 outstanding', color: '#7F6128', go: this.go('invoices') },
+        { label: "Today's appointments", count: '2', note: 'Both confirmed', color: '#2F4A3B', go: this.go('calendar') }
+      ],
+      todayAppts: [
+        { who: 'Imali Gunasekara', what: 'Lip Blushing · Room 1', time: '14.00', status: 'Confirmed' },
+        { who: 'Ruwani Alwis', what: 'Hydra Facial · Room 2', time: '15.30', status: 'Confirmed' },
+        { who: 'Nethmi Perera', what: 'Hydra Facial · unassigned', time: '—', status: 'Requested' }
+      ].map((t) => ({ ...t, ...this.chip(t.status) })),
+      lowStock,
+
+      apptFilters: ['All', 'Requested', 'Confirmed', 'Completed', 'Rejected', 'Cancelled']
+        .map((f) => ({ label: f, go: () => this.setState({ apptFilter: f }), ...this.pill(s.apptFilter === f) })),
+      typeFilters: ['All type', 'Consultation', 'Treatment']
+        .map((f) => ({ label: f, go: () => this.setState({ apptType: f }), ...this.pill(s.apptType === f) })),
+      appointments: appts.map((a) => ({
+        ...a, ...this.chip(a.status), open: this.go('appointment'),
+        rowBg: a.status === 'Requested' ? 'rgba(184,147,74,0.05)' : 'transparent'
+      })),
+      apptEmpty: appts.length === 0,
+      apptList: appts.length > 0,
+
+      apptActions: [
+        { label: 'Confirm', key: 'confirm', primary: true },
+        { label: 'Reschedule', key: 'reschedule' },
+        { label: 'Mark completed', key: 'complete' },
+        { label: 'Reject', key: 'reject', danger: true },
+        { label: 'Cancel', key: 'cancel', danger: true }
+      ].map((a) => ({
+        label: a.label,
+        go: () => this.setState({ dialog: a.key }),
+        border: a.primary ? '#2A2420' : a.danger ? 'rgba(168,86,63,0.45)' : 'rgba(42,36,32,0.25)',
+        bg: a.primary ? '#2A2420' : 'transparent',
+        color: a.primary ? '#FAF6EF' : a.danger ? '#8E432F' : '#2A2420'
+      })),
+      outcomes: ['Suitable', 'Not suitable', 'Follow-up needed'].map((o) => ({
+        label: o, go: () => this.setState({ outcome: o }),
+        border: s.outcome === o ? '#B8934A' : 'rgba(42,36,32,0.18)',
+        ring: s.outcome === o ? '#B8934A' : 'rgba(42,36,32,0.35)',
+        dot: s.outcome === o ? '#B8934A' : 'transparent'
+      })),
+      saveOutcome: () => this.flash('Outcome saved — ' + s.outcome),
+      openRevoke: () => this.setState({ dialog: 'revoke' }),
+      apptHistory: [
+        { when: '08 Nov 14.12', what: 'Requested by the customer for 14 Nov, 11.00' },
+        { when: '28 Oct 15.58', what: 'Consultation completed — outcome: suitable' },
+        { when: '28 Oct 15.30', what: 'Consultation confirmed — practitioner Ayesha, Room 1' },
+        { when: '24 Oct 09.04', what: 'Consultation requested' }
+      ],
+
+      calViews: ['Week', 'Day', 'Month'].map((v) => ({
+        label: v + ' view', go: () => this.setState({ calView: v }), ...this.pill(s.calView === v)
+      })),
+      weekDays, calRows,
+
+      productRows: products.map((p) => ({
+        ...p, priceText: 'Rs. ' + p.price.toLocaleString('en-US'),
+        stockBg: p.stock ? '#3F5D4C' : 'rgba(42,36,32,0.25)', stockX: p.stock ? '19px' : '3px',
+        activeBg: p.active ? '#3F5D4C' : 'rgba(42,36,32,0.25)', activeX: p.active ? '19px' : '3px'
+      })),
+      productFormFields: [
+        { label: 'Name', value: 'Alpha Arbutin Serum' },
+        { label: 'Size', value: '15 ml' },
+        { label: 'Category', value: 'Serums' },
+        { label: 'Price (LKR)', value: 'Rs. 2,000' }
+      ],
+      productToggles: [
+        { label: 'In stock', on: s.inStock, go: () => this.setState({ inStock: !s.inStock }) },
+        { label: 'Active on the website', on: s.active, go: () => this.setState({ active: !s.active }) }
+      ].map((t) => ({ ...t, bg: t.on ? '#3F5D4C' : 'rgba(42,36,32,0.25)', x: t.on ? '21px' : '3px' })),
+      saveProduct: () => { this.flash('Product saved'); },
+
+      serviceRows: [
+        { name: 'Consultation', note: 'Skin assessment', duration: '30 min', price: 'Rs. 2,500', gate: 'No gate', locked: false },
+        { name: 'Hydra Facial', note: 'Cleanse, extract, hydrate', duration: '60 min', price: 'Rs. 15,000', gate: 'Consultation first', locked: true },
+        { name: 'Facials', note: 'Chosen on the day', duration: '45 min', price: 'Rs. 7,500', gate: 'Consultation first', locked: true },
+        { name: 'Lip Blushing', note: 'Semi-permanent tint', duration: '90 min', price: 'Rs. 10,000', gate: 'Consultation first', locked: true }
+      ].map((x) => ({ ...x, gateColor: x.locked ? '#7F6128' : 'rgba(42,36,32,0.45)' })),
+
+      orderFilters: ['All', 'Placed', 'Confirmed', 'Ready', 'Dispatched', 'Completed', 'Cancelled']
+        .map((f) => ({ label: f, go: () => this.setState({ orderFilter: f }), ...this.pill(s.orderFilter === f) })),
+      orderRows: [
+        { ref: 'HAL-2411-0184', who: 'Nethmi Perera', date: '08 Nov 2026', total: 'Rs. 13,950', status: 'Placed' },
+        { ref: 'HAL-2411-0183', who: 'Dinuka Jayawardena', date: '08 Nov 2026', total: 'Rs. 11,250', status: 'Confirmed' },
+        { ref: 'HAL-2411-0182', who: 'Shanika Fernando', date: '07 Nov 2026', total: 'Rs. 4,000', status: 'Dispatched' },
+        { ref: 'HAL-2411-0180', who: 'Tharindu Silva', date: '06 Nov 2026', total: 'Rs. 7,750', status: 'Completed' },
+        { ref: 'HAL-2411-0178', who: 'Imali Gunasekara', date: '05 Nov 2026', total: 'Rs. 2,500', status: 'Ready' },
+        { ref: 'HAL-2411-0176', who: 'Kavindi Rathnayake', date: '03 Nov 2026', total: 'Rs. 6,000', status: 'Cancelled' }
+      ].filter((o) => s.orderFilter === 'All' || o.status === s.orderFilter).map((o) => ({ ...o, ...this.chip(o.status) })),
+      orderStepper: ['Placed', 'Confirmed', 'Ready', 'Dispatched', 'Completed', 'Cancelled'].map((label, i) => ({
+        label, when: i === 0 ? '08 Nov' : '—',
+        bar: i === 0 ? '#B8934A' : 'rgba(42,36,32,0.15)',
+        color: i === 0 ? '#2A2420' : 'rgba(42,36,32,0.45)'
+      })),
+      orderItems: [
+        { name: 'Alpha Arbutin Serum', qty: '2', unit: 'Rs. 2,000', total: 'Rs. 4,000' },
+        { name: 'Pimple Care Cream', qty: '1', unit: 'Rs. 3,000', total: 'Rs. 3,000' },
+        { name: 'Whitening Body Butter', qty: '1', unit: 'Rs. 4,500', total: 'Rs. 4,500' }
+      ],
+      createInvoice: () => { this.flash('Invoice INV-2026-0184 created'); },
+
+      materialTabs: ['Materials', 'Movements', 'Low stock', 'Monthly report']
+        .map((t) => ({ label: t, go: () => this.setState({ matTab: t }), ...this.pill(s.matTab === t) })),
+      matListView: s.matTab === 'Materials',
+      matMovesView: s.matTab === 'Movements',
+      matLowView: s.matTab === 'Low stock',
+      matReportView: s.matTab === 'Monthly report',
+      materials: materials.map((m) => ({
+        ...m, rowBg: m.low ? 'rgba(184,147,74,0.06)' : 'transparent',
+        qtyColor: m.low ? '#8E432F' : '#2A2420'
+      })),
+      openAdjust: () => this.setState({ dialog: 'adjust' }),
+      openPurchase: () => this.setState({ dialog: 'purchase' }),
+      movements: [
+        { date: '04 Nov', name: 'Virgin coconut oil', type: 'Purchase', delta: '+ 10 l', reason: 'Invoice from supplier', color: '#2F4A3B' },
+        { date: '03 Nov', name: 'Shea butter, raw', type: 'Used in batch', delta: '− 1.8 kg', reason: 'Body butter batch 26-11A', color: '#2A2420' },
+        { date: '02 Nov', name: 'Niacinamide', type: 'Purchase', delta: '+ 500 g', reason: 'Invoice from supplier', color: '#2F4A3B' },
+        { date: '31 Oct', name: 'Alpha arbutin powder', type: 'Adjustment', delta: '− 50 g', reason: 'Spillage during filling', color: '#8E432F' },
+        { date: '29 Oct', name: 'Amber dropper bottles', type: 'Used in batch', delta: '− 220 units', reason: 'Serum batch 26-10C', color: '#2A2420' },
+        { date: '26 Oct', name: 'Activated charcoal', type: 'Used in batch', delta: '− 400 g', reason: 'Soap batch 26-10B', color: '#2A2420' }
+      ],
+      months: ['September', 'October', 'November'].map((m) => ({
+        label: m, go: () => this.setState({ month: m }), ...this.pill(s.month === m)
+      })),
+      reportRows: [
+        { name: 'Alpha arbutin powder', prev: 'Rs. 42,000', curr: 'Rs. 52,500', change: '+ Rs. 10,500', up: true },
+        { name: 'Amber dropper bottles', prev: 'Rs. 32,500', curr: 'Rs. 32,500', change: 'No change', up: null },
+        { name: 'Niacinamide', prev: 'Rs. 18,000', curr: 'Rs. 27,000', change: '+ Rs. 9,000', up: true },
+        { name: 'Shea butter, raw', prev: 'Rs. 36,000', curr: 'Rs. 28,800', change: '− Rs. 7,200', up: false },
+        { name: 'Virgin coconut oil', prev: 'Rs. 34,500', curr: 'Rs. 46,000', change: '+ Rs. 11,500', up: true },
+        { name: 'Activated charcoal', prev: 'Rs. 23,400', curr: 'Rs. 18,100', change: '− Rs. 5,300', up: false }
+      ].map((r) => ({ ...r, color: r.up === null ? 'rgba(42,36,32,0.5)' : r.up ? '#8E432F' : '#2F4A3B' })),
+
+      invoiceFilters: ['All', 'Unpaid', 'Partially paid', 'Paid', 'Void']
+        .map((f) => ({ label: f, go: () => this.setState({ invoiceFilter: f }), ...this.pill(s.invoiceFilter === f) })),
+      invoiceRows: [
+        { no: 'INV-2026-0184', who: 'Nethmi Perera', date: '08 Nov', total: 'Rs. 13,950', balance: 'Rs. 7,950', status: 'Partially paid' },
+        { no: 'INV-2026-0183', who: 'Dinuka Jayawardena', date: '08 Nov', total: 'Rs. 11,250', balance: 'Rs. 11,250', status: 'Unpaid' },
+        { no: 'INV-2026-0182', who: 'Shanika Fernando', date: '07 Nov', total: 'Rs. 4,000', balance: '—', status: 'Paid' },
+        { no: 'INV-2026-0181', who: 'Tharindu Silva', date: '06 Nov', total: 'Rs. 7,750', balance: '—', status: 'Paid' },
+        { no: 'INV-2026-0179', who: 'Dinuka Jayawardena', date: '02 Nov', total: 'Rs. 22,500', balance: '—', status: 'Void' },
+        { no: 'INV-2026-0177', who: 'Imali Gunasekara', date: '01 Nov', total: 'Rs. 5,200', balance: 'Rs. 5,200', status: 'Unpaid' }
+      ].filter((i) => s.invoiceFilter === 'All' || i.status === s.invoiceFilter)
+        .map((i) => ({ ...i, ...this.chip(i.status), balColor: i.balance === '—' ? 'rgba(42,36,32,0.4)' : '#8E432F' })),
+      invoiceTotals: [
+        { k: 'Subtotal', v: 'Rs. 14,250', color: '#2A2420' },
+        { k: 'Discount', v: '− Rs. 750', color: '#2A2420' },
+        { k: 'Delivery', v: 'Rs. 450', color: '#2A2420' },
+        { k: 'Total', v: 'Rs. 13,950', color: '#2A2420' },
+        { k: 'Paid', v: 'Rs. 6,000', color: '#2F4A3B' },
+        { k: 'Balance due', v: 'Rs. 7,950', color: '#8E432F' }
+      ],
+      payments: [
+        { amount: 'Rs. 6,000', method: 'Cash — at the studio', date: '08 Nov 2026' },
+        { amount: 'Rs. 7,950', method: 'Bank transfer — awaiting', date: 'Not received' }
+      ],
+      openPayment: () => this.setState({ dialog: 'payment' }),
+      openVoid: () => this.setState({ dialog: 'void' }),
+
+      customers: [
+        { name: 'Nethmi Perera', phone: '0771234567', orders: '6', bookings: '3', eligibility: 'Eligible' },
+        { name: 'Dinuka Jayawardena', phone: '0769876543', orders: '4', bookings: '2', eligibility: 'Consultation needed' },
+        { name: 'Shanika Fernando', phone: '0712345678', orders: '2', bookings: '5', eligibility: 'Eligible' },
+        { name: 'Imali Gunasekara', phone: '0756543210', orders: '1', bookings: '1', eligibility: 'Eligible' },
+        { name: 'Tharindu Silva', phone: '0778765432', orders: '3', bookings: '1', eligibility: 'Consultation needed' },
+        { name: 'Kavindi Rathnayake', phone: '0723456789', orders: '2', bookings: '0', eligibility: 'Consultation needed' }
+      ].map((c) => ({ ...c, ...this.chip(c.eligibility) })),
+      customerOrders: [
+        { ref: 'HAL-2411-0184', date: '08 Nov 2026', total: 'Rs. 13,950' },
+        { ref: 'HAL-2410-0151', date: '19 Oct 2026', total: 'Rs. 2,500' },
+        { ref: 'HAL-2409-0098', date: '27 Sep 2026', total: 'Rs. 4,000' }
+      ],
+      customerBookings: [
+        { name: 'Hydra Facial', when: '14 Nov', status: 'Requested', color: '#7F6128' },
+        { name: 'Consultation', when: '28 Oct', status: 'Completed', color: '#2F4A3B' },
+        { name: 'Facials', when: '02 Oct', status: 'Cancelled', color: '#8E432F' }
+      ],
+
+      dialogOpen: !!d,
+      dialogTitle: d ? d.title : '',
+      dialogBody: d ? d.body : '',
+      dialogClash: !!(d && d.clash),
+      dialogFields: !!(d && d.fields),
+      dialogInputs: this.dialogFieldSets[s.dialog] || [],
+      dialogConfirm: d ? d.btn : '',
+      dialogBtnBg: d ? d.bg : '#2A2420',
+      closeDialog: () => this.setState({ dialog: '' }),
+      confirmDialog: () => { const t = d ? d.btn : ''; this.setState({ dialog: '' }); this.flash(t + ' — done'); },
+
+      toastText: s.toast || '',
+      toastO: s.toast ? 1 : 0,
+      toastY: s.toast ? '0px' : '-8px'
+    };
+  }
+}
+
+</script>
+</body>
+</html>

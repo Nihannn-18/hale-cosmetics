@@ -67,7 +67,36 @@ Customer accounts are optional: guests can order and request bookings. Guest ord
 - Currency LKR, time zone `Asia/Colombo`, English UI.
 - Never put secrets in Git: no real passwords, keys or tokens in any committed file. Shared non-secret config lives in `application.properties`. Secrets go in the git-ignored `backend/src/main/resources/local.properties` (template: `local.properties.example`) or in environment variables. `.env` is git-ignored; `.env.example` is committed.
 - Frontend never talks to the database; it only calls the API. Do not trust client-side validation; the API validates every input.
-- Accessibility: responsive from 360 px, WCAG AA contrast. Visual design follows the Claude Design output and the brand (sage green accent, HALE wordmark, calm and minimal). Reuse the owner's logo files; do not redraw the logo.
+- Accessibility: responsive from 360 px, WCAG AA contrast. Visual design follows the approved designs in `design/claude-design/` (see "Frontend designs" below): warm ivory, espresso and champagne gold accent, HALE wordmark, calm and minimal. Reuse the owner's logo files; do not redraw the logo.
+
+## Frontend designs (source of truth)
+
+The approved designs are in `design/claude-design/`. Implement every frontend screen to match them exactly: layout, spacing, colour, typography, copy, motion and every state shown (loading, empty, error, disabled, focus, locked). Do not restyle, simplify or "improve" a screen. If a screen, state or detail is missing from the designs, ask the team instead of inventing it. Do not edit files in `design/`; they are the reference, and design changes come from the team.
+
+Files are in `design/claude-design/Landing page with 3D splash/` unless stated:
+
+| File | What it shows |
+| --- | --- |
+| `Hale Design System.dc.html` | Start here. Tokens and components: colour, type, space and grid, radius and elevation, motion, product plates, buttons, inputs, controls, status badges, table, toast, empty, error and loading states, and the list of placeholders to swap. |
+| `Hale Landing.dc.html` | Home page: hero with the 3D splash (`hale-scene.js`) and its still fallback, serum showcase, treatments and consultation section, four trust points, visit us, mobile menu, cart drawer. |
+| `Hale Public Screens.dc.html` | Public site. A switcher at the top changes screen: Shop (loading, empty, error, ready), Product, Cart, Checkout (delivery and collection), Order confirmed, Track an order (found, not found), Treatments, Treatment detail (consultation gate open and locked), Consultation request, Booking sent, Account (orders, bookings), 404. |
+| `Hale Dashboard.dc.html` | Owner dashboard: sign in, Overview, Appointments (list, detail, and the Confirm, Reject, Reschedule, Cancel and Complete dialogs; Confirm has a clash warning), Calendar, Orders (list, detail), Products (list, form), Services, Raw materials (list, low stock, movements, monthly report), Invoices (list, detail), Customers (list, detail). |
+| `Hale Invoice.dc.html` | The branded A4 invoice. |
+| `ProductPlate.dc.html` | The code-drawn product plate component. |
+| `../Hale Landing (offline).html` | Offline bundled version of the landing page. |
+| `uploads/logo.png`, `uploads/logo-white.png` | The owner's logo files (dark and white). Reuse them; never redraw. |
+
+How to use them:
+
+- **Read the source for exact values.** Each `.dc.html` is a clickable prototype whose inline styles hold the exact hex colours, pixel sizes, font settings and easing. Read them instead of estimating from a screenshot.
+- **Tokens.** Take colour, type, spacing, radius and motion values from the Design System page. Define them once in the Tailwind config and CSS variables; never hard-code hex values in components (see `hale-frontend`).
+- **See a screen rendered.** Open the files through a local server, because they may not render when opened straight from disk. From the repo root run `python3 -m http.server 8765 --directory "design/claude-design/Landing page with 3D splash"`, then browse to `http://localhost:8765/Hale%20Public%20Screens.dc.html` (or any other file above). They need internet for Google Fonts and unpkg scripts. `support.js` and the React and Babel scripts belong to the prototypes only; do not copy them into the app, which uses Next.js, Tailwind and React Three Fiber.
+
+Rules while implementing:
+
+- The business rules (R1 to R7), the status lifecycles and the v1 scope in this file win over the designs. If a design shows something that conflicts, say so in your plan instead of building it. Example: the appointment dialogs say "The customer is told once you confirm", but notifications are out of scope in v1.
+- Placeholder content in the designs is not real data: address, hours, bank details, testimonials, trust wording, lifestyle imagery and the "Rs. 0" prices on the landing page. Never hard-code it. Prices, totals and stock come from the API (R7); business details come from configuration the owner confirms. Only details the Design System marks as real may be used as they are.
+- The designs are the brief for the `frontend-design` skill. Its advice to avoid generic choices (ALL-CAPS labels, numbered section markers, serif display type) applies only where the designs leave a choice open; where the designs show them, follow the designs.
 
 ## How to work in this repo
 
@@ -82,3 +111,18 @@ Customer accounts are optional: guests can order and request bookings. Guest ord
 - Before committing, run `git status` and check that no `.env`, `local.properties`, `node_modules`, `target` or `.next` is staged.
 - Do not run `npm audit fix --force` or upgrade major dependency versions without asking.
 - Update this file when a decision changes.
+
+## Skills (use them)
+
+Project skills live in `.claude/skills/` and are committed so everyone gets the same behaviour. Use the matching skill before starting work:
+
+- `frontend-design` (Anthropic's official skill): distinctive, non-generic UI. Use for every page, component and animation, together with `hale-frontend`.
+- `hale-frontend`: Next.js conventions, design tokens, motion and 3D rules, accessibility.
+- `hale-product-imagery`: product tiles, product plates, image upload rules. Never use the owner's AI-generated posters as product images.
+- `hale-backend-feature`: Spring Boot vertical-slice workflow and conventions.
+- `hale-database-migrations`: Flyway and PostgreSQL rules.
+- `hale-business-rules`: rules R1 to R7, lifecycles and the tests each needs.
+- `hale-auth-security`: login, roles, cookies, CORS, rate limiting, secrets.
+- `hale-invoice-pdf`: the branded invoice and PDF generation.
+
+When a task spans areas (for example a new endpoint plus its page), read every matching skill before planning.
