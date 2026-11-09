@@ -57,21 +57,22 @@ async function csrfToken(env: BrowserEnv): Promise<string | null> {
   return readCookie("XSRF-TOKEN", env.cookies());
 }
 
-export async function postJson<T = unknown>(
-  path: string,
-  body: unknown,
-  env: BrowserEnv = browserEnv(),
-): Promise<PostResult<T>> {
+type SendOptions = { json: unknown } | { form: FormData };
+
+async function send<T>(method: string, path: string, options: SendOptions, env: BrowserEnv): Promise<PostResult<T>> {
   try {
     const token = await csrfToken(env);
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const headers: Record<string, string> = {};
     if (token) headers["X-XSRF-TOKEN"] = token;
+    // A JSON body names its type. A form (a file upload) must not: the browser adds "multipart/form-data" together
+    // with the boundary that separates the parts, and a Content-Type written by hand would leave the boundary out.
+    if ("json" in options) headers["Content-Type"] = "application/json";
 
     const response = await env.fetch(`${env.apiBaseUrl}/api/v1${path}`, {
-      method: "POST",
+      method,
       credentials: "include",
       headers,
-      body: JSON.stringify(body),
+      body: "json" in options ? JSON.stringify(options.json) : options.form,
     });
 
     if (response.ok) {
@@ -88,4 +89,22 @@ export async function postJson<T = unknown>(
   } catch {
     return { ok: false, status: 0, error: NETWORK };
   }
+}
+
+export function sendJson<T = unknown>(
+  method: "POST" | "PUT" | "PATCH",
+  path: string,
+  body: unknown,
+  env: BrowserEnv = browserEnv(),
+): Promise<PostResult<T>> {
+  return send<T>(method, path, { json: body }, env);
+}
+
+export function postJson<T = unknown>(path: string, body: unknown, env: BrowserEnv = browserEnv()): Promise<PostResult<T>> {
+  return sendJson<T>("POST", path, body, env);
+}
+
+// A multipart/form-data POST, for uploading a file together with its text fields.
+export function postForm<T = unknown>(path: string, form: FormData, env: BrowserEnv = browserEnv()): Promise<PostResult<T>> {
+  return send<T>("POST", path, { form }, env);
 }
