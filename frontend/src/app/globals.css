@@ -20,6 +20,12 @@
   --color-champagne-500: #B8934A;
   --color-champagne-700: #8E6E2E;
   --color-champagne-900: #7F6128;
+  /* Shades the screens use that the Design System's colour table does not list. The tests name where each
+     one comes from: espresso-800 is the dark button's hover, champagne-300 and on-espresso are the footer's
+     gold and text on espresso. */
+  --color-champagne-300: #C9A765;
+  --color-on-espresso: #EFE9DF;
+  --color-espresso-800: #44392F;
   --color-forest-500: #3F5D4C;
   --color-forest-700: #2F4A3B;
   --color-espresso-900: #2A2420;
@@ -99,6 +105,31 @@
   --motion-reveal: 800ms;
   --motion-stagger: 70ms;
   --motion-shimmer: 1900ms;
+}
+
+/* Loading placeholder: a sand block with a lighter band that sweeps across. The Design System's loading
+   state uses the same animation. The band is sand-300, one step off the screens' own #EBE0CE. */
+@keyframes hale-shimmer {
+  0% {
+    background-position: -140% 0;
+  }
+  100% {
+    background-position: 240% 0;
+  }
+}
+
+@layer components {
+  .shimmer {
+    background: linear-gradient(100deg, var(--color-sand-200) 8%, var(--color-sand-300) 18%, var(--color-sand-200) 28%);
+    background-size: 240% 100%;
+    animation: hale-shimmer var(--motion-shimmer) linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shimmer {
+      animation: none;
+    }
+  }
 }
 
 @layer base {

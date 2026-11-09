@@ -34,7 +34,7 @@ Two moods, one system: the public site is airy and editorial; the owner dashboar
 The owner's current product pictures are AI-generated posters with text baked into the image, faces, and a different colour theme per product. They cannot be read by screen readers and make a grid look inconsistent. **Do not use them as product images.**
 
 1. Every product has an optional `image_url` and a `packaging_type`.
-2. With no photo, a shared `ProductPlate` component draws a clean studio-style packshot in code. Same light from the upper left, same plinth and soft contact shadow, a tonal background taken from the category colour. The product name is real text on the label.
+2. With no photo, a shared `ProductPlate` component draws a clean studio-style packshot in code. Same light from the upper left, same plinth and soft contact shadow, a tonal background taken from the category colour (the map is `frontend/src/lib/plate.ts`, decided 2026-11-09). The product name is real text on the label.
 3. Packaging types: `DROPPER` (amber glass bottle, gold collar, white bulb: serums), `JAR` (white jar with gold lid: creams and butters), `TUBE` (sun care), `SOAP` (bar with simple box), `OIL_BOTTLE` (slim amber bottle: hair oil).
 4. When a real photo exists it replaces the plate in the same fixed square frame, `object-fit: contain`, on a plain tonal background. Tile and gallery work in both states.
 5. Plates may be pre-rendered to WebP for the shop grid and shown as live 3D only on the hero and the product detail page.

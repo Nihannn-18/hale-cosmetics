@@ -25,7 +25,7 @@ const parisienne = Parisienne({
 });
 
 export const metadata: Metadata = {
-  title: "HALE Cosmetics & Aesthetics",
+  title: { default: "HALE Cosmetics & Aesthetics", template: "%s | HALE Cosmetics & Aesthetics" },
   description:
     "Elevating your natural beauty through advanced, personalized aesthetic treatments and expert skincare.",
 };
