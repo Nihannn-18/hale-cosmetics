@@ -127,6 +127,18 @@ Phase 2 is built as eight pull requests: 0 test foundation, 1 catalogue read API
 | Never deleted | Products are only switched off (`active`), as before | Old orders and invoices can always point at them |
 | Tests | Real HTTP, a throwaway photo folder per test class, and test data named `Zz Test...` that each test removes | The seeded catalogue that other tests count is left alone |
 
+### Decision log, phase 2 pull request 7 (dashboard catalogue pages), 2026-11-09
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Menu | Overview, Products and Services, in the design's order. The rest joins with its phase | A page appears in the menu only when it exists |
+| Products list | The design's table with plate thumbnails. The In stock and Active switches in each row work: they send a PATCH and refresh the list. No search box yet (the owner's list API has no search) and no pager (one page of up to 100) | Search and a pager can follow when the catalogue grows |
+| Product form | The design's fields plus Packaging (it picks the plate drawing) and How to use. The photo preview is the same plate or photo the shop shows, drawn from what is typed. A photo needs a description (alt text) | Creating saves the product first, then uploads the photo. If the upload fails the product exists and the next save updates it |
+| Photo checks in the browser | JPG, PNG or WebP up to 5 MB are checked before sending. The API reads the file's real bytes and has the last word | A wrong file is refused at once |
+| Services | List as designed. The form (create and edit) is **not in the designs**: it reuses the product form's pieces. An inactive service shows a "Hidden" tag | The team can restyle it when a design exists |
+| Categories | The API manages them, but the designs have no category screen, so the dashboard has none yet | The owner picks from the existing seven; adding one needs the API for now |
+| Saved message | After a save the list shows "Product saved" or "Service saved" in the design's dark toast style | |
+
 ## 3. Development workflow
 
 | Topic | Decision |

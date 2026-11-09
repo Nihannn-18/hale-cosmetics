@@ -2,11 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import { adminNav, adminTitle, formatToday, isAdminNavActive } from "@/lib/admin-nav";
 
-// Only pages that exist are listed. Products and Services join with their pages (pull request 7), and the rest
-// of the design's menu (appointments, orders, materials, invoices, customers) with their phases.
+// Only pages that exist are listed. The rest of the design's menu (appointments, calendar, orders, raw materials,
+// invoices, customers) joins with its phase.
 describe("adminNav", () => {
-  it("lists the Overview", () => {
-    expect(adminNav).toEqual([{ label: "Overview", href: "/admin" }]);
+  it("lists Overview, Products and Services, in the design's order", () => {
+    expect(adminNav).toEqual([
+      { label: "Overview", href: "/admin" },
+      { label: "Products", href: "/admin/products" },
+      { label: "Services", href: "/admin/services" },
+    ]);
   });
 });
 
@@ -26,6 +30,15 @@ describe("isAdminNavActive", () => {
 describe("adminTitle", () => {
   it("titles the Overview", () => {
     expect(adminTitle("/admin")).toBe("Overview");
+  });
+
+  it("titles the catalogue pages as the design does", () => {
+    expect(adminTitle("/admin/products")).toBe("Products");
+    expect(adminTitle("/admin/products/new")).toBe("Product");
+    expect(adminTitle("/admin/products/4")).toBe("Product");
+    expect(adminTitle("/admin/services")).toBe("Services");
+    expect(adminTitle("/admin/services/new")).toBe("Service");
+    expect(adminTitle("/admin/services/2")).toBe("Service");
   });
 
   it("falls back to Overview for a page it does not know", () => {

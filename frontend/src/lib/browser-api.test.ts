@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { postJson, readCookie, type BrowserEnv } from "@/lib/browser-api";
+import { postForm, postJson, readCookie, sendJson, type BrowserEnv } from "@/lib/browser-api";
 
 describe("readCookie", () => {
   it("finds a cookie among several", () => {
@@ -116,5 +116,56 @@ describe("postJson", () => {
     const result = await postJson("/auth/login", {}, env);
 
     expect(result).toMatchObject({ ok: false, status: 0, error: { code: "NETWORK_ERROR" } });
+  });
+});
+
+describe("sendJson", () => {
+  it.each(["PUT", "PATCH"] as const)("sends a %s with the CSRF token, credentials and JSON", async (method) => {
+    const { env, calls } = fakeBrowser({ csrfCookieAlreadySet: true });
+
+    const result = await sendJson(method, "/admin/products/4", { active: false }, env);
+
+    expect(result.ok).toBe(true);
+    expect(calls[0].url).toBe("http://api.test/api/v1/admin/products/4");
+    expect(calls[0].init.method).toBe(method);
+    expect(calls[0].init.credentials).toBe("include");
+    expect((calls[0].init.headers as Record<string, string>)["X-XSRF-TOKEN"]).toBe("existing-token");
+    expect(calls[0].init.body).toBe('{"active":false}');
+  });
+
+  it("maps a failure the same way as postJson", async () => {
+    const error = { code: "NOT_FOUND", message: "That product does not exist.", fieldErrors: [] };
+    const { env } = fakeBrowser({ csrfCookieAlreadySet: true, answer: () => Response.json(error, { status: 404 }) });
+
+    expect(await sendJson("PUT", "/admin/products/9", {}, env)).toEqual({ ok: false, status: 404, error });
+  });
+});
+
+describe("postForm", () => {
+  it("sends the form as it is, with the CSRF token, and lets the browser choose the multipart Content-Type", async () => {
+    const { env, calls } = fakeBrowser({ csrfCookieAlreadySet: true });
+    const form = new FormData();
+    form.set("alt", "A jar");
+
+    const result = await postForm("/admin/products/4/image", form, env);
+
+    expect(result.ok).toBe(true);
+    expect(calls[0].init.body).toBe(form);
+    const headers = calls[0].init.headers as Record<string, string>;
+    expect(headers["X-XSRF-TOKEN"]).toBe("existing-token");
+    // The browser must add "multipart/form-data; boundary=...". A Content-Type set by hand would lack the boundary.
+    expect(Object.keys(headers).map((name) => name.toLowerCase())).not.toContain("content-type");
+    expect(calls[0].init.credentials).toBe("include");
+  });
+
+  it("returns the API's error for a refused upload", async () => {
+    const error = {
+      code: "VALIDATION_FAILED",
+      message: "Some values are not valid.",
+      fieldErrors: [{ field: "file", message: "Use a JPG, PNG or WebP image." }],
+    };
+    const { env } = fakeBrowser({ csrfCookieAlreadySet: true, answer: () => Response.json(error, { status: 400 }) });
+
+    expect(await postForm("/admin/products/4/image", new FormData(), env)).toEqual({ ok: false, status: 400, error });
   });
 });
