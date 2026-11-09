@@ -371,7 +371,7 @@ Counts only, computed over existing tables. The page lists the details with `GET
 
 | Path | Purpose |
 | --- | --- |
-| `GET /actuator/health` | Health check (open); other actuator endpoints stay closed |
+| `GET /actuator/health` | Health check (open); other actuator endpoints stay closed. When the database is unreachable it answers `503` with status `DOWN` within about 2 seconds (`spring.datasource.hikari.connection-timeout`) |
 | `GET /v3/api-docs` | OpenAPI JSON (development and staging) |
 
 ## 16. Rule to endpoint map
