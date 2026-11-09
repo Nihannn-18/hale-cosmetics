@@ -1,0 +1,95 @@
+# Hale Cosmetics: Design and Brand
+
+Direction for every screen, public site and owner dashboard. The screens were produced in Claude Design; the exported handoff is in `design/claude-design/` (reference only, not production code). When this file and the exported prototype differ, ask before choosing.
+
+## 1. Brand
+
+- **Logo:** keep the existing Hale logo exactly as it appears in the current designs and on the owner's site. Do not redraw, recreate, or recolour it. Use the owner's supplied files (dark and light versions). The header logo slot is a single swappable asset.
+- **Business name:** the site calls it "HALE COSMETICS & AESTHETICS" and the notes say "Hale Cosmetics and Aesthetic Beauty". Confirm the official name with the owner. Treatments are branded "Hale Aesthetic".
+- **Tone:** calm, natural, premium, warm, short benefit-led copy. Tagline for hero or about copy: "Elevating your natural beauty through advanced, personalized aesthetic treatments and expert skincare."
+- **Contact placeholder:** phone 0777654756 (from the owner's flyers). Address, hours, email, and social accounts are placeholders until confirmed.
+
+## 2. Visual language
+
+| Aspect | Direction |
+| --- | --- |
+| Overall | Modern, minimal, premium. Generous whitespace, thin hairlines, restrained colour |
+| Background | Warm ivory (about `#FAF6EF`) |
+| Text | Deep espresso or charcoal (about `#2A2420`) |
+| Surfaces | Soft sand and blush tints |
+| Accent | Muted champagne gold (about `#B8934A`) |
+| Success | One deep forest or sage tone |
+| Headings | Large editorial serif |
+| Body and UI | Clean sans-serif; small uppercase letter-spaced navigation |
+| Script | A handwritten script used sparingly for one accent line (for example "Beauty inspired by real life") |
+| Buttons | Solid dark primary with arrow, underline-draw secondary links |
+| Avoid | Stock-template gradients, wishlist/ratings/compare icons, countdown offers |
+
+Colour values are estimates from screenshots, not read from a stylesheet; confirm from the logo files or with the owner. Design light first; dark mode is optional. Tokens live in the Tailwind config and CSS variables; never hard-code hex values in components.
+
+Two moods, one system: the public site is airy and editorial; the owner dashboard is denser, task-first, and quiet, using the same colours, type, and components, with no 3D.
+
+## 3. Product imagery: the product plate system
+
+The owner's current product pictures are AI-generated posters with text baked into the image, faces, and a different colour theme per product. They cannot be read by screen readers and make a grid look inconsistent. **Do not use them as product images.**
+
+1. Every product has an optional `image_url` and a `packaging_type`.
+2. With no photo, a shared `ProductPlate` component draws a clean studio-style packshot in code. Same light from the upper left, same plinth and soft contact shadow, a tonal background taken from the category colour. The product name is real text on the label.
+3. Packaging types: `DROPPER` (amber glass bottle, gold collar, white bulb: serums), `JAR` (white jar with gold lid: creams and butters), `TUBE` (sun care), `SOAP` (bar with simple box), `OIL_BOTTLE` (slim amber bottle: hair oil).
+4. When a real photo exists it replaces the plate in the same fixed square frame, `object-fit: contain`, on a plain tonal background. Tile and gallery work in both states.
+5. Plates may be pre-rendered to WebP for the shop grid and shown as live 3D only on the hero and the product detail page.
+6. No human faces anywhere until the owner supplies real photographs. Lifestyle visuals use macro textures, water, botanical shapes (lotus, aloe, coconut), and light, built from gradients, SVG, and shaders.
+
+**Photo guide for the owner:** product only, label sharp and readable, plain white or sand background, soft window light from one side, 2000 px square or larger, straight on plus one 45 degree angle, no hands or props or filters. A phone and a light box are enough.
+
+**Dashboard upload field:** accept JPG, PNG, WebP up to a size limit; show a square crop; store the URL only; require alt text; show this guidance beside the field.
+
+## 4. Motion and 3D
+
+- **Hero:** a slowly rotating procedural 3D amber dropper bottle with gold collar and white bulb, reacting gently to mouse and scroll, with a serum drop that forms and falls on scroll. Provide a still fallback.
+- **Shop and product detail:** product plate tilts toward the cursor; detail page has a drag-to-rotate bottle viewer.
+- **Scroll storytelling:** staggered reveals, pinned showcase that swaps products, subtle parallax on botanical shapes.
+- **Transitions:** shared-element morph from product tile to detail page; cross-fades between routes; cart drawer with spring easing.
+- **Micro-interactions:** magnetic buttons, underline-draw links, price count-up, add-to-cart confirmation, shimmer skeletons, a sticky header that condenses.
+- **Booking:** slots animate in, step progress glides, confirmation screen with a gold line-draw tick.
+- **Rules:** easing `cubic-bezier(0.22, 1, 0.36, 1)`; micro 150 to 200 ms, components 300 to 450 ms, section reveals 600 to 900 ms; no bounce or decorative spin; honour `prefers-reduced-motion` (fades only, still fallback for 3D); load React Three Fiber scenes lazily with `next/dynamic` and `ssr: false`; cap pixel ratio at 2; keep splash assets under 3 MB; no 3D in the dashboard.
+
+## 5. Screens
+
+| Area | Screens |
+| --- | --- |
+| Public | Landing page (hero with 3D bottle, featured serums, treatments strip, trust row, testimonials placeholder, WhatsApp call to action); shop list with category filter; product detail; cart (drawer and page); checkout; order confirmation; track order (found and not found); services list; service detail; consultation request; treatment request in two states (eligible form, and locked with the consultation explanation); booking confirmation; login and register; customer account with order and booking history; 404 |
+| Owner dashboard | Login; overview; appointment inbox; appointment detail with consultation outcome form, a Message on WhatsApp button and dialogs (including the room-clash error); week calendar; products list and product form with photo upload guidance; services list and form; orders list and detail (with a Message on WhatsApp button); raw materials list; record purchase; stock movements, adjustment, and low-stock list; monthly purchase report titled "Raw material purchase expenditure" with month comparison; invoices list; invoice detail; payment and void dialogs; customers list and detail |
+| Documents | Branded A4 invoice: product order (partially paid) and treatment (void) variants |
+
+Product shop categories: Serums, Sun care, Whitening, Blemish care, Soaps, Hair, Body. The product detail shows name, price, size, short benefit line, how to use, add to cart, and an "Ask on WhatsApp" link.
+
+## 6. Rules the design must show
+
+- A requested booking is visibly pending and never looks confirmed until the owner confirms it.
+- The treatment request screen explains clearly that a consultation comes first.
+- The monthly report is titled as raw material purchase expenditure and shows no profit figure.
+- Invoices show Unpaid, Partially paid, or Paid separately from the document itself.
+- Status badges use the same words as the lifecycles in the specification.
+- Prices are shown as "Rs. 2,000" (LKR); dates and times in Asia/Colombo.
+- No medical claims. The Minoxidil Serum is labelled neutrally ("hair growth support").
+- Dialog copy never promises automatic messages. Wording decided 2026-11-09: the customer checks the status with their reference number, and the owner has a "Message on WhatsApp" button that opens a pre-filled chat. The prototype's "The customer is told once you confirm" wording is replaced.
+- Rescheduling keeps the appointment Confirmed with the new time. The prototype's "moves to Rescheduled until the customer agrees" wording is replaced.
+- Reference numbers use the formats `ORD-000123`, `BKG-000045` and `HC-0007`. The sample numbers in the prototype (`HAL-2411-0184`, `INV-2026-0184`) are placeholders.
+
+## 7. Component inventory
+
+Colour tokens, type scale, spacing scale, radius, shadow, motion tokens; buttons, inputs, selects, date and time picker, cards, product card and product plate, status badges, tables, modals, toasts, empty states, loading states, form errors, calendar cell and event, invoice layout.
+
+## 8. Frontend implementation notes
+
+- Next.js App Router, TypeScript, Tailwind, shadcn/ui, React Hook Form with Zod, TanStack Query, Framer Motion, React Three Fiber for 3D. React Compiler on, Cache Components off.
+- Public site and owner dashboard are separate route groups; the dashboard requires the `OWNER` role.
+- The frontend never computes prices or applies business rules; it shows what the API returns.
+- Build the frontend against mock data first, then connect each page to the API one slice at a time.
+- Accessibility: WCAG AA contrast, visible focus, 44 px touch targets, labels on every input, real text (never baked into images), alt text on all images, responsive from 360 px.
+- Use the `frontend-design` and `hale-frontend` skills for UI work and `hale-product-imagery` for imagery.
+
+## 9. Placeholders still to replace
+
+Product photographs, lifestyle imagery, testimonials, trust wording, address, opening hours, bank details, and the final logo files if the owner supplies better ones.

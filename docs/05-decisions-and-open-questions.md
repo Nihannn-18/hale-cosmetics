@@ -1,0 +1,141 @@
+# Hale Cosmetics: Decisions, Workflow, Risks, and Open Questions
+
+## 1. Architecture and stack decisions
+
+| Topic | Decision |
+| --- | --- |
+| Architecture | Decoupled web app. Next.js frontend calls a Spring Boot REST API, which owns all business rules and the PostgreSQL database. The frontend never touches the database |
+| Backend structure | Modular monolith, one Spring Boot app, packages by feature under `lk.halecosmetics.backend`: `auth`, `catalog`, `orders`, `booking`, `inventory`, `billing`, `reports`, `common`; each with controller, service, repository, entity, DTO |
+| Frontend | Next.js App Router, TypeScript, Tailwind, shadcn/ui, React Hook Form, Zod, TanStack Query, Framer Motion, React Three Fiber. React Compiler on, Cache Components off |
+| Backend libraries | Java 21, Maven, Spring Web, Data JPA, Security, Validation, Actuator, Flyway, springdoc-openapi |
+| Database | PostgreSQL 17, Flyway migrations, `ddl-auto=validate` |
+| Auth | Spring Security, JWT in an httpOnly cookie, BCrypt, roles `OWNER` and `CUSTOMER`, CSRF protection |
+| Invoice PDF | Thymeleaf template to PDF (OpenPDF or openhtmltopdf), logo embedded |
+| Images | Stored through an `ImageStorage` interface: local disk (git-ignored folder) while developing, and Cloudinary or an S3-compatible bucket chosen when hosting is decided. Only URLs are stored in the database |
+| Config format | `application.properties` (not YAML), because the team finds it easier to learn |
+| Testing | JUnit 5, Spring Boot Test, Testcontainers; Vitest and Playwright. Tests for R1 to R7 are written before the code |
+| Payments | No gateway. Cash or bank transfer, recorded by the owner |
+| Finished-goods stock | Simple in-stock flag per product |
+| Raw material usage | Not in v1 |
+
+## 2. Interpretations and decisions
+
+Items marked **Decided** were settled on 2026-11-09. The others are assumptions to confirm.
+
+1. **Reschedule. Decided.** Rescheduling is an action: the owner picks a new time, the clash check runs, and the appointment stays `CONFIRMED` with the new time. No separate `RESCHEDULED` status exists, and the customer is not asked to agree.
+2. **Latest consultation decides. Decided.** If a customer has several consultation records, the most recent non-revoked one decides eligibility. A later `FOLLOW_UP` or `NOT_SUITABLE` removes treatment access until a new `SUITABLE` record is made.
+3. **Treatment requests need an account. Decided.** The treatment endpoint requires a logged-in customer, so eligibility is checked against a known customer record. Guests can still order and request consultations.
+4. **Linking guests to accounts. Decided.** Registering links the account to an existing guest customer row only when both the normalised email and the normalised phone match; otherwise a fresh record is created. There is no email verification in v1, so this is a deliberate middle ground: knowing someone's email alone is not enough to claim their history. Add email verification later (see future items).
+5. **Resource for consultations.** Each confirmed appointment holds one resource (default staff resource; the owner may pick the room). One staff resource and one room are seeded.
+6. **Invoice and void.** A void invoice frees the order or appointment so a replacement invoice can be issued. The void number is never reused.
+7. **Delivery fee.** A single flat fee from configuration. Delivery areas and charges are an open question.
+8. **Product table additions.** `packaging_type`, `size_label`, `image_alt` were added to `products`, and `subtotal`/`delivery_fee` to `orders`, beyond the original column list.
+
+### Decision log, 2026-11-09
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Customer accounts | Registration and login are built in phase 2, together with owner login | Phase 4 can build and test treatment requests (R1) end to end |
+| Dashboard overview | Included in v1 as requirement A17, built last in phase 6, with one `GET /admin/summary` endpoint | The first thing to cut if time runs short |
+| Messaging | No email or SMS. Dialog copy is reworded and the owner gets a WhatsApp link (A18) | No notification features; wording in the design prototype changes |
+| Reference numbers | `ORD-000123`, `BKG-000045`, `HC-0007` | The prototype's sample numbers are placeholders |
+| Secrets | Environment variables only; no `local.properties`. `application.properties` keeps harmless dev defaults such as `${DB_PASSWORD:hale_dev_password}` | `.env` is read by Docker Compose; run `set -a; source .env; set +a` before starting Spring so it sees the same values |
+| Product images | Local disk behind an `ImageStorage` interface now; cloud provider chosen at deployment | Phase 2 needs no cloud account or API keys |
+| Build order | Secrets fix, then finish phase 1 (security base with an open health endpoint, first backend test, Tailwind design tokens, frontend health page), then phase 2 | Three small pull requests before the catalogue |
+
+## 3. Development workflow
+
+| Topic | Decision |
+| --- | --- |
+| Repository | Monorepo `hale-cosmetics` with `backend/`, `frontend/`, `docs/`, `design/`, `docker-compose.yml`, `README.md`, `CLAUDE.md`, `.claude/skills/` |
+| Branching | `main` is stable and deployable. `development` is integration; all branches (`feature/...`, `fix/...`, `chore/...`, `docs/...`, `ci/...`) merge by pull request into `development`. `development` is merged into `main` when a phase is demo-ready |
+| Pull requests | Each PR must pass CI before merge. Branch protection (required checks) needs GitHub Pro or the Student pack for private repositories |
+| CI | GitHub Actions `ci.yml` with three checks: "Backend tests" (postgres:17 service, `./mvnw -B verify`), "Frontend build" (`npm ci`, lint, build) and "Repo rules" (`.github/scripts/check-repo-rules.sh`: no secrets or build output tracked, valid migration names, merged migrations never edited) |
+| Local database | Docker Compose, container `hale-db`, PostgreSQL 17, host port 5433 (to avoid clashing with other local Postgres instances), database and user `hale` |
+| Config and secrets | Committed `application.properties` holds harmless dev defaults such as `${DB_PASSWORD:hale_dev_password}` and `${DB_PORT:5433}`. Real secrets (JWT signing key, owner seed password, bank details, deployed passwords) come from environment variables only; there is no `local.properties`. `.env` is git-ignored and read by Docker Compose, and `.env.example` is committed. Spring reads environment variables, not `.env`: run `set -a; source .env; set +a` first to share the values. **Secrets never go in Git.** |
+| Database tool | DBeaver for inspecting tables and data |
+| Claude Code | Reads `CLAUDE.md`, then this `docs/` folder, and uses the project skills in `.claude/skills/`. Work in small vertical slices (migration, entity, repository, service, controller, test, frontend page) |
+| Platform | Developer machines are MacBooks (macOS, zsh) |
+
+## 4. Implementation phases
+
+Each phase ends with something demonstrable. No calendar dates are fixed because the team's start week is not fixed; work backwards from the Week 14 business plan and Week 15 presentation.
+
+| # | Phase | Done when |
+| --- | --- | --- |
+| 1 | Foundation: repo, Docker Compose with PostgreSQL, Spring Boot skeleton, Flyway baseline, Next.js skeleton with design tokens, CI | `docker compose up` starts the database; both apps run; a health endpoint is reached from the frontend |
+| 2 | Auth and catalogue: users, roles, owner and customer login and registration, owner seed, product and service CRUD with image upload (local disk), public product and service pages | The owner can log in, add a product with an image, and it shows on the public site; a customer can register and log in |
+| 3 | Orders: cart, checkout (guest and customer), confirmation, admin order list, detail with WhatsApp link (A18) and status changes | A guest order appears in the dashboard with correct server-calculated totals |
+| 4 | Booking and consultation gate: requests, inbox, confirm, reject, reschedule, cancel, consultation records, calendar, clash check, WhatsApp link on appointment detail | R1, R2, R3 each have a passing automated test |
+| 5 | Inventory and reports: materials, purchases, adjustments, movements, low-stock, monthly report and comparison | Entering a purchase raises stock and appears in the right month's report |
+| 6 | Billing, overview, polish, deployment: invoices, payments, PDF, customer account page with order and booking history, dashboard overview (A17, built last), accessibility pass, deployment, backup and restore test, handover guide | R4 passes its test and the owner can complete every workflow in the demo script without help |
+
+## 5. Testing and acceptance
+
+Unit tests for services; Testcontainers integration tests for repositories and endpoints; Playwright flows for the four main journeys (order, consultation to treatment, purchase to report, order to invoice to payment). Acceptance is a demo run with the owner using realistic data (see the demo script in the specification).
+
+## 6. Deployment (to be decided with the owner)
+
+Nothing in the build depends on this. The apps run anywhere Docker runs: a backend image and a frontend image, configured by environment variables, with PostgreSQL as a separate database. Prices and terms below were checked on 7 November 2026; recheck before deciding.
+
+- Vercel's free Hobby plan is for non-commercial use; a business site needs Pro (about $20 per user per month).
+- Render free web services sleep after 15 minutes, which suits demos only. Paid instances start around $7 (512 MB) and $25 (2 GB); Postgres from about $6 (256 MB) to $19 (1 GB). Whether the free Hobby workspace allows business use is unconfirmed.
+- One server running Docker Compose (for example Hetzner, roughly 4 to 6 euros a month for 2 vCPU and 4 GB) is cheapest but needs someone to patch, back up, and monitor it.
+- A `.lk` domain renews for roughly $27 to $90 a year depending on the registrar. Product images fit free tiers (Cloudinary 25 credits a month, or Cloudflare R2 10 GB).
+
+| Option | Estimated monthly cost (USD, medium use) |
+| --- | --- |
+| Render for everything, lean | about 22 |
+| Render for everything, medium | about 52, plus 25 if the Pro workspace is required |
+| Vercel Pro frontend, Render backend and database | about 64 |
+| One server with Docker Compose | about 7 to 10 |
+
+Medium use means about 200 visitors and 20 orders or bookings a day. These are estimates, not load tests.
+
+Operations requirements regardless of provider: environment variables for secrets, HTTPS only, daily database backup with a tested restore, owner account created by a one-time seed, and a short handover guide (add a product, handle a booking, record a purchase, issue an invoice).
+
+## 7. Risks
+
+| Risk | Mitigation |
+| --- | --- |
+| Owner answers arrive late and change scope | Keep v1 to must-haves; log changes against requirement IDs |
+| Learning Spring Boot while building slows delivery | One vertical slice at a time; ask Claude Code to explain each new pattern; start with the catalogue module |
+| Owner finds the dashboard hard to use | Show the design screens first; test with the owner before coding each module |
+| Free-tier hosting sleeps, pauses, or bars commercial use | Free tiers for demos only; check commercial terms; decide hosting and budget with the owner before launch |
+| Treatment booking clashes or consultation misuse | Automated tests for R1 and R3; database exclusion constraint; owner can revoke eligibility |
+| Personal data and consultation notes leak | Owner-only access, hashed passwords, HTTPS, no unnecessary fields |
+| Product photos look inconsistent | Product plate system, photo guide for the owner |
+| Product claims (whitening, hair growth) create compliance issues | Neutral wording; confirm every claim with the owner |
+
+## 8. Open questions for the owner
+
+Defaults in brackets are what v1 assumes if no answer comes.
+
+1. The real product catalogue: names, prices in LKR, sizes, variants, real photos. [Catalogue from the WhatsApp screenshots; plates instead of photos]
+2. Delivery areas and charges; whether collection has a pickup address. [Flat delivery fee in configuration]
+3. Treatment list, prices, durations; consultation fee. [Entered by the owner in the dashboard; seeded with Hydra Facial, Facials, Lip Blushing]
+4. Staff and rooms: how many, working hours. [One staff resource and one room]
+5. Consultation: how it is done, whether it expires, whether it covers all treatments. [One `SUITABLE` consultation unlocks treatments until revoked]
+6. Cancellation and no-show policy; reschedule limits. [Owner decides case by case]
+7. When a service invoice is issued. [Owner generates it after the appointment]
+8. Invoice format, tax or registration number, numbering, partial payments, refunds. [Sequential `HC-0001`; partial payments allowed; no refunds]
+9. Raw materials: names, units, suppliers, opening stock. [Owner enters opening stock as the first adjustment]
+10. What the owner means by monthly cost. [Raw material purchases only, labelled as such]
+11. Email or SMS notifications. [Not in v1; on-screen reference numbers only, plus a manual WhatsApp link for the owner]
+12. Brand files: original logo (vector if possible), exact colours and fonts, real photography. [Logo as supplied; colours estimated]
+13. The official business name and the real phone, email, address, and social accounts. [Placeholders]
+14. Whether `halecosmetics.lk` will host the new system. [Yes; to be confirmed]
+15. Wording and claims for the Minoxidil Serum and the whitening products. [Neutral labels, no medical claims]
+16. Business bank account details for transfers, and the invoice footer terms. [Placeholders, supplied through environment variables]
+17. Deployment: who maintains the system after handover, monthly budget, how the owner can pay for hosting, backup and recovery expectations.
+
+## 9. Go-Digital mapping (for the assignment reports)
+
+| Phase | Report, due | Source |
+| --- | --- | --- |
+| 1. Business analysis | Analysis, Week 6 | Specification section 1; open questions above |
+| 2. Deprivation analysis | Analysis, Week 6 | Problems table in the specification |
+| 3. Strategic direction | Strategic, Week 10 | Specification section 3 (scope and priorities) |
+| 4. eBusiness model | Strategic, Week 10 | Specification sections 4 and 5, key journeys |
+| 5. Integration plan | Business plan, Week 14 | Architecture, API design, database design |
+| 6. Technology plan | Business plan, Week 14 | Stack decisions, phases, deployment, security, backup |

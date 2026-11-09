@@ -5,7 +5,7 @@ description: Use when adding or changing anything in the Spring Boot backend (en
 
 # Hale backend feature workflow
 
-Read CLAUDE.md and the relevant section of the project document first. Then propose a short plan and wait for approval.
+Read CLAUDE.md and the relevant file in `docs/` first (`docs/02-api-design.md` for endpoints, `docs/03-database-design.md` for tables). Then propose a short plan and wait for approval.
 
 ## Build one vertical slice at a time
 1. Flyway migration (see the hale-database-migrations skill).

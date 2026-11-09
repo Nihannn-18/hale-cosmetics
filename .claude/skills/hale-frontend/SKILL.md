@@ -5,7 +5,7 @@ description: Use when building or changing any Next.js page, component, form, an
 
 # Hale frontend (Next.js App Router, TypeScript, Tailwind)
 
-Use the frontend-design skill for aesthetic decisions and this skill for project rules. The visual source of truth is the Claude Design output and the design brief in section 10 of the project document.
+Use the frontend-design skill for aesthetic decisions and this skill for project rules. The visual source of truth is the Claude Design output in `design/claude-design/` (see the Frontend designs section of CLAUDE.md) and the design brief in `docs/04-design-and-brand.md`.
 
 ## Stack and structure
 - Next.js App Router, TypeScript, Tailwind CSS, `src/` directory, import alias `@/*`. React Compiler is ON. Cache Components is OFF.
