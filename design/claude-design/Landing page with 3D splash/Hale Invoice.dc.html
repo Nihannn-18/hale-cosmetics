@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; }
+  * { box-sizing: border-box; }
+  doc-page:not(:defined) { visibility: hidden; }
+  a { color: #2A2420; text-decoration: none; }
+  a:hover { color: #8E6E2E; }
+</style>
+<script src="./doc-page.js"></script>
+</helmet>
+
+<doc-page size="a4">
+
+  <section class="page" style="font-family: Jost, Helvetica, Arial, sans-serif; color: #2A2420; background: #FFFFFF; padding: 56px 56px 44px; display: flex; flex-direction: column;">
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 32px;">
+      <div>
+        <img src="uploads/logo.png" alt="HALE Cosmetics &amp; Aesthetics" style="height: 26px; width: auto; display: block;" />
+        <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26px; font-weight: 300; margin-top: 26px; letter-spacing: 0.01em;">Invoice</div>
+      </div>
+      <div style="text-align: right; font-size: 11px; line-height: 1.85; color: #4A423B;">
+        <div style="font-weight: 500; color: #2A2420; font-size: 12px;">HALE Cosmetics &amp; Aesthetics</div>
+        <div>No. 00, Placeholder Road</div>
+        <div>Colombo 00, Sri Lanka</div>
+        <div>0777654756</div>
+        <div>hello@placeholder.lk</div>
+      </div>
+    </div>
+
+    <div style="height: 1px; background: #B8934A; margin: 24px 0 0;"></div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 22px 0 24px; border-bottom: 1px solid #E4DCD1;">
+      <div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077;">Billed to</div>
+        <div style="font-size: 13px; line-height: 1.7; margin-top: 9px;">Nethmi Perera<br />0771234567<br />nethmi.perera@placeholder.lk<br />42/3 Placeholder Avenue,<br />Nugegoda, Colombo</div>
+      </div>
+      <div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077;">Invoice</div>
+        <div style="font-size: 13px; line-height: 1.7; margin-top: 9px;">No. <span style="font-family: ui-monospace, Menlo, monospace; font-size: 12px;">INV-2026-0184</span><br />Issued 08 Nov 2026<br />Due on delivery</div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; margin-top: 16px;">Order reference</div>
+        <div style="font-family: ui-monospace, Menlo, monospace; font-size: 12px; margin-top: 7px;">HAL-2411-0184</div>
+      </div>
+      <div style="text-align: right;">
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077;">Document</div>
+        <div style="font-size: 13px; margin-top: 9px;">Product order</div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; margin-top: 16px;">Payment status</div>
+        <div style="margin-top: 9px; display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 12px; border: 1px solid #B8934A; border-radius: 13px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #7F6128;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #B8934A;"></span>Partially paid</div>
+      </div>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+      <thead>
+        <tr>
+          <th style="text-align: left; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; font-weight: 400; padding: 14px 0; border-bottom: 1px solid #E4DCD1;">Description</th>
+          <th style="text-align: right; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; font-weight: 400; padding: 14px 0; border-bottom: 1px solid #E4DCD1; width: 70px;">Qty</th>
+          <th style="text-align: right; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; font-weight: 400; padding: 14px 0; border-bottom: 1px solid #E4DCD1; width: 110px;">Unit price</th>
+          <th style="text-align: right; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; font-weight: 400; padding: 14px 0; border-bottom: 1px solid #E4DCD1; width: 120px;">Line total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <sc-for list="{{ productLines }}" as="l" hint-placeholder-count="5">
+          <tr>
+            <td style="padding: 17px 0; border-bottom: 1px solid #EFEAE2; font-size: 13px;">{{ l.desc }}<div style="font-size: 11px; color: #8A8077; margin-top: 4px;">{{ l.sub }}</div></td>
+            <td style="padding: 17px 0; border-bottom: 1px solid #EFEAE2; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums;">{{ l.qty }}</td>
+            <td style="padding: 17px 0; border-bottom: 1px solid #EFEAE2; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums;">{{ l.unit }}</td>
+            <td style="padding: 17px 0; border-bottom: 1px solid #EFEAE2; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums;">{{ l.total }}</td>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+
+    <div style="display: flex; justify-content: flex-end; margin-top: 22px;">
+      <div style="width: 300px;">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; padding: 7px 0;"><span style="color: #6B625A;">Subtotal</span><span style="font-variant-numeric: tabular-nums;">Rs. 14,250</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; padding: 7px 0;"><span style="color: #6B625A;">Discount</span><span style="font-variant-numeric: tabular-nums;">− Rs. 750</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; padding: 7px 0;"><span style="color: #6B625A;">Delivery</span><span style="font-variant-numeric: tabular-nums;">Rs. 450</span></div>
+        <div style="height: 1px; background: #2A2420; margin: 8px 0;"></div>
+        <div style="display: flex; justify-content: space-between; font-size: 17px; padding: 6px 0;"><span style="font-family: 'Cormorant Garamond', Georgia, serif;">Total</span><span style="font-variant-numeric: tabular-nums;">Rs. 13,950</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; padding: 7px 0; margin-top: 6px;"><span style="color: #6B625A;">Amount paid — 08 Nov, cash</span><span style="font-variant-numeric: tabular-nums;">Rs. 6,000</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 9px 12px; background: #F6EEDE; border: 1px solid #E6D3A8; border-radius: 3px; margin-top: 6px;"><span>Balance due</span><span style="font-variant-numeric: tabular-nums; font-weight: 500;">Rs. 7,950</span></div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 30px; padding-top: 22px; border-top: 1px solid #E4DCD1;">
+      <div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077;">Payment method</div>
+        <div style="font-size: 13px; margin-top: 9px; line-height: 1.7;">Bank transfer</div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; margin-top: 16px;">Bank details</div>
+        <div style="font-size: 12px; line-height: 1.85; margin-top: 8px; color: #4A423B;">Placeholder Bank PLC<br />Account name: HALE Cosmetics &amp; Aesthetics<br />Account no: 000 0000 0000<br />Branch: Colombo 00<br />Reference: INV-2026-0184</div>
+      </div>
+      <div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077;">Terms</div>
+        <div style="font-size: 12px; line-height: 1.85; margin-top: 9px; color: #4A423B;">Placeholder terms — to confirm with owner. Goods remain the property of HALE until paid in full. Unopened products may be returned within 7 days.</div>
+      </div>
+    </div>
+
+    <div style="margin-top: auto; padding-top: 26px; border-top: 1px solid #E4DCD1; display: flex; justify-content: space-between; gap: 20px; align-items: flex-end;">
+      <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 16px;">Thank you for choosing HALE.</div>
+      <div style="font-size: 10px; color: #8A8077; text-align: right; line-height: 1.7;">HALE Cosmetics &amp; Aesthetics · No. 00, Placeholder Road, Colombo 00 · 0777654756<br />Page 1 of 1</div>
+    </div>
+  </section>
+
+  <section class="page" style="font-family: Jost, Helvetica, Arial, sans-serif; color: #2A2420; background: #FFFFFF; padding: 56px 56px 44px; display: flex; flex-direction: column; position: relative;">
+    <div style="position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;">
+      <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 150px; letter-spacing: 0.14em; color: rgba(168, 86, 63, 0.12); transform: rotate(-22deg); text-transform: uppercase;">Void</div>
+    </div>
+
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 32px;">
+      <div>
+        <img src="uploads/logo.png" alt="HALE Cosmetics &amp; Aesthetics" style="height: 26px; width: auto; display: block;" />
+        <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26px; font-weight: 300; margin-top: 26px;">Invoice</div>
+      </div>
+      <div style="text-align: right; font-size: 11px; line-height: 1.85; color: #4A423B;">
+        <div style="font-weight: 500; color: #2A2420; font-size: 12px;">HALE Cosmetics &amp; Aesthetics</div>
+        <div>No. 00, Placeholder Road</div>
+        <div>Colombo 00, Sri Lanka</div>
+        <div>0777654756</div>
+        <div>hello@placeholder.lk</div>
+      </div>
+    </div>
+
+    <div style="height: 1px; background: #B8934A; margin: 24px 0 0;"></div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 22px 0 24px; border-bottom: 1px solid #E4DCD1;">
+      <div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077;">Billed to</div>
+        <div style="font-size: 13px; line-height: 1.7; margin-top: 9px;">Dinuka Jayawardena<br />0769876543<br />dinuka.j@placeholder.lk<br />118 Placeholder Lane,<br />Rajagiriya, Colombo</div>
+      </div>
+      <div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077;">Invoice</div>
+        <div style="font-size: 13px; line-height: 1.7; margin-top: 9px;">No. <span style="font-family: ui-monospace, Menlo, monospace; font-size: 12px;">INV-2026-0179</span><br />Issued 02 Nov 2026<br />Voided 04 Nov 2026</div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; margin-top: 16px;">Booking reference</div>
+        <div style="font-family: ui-monospace, Menlo, monospace; font-size: 12px; margin-top: 7px;">BKG-2411-0062</div>
+      </div>
+      <div style="text-align: right;">
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077;">Document</div>
+        <div style="font-size: 13px; margin-top: 9px;">Treatment</div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; margin-top: 16px;">Payment status</div>
+        <div style="margin-top: 9px; display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 12px; border: 1px solid #A8563F; background: rgba(168, 86, 63, 0.07); border-radius: 13px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #8E432F;"><span style="width: 5px; height: 5px; border-radius: 50%; background: #A8563F;"></span>Void</div>
+      </div>
+    </div>
+
+    <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+      <thead>
+        <tr>
+          <th style="text-align: left; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; font-weight: 400; padding: 14px 0; border-bottom: 1px solid #E4DCD1;">Description</th>
+          <th style="text-align: right; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; font-weight: 400; padding: 14px 0; border-bottom: 1px solid #E4DCD1; width: 70px;">Qty</th>
+          <th style="text-align: right; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; font-weight: 400; padding: 14px 0; border-bottom: 1px solid #E4DCD1; width: 110px;">Unit price</th>
+          <th style="text-align: right; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; font-weight: 400; padding: 14px 0; border-bottom: 1px solid #E4DCD1; width: 120px;">Line total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <sc-for list="{{ treatmentLines }}" as="l" hint-placeholder-count="3">
+          <tr>
+            <td style="padding: 17px 0; border-bottom: 1px solid #EFEAE2; font-size: 13px;">{{ l.desc }}<div style="font-size: 11px; color: #8A8077; margin-top: 4px;">{{ l.sub }}</div></td>
+            <td style="padding: 17px 0; border-bottom: 1px solid #EFEAE2; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums;">{{ l.qty }}</td>
+            <td style="padding: 17px 0; border-bottom: 1px solid #EFEAE2; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums;">{{ l.unit }}</td>
+            <td style="padding: 17px 0; border-bottom: 1px solid #EFEAE2; font-size: 13px; text-align: right; font-variant-numeric: tabular-nums;">{{ l.total }}</td>
+          </tr>
+        </sc-for>
+      </tbody>
+    </table>
+
+    <div style="display: flex; justify-content: flex-end; margin-top: 22px;">
+      <div style="width: 300px;">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; padding: 7px 0;"><span style="color: #6B625A;">Subtotal</span><span style="font-variant-numeric: tabular-nums;">Rs. 25,000</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; padding: 7px 0;"><span style="color: #6B625A;">Discount — package</span><span style="font-variant-numeric: tabular-nums;">− Rs. 2,500</span></div>
+        <div style="height: 1px; background: #2A2420; margin: 8px 0;"></div>
+        <div style="display: flex; justify-content: space-between; font-size: 17px; padding: 6px 0;"><span style="font-family: 'Cormorant Garamond', Georgia, serif;">Total</span><span style="font-variant-numeric: tabular-nums;">Rs. 22,500</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; padding: 7px 0; margin-top: 6px;"><span style="color: #6B625A;">Amount paid</span><span style="font-variant-numeric: tabular-nums;">Rs. 0</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 14px; padding: 9px 12px; border: 1px solid #E4DCD1; border-radius: 3px; margin-top: 6px; color: #6B625A;"><span>Balance due</span><span style="font-variant-numeric: tabular-nums;">Not collectable — voided</span></div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 30px; padding-top: 22px; border-top: 1px solid #E4DCD1;">
+      <div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077;">Payment method</div>
+        <div style="font-size: 13px; margin-top: 9px;">Cash — at the clinic</div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; margin-top: 16px;">Reason for void</div>
+        <div style="font-size: 12px; line-height: 1.85; margin-top: 8px; color: #4A423B;">Appointment cancelled by the customer before the first session. Reissued as INV-2026-0188.</div>
+      </div>
+      <div>
+        <div style="font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077;">Terms</div>
+        <div style="font-size: 12px; line-height: 1.85; margin-top: 9px; color: #4A423B;">Placeholder terms — to confirm with owner. Treatments are carried out only after a completed consultation with a suitable outcome.</div>
+      </div>
+    </div>
+
+    <div style="margin-top: auto; padding-top: 26px; border-top: 1px solid #E4DCD1; display: flex; justify-content: space-between; gap: 20px; align-items: flex-end;">
+      <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 16px;">Thank you for choosing HALE.</div>
+      <div style="font-size: 10px; color: #8A8077; text-align: right; line-height: 1.7;">HALE Cosmetics &amp; Aesthetics · No. 00, Placeholder Road, Colombo 00 · 0777654756<br />Page 1 of 1</div>
+    </div>
+  </section>
+
+</doc-page>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      productLines: [
+        { desc: 'Alpha Arbutin Serum', sub: '15 ml · Serums', qty: '2', unit: 'Rs. 2,000', total: 'Rs. 4,000' },
+        { desc: 'Pimple Care Cream', sub: '50 g · Blemish care', qty: '1', unit: 'Rs. 3,000', total: 'Rs. 3,000' },
+        { desc: 'SPF Cream', sub: 'SPF 50 PA+++ · Sun care', qty: '1', unit: 'Rs. 1,750', total: 'Rs. 1,750' },
+        { desc: 'Whitening Body Butter', sub: '200 g · Body', qty: '1', unit: 'Rs. 4,500', total: 'Rs. 4,500' },
+        { desc: 'Charcoal Soap', sub: '100 g · Soaps', qty: '1', unit: 'Rs. 1,000', total: 'Rs. 1,000' }
+      ],
+      treatmentLines: [
+        { desc: 'Consultation', sub: '28 Oct 2026 · outcome: suitable', qty: '1', unit: 'Rs. 2,500', total: 'Rs. 2,500' },
+        { desc: 'Hydra Facial', sub: '04 Nov 2026 · 60 min', qty: '1', unit: 'Rs. 15,000', total: 'Rs. 15,000' },
+        { desc: 'Lip Blushing', sub: '04 Nov 2026 · 90 min', qty: '1', unit: 'Rs. 7,500', total: 'Rs. 7,500' }
+      ]
+    };
+  }
+}
+
+</script>
+</body>
+</html>
