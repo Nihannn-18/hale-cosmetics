@@ -26,7 +26,7 @@ frontend: ## Start the site on http://localhost:3000 (installs packages the firs
 	@[ -d frontend/node_modules ] || npm --prefix frontend ci
 	npm --prefix frontend run dev
 
-test: db ## Run the backend and frontend tests
+test: ## Run the backend and frontend tests (the backend tests start their own PostgreSQL)
 	cd backend && ./mvnw -B test
 	npm --prefix frontend test
 

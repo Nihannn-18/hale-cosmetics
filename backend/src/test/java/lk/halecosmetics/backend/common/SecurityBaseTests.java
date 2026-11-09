@@ -7,11 +7,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
+import lk.halecosmetics.backend.PostgresContainer;
+
 @SpringBootTest
 @AutoConfigureMockMvc
+@ImportTestcontainers(PostgresContainer.class)
 class SecurityBaseTests {
 
 	@Autowired
