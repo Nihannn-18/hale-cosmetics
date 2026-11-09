@@ -333,7 +333,7 @@ CREATE INDEX ix_payments_invoice ON payments (invoice_id);
 
 The partial unique indexes allow one live invoice per order or appointment; voiding an invoice lets the owner issue a replacement. Invoice status is stored but always recomputed from payments in the same transaction: `UNPAID` when paid is 0, `PARTIALLY_PAID` when 0 < paid < total, `PAID` when paid = total. A payment that would exceed the total is rejected (`OVERPAYMENT`). Void invoices accept no payments and are never deleted.
 
-## 5. Seed data (migration `V7__seed_reference_data.sql`)
+## 5. Seed data (migration `V3__seed_catalogue.sql`; the `resources` rows go in the booking migration)
 
 - `resources`: one `STAFF` ("Owner / therapist") and one `ROOM` ("Treatment room").
 - `product_categories`: Serums, Sun care, Whitening, Blemish care, Soaps, Hair, Body.
@@ -379,10 +379,10 @@ Dashboard summary (A17): plain count queries over `appointments`, `orders`, `raw
 | --- | --- |
 | `V1__baseline.sql` | Already exists (`SELECT 1;`) |
 | `V2__people_and_catalogue.sql` | `users`, `customers`, `product_categories`, `products`, `services` |
-| `V3__orders.sql` | `orders`, `order_items`, `order_no_seq` |
-| `V4__booking.sql` | `btree_gist`, `resources`, `appointments`, `consultation_records`, `appointment_ref_seq` |
-| `V5__inventory.sql` | `suppliers`, `raw_materials`, `raw_material_purchases`, `stock_movements` |
-| `V6__billing.sql` | `invoices`, `invoice_lines`, `payments`, `invoice_no_seq` |
-| `V7__seed_reference_data.sql` | Resources, categories, products, services |
+| `V3__seed_catalogue.sql` | Categories, products and services (phase 2; prices and durations to confirm with the owner) |
+| `V4__orders.sql` | `orders`, `order_items`, `order_no_seq` |
+| `V5__booking.sql` | `btree_gist`, `resources` (with the seed rows), `appointments`, `consultation_records`, `appointment_ref_seq` |
+| `V6__inventory.sql` | `suppliers`, `raw_materials`, `raw_material_purchases`, `stock_movements` |
+| `V7__billing.sql` | `invoices`, `invoice_lines`, `payments`, `invoice_no_seq` |
 
 Create each migration with the phase that needs it, not all at once. Never edit a migration after it is merged to `development` or `main`; add a new one.
