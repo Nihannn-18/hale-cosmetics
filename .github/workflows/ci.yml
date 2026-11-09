@@ -121,6 +121,11 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Runs the Vitest unit tests once (`vitest run` exits instead of watching for changes).
+      # They also check that globals.css still matches the Design System file in design/.
+      - name: Test
+        run: npm test
+
       # `next build` also type-checks the TypeScript, so type errors fail here.
       - name: Build
         run: npm run build
