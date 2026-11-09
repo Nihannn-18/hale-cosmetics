@@ -1,6 +1,7 @@
 package lk.halecosmetics.backend.auth;
 
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -29,6 +30,16 @@ public class AuthController {
 	ResponseEntity<SessionResponse> login(@Valid @RequestBody LoginRequest request) {
 		AuthService.LoginResult result = authService.login(request.email(), request.password());
 		return ResponseEntity.ok()
+				.header(HttpHeaders.SET_COOKIE, cookies.create(result.token(), result.lifetime()).toString())
+				.body(result.session());
+	}
+
+	// A new customer account. They are logged in straight away, so the website needs no second step.
+	@PostMapping("/register")
+	ResponseEntity<SessionResponse> register(@Valid @RequestBody RegisterRequest request) {
+		AuthService.LoginResult result = authService.register(request.fullName(), request.email(), request.phone(),
+				request.password());
+		return ResponseEntity.status(HttpStatus.CREATED)
 				.header(HttpHeaders.SET_COOKIE, cookies.create(result.token(), result.lifetime()).toString())
 				.body(result.session());
 	}

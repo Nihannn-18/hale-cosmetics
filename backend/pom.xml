@@ -46,6 +46,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
+		<!-- Rate limiting. Not in Spring Boot's BOM, so the version is pinned by hand. -->
+		<dependency>
+			<groupId>com.bucket4j</groupId>
+			<artifactId>bucket4j_jdk17-core</artifactId>
+			<version>8.22.0</version>
+		</dependency>
 		<!-- Brings Spring Security's JWT support (Nimbus): it signs the login cookie and checks it on each request. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -125,6 +131,10 @@
 					     discarded after each run. A real key comes from the JWT_SECRET environment variable. -->
 					<environmentVariables>
 						<JWT_SECRET>test-only-signing-key-not-a-secret-0123456789abcdef</JWT_SECRET>
+						<!-- Tests log in and register dozens of times from one address, so the limits are lifted here.
+						     RateLimitTests sets small limits for its own context. -->
+						<RATE_LIMIT_LOGIN_PER_MINUTE>100000</RATE_LIMIT_LOGIN_PER_MINUTE>
+						<RATE_LIMIT_REGISTER_PER_HOUR>100000</RATE_LIMIT_REGISTER_PER_HOUR>
 					</environmentVariables>
 				</configuration>
 			</plugin>

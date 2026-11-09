@@ -25,6 +25,11 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("NOT_FOUND", exception.getMessage()));
 	}
 
+	@ExceptionHandler(ConflictException.class)
+	ResponseEntity<ApiError> conflict(ConflictException exception) {
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(ApiError.of(exception.getCode(), exception.getMessage()));
+	}
+
 	@ExceptionHandler(UnauthenticatedException.class)
 	ResponseEntity<ApiError> unauthenticated(UnauthenticatedException exception) {
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
