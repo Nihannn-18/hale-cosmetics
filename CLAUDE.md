@@ -82,3 +82,18 @@ Customer accounts are optional: guests can order and request bookings. Guest ord
 - Before committing, run `git status` and check that no `.env`, `local.properties`, `node_modules`, `target` or `.next` is staged.
 - Do not run `npm audit fix --force` or upgrade major dependency versions without asking.
 - Update this file when a decision changes.
+
+## Skills (use them)
+
+Project skills live in `.claude/skills/` and are committed so everyone gets the same behaviour. Use the matching skill before starting work:
+
+- `frontend-design` (Anthropic's official skill): distinctive, non-generic UI. Use for every page, component and animation, together with `hale-frontend`.
+- `hale-frontend`: Next.js conventions, design tokens, motion and 3D rules, accessibility.
+- `hale-product-imagery`: product tiles, product plates, image upload rules. Never use the owner's AI-generated posters as product images.
+- `hale-backend-feature`: Spring Boot vertical-slice workflow and conventions.
+- `hale-database-migrations`: Flyway and PostgreSQL rules.
+- `hale-business-rules`: rules R1 to R7, lifecycles and the tests each needs.
+- `hale-auth-security`: login, roles, cookies, CORS, rate limiting, secrets.
+- `hale-invoice-pdf`: the branded invoice and PDF generation.
+
+When a task spans areas (for example a new endpoint plus its page), read every matching skill before planning.
