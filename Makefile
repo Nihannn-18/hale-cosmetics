@@ -7,10 +7,13 @@
 .DEFAULT_GOAL := help
 
 # Targets are commands, not files (the folders backend/ and frontend/ already exist).
-.PHONY: help db backend frontend test stop
+.PHONY: help setup db backend frontend test stop
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  make %-9s %s\n", $$1, $$2}'
+
+setup: ## Create the local secrets in .env (a JWT key and the owner login). Safe to repeat
+	bash scripts/setup-env.sh .env
 
 db: ## Start PostgreSQL in Docker and wait until it is ready
 	docker compose up -d
@@ -19,7 +22,7 @@ db: ## Start PostgreSQL in Docker and wait until it is ready
 		sleep 1; \
 	done; echo "PostgreSQL did not become ready in 30 seconds"; exit 1
 
-backend: db ## Start the API on http://localhost:8080 (starts the database first)
+backend: setup db ## Start the API on http://localhost:8080 (creates missing secrets and starts the database first)
 	cd backend && ./mvnw spring-boot:run
 
 frontend: ## Start the site on http://localhost:3000 (installs packages the first time)

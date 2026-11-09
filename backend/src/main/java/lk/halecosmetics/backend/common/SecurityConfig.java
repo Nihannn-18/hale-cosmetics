@@ -1,34 +1,99 @@
 package lk.halecosmetics.backend.common;
 
+import java.util.List;
+
 import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import lk.halecosmetics.backend.auth.AuthProperties;
 
 @Configuration
 public class SecurityConfig {
 
-	// CSRF protection is left on (the default). Phase 2 adds the cookie token with login.
+	// The one filter chain: who may call what. Login is a JWT in an httpOnly cookie, so a request is logged in when
+	// the cookie holds a valid token, and every state-changing request must also carry the CSRF header.
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, JsonAuthenticationEntryPoint entryPoint)
-			throws Exception {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, JsonAuthenticationEntryPoint entryPoint,
+			JsonAccessDeniedHandler accessDeniedHandler, BearerTokenResolver tokenResolver,
+			AuthProperties properties) throws Exception {
+		CookieCsrfTokenRepository csrfTokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
+		csrfTokens.setCookieCustomizer(cookie -> {
+			cookie.secure(properties.cookieSecure()).sameSite("Strict");
+			if (properties.cookieDomain() != null) {
+				cookie.domain(properties.cookieDomain());
+			}
+		});
+
 		http
+				.cors(Customizer.withDefaults())
+				.csrf(csrf -> csrf
+						.csrfTokenRepository(csrfTokens)
+						// The plain handler accepts the cookie's value as it is, which is what the website sends back.
+						.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+				.addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(EndpointRequest.to("health")).permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/products", "/api/v1/products/*",
 								"/api/v1/categories", "/api/v1/services", "/api/v1/services/*")
 						.permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/logout").permitAll()
+						.requestMatchers("/api/v1/admin/**").hasRole("OWNER")
+						.requestMatchers("/api/v1/me/**").hasRole("CUSTOMER")
 						.anyRequest().authenticated())
+				.oauth2ResourceServer(resourceServer -> resourceServer
+						.bearerTokenResolver(tokenResolver)
+						.jwt(jwt -> jwt.jwtAuthenticationConverter(roleConverter()))
+						.authenticationEntryPoint(entryPoint)
+						.accessDeniedHandler(accessDeniedHandler))
 				.formLogin(AbstractHttpConfigurer::disable)
 				.httpBasic(AbstractHttpConfigurer::disable)
 				.logout(AbstractHttpConfigurer::disable)
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.exceptionHandling(handling -> handling.authenticationEntryPoint(entryPoint));
+				.exceptionHandling(handling -> handling
+						.authenticationEntryPoint(entryPoint)
+						.accessDeniedHandler(accessDeniedHandler));
 		return http.build();
+	}
+
+	// The token's "role" claim (OWNER or CUSTOMER) becomes the authority ROLE_OWNER or ROLE_CUSTOMER,
+	// which is what hasRole("OWNER") checks.
+	private JwtAuthenticationConverter roleConverter() {
+		JwtGrantedAuthoritiesConverter authorities = new JwtGrantedAuthoritiesConverter();
+		authorities.setAuthoritiesClaimName("role");
+		authorities.setAuthorityPrefix("ROLE_");
+		JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
+		converter.setJwtGrantedAuthoritiesConverter(authorities);
+		return converter;
+	}
+
+	// Only our own website may call the API from a browser, and only with credentials (the cookie).
+	@Bean
+	CorsConfigurationSource corsConfigurationSource(AuthProperties properties) {
+		CorsConfiguration cors = new CorsConfiguration();
+		cors.setAllowedOrigins(List.of(properties.siteOrigin()));
+		cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
+		cors.setAllowedHeaders(List.of("Content-Type", "Accept", "X-XSRF-TOKEN"));
+		cors.setAllowCredentials(true);
+		cors.setMaxAge(3600L);
+		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+		source.registerCorsConfiguration("/api/**", cors);
+		return source;
 	}
 
 }

@@ -14,7 +14,7 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 | Customer | Logged in with role `CUSTOMER` |
 | Owner | Logged in with role `OWNER`; all `/admin/**` endpoints |
 
-**Authentication.** `POST /auth/login` sets a JWT in an httpOnly, Secure, SameSite cookie. The browser sends it automatically; the frontend never reads the token. Cross-origin calls (the site and API are subdomains of one site) need `credentials: 'include'`, and CORS allows only the site origin. State-changing requests also need a CSRF token (header `X-XSRF-TOKEN`, value from the `XSRF-TOKEN` cookie).
+**Authentication.** `POST /auth/login` sets a JWT in an httpOnly, Secure, SameSite cookie. The browser sends it automatically; the frontend never reads the token. Cross-origin calls (the site and API are subdomains of one site) need `credentials: 'include'`, and CORS allows only the site origin. State-changing requests also need a CSRF token (header `X-XSRF-TOKEN`, value from the `XSRF-TOKEN` cookie). The cookies are `hale_session` (the login, httpOnly, Secure, `SameSite=Strict`; owner 2 hours, customer 7 days, no refresh) and `XSRF-TOKEN` (readable by scripts). Every response sets `XSRF-TOKEN`, so the website needs no separate call to get one. A POST, PUT, PATCH or DELETE without a matching token is `403 FORBIDDEN`, and that includes login and logout. A `hale_session` that is expired, tampered with or signed with another key counts as no login, so public pages keep working.
 
 **Status codes.** `200` OK, `201` created (with `Location`), `204` no content, `400` validation error, `401` not logged in, `403` wrong role or someone else's data, `404` not found, `409` rule or state conflict, `429` rate limited.
 
@@ -70,6 +70,8 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 ```json
 { "fullName": "Nimali Perera", "email": "nimali@example.com", "phone": "0771234567", "password": "min 10 chars" }
 ```
+
+`POST /auth/login` takes `{ "email", "password" }` (the email is matched ignoring case and spaces) and answers `200` with the `/auth/me` body and the `hale_session` cookie. A wrong password, an unknown email and a disabled account all give the same `401 UNAUTHENTICATED`. `POST /auth/logout` answers `204` and clears the cookie. `GET /auth/me` also checks that the account is still enabled, so switching an account off ends its session at once. For the owner, `customerId` and `fullName` are `null`.
 
 Creates a `users` row (`CUSTOMER`) and links it to an existing guest `customers` row only when both the normalised email and the normalised phone match, or creates a new one. Returns `201` with the `/auth/me` body. Login returns the same body. Login failures always return a generic `UNAUTHENTICATED` ("email or password is incorrect").
 

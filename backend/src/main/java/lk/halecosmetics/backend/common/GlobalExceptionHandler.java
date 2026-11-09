@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
@@ -21,6 +23,27 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(NotFoundException.class)
 	ResponseEntity<ApiError> notFound(NotFoundException exception) {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("NOT_FOUND", exception.getMessage()));
+	}
+
+	@ExceptionHandler(UnauthenticatedException.class)
+	ResponseEntity<ApiError> unauthenticated(UnauthenticatedException exception) {
+		return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+				.body(ApiError.of("UNAUTHENTICATED", exception.getMessage()));
+	}
+
+	// A request body that failed its @Valid checks: one field error per broken rule.
+	@ExceptionHandler(MethodArgumentNotValidException.class)
+	ResponseEntity<ApiError> invalidBody(MethodArgumentNotValidException exception) {
+		List<ApiFieldError> fieldErrors = exception.getBindingResult().getFieldErrors().stream()
+				.map(error -> new ApiFieldError(error.getField(), error.getDefaultMessage()))
+				.toList();
+		return validationFailed(fieldErrors);
+	}
+
+	// A body that is not JSON at all, or has the wrong kind of value in a field.
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	ResponseEntity<ApiError> unreadableBody(HttpMessageNotReadableException exception) {
+		return validationFailed(List.of());
 	}
 
 	@ExceptionHandler(InvalidRequestException.class)

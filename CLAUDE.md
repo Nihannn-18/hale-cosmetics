@@ -13,7 +13,7 @@ Full spec: the `docs/` folder (start with `docs/README.md`, then `docs/01-specif
 
 ## Run locally (macOS)
 
-Short commands (type `make` to list them): `make db` (PostgreSQL), `make backend` (API on :8080, starts the database first), `make frontend` (site on :3000), `make test` (backend and frontend tests; the backend tests start their own throwaway PostgreSQL in Docker, so they never touch your development database) and `make stop`. They are defined in the `Makefile` and are shortcuts for the commands below, which still work on their own:
+Short commands (type `make` to list them): `make setup` (creates the local secrets in `.env`: a JWT key and the owner login), `make db` (PostgreSQL), `make backend` (API on :8080, runs `make setup` and starts the database first), `make frontend` (site on :3000), `make test` (backend and frontend tests; the backend tests start their own throwaway PostgreSQL in Docker, so they never touch your development database) and `make stop`. They are defined in the `Makefile` and are shortcuts for the commands below, which still work on their own:
 
 ```bash
 docker compose up -d                      # PostgreSQL on localhost:5433
