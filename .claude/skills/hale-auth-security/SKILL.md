@@ -22,7 +22,8 @@ description: Use when working on login, registration, roles, sessions or cookies
 - Never store card data. Store only name, phone, email, address and consultation notes.
 
 ## Secrets
-- No secrets in Git: not in code, `application.properties`, `docker-compose.yml`, tests or the README.
+- No real secrets in Git: no production or personal passwords, JWT signing keys, API keys or tokens in code, `application.properties`, `docker-compose.yml`, tests, CI files or the README.
+- The one exception is the throwaway development database password `hale_dev_password`. It is a placeholder that is already committed in `application.properties`, `docker-compose.yml` (as the default), `.env.example` and the CI Postgres service container (`.github/workflows/ci.yml`), and it only protects an empty local or CI database. Do not remove it (local setup and CI depend on it), do not reuse it for anything real, and never add another password this way.
 - Local secrets go in the git-ignored `backend/src/main/resources/local.properties`; deployed secrets come from environment variables.
 - The owner account is created by a one-time seed that reads its password from an environment variable. Never hard-code credentials.
 - If a secret is ever committed, rotate it; deleting the file does not remove it from Git history.
