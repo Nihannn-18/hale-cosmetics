@@ -13,7 +13,7 @@
 | Invoice PDF | Thymeleaf template to PDF (OpenPDF or openhtmltopdf), logo embedded |
 | Images | Stored through an `ImageStorage` interface: local disk (git-ignored folder) while developing, and Cloudinary or an S3-compatible bucket chosen when hosting is decided. Only URLs are stored in the database |
 | Config format | `application.properties` (not YAML), because the team finds it easier to learn |
-| Testing | JUnit 5, Spring Boot Test, Testcontainers; Vitest and Playwright. Tests for R1 to R7 are written before the code |
+| Testing | JUnit 5, Spring Boot Test, Testcontainers; Vitest and Playwright. Tests for R1 to R7 are written before the code. Backend integration tests run against a PostgreSQL 17 container that Testcontainers starts once per test run, so they never touch the development database |
 | Payments | No gateway. Cash or bank transfer, recorded by the owner |
 | Finished-goods stock | Simple in-stock flag per product |
 | Raw material usage | Not in v1 |
@@ -43,6 +43,23 @@ Items marked **Decided** were settled on 2026-11-09. The others are assumptions 
 | Product images | Local disk behind an `ImageStorage` interface now; cloud provider chosen at deployment | Phase 2 needs no cloud account or API keys |
 | Build order | Secrets fix, then finish phase 1 (security base with an open health endpoint, first backend test, Tailwind design tokens, frontend health page), then phase 2 | Three small pull requests before the catalogue |
 
+### Decision log, phase 2 plan, 2026-11-09
+
+Phase 2 is built as eight pull requests: 0 test foundation, 1 catalogue read API, 2 shop pages, 3 login backend, 4 rate limiting and customer registration, 5 login pages and dashboard shell, 6 catalogue admin backend, 7 dashboard catalogue pages.
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Backend tests | Run against a PostgreSQL 17 container started by Testcontainers, once per test run (pull request 0) | Tests never touch the development database and only need Docker running |
+| JWT | Spring Security's built-in support (`spring-boot-starter-oauth2-resource-server`), signed with `JWT_SECRET` | No third-party JWT library to pin |
+| Development secrets | `make setup` creates `.env`: it adds a random `JWT_SECRET` and a random owner password when they are missing and never overwrites existing values. The backend refuses to start without `JWT_SECRET` and says what to do | Nothing secret in Git, and one command for a new developer |
+| Rate limiting | Bucket4j, per client address, on login and registration first | Version pinned by hand (it is not in Spring Boot's BOM) |
+| Landing page (C1) | Its own pull request after phase 2; the holding page stays at `/` | Phase 2 stays focused on login and the catalogue |
+| Migrations | `V2` tables (users, customers, categories, products, services), `V3` catalogue seed, then orders `V4`, booking `V5` (with the `resources` seed), inventory `V6`, billing `V7` | The later numbers in the first migration plan shift up by one |
+| Token lifetime | Owner 2 hours, customer 7 days, no refresh tokens in v1 | Short owner session, as the security notes require |
+| Auth cookie | httpOnly, Secure, `SameSite=Strict`; `Secure` can be switched off for local http if a browser refuses it | Works across the `www` and `api` subdomains of one site |
+| Product images | JPG, PNG or WebP up to 5 MB, alt text required, stored through the `ImageStorage` interface | |
+| Treatment durations | The three treatments are seeded with the design's placeholder durations (60, 45 and 90 minutes); consultation is not a service row | To confirm with the owner |
+
 ## 3. Development workflow
 
 | Topic | Decision |
@@ -50,7 +67,7 @@ Items marked **Decided** were settled on 2026-11-09. The others are assumptions 
 | Repository | Monorepo `hale-cosmetics` with `backend/`, `frontend/`, `docs/`, `design/`, `docker-compose.yml`, `README.md`, `CLAUDE.md`, `.claude/skills/` |
 | Branching | `main` is stable and deployable. `development` is integration; all branches (`feature/...`, `fix/...`, `chore/...`, `docs/...`, `ci/...`) merge by pull request into `development`. `development` is merged into `main` when a phase is demo-ready |
 | Pull requests | Each PR must pass CI before merge. Branch protection (required checks) needs GitHub Pro or the Student pack for private repositories |
-| CI | GitHub Actions `ci.yml` with three checks: "Backend tests" (postgres:17 service, `./mvnw -B verify`), "Frontend build" (`npm ci`, lint, `npm test`, build) and "Repo rules" (`.github/scripts/check-repo-rules.sh`: no secrets or build output tracked, valid migration names, merged migrations never edited) |
+| CI | GitHub Actions `ci.yml` with three checks: "Backend tests" (`./mvnw -B verify`, with Testcontainers starting its own PostgreSQL 17 on the runner's Docker), "Frontend build" (`npm ci`, lint, `npm test`, build) and "Repo rules" (`.github/scripts/check-repo-rules.sh`: no secrets or build output tracked, valid migration names, merged migrations never edited) |
 | Local database | Docker Compose, container `hale-db`, PostgreSQL 17, host port 5433 (to avoid clashing with other local Postgres instances), database and user `hale` |
 | Config and secrets | Committed `application.properties` holds harmless dev defaults such as `${DB_PASSWORD:hale_dev_password}` and `${DB_PORT:5433}`. Real secrets (JWT signing key, owner seed password, bank details, deployed passwords) come from environment variables only; there is no `local.properties`. `.env` is git-ignored and `.env.example` is committed. Docker Compose reads `.env`, and Spring imports it with `spring.config.import=optional:file:../.env[.properties]` (path relative to `backend/`; a missing file is fine and a real environment variable still wins). Use plain `KEY=VALUE` lines without quotes. The frontend reads `API_BASE_URL` (server-side only, default `http://localhost:8080`) from its own environment, because Next.js loads `frontend/.env*` and not the root `.env`. **Secrets never go in Git.** |
 | Database tool | DBeaver for inspecting tables and data |

@@ -23,7 +23,7 @@ description: Use when working on login, registration, roles, sessions or cookies
 
 ## Secrets
 - No real secrets in Git: no production or personal passwords, JWT signing keys, API keys or tokens in code, `application.properties`, `docker-compose.yml`, tests, CI files or the README.
-- The one exception is the throwaway development database password `hale_dev_password`. It is a placeholder that is already committed in `application.properties`, `docker-compose.yml` (as the default), `.env.example` and the CI Postgres service container (`.github/workflows/ci.yml`), and it only protects an empty local or CI database. Do not remove it (local setup and CI depend on it), do not reuse it for anything real, and never add another password this way.
+- The one exception is the throwaway development database password `hale_dev_password`. It is a placeholder that is already committed in `application.properties`, `docker-compose.yml` (as the default) and `.env.example`, and it only protects an empty local database. Do not remove it (local setup depends on it), do not reuse it for anything real, and never add another password this way.
 - Secrets come from environment variables, locally and when deployed. There is no `local.properties`. `.env` (git-ignored) holds local values and `.env.example` is the committed template. Docker Compose reads `.env`, and Spring imports it with an optional `spring.config.import` (plain `KEY=VALUE` lines, no quotes). A real environment variable still wins over the file.
 - The owner account is created by a one-time seed that reads its password from an environment variable. Never hard-code credentials.
 - If a secret is ever committed, rotate it; deleting the file does not remove it from Git history.

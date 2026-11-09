@@ -7,10 +7,14 @@ import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.context.ImportTestcontainers;
 
 import com.zaxxer.hikari.HikariDataSource;
 
+import lk.halecosmetics.backend.PostgresContainer;
+
 @SpringBootTest
+@ImportTestcontainers(PostgresContainer.class)
 class DatabaseConnectionTimeoutTests {
 
 	// The frontend status check gives up after 3 seconds. When the database is unreachable the

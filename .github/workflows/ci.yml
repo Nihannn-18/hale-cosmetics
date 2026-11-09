@@ -36,28 +36,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15 # stops a hung job instead of letting it run for hours
 
-    # Service container: a Docker container GitHub starts next to the job and
-    # stops afterwards. Here it is a throwaway Postgres 17 for the Spring Boot
-    # tests. Mapping 5433:5432 puts it on localhost:5433, which is what
-    # application.properties expects, so the app config needs no changes.
-    # The password is the same dev placeholder already used in docker-compose.yml;
-    # this database is destroyed after every run and holds no real data.
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_DB: hale
-          POSTGRES_USER: hale
-          POSTGRES_PASSWORD: hale_dev_password
-        ports:
-          - 5433:5432
-        # `options` are extra docker flags. The health check makes GitHub wait
-        # until Postgres accepts connections before the first step runs.
-        options: >-
-          --health-cmd "pg_isready -U hale -d hale"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
+    # No database service is needed here. The tests start their own throwaway
+    # PostgreSQL 17 with Testcontainers, using the Docker that ubuntu-latest runners
+    # already have. It is created for the test run and removed afterwards.
 
     # Steps run in order. `uses:` runs a ready-made action from the Actions
     # marketplace; `run:` runs a shell command.
