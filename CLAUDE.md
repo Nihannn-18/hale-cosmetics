@@ -13,6 +13,8 @@ Full spec: the `docs/` folder (start with `docs/README.md`, then `docs/01-specif
 
 ## Run locally (macOS)
 
+Short commands (type `make` to list them): `make db` (PostgreSQL), `make backend` (API on :8080, starts the database first), `make frontend` (site on :3000), `make test` (backend and frontend tests) and `make stop`. They are defined in the `Makefile` and are shortcuts for the commands below, which still work on their own:
+
 ```bash
 docker compose up -d                      # PostgreSQL on localhost:5433
 cd backend && ./mvnw spring-boot:run      # API on :8080
