@@ -21,7 +21,7 @@ description: Use when creating or changing database tables, columns, constraints
   - `raw_materials.current_stock` always equals the sum of its `stock_movements`, updated in the same transaction
   - enum-like columns (status, type, method) use CHECK constraints or PostgreSQL enums matching the Java enums
 - Order items and invoice lines copy product name and unit price at creation time (R7).
-- The 17 tables and their columns are listed in section 7 of the project document. Keep them in step with it; update the document when the design changes.
+- The 17 tables and their columns are in `docs/03-database-design.md`. Keep them in step with it; update that file in the same pull request when the design changes.
 
 ## Verify
 1. `docker compose up -d`, then `./mvnw spring-boot:run` or the tests; Flyway must apply cleanly on an empty database.

@@ -1,6 +1,6 @@
 # Hale Cosmetics: Design and Brand
 
-Direction for every screen, public site and owner dashboard. The screens were produced in Claude Design; the exported handoff is expected in `design/claude-design/` (reference only, not production code). When this file and the exported prototype differ, ask before choosing.
+Direction for every screen, public site and owner dashboard. The screens were produced in Claude Design; the exported handoff is in `design/claude-design/` (reference only, not production code). When this file and the exported prototype differ, ask before choosing.
 
 ## 1. Brand
 

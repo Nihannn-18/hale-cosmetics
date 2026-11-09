@@ -2,7 +2,7 @@
 
 University group project (Digital Business Environment module) for Hale Cosmetics, a cosmetics and aesthetic salon in Sri Lanka. One platform: a public website (online store plus consultation and treatment booking requests) and a login-protected owner dashboard (orders, appointments, raw materials, invoices).
 
-Full spec: the "Hale Cosmetics – Final Project Document" (requirements C1–C10 and A1–A16, API outline, data model, design brief). Read the relevant section before starting each phase. If this file and the document disagree, ask the team; do not guess.
+Full spec: the `docs/` folder (start with `docs/README.md`, then `docs/01-specification.md`): requirements C1–C10 and A1–A18, API design, database design, design and brand, decisions. Read the relevant file before starting each phase. If this file and the docs disagree, ask the team; do not guess.
 
 ## Stack
 
@@ -101,7 +101,7 @@ Rules while implementing:
 ## How to work in this repo
 
 - The developer is learning Spring Boot. When you use an annotation or pattern for the first time, explain it in one or two lines. Prefer clear code over clever code.
-- Start each phase by reading the relevant section of the project document, then propose a short plan and wait for approval before writing code.
+- Start each phase by reading the relevant file in `docs/`, then propose a short plan and wait for approval before writing code.
 - Build one vertical slice at a time: migration, entity, repository, service, controller, test, then the frontend page.
 - For each business rule (R1 to R7), write the failing test first, then the code.
 - Branches: `main` is stable, demo-ready code. `development` is the integration branch. Never commit directly to `main` or `development`.
