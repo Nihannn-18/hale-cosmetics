@@ -18,6 +18,7 @@ docker compose up -d                      # PostgreSQL on localhost:5433
 cd backend && ./mvnw spring-boot:run      # API on :8080
 cd frontend && npm install && npm run dev # site on :3000
 cd backend && ./mvnw test                 # backend tests
+cd frontend && npm test                   # frontend tests (Vitest)
 ```
 
 ## Backend structure
@@ -89,7 +90,7 @@ Files are in `design/claude-design/Landing page with 3D splash/` unless stated:
 How to use them:
 
 - **Read the source for exact values.** Each `.dc.html` is a clickable prototype whose inline styles hold the exact hex colours, pixel sizes, font settings and easing. Read them instead of estimating from a screenshot.
-- **Tokens.** Take colour, type, spacing, radius and motion values from the Design System page. Define them once in the Tailwind config and CSS variables; never hard-code hex values in components (see `hale-frontend`).
+- **Tokens.** Take colour, type, spacing, radius and motion values from the Design System page. They are defined once in `frontend/src/app/globals.css` (Tailwind `@theme`), for example `bg-ivory`, `text-espresso-900`, `font-display text-h1`, `rounded-md` and `ease-hale`. Use those classes and never hard-code hex values in components (see `hale-frontend`). `frontend/src/lib/design-tokens.test.ts` checks the values against the Design System file, so a token that changes in the design must change there too.
 - **See a screen rendered.** Open the files through a local server, because they may not render when opened straight from disk. From the repo root run `python3 -m http.server 8765 --directory "design/claude-design/Landing page with 3D splash"`, then browse to `http://localhost:8765/Hale%20Public%20Screens.dc.html` (or any other file above). They need internet for Google Fonts and unpkg scripts. `support.js` and the React and Babel scripts belong to the prototypes only; do not copy them into the app, which uses Next.js, Tailwind and React Three Fiber.
 
 Rules while implementing:
