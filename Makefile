@@ -1,0 +1,34 @@
+# Short commands for running Hale Cosmetics locally. Type `make` to see the list.
+#
+# Each target is a shortcut for a longer command, so nothing here is magic:
+#   make backend   =   cd backend && ./mvnw spring-boot:run
+# The lines under a target are what it runs. Make needs a TAB, not spaces, before each one.
+
+.DEFAULT_GOAL := help
+
+# Targets are commands, not files (the folders backend/ and frontend/ already exist).
+.PHONY: help db backend frontend test stop
+
+help: ## Show this list
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  make %-9s %s\n", $$1, $$2}'
+
+db: ## Start PostgreSQL in Docker and wait until it is ready
+	docker compose up -d
+	@for i in $$(seq 1 30); do \
+		docker exec hale-db pg_isready -U hale -d hale >/dev/null 2>&1 && echo "PostgreSQL is ready on localhost:5433" && exit 0; \
+		sleep 1; \
+	done; echo "PostgreSQL did not become ready in 30 seconds"; exit 1
+
+backend: db ## Start the API on http://localhost:8080 (starts the database first)
+	cd backend && ./mvnw spring-boot:run
+
+frontend: ## Start the site on http://localhost:3000 (installs packages the first time)
+	@[ -d frontend/node_modules ] || npm --prefix frontend ci
+	npm --prefix frontend run dev
+
+test: db ## Run the backend and frontend tests
+	cd backend && ./mvnw -B test
+	npm --prefix frontend test
+
+stop: ## Stop PostgreSQL (your data is kept)
+	docker compose stop
