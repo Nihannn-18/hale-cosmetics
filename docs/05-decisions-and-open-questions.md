@@ -77,6 +77,18 @@ Phase 2 is built as eight pull requests: 0 test foundation, 1 catalogue read API
 | Shades beyond the colour table | `espresso-800` (dark button hover), `champagne-300` and `on-espresso` (footer gold and text) are added to the tokens. The tests name the design file each comes from | |
 | Business details | `frontend/src/lib/business.ts` holds the name, the phone number and its WhatsApp link only | The address, hours, email and bank details come when the owner confirms them |
 
+### Decision log, phase 2 pull request 3 (login backend), 2026-11-09
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Token check | A custom cookie reader gives Spring Security the token from `hale_session`. A token that fails to decode is treated as no token | An old cookie never turns a public page into a 401 |
+| Signing key | `JWT_SECRET` must be 32 or more characters. The backend refuses to start without it and says to run `make setup`. Tests use a throwaway key set in the Maven surefire settings | Nothing secret in Git, and CI needs no setup |
+| Owner account | Created on first start from `OWNER_EMAIL` and `OWNER_PASSWORD` (10 or more characters), only when no owner exists. Without them the backend starts and logs a warning | Changing the variables later does not change an existing owner |
+| `make setup` | `scripts/setup-env.sh` adds a random `JWT_SECRET`, `OWNER_EMAIL` and `OWNER_PASSWORD` to `.env` when missing or empty, and prints the owner login once. `make backend` runs it first | One command for a new developer |
+| Disabled accounts | `GET /auth/me` re-checks that the account is enabled. Admin endpoints trust the token until it expires (2 hours for the owner) | Acceptable for one owner; revisit with more staff |
+| Logout | Clears the cookie only. The token itself stays valid until it expires | No token revocation list in v1 |
+| CSRF | A cookie token repository with a plain handler and a filter that makes the cookie appear on every response | Login and logout need the token too |
+
 ## 3. Development workflow
 
 | Topic | Decision |
