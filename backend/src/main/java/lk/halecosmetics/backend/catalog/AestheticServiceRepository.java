@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface AestheticServiceRepository extends JpaRepository<AestheticService, Long> {
 
+	List<AestheticService> findAllByOrderByIdAsc();
+
 	List<AestheticService> findByActiveTrueOrderByIdAsc();
 
 	List<AestheticService> findByActiveTrueAndKindOrderByIdAsc(ServiceKind kind);

@@ -19,6 +19,16 @@ public class Category extends BaseEntity {
 		// JPA needs a no-argument constructor
 	}
 
+	public Category(String name, int sortOrder) {
+		this.name = name;
+		this.sortOrder = sortOrder;
+	}
+
+	public void changeTo(String name, int sortOrder) {
+		this.name = name;
+		this.sortOrder = sortOrder;
+	}
+
 	public String getName() {
 		return name;
 	}

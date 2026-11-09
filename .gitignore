@@ -5,3 +5,6 @@
 
 # env files
 .env
+
+# product photos saved by the backend while developing
+backend/uploads/

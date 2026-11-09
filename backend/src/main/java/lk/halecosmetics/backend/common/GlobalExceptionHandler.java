@@ -7,10 +7,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import lk.halecosmetics.backend.common.ApiError.ApiFieldError;
 
@@ -49,6 +53,29 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(HttpMessageNotReadableException.class)
 	ResponseEntity<ApiError> unreadableBody(HttpMessageNotReadableException exception) {
 		return validationFailed(List.of());
+	}
+
+	// An upload above the size limit (spring.servlet.multipart.max-file-size).
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	ResponseEntity<ApiError> tooLarge(MaxUploadSizeExceededException exception) {
+		return validationFailed(List.of(new ApiFieldError("file", "The image must be 5 MB or smaller.")));
+	}
+
+	@ExceptionHandler(MissingServletRequestPartException.class)
+	ResponseEntity<ApiError> missingPart(MissingServletRequestPartException exception) {
+		return validationFailed(List.of(new ApiFieldError(exception.getRequestPartName(), "Choose a file.")));
+	}
+
+	@ExceptionHandler(MissingServletRequestParameterException.class)
+	ResponseEntity<ApiError> missingParameter(MissingServletRequestParameterException exception) {
+		return validationFailed(List.of(new ApiFieldError(exception.getParameterName(), "must not be blank")));
+	}
+
+	// A path or file that is not there (a photo that was replaced, a mistyped address). Answered here in the standard
+	// shape, because the alternative is an error dispatch that the deny-by-default rule turns into a 401.
+	@ExceptionHandler(NoResourceFoundException.class)
+	ResponseEntity<ApiError> noSuchResource(NoResourceFoundException exception) {
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("NOT_FOUND", "That does not exist."));
 	}
 
 	@ExceptionHandler(InvalidRequestException.class)
