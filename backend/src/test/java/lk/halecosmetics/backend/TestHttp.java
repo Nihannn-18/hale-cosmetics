@@ -51,6 +51,13 @@ public final class TestHttp {
 				.POST(HttpRequest.BodyPublishers.ofString(json)).build());
 	}
 
+	// A POST the way the website sends it: first any request to get the CSRF cookie, then the cookie and the
+	// matching header, plus any extra cookies (for example the login cookie) given as a Cookie header value.
+	public Reply postWithCsrf(String path, String json) throws IOException, InterruptedException {
+		String token = get("/api/v1/auth/me").cookieValue("XSRF-TOKEN");
+		return post(path, json, "Cookie", cookieHeader(token, null), "X-XSRF-TOKEN", token);
+	}
+
 	public Reply options(String path, String... headers) throws IOException, InterruptedException {
 		return send(builder(path, headers).method("OPTIONS", HttpRequest.BodyPublishers.noBody()).build());
 	}

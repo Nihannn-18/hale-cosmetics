@@ -46,6 +46,8 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 | `EMAIL_TAKEN` | 409 | Registration with an existing email |
 | `RATE_LIMITED` | 429 | Too many attempts |
 
+**Rate limits** (per client network address): `POST /auth/login` 10 attempts a minute and `POST /auth/register` 10 an hour (settings `hale.rate-limit.*`). Over the limit the answer is `429 RATE_LIMITED` with a `Retry-After` header in seconds. Every attempt counts, even one rejected for a missing CSRF token. Order creation and guest order lookup join in phase 3.
+
 **Money** is a JSON string with two decimals (`"2000.00"`, LKR) to avoid floating-point errors. **Times** are ISO-8601 with offset (`2026-11-20T10:00:00+05:30`); dates are `YYYY-MM-DD`. **IDs** are numbers. Reference numbers (`ORD-000123`, `BKG-000045`, `HC-0007`) are strings.
 
 **Pagination** on list endpoints: `?page=0&size=20&sort=createdAt,desc`. Response:
@@ -73,7 +75,7 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 
 `POST /auth/login` takes `{ "email", "password" }` (the email is matched ignoring case and spaces) and answers `200` with the `/auth/me` body and the `hale_session` cookie. A wrong password, an unknown email and a disabled account all give the same `401 UNAUTHENTICATED`. `POST /auth/logout` answers `204` and clears the cookie. `GET /auth/me` also checks that the account is still enabled, so switching an account off ends its session at once. For the owner, `customerId` and `fullName` are `null`.
 
-Creates a `users` row (`CUSTOMER`) and links it to an existing guest `customers` row only when both the normalised email and the normalised phone match, or creates a new one. Returns `201` with the `/auth/me` body. Login returns the same body. Login failures always return a generic `UNAUTHENTICATED` ("email or password is incorrect").
+Creates a `users` row (`CUSTOMER`) and links it to an existing guest `customers` row only when both the normalised email and the normalised phone match, or creates a new one. Returns `201` with the `/auth/me` body and sets the login cookie, so the person is logged in at once. Login returns the same body. Spaces around the name, email and phone are ignored; the password must be 10 to 128 characters; the phone must be a Sri Lankan number in any common form (`0771234567`, `077 123 4567`, `+94 77 123 4567`) and is stored as `94771234567`. An email that already has an account is `409 EMAIL_TAKEN`. All field problems are reported together in `fieldErrors`. When a guest record with the same normalised email AND phone exists and no account owns it, the new account takes it over (and its name becomes the one given); email alone or phone alone never links. Login failures always return a generic `UNAUTHENTICATED` ("email or password is incorrect").
 
 `GET /auth/me` response
 

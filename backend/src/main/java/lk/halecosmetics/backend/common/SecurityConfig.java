@@ -3,6 +3,7 @@ package lk.halecosmetics.backend.common;
 import java.util.List;
 
 import org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,8 +23,10 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import lk.halecosmetics.backend.auth.AuthProperties;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
+@EnableConfigurationProperties(RateLimitProperties.class)
 public class SecurityConfig {
 
 	// The one filter chain: who may call what. Login is a JWT in an httpOnly cookie, so a request is logged in when
@@ -31,7 +34,7 @@ public class SecurityConfig {
 	@Bean
 	SecurityFilterChain securityFilterChain(HttpSecurity http, JsonAuthenticationEntryPoint entryPoint,
 			JsonAccessDeniedHandler accessDeniedHandler, BearerTokenResolver tokenResolver,
-			AuthProperties properties) throws Exception {
+			AuthProperties properties, RateLimiter rateLimiter, ObjectMapper objectMapper) throws Exception {
 		CookieCsrfTokenRepository csrfTokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
 		csrfTokens.setCookieCustomizer(cookie -> {
 			cookie.secure(properties.cookieSecure()).sameSite("Strict");
@@ -46,13 +49,16 @@ public class SecurityConfig {
 						.csrfTokenRepository(csrfTokens)
 						// The plain handler accepts the cookie's value as it is, which is what the website sends back.
 						.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+				.addFilterBefore(new RateLimitFilter(rateLimiter, objectMapper), CsrfFilter.class)
 				.addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(EndpointRequest.to("health")).permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/products", "/api/v1/products/*",
 								"/api/v1/categories", "/api/v1/services", "/api/v1/services/*")
 						.permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/logout").permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register",
+								"/api/v1/auth/logout")
+						.permitAll()
 						.requestMatchers("/api/v1/admin/**").hasRole("OWNER")
 						.requestMatchers("/api/v1/me/**").hasRole("CUSTOMER")
 						.anyRequest().authenticated())

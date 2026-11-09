@@ -89,6 +89,18 @@ Phase 2 is built as eight pull requests: 0 test foundation, 1 catalogue read API
 | Logout | Clears the cookie only. The token itself stays valid until it expires | No token revocation list in v1 |
 | CSRF | A cookie token repository with a plain handler and a filter that makes the cookie appear on every response | Login and logout need the token too |
 
+### Decision log, phase 2 pull request 4 (rate limiting and registration), 2026-11-09
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Registration logs in | `POST /auth/register` answers 201 and sets the login cookie | No second step for a new customer |
+| Guest link | The account takes over a guest `customers` row only when the normalised email AND phone both match and no account owns it. The oldest match wins. The record's name becomes the one given at registration | Decision of 2026-11-09, now enforced and tested both ways |
+| Phone format | Stored as digits with the country code (`94771234567`). `Normalise.phone` accepts `0771234567`, `077 123 4567`, `+94 77 123 4567`, `0094...`, `94...` and `771234567`, and rejects anything else. It is a Bean Validation rule (`@SriLankanPhone`), so all problems show together | Orders and bookings will use the same function |
+| Input trimming | Name, email and phone are trimmed before validation. The password is left as typed | Pasted values with spaces still work |
+| Rate limits | Bucket4j 8.22.0: login 10 a minute, registration 10 an hour, per client address. The filter runs before CSRF and login, so every attempt counts and the 429 carries the CORS headers | Idle addresses are forgotten, so memory stays small |
+| Behind a proxy | The limiter uses the caller's network address. When the site is deployed behind a proxy, forwarded headers must be configured or everyone shares the proxy's address | A deployment task for phase 6 |
+| Email already taken | `409 EMAIL_TAKEN`, settled by the unique index on `lower(email)` even when two people register the same email at once | Tested with five parallel requests |
+
 ## 3. Development workflow
 
 | Topic | Decision |
