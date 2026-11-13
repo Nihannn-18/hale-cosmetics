@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -143,6 +144,22 @@ class OrderSchemaTests extends OrderTestBase {
 
 		assertThat(jdbc.queryForObject("SELECT count(*) FROM order_items WHERE order_id = ?", Long.class, order))
 				.isZero();
+	}
+
+	@Test
+	void everyStatusHasItsOwnDateColumnAndANewOrderHasNoneYet() {
+		long id = validOrder(customerId(), "ORD-T00014");
+
+		Map<String, Object> row = jdbc.queryForMap("SELECT * FROM orders WHERE id = ?", id);
+
+		for (String column : new String[] { "confirmed_at", "ready_at", "dispatched_at", "completed_at", "cancelled_at" }) {
+			assertThat(row).as(column).containsKey(column);
+			assertThat(row.get(column)).as(column).isNull();
+		}
+		jdbc.update("UPDATE orders SET confirmed_at = now(), ready_at = now(), dispatched_at = now(), completed_at = now(),"
+				+ " cancelled_at = now() WHERE id = ?", id);
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM orders WHERE id = ? AND completed_at IS NOT NULL", Long.class,
+				id)).isEqualTo(1);
 	}
 
 	@Test

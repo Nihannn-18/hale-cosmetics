@@ -194,6 +194,16 @@ Phase 3 is built as six pull requests, chosen by the developer: 1 place an order
 | Switched-off account | A customer account that was switched off after login gets `401` on `/me/orders`, as on `GET /auth/me` | The login cookie lasts days, so the account is checked on each request |
 | Bank details again | A looked-up bank transfer order shows the bank details again when they are set up | A customer can pay later from the Track page |
 
+### Decision log, phase 3 orders, pull request 3 (admin orders), 2026-11-13
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Status rules | One place: `OrderStatus.nextFor`. The owner's buttons (`nextStatuses`) and the `409 INVALID_STATUS_TRANSITION` both come from it. A move to the status an order already has is refused. The entity refuses an illegal move too, as a last line of defence | The rules and the buttons can never disagree |
+| Step dates | A date column per status on `orders` (the developer's choice, migration `V5__order_status_dates.sql`), because the design's stepper shows when each step was reached and an order passes each status at most once. Placed is `created_at`. A status history table was not needed | Booking, inventory and billing migrations move to V6, V7 and V8 in `docs/03` |
+| Two owners at once | The order row is locked (`select ... for update`) while it is moved, so two identical requests give one `200` and one `409` instead of two successes | A test fires six at once, five times over |
+| List search | `q` searches the order number, the name and, when it is only digits, the phone (typed any way). Dates are Colombo days, both included. Sorted newest first, 20 a page, at most 100 | A digit-only search can match both an order number and a phone |
+| Not in this pull request | Marking an order paid (invoices and payments, rule R4, phase 6) and the design's "Create invoice" button. Stock is untouched by any status, cancelling included | The WhatsApp link (A18) is built in the frontend from the customer's phone |
+
 ### Decision log, security fix: CSRF check for logged-in requests, 2026-11-14
 
 | Topic | Decision | Effect |
