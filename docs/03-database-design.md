@@ -382,7 +382,7 @@ Dashboard summary (A17): plain count queries over `appointments`, `orders`, `raw
 | `V1__baseline.sql` | Already exists (`SELECT 1;`) |
 | `V2__people_and_catalogue.sql` | `users`, `customers`, `product_categories`, `products`, `services` |
 | `V3__seed_catalogue.sql` | Categories, products and services (phase 2; prices and durations to confirm with the owner) |
-| `V4__orders.sql` | `orders`, `order_items`, `order_no_seq` |
+| `V4__orders.sql` | `orders`, `order_items`, `order_no_seq` (phase 3; `OrderSchemaTests` checks every constraint) |
 | `V5__booking.sql` | `btree_gist`, `resources` (with the seed rows), `appointments`, `consultation_records`, `appointment_ref_seq` |
 | `V6__inventory.sql` | `suppliers`, `raw_materials`, `raw_material_purchases`, `stock_movements` |
 | `V7__billing.sql` | `invoices`, `invoice_lines`, `payments`, `invoice_no_seq` |

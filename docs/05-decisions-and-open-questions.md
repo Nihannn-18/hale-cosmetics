@@ -165,6 +165,22 @@ The developer opened the site and found only the logo and "The API is running": 
 | API status line | Removed together with `lib/api-health.ts` and its test, because only the holding page used them. `/actuator/health` on the backend is unchanged | The health endpoint is still checked by the backend tests |
 | Order of work | Phases 3 to 6 next, in order. The motion polish pull request and the designed landing page move to the end of the project | The motion items (section reveals, route fades, magnetic button, underline-draw links, field focus line) wait until the system is built |
 
+### Decision log, phase 3 orders, pull request 1 (placing an order), 2026-11-13
+
+Phase 3 is built as six pull requests, chosen by the developer: 1 place an order (migration `V4__orders.sql`, `POST /orders`, rule R7), 2 order lookups (guest lookup and my orders), 3 admin orders backend (list, detail, status lifecycle), 4 cart and checkout pages, 5 track an order and account history pages, 6 dashboard orders pages. The motion polish and the designed landing page stay at the end of the project.
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Guest matching | A guest matches an earlier guest record only on phone AND email (both normalised), the same rule as registration. Account records never match, so nobody can add orders to someone's account by typing their details | A different email means a new guest record |
+| Who is a guest | A logged-in owner, and an account switched off after it logged in, order as guests. A logged-in customer orders as their own record and the `customer` block is ignored | The owner has no customer record |
+| Limits | 1 to 20 of one product, at most 20 lines, duplicates merged, notes 1000, address 500. Name, phone and email are required for a guest (the design validates the email) | Invented limits, to confirm with the owner |
+| Unavailable products | An inactive, out-of-stock or unknown product is `409 PRODUCT_UNAVAILABLE` naming the products. Unknown ids get the same answer so nobody can probe which ids exist. Nothing is saved, not even a new customer | The cart page can say which items to remove |
+| Bank details | Settings `BANK_NAME`, `BANK_ACCOUNT_NAME`, `BANK_ACCOUNT_NUMBER`, blank by default, never committed. Shown only for a bank transfer and only when all three are set, with the note `Use ORD-000123 as the payment reference.`. Until then the confirmation says we give the details when we call to confirm | The design's "Placeholder Bank PLC" is not used |
+| Delivery fee | The setting `hale.delivery.flat-fee` (`DELIVERY_FLAT_FEE`), 0 until the owner sets it; a bad value stops the backend from starting. The design's "Rs. 450", "From the Colombo studio" and sample reference `HAL-2411-0184` are placeholders | Real references use the decided `ORD-000123` format |
+| Rate limit | Placing orders is limited to 10 an hour per network address (`hale.rate-limit.order-per-hour`), counted on its own like login and registration | Guest lookup gets its own rule with the lookup endpoint |
+| Stock | Products keep only the in-stock flag. Placing an order does not change it (finished-goods stock counts are out of scope) | The owner switches a product to out of stock by hand |
+| Tests | R7 is tested three ways (a client total and prices are ignored, a later price or name change leaves an existing order alone, the server adds the fee). `OrderSchemaTests` checks every database constraint directly | Written first and seen failing |
+
 ## 3. Development workflow
 
 | Topic | Decision |

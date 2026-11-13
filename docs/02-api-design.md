@@ -42,11 +42,11 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 | `OVERPAYMENT` | 409 | Payment exceeds the balance (rule R4) |
 | `INVOICE_EXISTS` | 409 | A live invoice already exists for that order or appointment |
 | `INSUFFICIENT_STOCK` | 409 | Adjustment would make stock negative |
-| `PRODUCT_UNAVAILABLE` | 409 | Ordered product is inactive or out of stock |
+| `PRODUCT_UNAVAILABLE` | 409 | Ordered product is inactive, out of stock, or does not exist (the answer is the same for all three, so it never says which ids exist) |
 | `EMAIL_TAKEN` | 409 | Registration with an existing email |
 | `RATE_LIMITED` | 429 | Too many attempts |
 
-**Rate limits** (per client network address): `POST /auth/login` 10 attempts a minute and `POST /auth/register` 10 an hour (settings `hale.rate-limit.*`). Over the limit the answer is `429 RATE_LIMITED` with a `Retry-After` header in seconds. Every attempt counts, even one rejected for a missing CSRF token. Order creation and guest order lookup join in phase 3.
+**Rate limits** (per client network address): `POST /auth/login` 10 attempts a minute and `POST /auth/register` 10 an hour (settings `hale.rate-limit.*`). Over the limit the answer is `429 RATE_LIMITED` with a `Retry-After` header in seconds. Every attempt counts, even one rejected for a missing CSRF token. `POST /orders` is limited to 10 an hour (`hale.rate-limit.order-per-hour`), counted on its own. The guest order lookup joins with the lookup endpoint.
 
 **Money** is a JSON string with two decimals (`"2000.00"`, LKR) to avoid floating-point errors. **Times** are ISO-8601 with offset (`2026-11-20T10:00:00+05:30`); dates are `YYYY-MM-DD`. **IDs** are numbers. Reference numbers (`ORD-000123`, `BKG-000045`, `HC-0007`) are strings.
 
@@ -169,7 +169,15 @@ Categories: `GET /admin/categories` lists them in order, `POST` creates (a new o
 }
 ```
 
-For a logged-in customer the `customer` block is ignored and the account's customer record is used. Server steps in one transaction: validate every product is active and in stock (`PRODUCT_UNAVAILABLE`), find or create the customer by normalised phone and email, copy name and price into `order_items`, compute `subtotal`, add the flat delivery fee when `DELIVERY`, insert the order as `PLACED` with a sequence-based `orderNo`.
+For a logged-in customer the `customer` block is ignored and the account's customer record is used. Server steps in one transaction: validate every product is active and in stock (`PRODUCT_UNAVAILABLE`), find or create the customer, copy name and price into `order_items`, compute `subtotal`, add the flat delivery fee when `DELIVERY`, insert the order as `PLACED` with a sequence-based `orderNo`.
+
+Rules, decided 2026-11-13:
+
+- **Who orders.** A logged-in, switched-on customer orders as their own record. Everyone else (no login, a logged-in owner, an account switched off after login) is a guest and must send the `customer` block: `fullName`, `phone` (a Sri Lankan number) and `email`, all required. A guest matches an earlier guest record only when both the normalised phone and the normalised email match, and never matches an account's record. Otherwise a new guest record is made.
+- **Limits.** 1 to 20 of one product, at most 20 lines. Two lines for the same product are merged, and the merged quantity may not pass 20. `notes` up to 1000 characters, `deliveryAddress` up to 500.
+- **Address.** Required (not blank) for `DELIVERY`. For `COLLECTION` it is ignored and not saved.
+- **Fee.** The flat fee is the setting `hale.delivery.flat-fee` (environment variable `DELIVERY_FLAT_FEE`), 0 until the owner sets it. Only `DELIVERY` pays it.
+- **Response.** `201` with no `Location` header, because looking an order up needs the phone number too. Times are UTC (`2026-11-20T04:35:00Z`).
 
 Response `201`
 
@@ -179,12 +187,12 @@ Response `201`
   "paymentPreference": "BANK_TRANSFER",
   "items": [ { "productName": "Alpha Arbutin Serum", "unitPrice": "2000.00", "quantity": 2, "lineTotal": "4000.00" } ],
   "subtotal": "5750.00", "deliveryFee": "0.00", "total": "5750.00",
-  "bankTransferDetails": { "bank": "…", "accountName": "…", "accountNumber": "…", "note": "Use your order number as the reference" },
-  "createdAt": "2026-11-20T10:05:00+05:30"
+  "bankTransferDetails": { "bank": "…", "accountName": "…", "accountNumber": "…", "note": "Use ORD-000123 as the payment reference." },
+  "createdAt": "2026-11-20T04:35:00Z"
 }
 ```
 
-`bankTransferDetails` is present only for `BANK_TRANSFER`. A guest lookup that does not match both reference and phone returns `404 NOT_FOUND`, never a hint about which part was wrong.
+`bankTransferDetails` is present only for `BANK_TRANSFER`, and only when the owner has set the bank details up (the settings `BANK_NAME`, `BANK_ACCOUNT_NAME` and `BANK_ACCOUNT_NUMBER`, all three). Otherwise the field is left out and the confirmation page says the bank details are given when we call to confirm. A guest lookup that does not match both reference and phone returns `404 NOT_FOUND`, never a hint about which part was wrong.
 
 ## 6. Orders admin (Owner)
 

@@ -60,6 +60,7 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register",
 								"/api/v1/auth/logout")
 						.permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/v1/orders").permitAll()
 						.requestMatchers("/api/v1/admin/**").hasRole("OWNER")
 						.requestMatchers("/api/v1/me/**").hasRole("CUSTOMER")
 						.anyRequest().authenticated())
