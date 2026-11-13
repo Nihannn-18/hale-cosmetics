@@ -14,9 +14,10 @@ import lk.halecosmetics.backend.TestHttp;
 import lk.halecosmetics.backend.TestHttp.Reply;
 import tools.jackson.databind.ObjectMapper;
 
-// Over real HTTP, with small limits (3 logins a minute, 2 registrations an hour) set just for this class.
+// Over real HTTP, with small limits (3 logins a minute, 2 registrations an hour, 4 orders an hour) set just for this class.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-		properties = { "hale.rate-limit.login-per-minute=3", "hale.rate-limit.register-per-hour=2" })
+		properties = { "hale.rate-limit.login-per-minute=3", "hale.rate-limit.register-per-hour=2",
+				"hale.rate-limit.order-per-hour=4" })
 @ImportTestcontainers(PostgresContainer.class)
 class RateLimitTests {
 
@@ -75,6 +76,22 @@ class RateLimitTests {
 		assertThat(http.postWithCsrf("/api/v1/auth/register", BAD_REGISTRATION).status()).isEqualTo(400);
 		assertThat(http.postWithCsrf("/api/v1/auth/register", BAD_REGISTRATION).status()).isEqualTo(400);
 		assertThat(http.postWithCsrf("/api/v1/auth/register", BAD_REGISTRATION).status()).isEqualTo(429);
+	}
+
+	@Test
+	void ordersHaveTheirOwnLimitAndTheFifthAttemptInAnHourIs429() throws Exception {
+		// An empty order is refused with 400, but every attempt still counts.
+		for (int i = 0; i < 4; i++) {
+			assertThat(http.postWithCsrf("/api/v1/orders", "{}").status()).isEqualTo(400);
+		}
+
+		Reply refused = http.postWithCsrf("/api/v1/orders", "{}");
+
+		assertThat(refused.status()).isEqualTo(429);
+		assertThat(json.readTree(refused.body()).get("code").asString()).isEqualTo("RATE_LIMITED");
+		assertThat(Long.parseLong(refused.headers().firstValue("Retry-After").orElseThrow())).isBetween(1L, 3600L);
+		// Login and registration were not used up by the orders.
+		assertThat(http.postWithCsrf("/api/v1/auth/login", BAD_LOGIN).status()).isEqualTo(401);
 	}
 
 	@Test

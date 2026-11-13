@@ -24,6 +24,8 @@ class RateLimitFilter extends OncePerRequestFilter {
 			.matcher(HttpMethod.POST, "/api/v1/auth/login");
 	private static final RequestMatcher REGISTER = PathPatternRequestMatcher.withDefaults()
 			.matcher(HttpMethod.POST, "/api/v1/auth/register");
+	private static final RequestMatcher ORDER = PathPatternRequestMatcher.withDefaults()
+			.matcher(HttpMethod.POST, "/api/v1/orders");
 
 	private final RateLimiter limiter;
 	private final ObjectMapper objectMapper;
@@ -55,7 +57,10 @@ class RateLimitFilter extends OncePerRequestFilter {
 		if (LOGIN.matches(request)) {
 			return RateRule.LOGIN;
 		}
-		return REGISTER.matches(request) ? RateRule.REGISTER : null;
+		if (REGISTER.matches(request)) {
+			return RateRule.REGISTER;
+		}
+		return ORDER.matches(request) ? RateRule.ORDER : null;
 	}
 
 }

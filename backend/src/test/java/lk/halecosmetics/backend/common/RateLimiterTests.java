@@ -31,7 +31,7 @@ class RateLimiterTests {
 
 	@BeforeEach
 	void aLimiterOfThreeLoginsAMinuteAndTwoRegistrationsAnHour() {
-		limiter = new RateLimiter(new RateLimitProperties(3, 2), clock);
+		limiter = new RateLimiter(new RateLimitProperties(3, 2, 4), clock);
 	}
 
 	private void passTime(Duration time) {
@@ -87,6 +87,24 @@ class RateLimiterTests {
 
 		assertThat(refused.allowed()).isFalse();
 		assertThat(refused.retryAfterSeconds()).isBetween(61L, 3600L);
+	}
+
+	@Test
+	void ordersUseTheirOwnLimitAndTheirOwnWindowOfAnHour() {
+		for (int i = 0; i < 3; i++) {
+			limiter.check(RateRule.LOGIN, "10.0.0.1");
+		}
+		for (int i = 0; i < 4; i++) {
+			assertThat(limiter.check(RateRule.ORDER, "10.0.0.1").allowed()).isTrue();
+		}
+		Verdict refused = limiter.check(RateRule.ORDER, "10.0.0.1");
+
+		assertThat(refused.allowed()).isFalse();
+		assertThat(refused.retryAfterSeconds()).isBetween(61L, 3600L);
+
+		passTime(Duration.ofMinutes(61));
+
+		assertThat(limiter.check(RateRule.ORDER, "10.0.0.1").allowed()).isTrue();
 	}
 
 	@Test
