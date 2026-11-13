@@ -181,6 +181,19 @@ Phase 3 is built as six pull requests, chosen by the developer: 1 place an order
 | Stock | Products keep only the in-stock flag. Placing an order does not change it (finished-goods stock counts are out of scope) | The owner switches a product to out of stock by hand |
 | Tests | R7 is tested three ways (a client total and prices are ignored, a later price or name change leaves an existing order alone, the server adds the fee). `OrderSchemaTests` checks every database constraint directly | Written first and seen failing |
 
+### Decision log, phase 3 orders, pull request 2 (order lookups), 2026-11-13
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Guest lookup | `GET /orders/{refNo}?phone=` needs the reference AND the phone, compared after normalising the phone and upper-casing the reference. It works for any order, including a registered customer's | The Track page works without a login, as in the design |
+| No hints | Every miss (no such order, another phone, a missing, blank or unreadable phone) is the same `404` with the same words. A missing phone is a 404, not a 400 | Nobody can find out whether a reference exists or which part was wrong |
+| Guessing | Order numbers count up one by one, so the phone is what protects an order. Lookups are limited to 10 a minute per address (`hale.rate-limit.lookup-per-minute`) and every lookup counts. Phone guessing is slowed, not made impossible | A random part in the reference could be added later if the owner wants more |
+| Another customer's order | `GET /me/orders/{refNo}` answers `404`, the same as an unknown order, not the `403` that `docs/02` first said (the developer's choice) | `docs/02` changed: 403 is only for the wrong role |
+| Response extras | Every order response, including `POST /orders`, now carries `customerPhone` (as stored, `94771234567`) and, for delivery, `deliveryAddress` | The confirmation page can say "We will call you on ..." for a logged-in customer too |
+| History | `GET /me/orders` returns summaries (reference, status, fulfilment, total, date), newest first, 20 a page, at most 100. A test checks that the list and an order run the same number of queries however many orders or lines there are | The account page needs no extra request per order |
+| Switched-off account | A customer account that was switched off after login gets `401` on `/me/orders`, as on `GET /auth/me` | The login cookie lasts days, so the account is checked on each request |
+| Bank details again | A looked-up bank transfer order shows the bank details again when they are set up | A customer can pay later from the Track page |
+
 ## 3. Development workflow
 
 | Topic | Decision |

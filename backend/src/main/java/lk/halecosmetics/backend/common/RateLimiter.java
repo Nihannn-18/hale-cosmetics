@@ -74,8 +74,12 @@ public class RateLimiter {
 			case LOGIN -> properties.loginPerMinute();
 			case REGISTER -> properties.registerPerHour();
 			case ORDER -> properties.orderPerHour();
+			case LOOKUP -> properties.lookupPerMinute();
 		};
-		Duration window = rule == RateRule.LOGIN ? Duration.ofMinutes(1) : Duration.ofHours(1);
+		Duration window = switch (rule) {
+			case LOGIN, LOOKUP -> Duration.ofMinutes(1);
+			case REGISTER, ORDER -> Duration.ofHours(1);
+		};
 		Bandwidth limit = Bandwidth.builder().capacity(capacity).refillIntervally(capacity, window).build();
 		return new Entry(Bucket.builder().addLimit(limit).withCustomTimePrecision(clock).build(), capacity);
 	}

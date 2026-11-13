@@ -4,11 +4,15 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +26,9 @@ import lk.halecosmetics.backend.catalog.ProductRepository;
 import lk.halecosmetics.backend.common.ConflictException;
 import lk.halecosmetics.backend.common.InvalidRequestException;
 import lk.halecosmetics.backend.common.Normalise;
+import lk.halecosmetics.backend.common.NotFoundException;
+import lk.halecosmetics.backend.common.PageResponse;
+import lk.halecosmetics.backend.common.UnauthenticatedException;
 import lk.halecosmetics.backend.orders.OrderResponse.BankTransferDetails;
 import lk.halecosmetics.backend.orders.PlaceOrderRequest.CustomerDetails;
 import lk.halecosmetics.backend.orders.PlaceOrderRequest.Line;
@@ -33,6 +40,8 @@ public class OrderService {
 
 	// One product can be ordered at most this many times in one order (after duplicate lines are merged).
 	static final int MAX_QUANTITY_PER_PRODUCT = 20;
+
+	private static final String NO_MATCH = "No order matches that reference and phone number.";
 
 	private final OrderRepository orders;
 	private final ProductRepository products;
@@ -136,6 +145,53 @@ public class OrderService {
 		String email = Normalise.email(details.email());
 		return customers.findFirstByEmailIgnoreCaseAndPhoneAndUserIdIsNullOrderByIdAsc(email, phone)
 				.orElseGet(() -> customers.save(Customer.guest(details.fullName(), phone, email)));
+	}
+
+	// The guest lookup. It needs the reference AND the phone, and every miss (no such order, a different phone, no phone,
+	// a phone that is not a phone) gives the same answer, so nobody can find out which part was wrong.
+	@Transactional(readOnly = true)
+	public OrderResponse lookup(String orderNo, String phone) {
+		String wantedPhone = Normalise.phone(phone);
+		if (wantedPhone == null) {
+			throw new NotFoundException(NO_MATCH);
+		}
+		return orders.findWithItemsByOrderNo(normalisedReference(orderNo))
+				.filter(order -> wantedPhone.equals(order.getCustomer().getPhone()))
+				.map(order -> OrderResponse.from(order, bankDetailsFor(order)))
+				.orElseThrow(() -> new NotFoundException(NO_MATCH));
+	}
+
+	// A logged-in customer's own history, newest first. Only the orders of their own customer record.
+	@Transactional(readOnly = true)
+	public PageResponse<OrderSummaryResponse> myOrders(Long userId, int page, int size) {
+		Sort newestFirst = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
+		Page<Order> found = loggedInCustomer(userId)
+				.map(customer -> orders.findByCustomerId(customer.getId(), PageRequest.of(page, size, newestFirst)))
+				.orElseGet(() -> Page.empty(PageRequest.of(page, size)));
+		return PageResponse.from(found.map(OrderSummaryResponse::from));
+	}
+
+	// One of their own orders. Someone else's order is "not found", exactly like one that does not exist.
+	@Transactional(readOnly = true)
+	public OrderResponse myOrder(Long userId, String orderNo) {
+		return loggedInCustomer(userId)
+				.flatMap(customer -> orders.findWithItemsByOrderNoAndCustomerId(normalisedReference(orderNo),
+						customer.getId()))
+				.map(order -> OrderResponse.from(order, bankDetailsFor(order)))
+				.orElseThrow(() -> new NotFoundException("We could not find that order."));
+	}
+
+	// The logged-in customer's record. An account switched off after it logged in must stop working, as it does for
+	// GET /auth/me, so that is a 401 here; an account with no customer record simply has no orders.
+	private Optional<Customer> loggedInCustomer(Long userId) {
+		User user = users.findById(userId).filter(User::isEnabled)
+				.orElseThrow(() -> new UnauthenticatedException("You need to log in to do that."));
+		return customers.findByUserId(user.getId());
+	}
+
+	// People type the reference with spaces or in lower case: ord-000123 finds ORD-000123.
+	private static String normalisedReference(String orderNo) {
+		return orderNo == null ? "" : orderNo.trim().toUpperCase(Locale.ROOT);
 	}
 
 	private BankTransferDetails bankDetailsFor(Order order) {

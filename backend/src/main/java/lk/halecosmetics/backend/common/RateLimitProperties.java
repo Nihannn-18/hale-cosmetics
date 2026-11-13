@@ -8,10 +8,11 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 public record RateLimitProperties(
 		@DefaultValue("10") int loginPerMinute,
 		@DefaultValue("10") int registerPerHour,
-		@DefaultValue("10") int orderPerHour) {
+		@DefaultValue("10") int orderPerHour,
+		@DefaultValue("10") int lookupPerMinute) {
 
 	public RateLimitProperties {
-		if (loginPerMinute < 1 || registerPerHour < 1 || orderPerHour < 1) {
+		if (loginPerMinute < 1 || registerPerHour < 1 || orderPerHour < 1 || lookupPerMinute < 1) {
 			throw new IllegalStateException("The rate limits must be at least 1 attempt.");
 		}
 	}

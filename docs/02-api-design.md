@@ -34,7 +34,7 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 | --- | --- | --- |
 | `VALIDATION_FAILED` | 400 | Bean Validation failed |
 | `UNAUTHENTICATED` | 401 | No or expired session |
-| `FORBIDDEN` | 403 | Wrong role, or data belongs to someone else |
+| `FORBIDDEN` | 403 | Wrong role, for example a customer calling `/admin/**`. Another customer's order is `404 NOT_FOUND`, not 403, so the answer never confirms that it exists |
 | `NOT_FOUND` | 404 | No such resource (also used for guest lookups that do not match) |
 | `INVALID_STATUS_TRANSITION` | 409 | Lifecycle does not allow it |
 | `TREATMENT_REQUIRES_CONSULTATION` | 409 | Rule R1 |
@@ -46,7 +46,7 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 | `EMAIL_TAKEN` | 409 | Registration with an existing email |
 | `RATE_LIMITED` | 429 | Too many attempts |
 
-**Rate limits** (per client network address): `POST /auth/login` 10 attempts a minute and `POST /auth/register` 10 an hour (settings `hale.rate-limit.*`). Over the limit the answer is `429 RATE_LIMITED` with a `Retry-After` header in seconds. Every attempt counts, even one rejected for a missing CSRF token. `POST /orders` is limited to 10 an hour (`hale.rate-limit.order-per-hour`), counted on its own. The guest order lookup joins with the lookup endpoint.
+**Rate limits** (per client network address): `POST /auth/login` 10 attempts a minute and `POST /auth/register` 10 an hour (settings `hale.rate-limit.*`). Over the limit the answer is `429 RATE_LIMITED` with a `Retry-After` header in seconds. Every attempt counts, even one rejected for a missing CSRF token. `POST /orders` is limited to 10 an hour (`hale.rate-limit.order-per-hour`), counted on its own. `GET /orders/{refNo}` (the guest lookup) is limited to 10 a minute (`hale.rate-limit.lookup-per-minute`), counted on its own; every lookup counts, found or not.
 
 **Money** is a JSON string with two decimals (`"2000.00"`, LKR) to avoid floating-point errors. **Times** are ISO-8601 with offset (`2026-11-20T10:00:00+05:30`); dates are `YYYY-MM-DD`. **IDs** are numbers. Reference numbers (`ORD-000123`, `BKG-000045`, `HC-0007`) are strings.
 
@@ -185,6 +185,7 @@ Response `201`
 {
   "orderNo": "ORD-000123", "status": "PLACED", "fulfilmentType": "DELIVERY",
   "paymentPreference": "BANK_TRANSFER",
+  "customerPhone": "94771234567", "deliveryAddress": "12 Galle Road, Panadura",
   "items": [ { "productName": "Alpha Arbutin Serum", "unitPrice": "2000.00", "quantity": 2, "lineTotal": "4000.00" } ],
   "subtotal": "5750.00", "deliveryFee": "0.00", "total": "5750.00",
   "bankTransferDetails": { "bank": "…", "accountName": "…", "accountNumber": "…", "note": "Use ORD-000123 as the payment reference." },
@@ -192,7 +193,14 @@ Response `201`
 }
 ```
 
-`bankTransferDetails` is present only for `BANK_TRANSFER`, and only when the owner has set the bank details up (the settings `BANK_NAME`, `BANK_ACCOUNT_NAME` and `BANK_ACCOUNT_NUMBER`, all three). Otherwise the field is left out and the confirmation page says the bank details are given when we call to confirm. A guest lookup that does not match both reference and phone returns `404 NOT_FOUND`, never a hint about which part was wrong.
+`bankTransferDetails` is present only for `BANK_TRANSFER`, and only when the owner has set the bank details up (the settings `BANK_NAME`, `BANK_ACCOUNT_NAME` and `BANK_ACCOUNT_NUMBER`, all three). Otherwise the field is left out and the confirmation page says the bank details are given when we call to confirm.
+`customerPhone` is the number stored with the customer, in the one form every phone is saved in (`94771234567`). `deliveryAddress` is left out for collection.
+
+**Looking an order up** (decided 2026-11-13)
+
+- `GET /orders/{refNo}?phone=` (public) returns the same body as the `201` above. It needs the reference AND the phone, and works for any order, including one placed by a logged-in customer. The phone is compared after normalising (`077 123 4567` and `+94 77 123 4567` match) and the reference may be typed in lower case. Every miss gives the same `404 NOT_FOUND` ("No order matches that reference and phone number."): no such order, a different phone, or a missing, blank or unreadable phone. Never a hint about which part was wrong. It is limited to 10 lookups a minute per address. Order numbers count up one by one, so the lookup relies on the phone and the rate limit, not on the reference being secret.
+- `GET /me/orders?page=&size=` (customer) returns the logged-in customer's own orders, newest first, as a page (`size` 1 to 100, default 20) of summaries: `{ "orderNo", "status", "fulfilmentType", "total", "createdAt" }`. There are no lines in the list; the whole order is one more request.
+- `GET /me/orders/{refNo}` (customer) returns one of their own orders in full. Someone else's order, a guest's order and an unknown reference all give `404 NOT_FOUND` ("We could not find that order."). An account switched off after it logged in is `401`, as for `GET /auth/me`. Both `/me` endpoints need the customer role: no login is `401` and the owner is `403`.
 
 ## 6. Orders admin (Owner)
 
