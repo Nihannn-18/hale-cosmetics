@@ -135,6 +135,11 @@ CREATE TABLE orders (
   delivery_fee NUMERIC(12,2) NOT NULL DEFAULT 0,
   total NUMERIC(12,2) NOT NULL,
   notes VARCHAR(1000),
+  confirmed_at TIMESTAMPTZ,                         -- V5: when each step was reached, empty until it is
+  ready_at TIMESTAMPTZ,
+  dispatched_at TIMESTAMPTZ,
+  completed_at TIMESTAMPTZ,
+  cancelled_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT ck_orders_delivery_address
@@ -160,7 +165,7 @@ CREATE TABLE order_items (
 CREATE INDEX ix_order_items_order ON order_items (order_id);
 ```
 
-`delivery_fee` and `subtotal` are additions so the flat delivery fee stays visible on invoices. `READY` applies to collection orders and `DISPATCHED` to delivery orders; the service layer enforces which one is legal.
+`delivery_fee` and `subtotal` are additions so the flat delivery fee stays visible on invoices. `READY` applies to collection orders and `DISPATCHED` to delivery orders; the service layer enforces which one is legal. The five `*_at` columns (migration `V5__order_status_dates.sql`, decided 2026-11-13) hold the date of each step for the owner's stepper. An order passes through each status at most once, so one nullable column per status is enough; `PLACED` is `created_at`.
 
 ### 4.4 Booking
 
@@ -383,8 +388,9 @@ Dashboard summary (A17): plain count queries over `appointments`, `orders`, `raw
 | `V2__people_and_catalogue.sql` | `users`, `customers`, `product_categories`, `products`, `services` |
 | `V3__seed_catalogue.sql` | Categories, products and services (phase 2; prices and durations to confirm with the owner) |
 | `V4__orders.sql` | `orders`, `order_items`, `order_no_seq` (phase 3; `OrderSchemaTests` checks every constraint) |
-| `V5__booking.sql` | `btree_gist`, `resources` (with the seed rows), `appointments`, `consultation_records`, `appointment_ref_seq` |
-| `V6__inventory.sql` | `suppliers`, `raw_materials`, `raw_material_purchases`, `stock_movements` |
-| `V7__billing.sql` | `invoices`, `invoice_lines`, `payments`, `invoice_no_seq` |
+| `V5__order_status_dates.sql` | `orders.confirmed_at`, `ready_at`, `dispatched_at`, `completed_at`, `cancelled_at` (phase 3, the owner's order stepper) |
+| `V6__booking.sql` | `btree_gist`, `resources` (with the seed rows), `appointments`, `consultation_records`, `appointment_ref_seq` |
+| `V7__inventory.sql` | `suppliers`, `raw_materials`, `raw_material_purchases`, `stock_movements` |
+| `V8__billing.sql` | `invoices`, `invoice_lines`, `payments`, `invoice_no_seq` |
 
 Create each migration with the phase that needs it, not all at once. Never edit a migration after it is merged to `development` or `main`; add a new one.
