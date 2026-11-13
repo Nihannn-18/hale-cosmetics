@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { RegisterForm } from "@/components/auth-forms";
+import { AuthSplit } from "@/components/auth-split";
 import { currentSession } from "@/lib/current-session";
 import { safeNext } from "@/lib/safe-next";
 
@@ -13,14 +14,11 @@ export default async function RegisterPage({ searchParams }: PageProps<"/account
   if (await currentSession()) redirect(next);
 
   return (
-    <div className="mx-auto w-full max-w-[400px] py-[clamp(8px,3vw,40px)]">
-      <h1 className="font-display text-[length:clamp(34px,4.4vw,48px)] font-light">Create an account</h1>
-      <p className="mt-3 text-[14px] leading-[1.7] text-espresso-900/60">
-        With an account you can see your orders and, once your consultation is done, request treatments.
-      </p>
-      <div className="mt-8">
-        <RegisterForm next={next} />
-      </div>
-    </div>
+    <AuthSplit
+      title="Create an account"
+      intro="With an account you can see your orders and, once your consultation is done, request treatments."
+    >
+      <RegisterForm next={next} />
+    </AuthSplit>
   );
 }

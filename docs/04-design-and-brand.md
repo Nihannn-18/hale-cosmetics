@@ -53,6 +53,7 @@ The owner's current product pictures are AI-generated posters with text baked in
 - **Micro-interactions:** magnetic buttons, underline-draw links, price count-up, add-to-cart confirmation, shimmer skeletons, a sticky header that condenses.
 - **Booking:** slots animate in, step progress glides, confirmation screen with a gold line-draw tick.
 - **Rules:** easing `cubic-bezier(0.22, 1, 0.36, 1)`; micro 150 to 200 ms, components 300 to 450 ms, section reveals 600 to 900 ms; no bounce or decorative spin; honour `prefers-reduced-motion` (fades only, still fallback for 3D); load React Three Fiber scenes lazily with `next/dynamic` and `ssr: false`; cap pixel ratio at 2; keep splash assets under 3 MB; no 3D in the dashboard.
+- **Ambient drift (decided 2026-11-12):** the owner sign-in panel's lotus and plates float 10 px over 16 seconds, each starting at a different point. It is the only motion nobody asked for, and it stops for reduced motion.
 
 ## 5. Screens
 
@@ -63,6 +64,8 @@ The owner's current product pictures are AI-generated posters with text baked in
 | Documents | Branded A4 invoice: product order (partially paid) and treatment (void) variants |
 
 Product shop categories: Serums, Sun care, Whitening, Blemish care, Soaps, Hair, Body. The product detail shows name, price, size, short benefit line, how to use, add to cart, and an "Ask on WhatsApp" link.
+
+Customer log in and create-an-account are not in the approved designs. Decided 2026-11-12 (phase 2 review): a split layout in the Landing hero's proportions, with the title and form on one side and a calm panel with the design's own 3D serum bottle on the other (no human face, because of the imagery rule above). The form comes first in the page; on a phone the panel is a short banner above it, drawn as one still frame. The owner's sign in keeps the design's sand panel and fills it with a still composition (a lotus and plates of three real products from the catalogue) because the dashboard has no 3D.
 
 ## 6. Rules the design must show
 

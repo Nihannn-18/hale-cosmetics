@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { LoginForm } from "@/components/auth-forms";
+import { OwnerPanel } from "@/components/owner-panel";
 import { currentSession } from "@/lib/current-session";
+import { pickPlates } from "@/lib/owner-panel";
 import { safeNext } from "@/lib/safe-next";
+import { loadShopProducts } from "@/lib/shop";
 
 export const metadata: Metadata = { title: "Owner sign in" };
+
+// The panel shows a few of the real products. They load inside their own Suspense boundary, so a slow API never holds
+// up the sign-in form, and if the API is down the panel is simply the lotus without plates.
+async function OwnerPanelWithProducts() {
+  const result = await loadShopProducts({});
+  return <OwnerPanel products={result.status === "ready" ? pickPlates(result.products) : []} />;
+}
 
 export default async function OwnerSignInPage({ searchParams }: PageProps<"/admin/login">) {
   const session = await currentSession();
@@ -27,7 +38,9 @@ export default async function OwnerSignInPage({ searchParams }: PageProps<"/admi
           </div>
         </div>
       </div>
-      <div aria-hidden="true" className="sand-panel min-h-[280px]" />
+      <Suspense fallback={<OwnerPanel products={[]} />}>
+        <OwnerPanelWithProducts />
+      </Suspense>
     </main>
   );
 }
