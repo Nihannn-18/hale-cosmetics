@@ -142,6 +142,30 @@
   }
 }
 
+/* A very slow float for the owner sign-in panel's plates and lotus. It is the only motion on the owner's pages
+   that nobody asked for, so it is small (10px), slow (16s), staggered with --drift-delay, and off for reduced motion. */
+@keyframes hale-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@layer components {
+  .drift {
+    animation: hale-drift 16s var(--ease-hale) infinite alternate;
+    animation-delay: var(--drift-delay, 0s);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drift {
+      animation: none;
+    }
+  }
+}
+
 @layer base {
   html,
   body {

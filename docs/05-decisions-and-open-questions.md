@@ -139,6 +139,20 @@ Phase 2 is built as eight pull requests: 0 test foundation, 1 catalogue read API
 | Categories | The API manages them, but the designs have no category screen, so the dashboard has none yet | The owner picks from the existing seven; adding one needs the API for now |
 | Saved message | After a save the list shows "Product saved" or "Service saved" in the design's dark toast style | |
 
+### Decision log, phase 2 review fixes, pull request 1 (customer auth screens), 2026-11-12
+
+The developer's review of phase 2 in the browser found the sign-in pages plain and one side of them empty (the owner's right half is the design's bare sand panel, and the customer pages were one narrow column). It asked for more beautiful login screens and splash, with 3D or a salon visual, and for a more polished UI with transitions. This pull request does the login screens; the next one does the motion polish.
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Visual | The design's own 3D amber serum bottle, not a face. The imagery rule says no human faces until the owner supplies real photographs | The landing page's splash reuses the same scene later |
+| Customer log in and register | A split layout (`AuthSplit`): title and form on the left, a panel with the 3D bottle on the right. The form comes first in the page. Under 768 px the panel is a 220 px banner above the form | Still not in the approved designs; the team can replace the layout |
+| 3D scene | The design's `hale-scene.js` ported to React Three Fiber (`BottleScene`) with the same shapes, glass, gold and lights. The camera looks a little lower than the design's so the script line never crosses the bottle. The intro plays once, then a drop forms at the pipette's real tip position, falls and ripples every 6 seconds | Timing is in `src/lib/scene-motion.ts`; colours are in `src/lib/scene-palette.ts` and a test checks them against the design file |
+| Still frame | One frame and no animation when the person asks for reduced motion, the screen is under 560 px, or the device has 4 or fewer cores (the Landing design's own rule). If WebGL cannot start, the panel stays a plain sand ground | `chooseSceneMode` in `src/lib/scene-mode.ts` |
+| Loading | The 3D library is one lazy chunk (904 KB, 237 KB gzipped) fetched only in the browser after the page is shown (`next/dynamic` with `ssr: false`). The canvas fades in over 450 ms and the pixel ratio is capped at 2 | The server renders only the sand ground and the script line |
+| Owner sign in | The right half is a still composition with no 3D: a lotus and plates of three real products (different packaging, read from the public API inside `Suspense`; the lotus alone if the API is down). It drifts 10 px over 16 seconds and stops for reduced motion | A test follows every import from the dashboard and fails if any path reaches the 3D library or the scene files |
+| Libraries | `three` 0.186.1, `@react-three/fiber` 9.8.2 and `@types/three` 0.186.0, pinned exactly. `three` 0.187.0 was only 13 days old | `npm audit` now lists Vitest's UI-server advisory as critical. It is not from these packages and needs a major Vitest bump (with `@types/node` 22), so it waits for a decision |
+
 ## 3. Development workflow
 
 | Topic | Decision |
