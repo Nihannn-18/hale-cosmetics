@@ -33,6 +33,20 @@ class OrderBankDetailsTests extends OrderTestBase {
 	}
 
 	@Test
+	void aLookedUpBankTransferOrderShowsTheBankDetailsAgainSoTheCustomerCanPayLater() throws Exception {
+		long serum = product("Zz Test Serum", "2000.00");
+		Map<String, Object> body = orderBody(uniqueEmail(), List.of(line(serum, 1)));
+		body.put("paymentPreference", "BANK_TRANSFER");
+		String orderNo = orderNoOf(place(body));
+
+		JsonNode looked = body(lookup(orderNo, "0771234567"));
+
+		assertThat(looked.get("bankTransferDetails").get("accountNumber").asString()).isEqualTo("000123456");
+		assertThat(looked.get("bankTransferDetails").get("note").asString())
+				.isEqualTo("Use " + orderNo + " as the payment reference.");
+	}
+
+	@Test
 	void aCashOrderShowsNoBankDetails() throws Exception {
 		long serum = product("Zz Test Serum", "2000.00");
 

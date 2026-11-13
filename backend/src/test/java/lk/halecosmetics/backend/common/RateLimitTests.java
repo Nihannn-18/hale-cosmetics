@@ -14,10 +14,10 @@ import lk.halecosmetics.backend.TestHttp;
 import lk.halecosmetics.backend.TestHttp.Reply;
 import tools.jackson.databind.ObjectMapper;
 
-// Over real HTTP, with small limits (3 logins a minute, 2 registrations an hour, 4 orders an hour) set just for this class.
+// Over real HTTP, with small limits (3 logins a minute, 2 registrations an hour, 4 orders an hour, 5 order lookups a minute) set just for this class.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
 		properties = { "hale.rate-limit.login-per-minute=3", "hale.rate-limit.register-per-hour=2",
-				"hale.rate-limit.order-per-hour=4" })
+				"hale.rate-limit.order-per-hour=4", "hale.rate-limit.lookup-per-minute=5" })
 @ImportTestcontainers(PostgresContainer.class)
 class RateLimitTests {
 
@@ -91,6 +91,23 @@ class RateLimitTests {
 		assertThat(json.readTree(refused.body()).get("code").asString()).isEqualTo("RATE_LIMITED");
 		assertThat(Long.parseLong(refused.headers().firstValue("Retry-After").orElseThrow())).isBetween(1L, 3600L);
 		// Login and registration were not used up by the orders.
+		assertThat(http.postWithCsrf("/api/v1/auth/login", BAD_LOGIN).status()).isEqualTo(401);
+	}
+
+	@Test
+	void guestOrderLookupsHaveTheirOwnLimitAndTheSixthAttemptInAMinuteIs429() throws Exception {
+		// Every lookup counts, found or not, so guessing phone numbers for an order reference is slowed right down.
+		for (int i = 0; i < 5; i++) {
+			assertThat(http.get("/api/v1/orders/ORD-999999?phone=0771234567").status()).isEqualTo(404);
+		}
+
+		Reply refused = http.get("/api/v1/orders/ORD-999999?phone=0771234567");
+
+		assertThat(refused.status()).isEqualTo(429);
+		assertThat(json.readTree(refused.body()).get("code").asString()).isEqualTo("RATE_LIMITED");
+		assertThat(Long.parseLong(refused.headers().firstValue("Retry-After").orElseThrow())).isBetween(1L, 60L);
+		// Placing an order and logging in were not used up by the lookups.
+		assertThat(http.postWithCsrf("/api/v1/orders", "{}").status()).isEqualTo(400);
 		assertThat(http.postWithCsrf("/api/v1/auth/login", BAD_LOGIN).status()).isEqualTo(401);
 	}
 

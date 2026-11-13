@@ -533,16 +533,4 @@ class OrderPlacementTests extends OrderTestBase {
 		assertThat(countOrdersOf(guestEmail)).isEqualTo(1);
 	}
 
-	// A customer record for the logged-in user, the way registration makes one.
-	private long linkedCustomerFor(Session session, String name, String phone, String email) throws Exception {
-		long userId = body(http.get("/api/v1/auth/me", session.headers())).get("userId").asLong();
-		return jdbc.queryForObject("""
-				INSERT INTO customers (user_id, full_name, phone, email) VALUES (?, ?, ?, ?) RETURNING id""", Long.class,
-				userId, name, phone, email);
-	}
-
-	private long ordersOfCustomer(long customerId) {
-		return jdbc.queryForObject("SELECT count(*) FROM orders WHERE customer_id = ?", Long.class, customerId);
-	}
-
 }

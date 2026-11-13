@@ -6,12 +6,15 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-// An order as the customer sees it. Money is sent as strings with two decimals (see JsonConfig).
+// An order as the customer sees it. Money is sent as strings with two decimals (see JsonConfig). customerPhone is the
+// number stored with the customer (94771234567, the form every phone is saved in); the address is there for delivery.
 public record OrderResponse(
 		String orderNo,
 		OrderStatus status,
 		FulfilmentType fulfilmentType,
 		PaymentPreference paymentPreference,
+		String customerPhone,
+		@JsonInclude(JsonInclude.Include.NON_NULL) String deliveryAddress,
 		List<Item> items,
 		BigDecimal subtotal,
 		BigDecimal deliveryFee,
@@ -32,8 +35,9 @@ public record OrderResponse(
 						item.getLineTotal()))
 				.toList();
 		return new OrderResponse(order.getOrderNo(), order.getStatus(), order.getFulfilmentType(),
-				order.getPaymentPreference(), items, order.getSubtotal(), order.getDeliveryFee(), order.getTotal(),
-				bankTransferDetails, order.getCreatedAt());
+				order.getPaymentPreference(), order.getCustomer().getPhone(), order.getDeliveryAddress(), items,
+				order.getSubtotal(), order.getDeliveryFee(), order.getTotal(), bankTransferDetails,
+				order.getCreatedAt());
 	}
 
 }
