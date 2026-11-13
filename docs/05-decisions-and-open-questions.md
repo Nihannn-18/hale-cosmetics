@@ -53,7 +53,7 @@ Phase 2 is built as eight pull requests: 0 test foundation, 1 catalogue read API
 | JWT | Spring Security's built-in support (`spring-boot-starter-oauth2-resource-server`), signed with `JWT_SECRET` | No third-party JWT library to pin |
 | Development secrets | `make setup` creates `.env`: it adds a random `JWT_SECRET` and a random owner password when they are missing and never overwrites existing values. The backend refuses to start without `JWT_SECRET` and says what to do | Nothing secret in Git, and one command for a new developer |
 | Rate limiting | Bucket4j, per client address, on login and registration first | Version pinned by hand (it is not in Spring Boot's BOM) |
-| Landing page (C1) | Its own pull request after phase 2; the holding page stays at `/` | Phase 2 stays focused on login and the catalogue |
+| Landing page (C1) | Its own pull request after phase 2; the holding page stays at `/` (replaced by a working home page on 2026-11-13, see the decision log below) | Phase 2 stays focused on login and the catalogue |
 | Migrations | `V2` tables (users, customers, categories, products, services), `V3` catalogue seed, then orders `V4`, booking `V5` (with the `resources` seed), inventory `V6`, billing `V7` | The later numbers in the first migration plan shift up by one |
 | Token lifetime | Owner 2 hours, customer 7 days, no refresh tokens in v1 | Short owner session, as the security notes require |
 | Auth cookie | httpOnly, Secure, `SameSite=Strict`; `Secure` can be switched off for local http if a browser refuses it | Works across the `www` and `api` subdomains of one site |
@@ -152,6 +152,18 @@ The developer's review of phase 2 in the browser found the sign-in pages plain a
 | Loading | The 3D library is one lazy chunk (904 KB, 237 KB gzipped) fetched only in the browser after the page is shown (`next/dynamic` with `ssr: false`). The canvas fades in over 450 ms and the pixel ratio is capped at 2 | The server renders only the sand ground and the script line |
 | Owner sign in | The right half is a still composition with no 3D: a lotus and plates of three real products (different packaging, read from the public API inside `Suspense`; the lotus alone if the API is down). It drifts 10 px over 16 seconds and stops for reduced motion | A test follows every import from the dashboard and fails if any path reaches the 3D library or the scene files |
 | Libraries | `three` 0.186.1, `@react-three/fiber` 9.8.2 and `@types/three` 0.186.0, pinned exactly. `three` 0.187.0 was only 13 days old | `npm audit` now lists Vitest's UI-server advisory as critical. It is not from these packages and needs a major Vitest bump (with `@types/node` 22), so it waits for a decision |
+
+### Decision log, working home page, 2026-11-13
+
+The developer opened the site and found only the logo and "The API is running": the phase 1 holding page, outside the public layout, with no navigation and no way to sign in. They asked for a front door where an owner or a customer can sign in or visit the shop, and for the rest of the system to be built before any UI polish.
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Home page | `/` moves into the `(site)` route group, so it has the public header and footer. It shows the Landing's headline and buttons, a Sign in section (Customers and Owner and staff), up to four in-stock products, and the phone number with an Ask on WhatsApp link | Replaces the holding page. The 3D hero, testimonials and Visit us stay for the designed landing page at the end |
+| Featured products | The first four in-stock products in the shop's own order (`featuredProducts`). The API has no featured flag. The row loads inside its own `Suspense`, and the whole section is left out if there are none or the API is down | Prices come from the API (R7). The page never shows an error for something it does not depend on |
+| Owner sign in link | A small link in the footer of every public page, next to the phone number, as well as the card on the home page | The dashboard is reachable without typing the address |
+| API status line | Removed together with `lib/api-health.ts` and its test, because only the holding page used them. `/actuator/health` on the backend is unchanged | The health endpoint is still checked by the backend tests |
+| Order of work | Phases 3 to 6 next, in order. The motion polish pull request and the designed landing page move to the end of the project | The motion items (section reveals, route fades, magnetic button, underline-draw links, field focus line) wait until the system is built |
 
 ## 3. Development workflow
 

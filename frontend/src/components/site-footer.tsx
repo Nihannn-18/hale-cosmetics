@@ -45,7 +45,16 @@ export function SiteFooter({ categories, year }: { categories: Category[]; year:
           <span>
             © {year} {business.name}
           </span>
-          <span>{business.phone}</span>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <span>{business.phone}</span>
+            {/* No public page links to the owner's sign in, so every page's footer does. */}
+            <Link
+              href="/admin/login"
+              className="inline-flex min-h-6 items-center transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-300"
+            >
+              Owner sign in
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

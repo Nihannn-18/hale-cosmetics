@@ -67,6 +67,8 @@ Product shop categories: Serums, Sun care, Whitening, Blemish care, Soaps, Hair,
 
 Customer log in and create-an-account are not in the approved designs. Decided 2026-11-12 (phase 2 review): a split layout in the Landing hero's proportions, with the title and form on one side and a calm panel with the design's own 3D serum bottle on the other (no human face, because of the imagery rule above). The form comes first in the page; on a phone the panel is a short banner above it, drawn as one still frame. The owner's sign in keeps the design's sand panel and fills it with a still composition (a lotus and plates of three real products from the catalogue) because the dashboard has no 3D.
 
+The front door at `/` (decided 2026-11-13, until the designed landing page is built at the end): inside the public header and footer, with the Landing's headline and its two buttons (Shop skincare, View treatments), a Sign in section with two doors (Customers: log in or create an account; Owner and staff: owner sign in), a row of in-stock products from the API, and the confirmed phone number with an Ask on WhatsApp link. The owner's sign in is also linked from the footer of every public page. Address, opening hours, email, testimonials and trust wording stay out until the owner confirms them.
+
 ## 6. Rules the design must show
 
 - A requested booking is visibly pending and never looks confirmed until the owner confirms it.
