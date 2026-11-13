@@ -206,7 +206,7 @@ Response `201`
 
 | Method and path | Purpose |
 | --- | --- |
-| `GET /admin/orders?status=&q=&from=&to=&page=` | List; `q` matches order number, name, or phone |
+| `GET /admin/orders?status=&q=&from=&to=&page=&size=` | List, newest first; `q` matches order number, name, or phone |
 | `GET /admin/orders/{id}` | Detail with items and customer |
 | `PATCH /admin/orders/{id}/status` | Move the order along its lifecycle |
 
@@ -214,7 +214,15 @@ Response `201`
 { "status": "DISPATCHED" }
 ```
 
-Allowed: `PLACED→CONFIRMED`, `CONFIRMED→READY` (collection only) or `DISPATCHED` (delivery only), `READY|DISPATCHED→COMPLETED`, `PLACED|CONFIRMED→CANCELLED`. Anything else is `409 INVALID_STATUS_TRANSITION`.
+Allowed: `PLACED→CONFIRMED`, `CONFIRMED→READY` (collection only) or `DISPATCHED` (delivery only), `READY|DISPATCHED→COMPLETED`, `PLACED|CONFIRMED→CANCELLED`. Anything else is `409 INVALID_STATUS_TRANSITION`, including a move to the status the order already has.
+
+Decided 2026-11-13. All three endpoints need the owner role.
+
+- **List filters.** `status` is one of the six words (anything else is `400`). `q` is part of the order number or of the customer's name (any case), or, when it is nothing but digits (spaces, dashes, dots, brackets and a leading `+` are ignored, at least 3 digits), part of the phone typed any way: `077 123` finds `94771234567`. A leading `0` is dropped, so a search for order number `0123` can also find phones that contain `123`. `%` and `_` match themselves. `from` and `to` are dates (`YYYY-MM-DD`) in Colombo time and both days are included; a bad date, or `to` before `from`, is `400`. Newest first, `size` 1 to 100 (default 20).
+- **List row.** `{ id, orderNo, status, fulfilmentType, paymentPreference, customerName, customerPhone, total, createdAt }`: the design's columns, and the `id` for the detail link.
+- **Detail.** The customer's order body plus `id`, `customer { id, fullName, phone, email }`, `notes` (left out when empty), `steps` and `nextStatuses`. `steps` always has all six statuses in the design's order, `[ { "status": "PLACED", "at": "2026-11-20T04:35:00Z" }, { "status": "CONFIRMED", "at": null }, ... ]`, with `at` null until the order reaches that status. `nextStatuses` is what the owner's buttons may do from here, for example `["DISPATCHED", "CANCELLED"]` for a confirmed delivery order, and empty for a completed or cancelled one. The status buttons are built from it, so the rules live in one place.
+- **Moving an order.** `PATCH` returns the whole order, as the detail does. The `409` says what was tried: `A delivery order that is Confirmed cannot be moved to Ready.` or `The order is already Confirmed.` The order row is locked while it is moved, so if two requests ask for the same move at once exactly one succeeds and the other gets `409`.
+- **Not here.** Marking an order paid belongs to invoices and payments (rule R4, phase 6). The WhatsApp link (A18) is built in the frontend from `customer.phone`.
 
 ## 7. Booking (customer side)
 

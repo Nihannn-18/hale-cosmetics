@@ -1,6 +1,7 @@
 package lk.halecosmetics.backend.orders;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -59,6 +60,22 @@ public class Order extends BaseEntity {
 	@Column(length = 1000)
 	private String notes;
 
+	// When each step was reached (empty until it is). PLACED is createdAt.
+	@Column(name = "confirmed_at")
+	private Instant confirmedAt;
+
+	@Column(name = "ready_at")
+	private Instant readyAt;
+
+	@Column(name = "dispatched_at")
+	private Instant dispatchedAt;
+
+	@Column(name = "completed_at")
+	private Instant completedAt;
+
+	@Column(name = "cancelled_at")
+	private Instant cancelledAt;
+
 	// The lines belong to the order: saving the order saves them (cascade), and a line cannot exist without it.
 	@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("id ASC")
@@ -87,6 +104,36 @@ public class Order extends BaseEntity {
 		order.deliveryFee = deliveryFee;
 		order.total = order.subtotal.add(deliveryFee);
 		return order;
+	}
+
+	// Moves the order to the next status and records when. Which moves are allowed is decided by OrderStatus; this
+	// refuses an illegal one as a last line of defence, so no code path can break the lifecycle.
+	void moveTo(OrderStatus target, Instant when) {
+		if (!status.canMoveTo(target, fulfilmentType)) {
+			throw new IllegalStateException(
+					"A " + fulfilmentType + " order that is " + status + " cannot be moved to " + target + ".");
+		}
+		switch (target) {
+			case CONFIRMED -> confirmedAt = when;
+			case READY -> readyAt = when;
+			case DISPATCHED -> dispatchedAt = when;
+			case COMPLETED -> completedAt = when;
+			case CANCELLED -> cancelledAt = when;
+			case PLACED -> throw new IllegalStateException("An order is placed only once, when it is created.");
+		}
+		status = target;
+	}
+
+	// When the order reached a status, or null if it has not (yet).
+	public Instant reachedAt(OrderStatus reached) {
+		return switch (reached) {
+			case PLACED -> getCreatedAt();
+			case CONFIRMED -> confirmedAt;
+			case READY -> readyAt;
+			case DISPATCHED -> dispatchedAt;
+			case COMPLETED -> completedAt;
+			case CANCELLED -> cancelledAt;
+		};
 	}
 
 	public String getOrderNo() {
