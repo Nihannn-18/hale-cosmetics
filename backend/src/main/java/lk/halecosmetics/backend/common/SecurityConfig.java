@@ -51,6 +51,10 @@ public class SecurityConfig {
 						.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
 				.addFilterBefore(new RateLimitFilter(rateLimiter, objectMapper), CsrfFilter.class)
 				.addFilterAfter(new CsrfCookieFilter(), CsrfFilter.class)
+				// Spring's CsrfFilter skips every request that has a valid login cookie (see the filter), so this one
+				// checks those. It sits after CsrfCookieFilter so that its 403 also hands out a fresh CSRF cookie.
+				.addFilterAfter(new CsrfEnforcementFilter(tokenResolver, csrfTokens, accessDeniedHandler),
+						CsrfCookieFilter.class)
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(EndpointRequest.to("health")).permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/products", "/api/v1/products/*",
