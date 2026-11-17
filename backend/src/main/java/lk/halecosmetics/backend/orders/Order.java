@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import org.hibernate.annotations.BatchSize;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -77,8 +79,11 @@ public class Order extends BaseEntity {
 	private Instant cancelledAt;
 
 	// The lines belong to the order: saving the order saves them (cascade), and a line cannot exist without it.
+	// Batch size 100 is the most orders one history page can hold: when the page reads the lines of its orders, they
+	// are loaded together in one query ("where order_id in (...)") and not one query per order.
 	@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
 	@OrderBy("id ASC")
+	@BatchSize(size = 100)
 	private List<OrderItem> items = new ArrayList<>();
 
 	protected Order() {

@@ -243,6 +243,18 @@ Frontend only. The pages are built to the approved Public Screens design; the ta
 | Colour | `champagne-100` (`#E6D3A8`) joins the tokens, for the bank box's border, with a test that finds it in the Public Screens design | |
 | Testing | The frontend tests run without a browser, so the logic lives in plain modules (cart, store, quote, checkout, last order) and is tested there, and components are tested as static markup. What a click does (the wiring of Try again, the steppers and Remove) is checked in a real browser, not by a unit test | A real browser run against the API is part of each page pull request |
 
+### Decision log, phase 3 orders, pull request 6 (steps and item summaries in order responses), 2026-11-17
+
+Reading the Track an order and Account designs for the pages showed two things the API did not give them, so the developer chose to add them to the API first, as with the quote endpoint. Phase 3 is now eight pull requests: 1 place an order, 2 lookups, 3 admin orders, 4 quote endpoint, 5 cart, checkout and confirmation pages, 6 this one, 7 track an order, account history and account order pages, 8 dashboard orders pages. Backend only.
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Step dates | `POST /orders`, `GET /orders/{refNo}?phone=` and `GET /me/orders/{refNo}` carry `steps`: all six statuses in lifecycle order with the time each was reached, `null` until then. It is one shared record and one method (`OrderStep.allOf`), and the owner's detail uses it too, so the JSON the owner already gets is unchanged and the two views cannot disagree | The Track page can show a date under each step, as the design does. A test has the owner confirm an order and checks that the customer's steps equal the owner's |
+| Item summary | Each `GET /me/orders` row carries `itemsSummary` ("Alpha Arbutin Serum ×2, SPF Cream"): the names copied at order time (rule R7), `×N` only above one, at most three names and then "and N more" | The account page shows the items as designed, with no request per order |
+| Cost | The lines of a page of orders are loaded together (`@BatchSize(size = 100)` on `Order.items`, 100 being the largest page) and not one query per order. A history page costs four queries for one order or for 99: the account check, the customer, the page and the lines. A test with 99 orders pins it; without the batching it was 102 queries | The page stays fast however many orders the customer has |
+| Unchanged | Every existing field of every response is as it was; the `201` only gains `steps` and the history rows only gain `itemsSummary`. The owner's detail JSON is identical | The existing tests pass untouched except the history row's list of keys and its query bound (three became four) |
+| For the pages pull request | The design always draws five steps, but a collection order never reaches Dispatched and a delivery order never reaches Ready, so the page will draw only the steps that apply to that kind of order, and a cancelled order needs a look of its own. The designs have no page for one account order; the plan is `/account/orders/<reference>` showing the Track found card | Both go in the next pull request's plan and are listed for the designer |
+
 ## 3. Development workflow
 
 | Topic | Decision |
