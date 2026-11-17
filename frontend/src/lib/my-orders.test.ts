@@ -163,6 +163,20 @@ describe("parsePage", () => {
   });
 });
 
+describe("pagerFor with its own addresses", () => {
+  const hrefFor = (page: number) => `/somewhere?p=${page}`;
+
+  it("builds the links from the function it is given, for the page before and the page after", () => {
+    expect(pagerFor(3, 5, hrefFor)).toEqual({ newer: "/somewhere?p=2", older: "/somewhere?p=4" });
+  });
+
+  it("still has no link past either end", () => {
+    expect(pagerFor(1, 1, hrefFor)).toEqual({ newer: null, older: null });
+    expect(pagerFor(1, 2, hrefFor)).toEqual({ newer: null, older: "/somewhere?p=2" });
+    expect(pagerFor(2, 2, hrefFor)).toEqual({ newer: "/somewhere?p=1", older: null });
+  });
+});
+
 describe("pagerFor", () => {
   it("has no links when everything fits on one page", () => {
     expect(pagerFor(1, 1)).toEqual({ newer: null, older: null });

@@ -8,6 +8,9 @@ export const primaryButton = `${base} min-h-12 rounded-md bg-espresso-900 px-[26
 // The dark button on the product page's "Add to cart": the same look with the design's wider padding (30px).
 export const primaryButtonWide = `${base} min-h-12 rounded-md bg-espresso-900 px-[30px] tracking-[0.16em] text-ivory hover:bg-espresso-800 disabled:opacity-60`;
 
+// The dark button in the dashboard: 44px high with the design's 20px sides ("Mark ready", "Confirm order").
+export const dashboardButton = `${base} min-h-11 rounded-md bg-espresso-900 px-5 tracking-[0.14em] text-ivory hover:bg-espresso-800 disabled:opacity-60`;
+
 // The outlined button: "Try again", "Clear filters".
 export const outlineButton = `${base} min-h-11 rounded-md border border-espresso-900/30 px-5 tracking-[0.14em] hover:border-espresso-900/60 disabled:opacity-60`;
 

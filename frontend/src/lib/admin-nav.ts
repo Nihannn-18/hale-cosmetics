@@ -1,7 +1,8 @@
-// The dashboard's menu, in the design's order. Only pages that exist are listed; appointments, calendar, orders, raw
-// materials, invoices and customers join with their phases.
+// The dashboard's menu, in the design's order. Only pages that exist are listed; appointments, calendar, raw materials,
+// invoices and customers join with their phases.
 export const adminNav = [
   { label: "Overview", href: "/admin" },
+  { label: "Orders", href: "/admin/orders" },
   { label: "Products", href: "/admin/products" },
   { label: "Services", href: "/admin/services" },
 ] as const;
@@ -15,6 +16,8 @@ export function isAdminNavActive(pathname: string, href: string): boolean {
 
 // The page title in the dashboard's top bar.
 export function adminTitle(pathname: string): string {
+  if (pathname === "/admin/orders") return "Orders";
+  if (pathname.startsWith("/admin/orders/")) return "Order";
   if (pathname === "/admin/products") return "Products";
   if (pathname.startsWith("/admin/products/")) return "Product";
   if (pathname === "/admin/services") return "Services";
