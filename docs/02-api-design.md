@@ -46,7 +46,7 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 | `EMAIL_TAKEN` | 409 | Registration with an existing email |
 | `RATE_LIMITED` | 429 | Too many attempts |
 
-**Rate limits** (per client network address): `POST /auth/login` 10 attempts a minute and `POST /auth/register` 10 an hour (settings `hale.rate-limit.*`). Over the limit the answer is `429 RATE_LIMITED` with a `Retry-After` header in seconds. Every attempt counts, even one rejected for a missing CSRF token. `POST /orders` is limited to 10 an hour (`hale.rate-limit.order-per-hour`), counted on its own. `GET /orders/{refNo}` (the guest lookup) is limited to 10 a minute (`hale.rate-limit.lookup-per-minute`), counted on its own; every lookup counts, found or not.
+**Rate limits** (per client network address): `POST /auth/login` 10 attempts a minute and `POST /auth/register` 10 an hour (settings `hale.rate-limit.*`). Over the limit the answer is `429 RATE_LIMITED` with a `Retry-After` header in seconds. Every attempt counts, even one rejected for a missing CSRF token. `POST /orders` is limited to 10 an hour (`hale.rate-limit.order-per-hour`), counted on its own. `GET /orders/{refNo}` (the guest lookup) is limited to 10 a minute (`hale.rate-limit.lookup-per-minute`), counted on its own; every lookup counts, found or not. `POST /orders/quote` is limited to 60 a minute (`hale.rate-limit.quote-per-minute`), also on its own.
 
 **Money** is a JSON string with two decimals (`"2000.00"`, LKR) to avoid floating-point errors. **Times** are ISO-8601 with offset (`2026-11-20T10:00:00+05:30`); dates are `YYYY-MM-DD`. **IDs** are numbers. Reference numbers (`ORD-000123`, `BKG-000045`, `HC-0007`) are strings.
 
@@ -152,6 +152,7 @@ Categories: `GET /admin/categories` lists them in order, `POST` creates (a new o
 | Method and path | Access | Purpose |
 | --- | --- | --- |
 | `POST /orders` | Public or Customer | Place an order |
+| `POST /orders/quote` | Public | What would this cart cost? Nothing is saved |
 | `GET /orders/{refNo}?phone=` | Public | Guest lookup; needs reference and phone |
 | `GET /me/orders` | Customer | Own order history |
 | `GET /me/orders/{refNo}` | Customer | One own order |
@@ -195,6 +196,34 @@ Response `201`
 
 `bankTransferDetails` is present only for `BANK_TRANSFER`, and only when the owner has set the bank details up (the settings `BANK_NAME`, `BANK_ACCOUNT_NAME` and `BANK_ACCOUNT_NUMBER`, all three). Otherwise the field is left out and the confirmation page says the bank details are given when we call to confirm.
 `customerPhone` is the number stored with the customer, in the one form every phone is saved in (`94771234567`). `deliveryAddress` is left out for collection.
+
+**Pricing a cart** (decided 2026-11-17)
+
+`POST /orders/quote` is what the cart and checkout pages show. The browser never adds up prices (rule R7), so it sends the cart and displays what comes back.
+
+```json
+{ "fulfilmentType": "DELIVERY", "items": [ { "productId": 4, "quantity": 2 }, { "productId": 9, "quantity": 1 } ] }
+```
+
+Response `200` (nothing is created, so not `201`):
+
+```json
+{
+  "fulfilmentType": "DELIVERY",
+  "items": [
+    { "productId": 4, "productName": "Alpha Arbutin Serum", "unitPrice": "2000.00", "quantity": 2, "lineTotal": "4000.00", "available": true },
+    { "productId": 9, "productName": "Retired Serum", "quantity": 1, "available": false }
+  ],
+  "subtotal": "4000.00", "deliveryFee": "450.00", "total": "4450.00",
+  "canOrder": false
+}
+```
+
+- **Same code as ordering.** The quote and `POST /orders` price the cart in one shared class (`OrderPricing`), so the total shown is the total charged. A test places the same cart both ways and compares every line and total.
+- **Same limits.** 1 to 20 of one product, at most 20 lines, duplicate lines merged and the merged quantity capped at 20. A price, line total, fee or total sent by the client is ignored. Public; as for any POST it needs the CSRF token.
+- **Unavailable lines.** A product that is retired, out of stock or unknown is not refused: its line comes back with `available: false`, has no price or line total, and is left out of the totals, so the cart page can say which one to remove. An unknown product has no name either. `canOrder` is true only when every line is available. `POST /orders` still refuses an unavailable product with `409 PRODUCT_UNAVAILABLE`.
+- **Nothing orderable costs nothing.** If no line is available the subtotal, the fee and the total are all `0.00`, delivery included.
+- **The fee.** Only `DELIVERY` pays the flat fee (the setting `hale.delivery.flat-fee`). This is how the pages learn it; no other endpoint exposes it.
 
 **Looking an order up** (decided 2026-11-13)
 

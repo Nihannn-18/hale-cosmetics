@@ -100,7 +100,7 @@ public class Order extends BaseEntity {
 			line.belongsTo(order);
 			order.items.add(line);
 		}
-		order.subtotal = lines.stream().map(OrderItem::getLineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+		order.subtotal = OrderItem.sumOf(lines.stream().map(OrderItem::getLineTotal).toList());
 		order.deliveryFee = deliveryFee;
 		order.total = order.subtotal.add(deliveryFee);
 		return order;
