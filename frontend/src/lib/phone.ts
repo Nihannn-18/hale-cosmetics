@@ -15,3 +15,9 @@ export function normalisePhone(typed: string): string | null {
   if (digits.length === 9) return `94${digits}`;
   return null;
 }
+
+// The API sends a phone the way it stores it, with the country code: 94771234567. People read and dial 0771234567.
+// Anything that is not in the stored form is returned exactly as it was.
+export function formatLocalPhone(stored: string): string {
+  return /^94\d{9}$/.test(stored) ? `0${stored.slice(2)}` : stored;
+}

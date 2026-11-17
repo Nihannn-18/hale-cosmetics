@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
+import { AddToCart } from "@/components/add-to-cart";
 import { LoadError } from "@/components/load-error";
 import { ProductPlate } from "@/components/product-plate";
 import { textLink } from "@/components/button-styles";
@@ -96,12 +97,16 @@ export default async function ProductPage({ params }: PageProps<"/shop/[id]">) {
             </div>
           ) : null}
 
-          {/* The quantity stepper and Add to cart go here when the cart is built (phase 3). */}
-          <div className="mt-[30px] flex flex-wrap items-center gap-[14px]">
-            <a href={business.whatsappUrl} className={textLink}>
-              Ask on WhatsApp
-            </a>
+          <div className="mt-[30px]">
+            <AddToCart product={product}>
+              <a href={business.whatsappUrl} className={textLink}>
+                Ask on WhatsApp
+              </a>
+            </AddToCart>
           </div>
+          <p className="mt-4 text-[12px] text-espresso-900/50">
+            Price comes from the catalogue and cannot be changed at checkout.
+          </p>
         </div>
       </div>
     </div>
