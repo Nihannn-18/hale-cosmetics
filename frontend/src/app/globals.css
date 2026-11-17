@@ -25,7 +25,9 @@
   --color-champagne-900: #7F6128;
   /* Shades the screens use that the Design System's colour table does not list. The tests name where each
      one comes from: espresso-800 is the dark button's hover, champagne-300 and on-espresso are the footer's
-     gold and text on espresso, and sand-250 is the active item in the dashboard menu. */
+     gold and text on espresso, sand-250 is the active item in the dashboard menu, and champagne-100 is the
+     border of the bank details box on the order confirmation. */
+  --color-champagne-100: #E6D3A8;
   --color-champagne-300: #C9A765;
   --color-on-espresso: #EFE9DF;
   --color-espresso-800: #44392F;

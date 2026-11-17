@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { CartLink } from "@/components/cart-link";
 import { business } from "@/lib/business";
 import { isNavActive, siteNav } from "@/lib/site-nav";
 
@@ -68,8 +69,7 @@ export function SiteHeader() {
           })}
         </nav>
 
-        {/* The design puts the Account and Cart icons here. The Cart joins with the cart (phase 3); until then its
-            half of this slot stays empty so the nav stays where the design puts it. */}
+        {/* The design's Account and Cart icons. The slot is two icons wide on a wide screen. */}
         <div className="flex items-center gap-0.5 min-[820px]:w-[88px]">
           <Link
             href="/account"
@@ -81,6 +81,7 @@ export function SiteHeader() {
               <path d="M4.5 20c1.4-4 4.1-6 7.5-6s6.1 2 7.5 6" />
             </svg>
           </Link>
+          <CartLink />
           <button
             type="button"
             aria-label="Menu"

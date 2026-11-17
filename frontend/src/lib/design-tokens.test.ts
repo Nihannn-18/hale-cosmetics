@@ -75,6 +75,7 @@ describe("shades the screens use that the token list does not name", () => {
     ["clay-700", "#8E432F"],
     ["champagne-900", "#7F6128"],
     ["espresso-800", "#44392F"],
+    ["champagne-100", "#E6D3A8"],
     ["champagne-300", "#C9A765"],
     ["on-espresso", "#EFE9DF"],
     ["sand-250", "#EDE4D4"],
@@ -111,6 +112,15 @@ describe("shades the screens use that the token list does not name", () => {
 
     expect(dashboard).toContain("#E7DAC4");
     expect(dashboard).toContain("#D6C4A8");
+  });
+
+  it("takes champagne-100 from the bank details box on the order confirmation in the Public Screens design", () => {
+    const publicScreens = readFileSync(
+      new URL("../../../design/claude-design/Landing page with 3D splash/Hale Public Screens.dc.html", import.meta.url),
+      "utf8",
+    );
+
+    expect(publicScreens.toUpperCase()).toContain("#E6D3A8");
   });
 
   it("takes champagne-300 and on-espresso from the footer in the Landing design", () => {
