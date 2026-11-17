@@ -10,6 +10,12 @@ describe("SiteFooter", () => {
     expect(html).toMatch(/<a [^>]*href="\/admin\/login"[^>]*>Owner sign in</);
   });
 
+  it("links to the track page under Clinic, as the design's footer does", () => {
+    const html = renderToStaticMarkup(<SiteFooter categories={[]} year={2026} />);
+
+    expect(html).toMatch(/<a [^>]*href="\/track"[^>]*>Track an order</);
+  });
+
   it("still shows the phone number and the copyright line next to it", () => {
     const html = renderToStaticMarkup(<SiteFooter categories={[]} year={2026} />);
 

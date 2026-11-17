@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { OrderConfirmation } from "@/components/order-confirmation";
+import { stepsReached } from "@/lib/order-fixtures";
 import type { OrderResponse } from "@/lib/orders";
 
 const DELIVERY: OrderResponse = {
@@ -15,6 +16,7 @@ const DELIVERY: OrderResponse = {
   subtotal: "4000.00",
   deliveryFee: "450.00",
   total: "4450.00",
+  steps: stepsReached({ PLACED: "2026-11-20T04:35:00Z" }),
   createdAt: "2026-11-20T04:35:00Z",
 };
 
@@ -78,6 +80,21 @@ describe("OrderConfirmation", () => {
     const html = renderToStaticMarkup(<OrderConfirmation order={DELIVERY} />);
 
     expect(html).toMatch(/<a [^>]*href="\/shop"[^>]*>Continue shopping</);
+  });
+
+  it("offers Track this order as the main button, which opens the track page with the reference already in", () => {
+    const html = renderToStaticMarkup(<OrderConfirmation order={DELIVERY} />);
+
+    expect(html).toMatch(/<a [^>]*href="\/track\?ref=ORD-000123"[^>]*>Track this order</);
+    expect(html.indexOf("Track this order")).toBeLessThan(html.indexOf("Continue shopping"));
+    expect(html).toMatch(/<a [^>]*class="[^"]*bg-espresso-900[^"]*"[^>]*>Track this order</);
+  });
+
+  it("shows the status as the designed chip with its dot", () => {
+    const html = renderToStaticMarkup(<OrderConfirmation order={DELIVERY} />);
+
+    expect(html).toContain("size-[5px]");
+    expect(html).toContain("h-[26px]");
   });
 
   it("does not repeat anything private in the address of any link", () => {

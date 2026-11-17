@@ -7,12 +7,18 @@ import { shopHref } from "@/lib/shop-filters";
 
 type FooterColumn = { title: string; links: { label: string; href: string }[] };
 
-// The design's footer has a third column (shipping, terms, privacy, contact) and links to a consultation
-// request and order tracking. Those pages do not exist yet, so they are left out until they do.
+// The design's footer has a third column (shipping, terms, privacy, contact) and links to a consultation request.
+// Those pages do not exist yet, so they are left out until they do.
 export function SiteFooter({ categories, year }: { categories: Category[]; year: number }) {
   const columns: FooterColumn[] = [
     { title: "Shop", links: categories.map((category) => ({ label: category.name, href: shopHref({ category: category.id }) })) },
-    { title: "Clinic", links: [{ label: "Treatments", href: "/treatments" }] },
+    {
+      title: "Clinic",
+      links: [
+        { label: "Treatments", href: "/treatments" },
+        { label: "Track an order", href: "/track" },
+      ],
+    },
   ].filter((column) => column.links.length > 0);
 
   return (

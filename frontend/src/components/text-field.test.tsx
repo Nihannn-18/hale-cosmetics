@@ -39,3 +39,32 @@ describe("TextField", () => {
     expect(html).not.toContain("role=\"alert\"");
   });
 });
+
+// A field can be flagged without a message of its own: only the line turns clay and the field is marked invalid, because
+// the explanation is somewhere else (the Track page's "no order matches" box).
+describe("TextField flagged", () => {
+  it("turns only the line clay and marks the field invalid, with no message", () => {
+    const html = renderToStaticMarkup(<TextField label="Reference number" name="reference" flagged />);
+
+    expect(html).toContain('aria-invalid="true"');
+    expect(html).toContain("border-clay-500");
+    expect(html).not.toContain("text-clay-500");
+    expect(html).not.toContain('role="alert"');
+    expect(html).not.toContain("aria-describedby");
+  });
+
+  it("is not flagged by default", () => {
+    const html = renderToStaticMarkup(<TextField label="Reference number" name="reference" />);
+
+    expect(html).not.toContain("border-clay-500");
+    expect(html).not.toContain("aria-invalid");
+  });
+
+  it("lets a message win: label and line clay and the message shown", () => {
+    const html = renderToStaticMarkup(<TextField label="Phone" name="phone" flagged error="Enter a phone." />);
+
+    expect(html).toContain("text-clay-500");
+    expect(html).toContain("Enter a phone.");
+    expect(html).toContain('role="alert"');
+  });
+});

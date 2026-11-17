@@ -10,6 +10,7 @@ import {
   type CheckoutValues,
   type PlaceOrderOutcome,
 } from "@/lib/checkout";
+import { stepsReached } from "@/lib/order-fixtures";
 import type { OrderResponse } from "@/lib/orders";
 
 const VALID: CheckoutValues = {
@@ -153,6 +154,7 @@ const PLACED: OrderResponse = {
   subtotal: "4000.00",
   deliveryFee: "0.00",
   total: "4000.00",
+  steps: stepsReached({ PLACED: "2026-11-20T04:35:00Z" }),
   createdAt: "2026-11-20T04:35:00Z",
 };
 

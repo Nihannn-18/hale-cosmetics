@@ -3,7 +3,7 @@ import { z } from "zod";
 import { describeFailure } from "@/lib/auth-messages";
 import { postJson, type BrowserEnv } from "@/lib/browser-api";
 import { looksLikeAnOrder, type OrderResponse, type PaymentPreference } from "@/lib/orders";
-import { normalisePhone } from "@/lib/phone";
+import { PHONE_MESSAGE, normalisePhone } from "@/lib/phone";
 import type { FulfilmentType } from "@/lib/quote";
 
 // What the checkout form holds and checks. The API checks everything again and its answer always wins; the messages here
@@ -18,8 +18,6 @@ export type CheckoutValues = {
 };
 
 export type CheckoutField = keyof CheckoutValues;
-
-const PHONE_MESSAGE = "Enter a Sri Lankan phone number, for example 077 123 4567.";
 
 // asGuest is false for a logged-in customer: the API uses their account's own details, so none are asked for or sent.
 export function checkoutSchema({ asGuest }: { asGuest: boolean }) {

@@ -8,6 +8,7 @@ import {
   saveLastOrder,
   type OrderStorage,
 } from "@/lib/last-order";
+import { stepsReached } from "@/lib/order-fixtures";
 import type { OrderResponse } from "@/lib/orders";
 
 const ORDER: OrderResponse = {
@@ -22,6 +23,7 @@ const ORDER: OrderResponse = {
   deliveryFee: "450.00",
   total: "4450.00",
   bankTransferDetails: { bank: "Test Bank", accountName: "Hale", accountNumber: "000123", note: "Use ORD-000123 as the payment reference." },
+  steps: stepsReached({ PLACED: "2026-11-20T04:35:00Z" }),
   createdAt: "2026-11-20T04:35:00Z",
 };
 

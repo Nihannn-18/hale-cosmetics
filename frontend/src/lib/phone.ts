@@ -1,3 +1,6 @@
+// What a form says about a phone that cannot be a Sri Lankan number. Checkout and the track page share it.
+export const PHONE_MESSAGE = "Enter a Sri Lankan phone number, for example 077 123 4567.";
+
 // The same rules as Normalise.phone in the backend: digits with the country code, 94771234567. The API has the
 // last word; this lets a form point out a mistake before anything is sent. Returns null when it cannot be a
 // Sri Lankan number.
