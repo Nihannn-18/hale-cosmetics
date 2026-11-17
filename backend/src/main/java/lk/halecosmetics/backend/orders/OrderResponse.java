@@ -8,6 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 
 // An order as the customer sees it. Money is sent as strings with two decimals (see JsonConfig). customerPhone is the
 // number stored with the customer (94771234567, the form every phone is saved in); the address is there for delivery.
+// steps has all six statuses with the date each was reached (null until then), for the Track page's stepper.
 public record OrderResponse(
 		String orderNo,
 		OrderStatus status,
@@ -20,6 +21,7 @@ public record OrderResponse(
 		BigDecimal deliveryFee,
 		BigDecimal total,
 		@JsonInclude(JsonInclude.Include.NON_NULL) BankTransferDetails bankTransferDetails,
+		List<OrderStep> steps,
 		Instant createdAt) {
 
 	public record Item(String productName, BigDecimal unitPrice, int quantity, BigDecimal lineTotal) {
@@ -37,7 +39,7 @@ public record OrderResponse(
 		return new OrderResponse(order.getOrderNo(), order.getStatus(), order.getFulfilmentType(),
 				order.getPaymentPreference(), order.getCustomer().getPhone(), order.getDeliveryAddress(), items,
 				order.getSubtotal(), order.getDeliveryFee(), order.getTotal(), bankTransferDetails,
-				order.getCreatedAt());
+				OrderStep.allOf(order), order.getCreatedAt());
 	}
 
 }

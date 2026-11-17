@@ -96,7 +96,8 @@ class MyOrdersTests extends OrderLookupTestBase {
 				.isBetween(Instant.now().minusSeconds(60), Instant.now().plusSeconds(60));
 		List<String> keys = new ArrayList<>();
 		summary.propertyNames().forEach(keys::add);
-		assertThat(keys).containsExactlyInAnyOrder("orderNo", "status", "fulfilmentType", "total", "createdAt");
+		assertThat(keys).containsExactlyInAnyOrder("orderNo", "status", "fulfilmentType", "total", "createdAt",
+				"itemsSummary");
 	}
 
 	@Test
@@ -215,7 +216,9 @@ class MyOrdersTests extends OrderLookupTestBase {
 		assertThat(one.status()).isEqualTo(200);
 		assertThat(body(five).get("items")).hasSize(5);
 		assertThat(listOfOne).isPositive();
-		assertThat(listOfFive).isEqualTo(listOfOne).isLessThanOrEqualTo(3);
+		// Four: the account (is it still switched on?), the customer record, the page of orders, and the lines of all
+		// its orders together.
+		assertThat(listOfFive).isEqualTo(listOfOne).isLessThanOrEqualTo(4);
 
 		String oneLine = placeFor(mine, serum);
 		String threeLines = orderNoOf(placeAs(mine,

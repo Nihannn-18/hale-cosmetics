@@ -2,7 +2,6 @@ package lk.halecosmetics.backend.orders;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -24,15 +23,11 @@ public record AdminOrderResponse(
 		BigDecimal subtotal,
 		BigDecimal deliveryFee,
 		BigDecimal total,
-		List<Step> steps,
+		List<OrderStep> steps,
 		List<OrderStatus> nextStatuses,
 		Instant createdAt) {
 
 	public record CustomerInfo(Long id, String fullName, String phone, String email) {
-	}
-
-	// at is null until the order reaches that status; it is sent as null, not left out, so the stepper has all six.
-	public record Step(OrderStatus status, Instant at) {
 	}
 
 	static AdminOrderResponse from(Order order) {
@@ -41,13 +36,11 @@ public record AdminOrderResponse(
 				.map(item -> new OrderResponse.Item(item.getProductName(), item.getUnitPrice(), item.getQuantity(),
 						item.getLineTotal()))
 				.toList();
-		List<Step> steps = Arrays.stream(OrderStatus.values())
-				.map(status -> new Step(status, order.reachedAt(status))).toList();
 		return new AdminOrderResponse(order.getId(), order.getOrderNo(), order.getStatus(), order.getFulfilmentType(),
 				order.getPaymentPreference(),
 				new CustomerInfo(customer.getId(), customer.getFullName(), customer.getPhone(), customer.getEmail()),
 				order.getDeliveryAddress(), order.getNotes(), items, order.getSubtotal(), order.getDeliveryFee(),
-				order.getTotal(), steps, order.getStatus().nextFor(order.getFulfilmentType()), order.getCreatedAt());
+				order.getTotal(), OrderStep.allOf(order), order.getStatus().nextFor(order.getFulfilmentType()), order.getCreatedAt());
 	}
 
 }
