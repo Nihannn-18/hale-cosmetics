@@ -214,6 +214,19 @@ Phase 3 is built as six pull requests, chosen by the developer: 1 place an order
 | Tests | `CsrfEnforcementTests`, over real HTTP with the login cookie, as the owner and as a customer: POST, PUT, PATCH and DELETE with no header, a wrong header, a real token that is not the cookie's, a header that only starts like the cookie's token, or no CSRF cookie are `403` and change nothing; the right header works; GET, HEAD and OPTIONS need no token; guests and a broken login cookie still need the token. The earlier tests only checked login and registration, which have no login cookie, so nothing caught the gap | A new kind of write endpoint is covered by the filter at once. Add a row to `writes()` in that test for the first of its kind (for example the first `DELETE`) |
 | Website | No change needed. `src/lib/browser-api.ts` sends the header on every POST, PUT and PATCH (login, logout, register, product and service forms, image upload, on and off switches). It has no DELETE helper yet, so the first DELETE must be sent through the same function | Checked by reading every place the site calls a write endpoint, and by its existing tests |
 
+### Decision log, phase 3 orders, quote endpoint, 2026-11-17
+
+The cart and checkout pages must show totals, and the frontend rule is that totals come from the API (R7). No endpoint could price a cart before an order was placed and the delivery fee was not exposed anywhere, so the developer chose a quote endpoint ahead of the pages. Phase 3 is now seven pull requests: 1 place an order, 2 lookups, 3 admin orders, 4 this quote endpoint, 5 cart, checkout and confirmation pages, 6 track an order and account history pages, 7 dashboard orders pages.
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Quote | `POST /orders/quote`: send the cart and delivery or collection, get every line, the subtotal, the fee and the total. Public, saves nothing, answers `200` | The pages only display prices |
+| One pricing code path | `OrderPricing` prices a cart for both the quote and `POST /orders`. A line total and a sum are each defined once (`OrderItem.lineTotal`, `OrderItem.sumOf`). A test places the same cart both ways and compares everything | The total shown is the total charged |
+| Unavailable lines | Flagged `available: false`, no price, left out of the totals, `canOrder` false. Placing the order still refuses them with `409` | The cart page can name the product to remove |
+| Nothing orderable | Totals and fee are `0.00` | No delivery fee is shown for an empty or fully unavailable cart |
+| Rate limit | 60 quotes a minute per address (`hale.rate-limit.quote-per-minute`), counted on its own. A quote reads the catalogue with one query however many lines there are (a test counts) | Pages can re-quote as the cart changes without hitting the limit |
+| Cart storage | Decided for PR 5, not built here: the cart lives in the browser as product ids and quantities only; every price comes from a quote | No cart table, as in `docs/03` |
+
 ## 3. Development workflow
 
 | Topic | Decision |

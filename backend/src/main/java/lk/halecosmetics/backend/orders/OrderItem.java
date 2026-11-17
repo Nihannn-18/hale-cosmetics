@@ -47,8 +47,18 @@ public class OrderItem extends BaseEntity {
 		item.productName = product.getName();
 		item.unitPrice = product.getPrice();
 		item.quantity = quantity;
-		item.lineTotal = product.getPrice().multiply(BigDecimal.valueOf(quantity));
+		item.lineTotal = lineTotal(product.getPrice(), quantity);
 		return item;
+	}
+
+	// The ONE place a line total is worked out, so a quote and a placed order can never disagree.
+	static BigDecimal lineTotal(BigDecimal unitPrice, int quantity) {
+		return unitPrice.multiply(BigDecimal.valueOf(quantity));
+	}
+
+	// The ONE place line totals are added up. It starts from 0.00, so an empty sum still has two decimals.
+	static BigDecimal sumOf(java.util.Collection<BigDecimal> lineTotals) {
+		return lineTotals.stream().reduce(BigDecimal.ZERO.setScale(2), BigDecimal::add);
 	}
 
 	void belongsTo(Order order) {

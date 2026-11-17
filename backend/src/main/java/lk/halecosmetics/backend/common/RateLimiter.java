@@ -75,9 +75,10 @@ public class RateLimiter {
 			case REGISTER -> properties.registerPerHour();
 			case ORDER -> properties.orderPerHour();
 			case LOOKUP -> properties.lookupPerMinute();
+			case QUOTE -> properties.quotePerMinute();
 		};
 		Duration window = switch (rule) {
-			case LOGIN, LOOKUP -> Duration.ofMinutes(1);
+			case LOGIN, LOOKUP, QUOTE -> Duration.ofMinutes(1);
 			case REGISTER, ORDER -> Duration.ofHours(1);
 		};
 		Bandwidth limit = Bandwidth.builder().capacity(capacity).refillIntervally(capacity, window).build();

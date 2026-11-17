@@ -37,6 +37,12 @@ class OrderController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(orderService.place(request, userId));
 	}
 
+	// "What would this cost?" for the cart page. Public, creates nothing, so it answers 200 and not 201.
+	@PostMapping("/orders/quote")
+	QuoteResponse quote(@Valid @RequestBody QuoteRequest request) {
+		return orderService.quote(request);
+	}
+
 	// Public, but it needs both the reference and the phone. The phone is optional here only so that a missing one is
 	// answered with the same 404 as a wrong one, instead of a 400 that would tell the caller what was missing.
 	@GetMapping("/orders/{orderNo}")
