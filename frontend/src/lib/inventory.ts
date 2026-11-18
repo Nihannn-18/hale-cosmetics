@@ -134,6 +134,7 @@ export const STOCK_TABS = [
   { key: "materials", label: "Materials" },
   { key: "movements", label: "Movements" },
   { key: "low-stock", label: "Low stock" },
+  { key: "report", label: "Monthly report" },
   { key: "suppliers", label: "Suppliers" },
 ] as const;
 

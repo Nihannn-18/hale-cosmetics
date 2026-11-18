@@ -6,7 +6,7 @@ import { STOCK_TABS } from "@/lib/inventory";
 
 // The tabs of the Raw materials page, as links so each has an address.
 describe("StockTabs", () => {
-  it("lists Materials, Movements, Low stock and Suppliers in that order, each linking to its own address", () => {
+  it("lists Materials, Movements, Low stock, Monthly report and Suppliers in that order, each linking to its own address", () => {
     const html = renderToStaticMarkup(<StockTabs tab="materials" />);
 
     const links = [...html.matchAll(/<a [^>]*?href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((match) => [match[2], match[1]]);
@@ -14,6 +14,7 @@ describe("StockTabs", () => {
       ["Materials", "/admin/materials"],
       ["Movements", "/admin/materials?tab=movements"],
       ["Low stock", "/admin/materials?tab=low-stock"],
+      ["Monthly report", "/admin/materials?tab=report"],
       ["Suppliers", "/admin/materials?tab=suppliers"],
     ]);
   });

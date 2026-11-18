@@ -438,6 +438,18 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | Low stock | Uses the API's `low` flag and its list; the tab says nothing is low when nothing is | No page holds the threshold rule |
 | Not in this pull request | The Monthly report tab (pull request 5) | |
 
+### Decision log, phase 5 inventory, pull request 5 (the Monthly report tab), 2026-11-18
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| One more tab | "Monthly report" between Low stock and Suppliers, as `?tab=report` | The design's four tabs are all there, with Suppliers last |
+| Months in the address | `?month=YYYY-MM`; the current month (Colombo) is the default and has no month in its address; a malformed month falls back to the current one | A bookmark or a typo never breaks the page; the API checks the month again |
+| The pills | The last three months as in the design; an older or later month asked for gets a fourth pill, so the page never shows a month it has no pill for | You can reach any month by the address, and always see which one you are on |
+| The change | `+ Rs. 10,500` in clay for more spent, `− Rs. 7,200` in forest green for less, `No change` quiet, from the API's signed string | The page does no sums: lines, total and change are the API's (rule R7) |
+| An empty month | Says "No raw materials were bought in October or November." and draws no table | An empty table of zeros would look like a fault |
+| Purchases only | The design's own line about no profit or cost-of-goods figures is kept; the quantity bought is not shown; a test scans the page for profit, margin, sales, usage and consumption wording | Rules R5 and R6 hold on screen as well as in the API |
+| Not built | The month-by-month comparison endpoint (`/reports/purchases/compare`) has no screen: the design shows none | It stays in the API for when you want a chart |
+
 ## 3. Development workflow
 
 | Topic | Decision |
