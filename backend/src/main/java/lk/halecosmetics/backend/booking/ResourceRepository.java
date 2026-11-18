@@ -20,4 +20,7 @@ public interface ResourceRepository extends JpaRepository<Resource, Long> {
 
 	List<Resource> findByActiveTrueAndTypeOrderByIdAsc(ResourceType type);
 
+	// Every resource that can be chosen, in the order it was added.
+	List<Resource> findByActiveTrueOrderByIdAsc();
+
 }

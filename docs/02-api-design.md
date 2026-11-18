@@ -332,6 +332,7 @@ Decided 2026-11-18 (phase 4, pull request 3, the consultation gate):
 | `POST /admin/appointments/{id}/cancel` | `REQUESTED|CONFIRMED→CANCELLED` |
 | `POST /admin/appointments/{id}/complete` | `CONFIRMED→COMPLETED` |
 | `GET /admin/calendar?from=&to=` | Confirmed appointments in a range |
+| `GET /admin/resources` | The active people and rooms an appointment can be confirmed on |
 
 `confirm` and `reschedule` request
 
@@ -359,6 +360,7 @@ Decided 2026-11-18 (phase 4, pull request 2, the owner's side). All of these nee
 - **An action the status does not allow** is `409 INVALID_STATUS_TRANSITION` ("An appointment that is rejected cannot be confirmed.") and changes nothing.
 - **No double booking** (rule R3). Confirm and reschedule lock the appointment and then its resource for the whole transaction, then look for another `CONFIRMED` appointment on that resource that overlaps (a range does not include its end, so one that ends when the next starts is fine; only confirmed appointments count). A clash is `409 APPOINTMENT_CLASH` and names what is there so the owner can pick another time: "Owner / therapist is already booked from 15:30 to 16:30 (BKG-000012, Nimali Perera)." (Colombo time). The database's exclusion constraint is the backstop behind the lock.
 - **Calendar.** `GET /admin/calendar?from=&to=` takes instants (`2027-01-04T00:00:00Z`); `from` is included and `to` is not, so one week's range can follow the last without anything showing twice. It returns the `CONFIRMED` appointments that overlap the range, in the order they happen, as `{ "id", "refNo", "type", "title", "start", "end", "resourceId", "status" }` where `title` is the service (or "Consultation") and the customer's name. A missing, empty or backwards range, or one longer than 62 days, is `400`.
+- **Resources.** `GET /admin/resources` (owner only) lists the people and rooms that are switched on, in the order they were added, as `{ "id", "name", "type" }` (`type` is `STAFF` or `ROOM`), for the Confirm and Reschedule dialogs: an appointment holds one resource, chosen when it is confirmed (the first active staff member when none is sent). Added in pull request 6, because the dialogs have to offer a choice.
 
 ## 9. Consultations (Owner)
 
