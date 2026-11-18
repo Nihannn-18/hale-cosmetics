@@ -42,10 +42,23 @@ public class AdminAppointmentService {
 
 	private final AppointmentRepository appointments;
 	private final ResourceRepository resources;
+	private final ConsultationRecordRepository records;
 
-	public AdminAppointmentService(AppointmentRepository appointments, ResourceRepository resources) {
+	public AdminAppointmentService(AppointmentRepository appointments, ResourceRepository resources,
+			ConsultationRecordRepository records) {
 		this.appointments = appointments;
 		this.resources = resources;
+		this.records = records;
+	}
+
+	// One appointment as the owner's page shows it: with the consultation gate (rule R1) beside it, that is the outcome recorded
+	// for this consultation and whether its customer may now request a treatment.
+	private AdminAppointmentResponse view(Appointment appointment) {
+		ConsultationRecord record = appointment.getType() == AppointmentType.CONSULTATION
+				? records.findByAppointmentId(appointment.getId()).orElse(null) : null;
+		Eligibility eligibility = Eligibility
+				.decide(records.findByCustomerIdOrderByCreatedAtDescIdDesc(appointment.getCustomer().getId()));
+		return AdminAppointmentResponse.from(appointment, record, eligibility);
 	}
 
 	// --- reading -----------------------------------------------------------------------------------------------------
@@ -76,7 +89,7 @@ public class AdminAppointmentService {
 
 	@Transactional(readOnly = true)
 	public AdminAppointmentResponse get(Long id) {
-		return appointments.findWithAdminDetailsById(id).map(AdminAppointmentResponse::from)
+		return appointments.findWithAdminDetailsById(id).map(this::view)
 				.orElseThrow(() -> new NotFoundException(NOT_FOUND));
 	}
 
@@ -118,7 +131,7 @@ public class AdminAppointmentService {
 		Appointment appointment = lock(id);
 		requireAllowed(appointment, AppointmentAction.REJECT);
 		appointment.reject(reason);
-		return AdminAppointmentResponse.from(appointment);
+		return view(appointment);
 	}
 
 	@Transactional
@@ -126,7 +139,7 @@ public class AdminAppointmentService {
 		Appointment appointment = lock(id);
 		requireAllowed(appointment, AppointmentAction.CANCEL);
 		appointment.cancel(reason);
-		return AdminAppointmentResponse.from(appointment);
+		return view(appointment);
 	}
 
 	@Transactional
@@ -134,7 +147,7 @@ public class AdminAppointmentService {
 		Appointment appointment = lock(id);
 		requireAllowed(appointment, AppointmentAction.COMPLETE);
 		appointment.complete();
-		return AdminAppointmentResponse.from(appointment);
+		return view(appointment);
 	}
 
 	// The appointment row is locked for the whole transaction, so the status that is checked here is still the status when it
@@ -185,7 +198,7 @@ public class AdminAppointmentService {
 			}
 			throw exception;
 		}
-		return AdminAppointmentResponse.from(appointment);
+		return view(appointment);
 	}
 
 	private int lengthInMinutes(Appointment appointment) {

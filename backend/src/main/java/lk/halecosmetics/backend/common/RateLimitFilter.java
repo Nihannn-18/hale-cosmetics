@@ -6,6 +6,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -31,8 +32,9 @@ class RateLimitFilter extends OncePerRequestFilter {
 	// Looking a booking up is the same kind of guess as looking an order up, so both share the one allowance.
 	private static final RequestMatcher BOOKING_LOOKUP = PathPatternRequestMatcher.withDefaults()
 			.matcher(HttpMethod.GET, "/api/v1/appointments/*");
-	private static final RequestMatcher BOOKING = PathPatternRequestMatcher.withDefaults()
-			.matcher(HttpMethod.POST, "/api/v1/appointments/consultation");
+	private static final RequestMatcher BOOKING = new OrRequestMatcher(
+			PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/appointments/consultation"),
+			PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/api/v1/appointments/treatment"));
 	private static final RequestMatcher QUOTE = PathPatternRequestMatcher.withDefaults()
 			.matcher(HttpMethod.POST, "/api/v1/orders/quote");
 

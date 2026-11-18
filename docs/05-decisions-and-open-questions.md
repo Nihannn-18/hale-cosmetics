@@ -319,6 +319,21 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | Calendar | `GET /admin/calendar?from=&to=` with instants, `from` included and `to` excluded, up to 62 days, confirmed appointments only, in order. A confirmed appointment that only touches the range at its edge is not in it | Day, week and month views can be built from one endpoint |
 | Not in this pull request | The consultation record and eligibility in the detail, and recording an outcome (pull request 3); every page (pull requests 4 to 7) | |
 
+### Decision log, phase 4 booking, pull request 3 (the consultation gate), 2026-11-18
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Rule R1 as one function | `Eligibility.decide(records, newest first)` is a plain function: the first record that has not been revoked decides, and every record revoked gives `REVOKED`. A test tries every list of up to three records, so no order or combination is left to chance | The treatment request, the customer's eligibility and the owner's detail all read the same function |
+| Booking a consultation never unlocks | The gate reads only the owner's consultation records. Requesting, confirming or completing a consultation writes none | Nothing a customer or a status change does can open treatment |
+| Where the gate sits | `POST /appointments/treatment` checks the body and the time, then that the service is an active treatment, then the gate, then saves a `REQUESTED` treatment with no time and no resource (R2) | A refused request saves nothing |
+| Recording an outcome | A consultation can have its outcome recorded once it is `CONFIRMED` or `COMPLETED`; recording completes a confirmed one. The appointment row is locked while it is written, so two recordings at once give exactly one record (a test fires several) | The owner does not have to press Complete first, and a second outcome is a clear `409` |
+| Revoking | A revoked record is kept with its reason and no longer counts. The owner's detail and the customer's eligibility change at once | Nothing is deleted, so the history stays honest |
+| Open question: revoking the newest SUITABLE | Because the rule is "the most recent non-revoked record decides", revoking the newest `SUITABLE` hands the decision back to an older record that is not revoked (for example an earlier `SUITABLE`). Built as the specification words it, and tested | If the owner means "revoke" to take treatment away until a new `SUITABLE`, say so: it is a small change (the newest record, revoked or not, would decide whether anything older may count) |
+| The notes | The owner's notes are in the `/admin/**` answers only. A test checks the guest lookup, the customer's appointment history and their eligibility for the notes | The customer is told a category (`reason`) and, when eligible, the day the owner recorded the outcome (`decidedAt`), never the notes or which record decided |
+| The owner's detail | Adds `consultationRecord`, `eligibility` and `canRecordOutcome` to the same body every action answers with | The dashboard shows or hides the outcome form from `canRecordOutcome`, so the page holds no rule |
+| Rate limit | A treatment request shares the consultation request's 10 an hour per address | Asking for both cannot double the allowance |
+| Not in this pull request | Every page that uses these endpoints (pull requests 4 to 7) | |
+
 ## 3. Development workflow
 
 | Topic | Decision |
