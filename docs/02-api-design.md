@@ -42,6 +42,7 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 | `OVERPAYMENT` | 409 | Payment exceeds the balance (rule R4) |
 | `INVOICE_EXISTS` | 409 | A live invoice already exists for that order or appointment |
 | `INSUFFICIENT_STOCK` | 409 | Adjustment would make stock negative |
+| `UNIT_LOCKED` | 409 | A raw material's unit cannot change once any stock has been recorded for it |
 | `PRODUCT_UNAVAILABLE` | 409 | Ordered product is inactive, out of stock, or does not exist (the answer is the same for all three, so it never says which ids exist) |
 | `EMAIL_TAKEN` | 409 | Registration with an existing email |
 | `RATE_LIMITED` | 429 | Too many attempts |
@@ -399,10 +400,10 @@ Decided 2026-11-18 (phase 4, pull request 3). All of these need the owner role; 
 `POST /admin/purchases`
 
 ```json
-{ "materialId": 3, "supplierId": 1, "purchaseDate": "2026-11-05", "quantity": "2000.000", "unitCost": "1.50" }
+{ "materialId": 3, "supplierId": 1, "purchaseDate": "2026-11-05", "quantity": "2000.000", "totalCost": "3000.00" }
 ```
 
-The server computes `totalCost`, inserts the purchase, inserts a `PURCHASE` stock movement, and raises `current_stock`, all in one transaction. `POST /admin/stock-adjustments` takes `{ "materialId": 3, "quantityChange": "-50.000", "reason": "Spillage" }` (positive or negative, reason required). Opening stock is entered as the first adjustment. A change that would make stock negative is `409 INSUFFICIENT_STOCK`. There is no endpoint that records usage (R5).
+The server works out `unitCost` (the total divided by the quantity), inserts the purchase, inserts a `PURCHASE` stock movement, and raises `current_stock`, all in one transaction. `POST /admin/stock-adjustments` takes `{ "materialId": 3, "quantityChange": "-50.000", "reason": "Spillage" }` (positive or negative, reason required). Opening stock is entered as the first adjustment. A change that would make stock negative is `409 INSUFFICIENT_STOCK`. There is no endpoint that records usage (R5).
 
 Decided 2026-11-18 (phase 5, pull request 1, suppliers and materials). All of these need the owner role; a guest gets `401` and a customer `403`.
 
@@ -410,6 +411,18 @@ Decided 2026-11-18 (phase 5, pull request 1, suppliers and materials). All of th
 - **Materials.** `GET /admin/materials` is a plain array by name (ignoring case), switched-off materials included. A material is `{ "id", "name", "unit", "supplier": { "id", "name" }, "lowStockThreshold", "currentStock", "active", "low" }`: `supplier` is left out when there is none, the two quantities are strings with three decimals (`"120.000"`), and `low` is true when the material is active and `currentStock` is at or below `lowStockThreshold`, so no page holds that rule. `POST` and `PUT` take `{ "name", "unit", "supplierId", "lowStockThreshold", "active" }`: `unit` is one of `g`, `kg`, `ml`, `l`, `units`; `supplierId` may be left out (an unknown one is `400` on that field); `lowStockThreshold` is not negative, with at most 9 digits and 3 decimals; `active` is required. **There is no quantity in hand in the request**: a new material starts with nothing, and only a purchase or an adjustment changes it. A name that exists, ignoring case, is `409 MATERIAL_EXISTS`.
 - **Low stock.** `GET /admin/materials/low-stock` is the same materials, only the active ones at or below their minimum, by name. A material with a minimum of 0 and nothing in hand is on it.
 - **Never deleted.** There is no delete: a material is switched off with `active`, so old purchases can always point at it.
+
+Decided 2026-11-18 (phase 5, pull request 2, purchases, adjustments and history). Same access rule: owner only.
+
+- **Record a purchase.** `POST /admin/purchases` takes `{ "materialId", "supplierId", "purchaseDate", "quantity", "totalCost" }`. `quantity` is more than 0 (at most 9 digits and 3 decimals). `totalCost` is the total typed from the supplier's invoice, 0 or more (at most 10 digits and 2 decimals; 0.00 is a free item). `purchaseDate` is an ISO date, today in Colombo when left out, and cannot be in the future (`400` on that field). `supplierId` may be left out, and then the material's own supplier is used (none if it has none); an unknown one is `400` on that field. The server works out `unitCost` = `totalCost` / `quantity`, to four decimals, rounded half up; a cost too large for its quantity is `400` on `totalCost`. A missing or unknown material, or one that is switched off, is `400` on `materialId`: a switched-off material must be switched on before it is bought. The answer is `201` with a `Location` and `{ "id", "materialId", "material", "unit", "supplier": { "id", "name" }, "purchaseDate", "quantity", "unitCost", "totalCost", "createdAt" }`, where `supplier` is left out when there is none, quantities have three decimals (`"2000.000"`), `unitCost` four (`"1.5000"`) and `totalCost` two (`"3000.00"`).
+- **Adjust stock.** `POST /admin/stock-adjustments` takes `{ "materialId", "quantityChange", "reason" }`. The change is signed, with at most 9 digits and 3 decimals, and not zero (`400` on that field). The reason is required, up to 300 characters, trimmed. It works on a switched-off material too. A change that would take stock below nothing is `409 INSUFFICIENT_STOCK` with a message that says how much is in hand ("Only 50.000 g is in hand.") and writes nothing; going down to exactly 0 is allowed. A `type` in the body is not read, so an adjustment is always an `ADJUSTMENT` and can never be recorded as usage (R5). The answer is `201` with the movement: `{ "id", "materialId", "material", "unit", "type", "quantityChange", "reason", "createdAt" }`.
+- **Opening stock.** `POST /admin/materials` also takes an optional `openingStock` (0 or more, at most 9 digits and 3 decimals). When it is more than 0, an `ADJUSTMENT` with the reason "Opening stock" is written in the same transaction, so a material that cannot be created leaves nothing behind. `PUT` never reads it.
+- **One transaction, one lock.** A purchase, an adjustment and opening stock each lock the material's row first, then write the purchase or reason, write the stock movement and change `currentStock`, all in one transaction. Two changes at the same moment cannot lose an update or take stock below nothing, and `currentStock` always equals the sum of the movements.
+- **Purchase history.** `GET /admin/purchases?material=&from=&to=&page=&size=` is the usual page `{ "items", "page", "size", "totalItems", "totalPages" }`, newest purchase date first and, within a date, newest entry first. `from` and `to` are ISO dates and both days are included; a date that is not a date, or `from` after `to`, is `400`. `size` is 1 to 100 (20 when left out) and `page` counts from 0.
+- **Movement history.** `GET /admin/stock-movements?material=&page=&size=` is the same page, newest first. A movement is `{ "id", "materialId", "material", "unit", "type", "quantityChange", "reason", "purchaseId", "createdAt" }`: a `PURCHASE` has `purchaseId` and no reason, an `ADJUSTMENT` has a `reason` and no `purchaseId` (the missing one is left out). The only two types are `PURCHASE` and `ADJUSTMENT`.
+- **No edit, no delete.** A purchase or a movement is never changed or removed; a wrong purchase is put right with an adjustment that says why.
+- **Last purchase.** A material gains `"lastPurchase": { "purchaseDate", "unitCost" }` (left out when it has never been bought): its latest purchase date and, on one date, its latest entry. It is on the list, the detail and the low-stock list, and the list reads all of them in one query however many materials there are. The materials page shows it as "Unit cost" and "Last purchase".
+- **The unit is locked.** A `PUT /admin/materials/{id}` that changes `unit` once any movement exists is `409 UNIT_LOCKED`, because 500 g turning into 500 kg would silently change every quantity in the history. Saving the same unit is fine.
 
 ## 11. Reports (Owner)
 

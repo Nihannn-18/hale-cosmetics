@@ -396,6 +396,21 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | Plain arrays | Suppliers and materials return plain arrays (short lists, like categories and services), loaded in one query | A test checks the query count does not grow with the list |
 | Not in this pull request | Purchases, adjustments, the movement history, opening stock on a new material, the last purchase and unit cost on the list (pull request 2); the report (pull request 3); every page (pull requests 4 and 5) | |
 
+### Decision log, phase 5 inventory, pull request 2 (purchases, adjustments, history), 2026-11-18
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| One lock, one transaction | Every change to stock locks the material's row (`SELECT ... FOR UPDATE`) and then writes the purchase or reason, the movement and the new quantity together | Parallel purchases lose nothing and parallel adjustments never take stock below nothing; tests fire them at the same moment |
+| Never below nothing | `409 INSUFFICIENT_STOCK` says how much is in hand; the entity and the database refuse it too | Three layers, so a bug in one cannot write a negative quantity |
+| Purchases are dated, not future-dated | Date defaults to today in Colombo; a future date is `400` | The monthly report cannot get a purchase from a month that has not happened |
+| Switched-off materials | Cannot be bought (`400`) but can still be adjusted | Switching off means "no longer in use"; stock that is still on the shelf can be corrected |
+| Unit cost is derived | total / quantity to four decimals (half up), a cost too large for its quantity is `400` on the total | The materials list shows a unit cost without a second source of truth |
+| Opening stock | An optional field on a new material, written as the first adjustment ("Opening stock") in the same transaction | Stock never appears without a movement, and the history starts at the beginning |
+| No edit, no delete | A wrong purchase is corrected with an adjustment that says why | The history is a true record, and the report's totals stay what the owner saw |
+| Unit is locked | Changing a material's unit after any movement is `409 UNIT_LOCKED` | A quantity in the history never changes its meaning |
+| Last purchase | The latest purchase date, then the latest entry, read for the whole list in one query (`DISTINCT ON`) | The list stays at a constant number of queries; a test counts them |
+| Not in this pull request | The monthly report (pull request 3); every page (pull requests 4 and 5) | |
+
 ## 3. Development workflow
 
 | Topic | Decision |

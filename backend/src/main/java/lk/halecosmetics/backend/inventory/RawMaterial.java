@@ -62,6 +62,16 @@ public class RawMaterial extends BaseEntity {
 		this.active = details.active();
 	}
 
+	// The only way the quantity in hand changes: by an amount that a stock movement records. The service has already checked there
+	// is enough; this refuses to go below nothing as a last line of defence (the database refuses it too).
+	void applyChange(BigDecimal change) {
+		BigDecimal after = currentStock.add(change);
+		if (after.signum() < 0) {
+			throw new IllegalStateException("Stock cannot go below nothing.");
+		}
+		this.currentStock = after;
+	}
+
 	// On the low-stock list: switched on, and at or below its minimum (A11).
 	public boolean isLow() {
 		return active && currentStock.compareTo(lowStockThreshold) <= 0;

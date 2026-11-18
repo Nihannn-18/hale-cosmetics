@@ -10,7 +10,7 @@ import org.springframework.test.context.TestPropertySource;
 
 import jakarta.persistence.EntityManagerFactory;
 
-// Guards against the "N+1 queries" mistake: listing materials with their suppliers must not run one extra query per material.
+// Guards against the "N+1 queries" mistake: listing materials with their suppliers and last purchases must not run one extra query per material.
 @TestPropertySource(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 class MaterialQueryCountTests extends AdminInventoryTestBase {
 
@@ -30,7 +30,9 @@ class MaterialQueryCountTests extends AdminInventoryTestBase {
 		for (int index = 0; index < count; index++) {
 			added++;
 			long supplier = createSupplier("Zz Test Count Supplier " + added);
-			createMaterial("Zz Test Count Material " + added, java.util.Map.of("supplierId", supplier, "lowStockThreshold", "1000"));
+			long material = createMaterial("Zz Test Count Material " + added, java.util.Map.of("supplierId", supplier, "lowStockThreshold", "1000"));
+			buy(material, java.util.Map.of());
+			buy(material, java.util.Map.of("purchaseDate", "2026-11-06"));
 		}
 	}
 
@@ -44,6 +46,6 @@ class MaterialQueryCountTests extends AdminInventoryTestBase {
 
 		assertThat(queriesToList(MATERIALS)).isEqualTo(few);
 		assertThat(queriesToList(MATERIALS + "/low-stock")).isEqualTo(fewLow);
-		assertThat(few).isLessThanOrEqualTo(2);
+		assertThat(few).isLessThanOrEqualTo(3);
 	}
 }

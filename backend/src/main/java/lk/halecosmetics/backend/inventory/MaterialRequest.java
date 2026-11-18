@@ -10,7 +10,8 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 // The body of POST and PUT /admin/materials. There is no quantity in hand in it: only purchases and adjustments change that
-// (anything sent for it is simply not read).
+// (anything sent for it is simply not read). The one exception is openingStock on a new material, which is written as the first
+// adjustment.
 public record MaterialRequest(
 		@NotBlank(message = "Enter the material's name.") @Size(max = 150, message = "The name must be 150 characters or fewer.") String name,
 		// @Pattern checks the text against a regular expression: one of the units the database allows.
@@ -18,7 +19,11 @@ public record MaterialRequest(
 		Long supplierId,
 		@NotNull(message = "Enter the minimum to keep in hand.") @DecimalMin(value = "0", message = "The minimum cannot be negative.")
 		@Digits(integer = 9, fraction = 3, message = "Use at most 9 digits and 3 decimals.") BigDecimal lowStockThreshold,
-		@NotNull(message = "Say whether the material is in use.") Boolean active) {
+		@NotNull(message = "Say whether the material is in use.") Boolean active,
+		// Only for a new material: what is already in hand, which is recorded as the first adjustment ("Opening stock"). An edit
+		// never reads it.
+		@DecimalMin(value = "0", message = "The opening stock cannot be negative.")
+		@Digits(integer = 9, fraction = 3, message = "Use at most 9 digits and 3 decimals.") BigDecimal openingStock) {
 
 	public MaterialRequest {
 		name = Text.trimmed(name);

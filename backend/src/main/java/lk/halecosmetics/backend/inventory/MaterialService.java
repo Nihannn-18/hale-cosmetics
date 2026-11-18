@@ -1,6 +1,9 @@
 package lk.halecosmetics.backend.inventory;
 
+import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
@@ -21,37 +24,77 @@ public class MaterialService {
 
 	private final RawMaterialRepository materials;
 	private final SupplierRepository suppliers;
+	private final RawMaterialPurchaseRepository purchases;
+	private final StockMovementRepository movements;
+	private final StockService stock;
 
-	public MaterialService(RawMaterialRepository materials, SupplierRepository suppliers) {
+	public MaterialService(RawMaterialRepository materials, SupplierRepository suppliers, RawMaterialPurchaseRepository purchases,
+			StockMovementRepository movements, StockService stock) {
 		this.materials = materials;
 		this.suppliers = suppliers;
+		this.purchases = purchases;
+		this.movements = movements;
+		this.stock = stock;
 	}
 
 	@Transactional(readOnly = true)
 	public List<MaterialResponse> list() {
-		return materials.findAll(BY_NAME).stream().map(MaterialResponse::from).toList();
+		return withLastPurchases(materials.findAll(BY_NAME));
 	}
 
 	@Transactional(readOnly = true)
 	public List<MaterialResponse> lowStock() {
-		return materials.findLowStock(BY_NAME).stream().map(MaterialResponse::from).toList();
+		return withLastPurchases(materials.findLowStock(BY_NAME));
 	}
 
 	@Transactional(readOnly = true)
 	public MaterialResponse get(Long id) {
-		return MaterialResponse.from(find(id));
+		return MaterialResponse.from(find(id), purchases.findLastPurchaseOf(id).orElse(null));
 	}
 
+	// A new material may come with what is already in hand, which is written as the first adjustment in the same transaction, so
+	// a material that cannot be made leaves no stock movement behind.
 	public MaterialResponse create(MaterialRequest request) {
 		requireNameFree(request.name(), null);
-		return save(RawMaterial.create(request.toDetails(), supplierOf(request)));
+		RawMaterial material = saveAndFlush(RawMaterial.create(request.toDetails(), supplierOf(request)));
+		BigDecimal opening = request.openingStock();
+		if (opening != null && opening.signum() > 0) {
+			stock.recordOpeningStock(material, opening);
+		}
+		return respondWith(material);
 	}
 
+	// The unit cannot change once any stock has been recorded: 500 g becoming 500 kg would silently turn every quantity in the
+	// history into something else.
 	public MaterialResponse update(Long id, MaterialRequest request) {
 		RawMaterial material = find(id);
 		requireNameFree(request.name(), id);
+		if (!material.getUnit().equals(request.unit()) && movements.existsByMaterialId(id)) {
+			throw new ConflictException("UNIT_LOCKED", "The unit cannot change once stock has been recorded.");
+		}
 		material.replaceWith(request.toDetails(), supplierOf(request));
-		return save(material);
+		return respondWith(saveAndFlush(material));
+	}
+
+	// One query for every material's last purchase, however many materials there are.
+	private List<MaterialResponse> withLastPurchases(List<RawMaterial> found) {
+		Map<Long, RawMaterialPurchaseRepository.LastPurchase> last = new HashMap<>();
+		purchases.findLastPurchases().forEach(purchase -> last.put(purchase.getMaterialId(), purchase));
+		return found.stream().map(material -> MaterialResponse.from(material, last.get(material.getId()))).toList();
+	}
+
+	private MaterialResponse respondWith(RawMaterial material) {
+		return MaterialResponse.from(material, purchases.findLastPurchaseOf(material.getId()).orElse(null));
+	}
+
+	// The unique index on lower(name) is the backstop when two requests with the same name arrive together.
+	private RawMaterial saveAndFlush(RawMaterial material) {
+		try {
+			return materials.saveAndFlush(material);
+		}
+		catch (DataIntegrityViolationException exception) {
+			throw nameTaken();
+		}
 	}
 
 	private RawMaterial find(Long id) {
@@ -70,16 +113,6 @@ public class MaterialService {
 		materials.findByNameIgnoreCase(name).filter(other -> !other.getId().equals(ownId)).ifPresent(other -> {
 			throw nameTaken();
 		});
-	}
-
-	// The unique index on lower(name) is the backstop when two requests with the same name arrive together.
-	private MaterialResponse save(RawMaterial material) {
-		try {
-			return MaterialResponse.from(materials.saveAndFlush(material));
-		}
-		catch (DataIntegrityViolationException exception) {
-			throw nameTaken();
-		}
 	}
 
 	private static ConflictException nameTaken() {
