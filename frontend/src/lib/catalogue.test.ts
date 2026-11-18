@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "@/lib/api";
-import { getCategories, getProduct, getProducts, getServices, parseProductId } from "@/lib/catalogue";
-import type { Product } from "@/lib/catalogue";
+import { getCategories, getProduct, getProducts, getService, getServices, parseProductId, parseServiceId } from "@/lib/catalogue";
+import type { Product, Service } from "@/lib/catalogue";
 
 type FetchImpl = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -98,6 +98,53 @@ describe("getProduct", () => {
     });
 
     await expect(getProduct(4)).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+const hydra: Service = {
+  id: 2,
+  name: "Hydra Facial",
+  description: "A cleansing and hydration treatment.",
+  price: "15000.00",
+  durationMinutes: 60,
+  kind: "TREATMENT",
+};
+
+describe("getService", () => {
+  it("returns the service", async () => {
+    const fetchMock = mockFetch(async () => Response.json(hydra));
+
+    expect(await getService(2)).toEqual(hydra);
+    expect(calledUrl(fetchMock).pathname).toBe("/api/v1/services/2");
+  });
+
+  it("returns null when the API says NOT_FOUND, so the page can show its 404", async () => {
+    mockFetch(async () => Response.json({ code: "NOT_FOUND", message: "x", fieldErrors: [] }, { status: 404 }));
+
+    expect(await getService(99)).toBeNull();
+  });
+
+  it("does not hide other failures, or an unreachable API, as a 404", async () => {
+    mockFetch(async () => new Response("", { status: 500 }));
+    await expect(getService(2)).rejects.toBeInstanceOf(ApiError);
+
+    mockFetch(async () => {
+      throw new TypeError("fetch failed");
+    });
+    await expect(getService(2)).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe("parseServiceId", () => {
+  it("takes a plain id from the address", () => {
+    expect(parseServiceId("2")).toBe(2);
+    expect(parseServiceId("123")).toBe(123);
+  });
+
+  it("refuses anything that cannot be an id, so the page answers 404 without asking the API", () => {
+    for (const text of ["", "0", "02", "-1", "1.5", "1e3", "abc", "2 ", " 2", "../2", "2/request", "9999999999999999"]) {
+      expect(parseServiceId(text), text).toBeNull();
+    }
   });
 });
 

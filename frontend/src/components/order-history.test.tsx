@@ -101,6 +101,19 @@ describe("OrderPager", () => {
     expect(html).toContain("Older orders");
   });
 
+  it("words the links for bookings when it is the bookings list's pager", () => {
+    const html = renderToStaticMarkup(<OrderPager noun="bookings" newer="/account?tab=bookings" older="/account?tab=bookings&page=3" />);
+
+    expect(html).toContain("Newer bookings");
+    expect(html).toContain("Older bookings");
+    expect(html).toContain('aria-label="Booking pages"');
+    expect(html).not.toContain("orders");
+  });
+
+  it("names itself the order pages for orders", () => {
+    expect(renderToStaticMarkup(<OrderPager newer="/account" older={null} />)).toContain('aria-label="Order pages"');
+  });
+
   it("shows only the link that leads somewhere", () => {
     const olderOnly = renderToStaticMarkup(<OrderPager newer={null} older="/account?page=2" />);
     const newerOnly = renderToStaticMarkup(<OrderPager newer="/account?page=2" older={null} />);
@@ -112,29 +125,46 @@ describe("OrderPager", () => {
   });
 });
 
-// The top of the account page: who is logged in, then the Orders list.
+// The top of the account page: who is logged in, the two tabs of the design (Orders and Bookings), then the list.
 describe("AccountOverview", () => {
-  it("shows the name as the heading and the email under it", () => {
-    const html = renderToStaticMarkup(
-      <AccountOverview name="Nethmi Perera" email="nethmi@example.lk">
+  const overview = (tab: "orders" | "bookings") =>
+    renderToStaticMarkup(
+      <AccountOverview name="Nethmi Perera" email="nethmi@example.lk" tab={tab}>
         <p>the list</p>
       </AccountOverview>,
     );
+
+  it("shows the name as the heading and the email under it", () => {
+    const html = overview("orders");
 
     expect(html).toMatch(/<h1[^>]*>Nethmi Perera<\/h1>/);
     expect(html).toContain("nethmi@example.lk");
   });
 
-  it("labels the list as Orders, in the style of the design's tab, and shows what it is given under it", () => {
-    const html = renderToStaticMarkup(
-      <AccountOverview name="Nethmi Perera" email="nethmi@example.lk">
-        <p>the list</p>
-      </AccountOverview>,
-    );
+  it("has the design's two tabs, Orders and Bookings, as links to each list", () => {
+    const html = overview("orders");
 
-    expect(html).toMatch(/<h2[^>]*>Orders<\/h2>/);
-    expect(html).toContain("border-champagne-500");
-    expect(html.indexOf("Orders</h2>")).toBeLessThan(html.indexOf("the list"));
-    expect(html).not.toContain("Bookings");
+    expect(html).toContain('aria-label="Account sections"');
+    expect(html).toMatch(/<a[^>]*href="\/account"[^>]*>Orders<\/a>/);
+    expect(html).toMatch(/<a[^>]*href="\/account\?tab=bookings"[^>]*>Bookings<\/a>/);
+  });
+
+  it("marks the tab that is showing, and only that one, in the design's style", () => {
+    const orders = overview("orders");
+    const bookings = overview("bookings");
+
+    expect(orders.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(orders).toMatch(/aria-current="page"[^>]*>Orders</);
+    expect(bookings.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(bookings).toMatch(/aria-current="page"[^>]*>Bookings</);
+    expect(orders).toContain("border-champagne-500");
+    expect(orders.match(/border-champagne-500/g)).toHaveLength(1);
+    expect(orders).toContain("border-transparent");
+  });
+
+  it("shows what it is given under the tabs", () => {
+    const html = overview("bookings");
+
+    expect(html.indexOf("Bookings</a>")).toBeLessThan(html.indexOf("the list"));
   });
 });

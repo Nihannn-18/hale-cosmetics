@@ -7,6 +7,7 @@ import { formButton } from "@/components/button-styles";
 import { DateTimePicker } from "@/components/date-time-picker";
 import { TextField } from "@/components/text-field";
 import { TextAreaField } from "@/components/form-controls";
+import type { AppointmentResponse } from "@/lib/booking";
 import { colomboNow, keepSlot, type ColomboNow } from "@/lib/booking-time";
 import {
   requestConsultation,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/consultation";
 import { browserSessionStorage } from "@/lib/last-order";
 import { saveLastBooking } from "@/lib/last-booking";
+import { requestTreatment, submitTreatment } from "@/lib/treatment-request";
 
 // Who is logged in, as far as this form cares: their name and email, shown instead of the contact fields.
 export type ConsultationAccount = { fullName: string; email: string };
@@ -137,10 +139,12 @@ function subscribeToTheMinute(onChange: () => void): () => void {
   return () => window.clearInterval(timer);
 }
 
-// The consultation form. It sends the request from the browser, so the API's limit of ten an hour counts each visitor on
-// their own address. Editing a field takes away that field's problem. Once the request is received it holds still while the
-// next page opens, so a second press cannot send a second request.
-export function ConsultationForm({ account }: { account: ConsultationAccount | null }) {
+// The consultation form, which is also the treatment request form: with a treatmentId it asks for that treatment instead
+// (a logged-in customer only, who has passed the consultation gate, rule R1 enforced by the API). It sends the request from the
+// browser, so the API's limit of ten an hour counts each visitor on their own address. Editing a field takes away that
+// field's problem. Once the request is received it holds still while the next page opens, so a second press cannot send a
+// second request.
+export function ConsultationForm({ account, treatmentId }: { account: ConsultationAccount | null; treatmentId?: number }) {
   const router = useRouter();
   const asGuest = account === null;
   const [values, setValues] = useState<ConsultationValues>(EMPTY);
@@ -164,11 +168,14 @@ export function ConsultationForm({ account }: { account: ConsultationAccount | n
     if (busy) return;
     setFormError(undefined);
     setBusy(true);
-    const submission = await submitConsultation(values, asGuest, {
-      send: (request) => requestConsultation(request),
-      saveBooking: (appointment) => saveLastBooking(appointment, browserSessionStorage()),
+    const shared = {
+      saveBooking: (appointment: AppointmentResponse) => saveLastBooking(appointment, browserSessionStorage()),
       goToSent: () => router.push("/consultation/sent"),
-    });
+    };
+    const submission =
+      treatmentId === undefined
+        ? await submitConsultation(values, asGuest, { send: (request) => requestConsultation(request), ...shared })
+        : await submitTreatment(values, treatmentId, { send: (request) => requestTreatment(request), ...shared });
     if (submission.kind === "sent") return;
 
     setBusy(false);

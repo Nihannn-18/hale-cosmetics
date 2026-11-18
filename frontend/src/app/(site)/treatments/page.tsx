@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 
 import { LoadError } from "@/components/load-error";
-import { formatPrice } from "@/lib/money";
-import { formatDuration, serviceGate } from "@/lib/services";
+import { TreatmentList } from "@/components/treatment-list";
 import { loadServices } from "@/lib/shop";
 
 export const metadata: Metadata = { title: "Treatments" };
 
-// A read-only list for now. The detail page and the request buttons arrive in phase 4, together with the
-// consultation form and the rule that a treatment request needs a suitable consultation (R1).
+// The Treatments page: every service, each row opening its own page (a treatment's has the consultation gate, rule R1).
 export default async function TreatmentsPage() {
   const result = await loadServices();
 
@@ -23,35 +21,7 @@ export default async function TreatmentsPage() {
       {result.status === "error" ? (
         <LoadError title="We could not load the treatments.">Check your connection and try again.</LoadError>
       ) : (
-        <ul className="mt-10 border-t border-hairline">
-          {result.services.map((service) => {
-            const gate = serviceGate(service.kind);
-            return (
-              <li
-                key={service.id}
-                className="grid grid-cols-1 items-center gap-x-6 gap-y-3 border-b border-hairline py-[26px] md:grid-cols-[minmax(0,1.4fr)_minmax(0,2fr)_auto]"
-              >
-                <div className="min-w-0">
-                  <h2 className="font-display text-[28px] font-normal">{service.name}</h2>
-                  <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-espresso-900/50">
-                    {formatDuration(service.durationMinutes)}
-                  </p>
-                </div>
-                <p className="min-w-0 text-[15px] leading-[1.7] text-espresso-900/68">{service.description}</p>
-                <div className="whitespace-nowrap md:text-right">
-                  <div className="text-[18px]">{formatPrice(service.price)}</div>
-                  <div
-                    className={`mt-[7px] text-[11px] uppercase tracking-[0.1em] ${
-                      gate.locked ? "text-champagne-900" : "text-espresso-900/45"
-                    }`}
-                  >
-                    {gate.label}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <TreatmentList services={result.services} />
       )}
     </div>
   );

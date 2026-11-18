@@ -347,6 +347,18 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | Looking a request up | `/track` takes `BKG-` references too, choosing the endpoint by the start of the reference; the answer for a miss says whether it was an order or a booking. The card is new (the designs only draw an order): reference, what was asked for, status chip, the API's sentence, and the confirmed time when there is one | The customer can check a request with the reference and phone, which is how v1 tells them (no messages are sent) |
 | Not in this pull request | The treatment page with the consultation gate, the treatment request and the account's Bookings tab (pull request 5); the owner's pages (pull requests 6 and 7) | |
 
+### Decision log, phase 4 booking, pull request 5 (the treatment pages and the Bookings tab), 2026-11-18
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| The gate on the page | The page never decides: it asks `GET /me/eligibility` on the server and draws `open`, `locked` (with the API's reason), `guest` or `unknown`. If the API cannot be asked the gate is `unknown`, which is neither locked nor open | An outage can never show a customer a gate that is not theirs; the API refuses a closed gate anyway (R1) |
+| Locked wording | The design's one locked state is kept for no consultation, with a variant each for a follow up and a withdrawn outcome. A customer it was found not suitable for is given the phone number, not another consultation | The page tells each customer what they can do next |
+| Not hard-coded | "Who it suits", the consultation cost taken off the first treatment, a 30 minute consultation, "Payment is taken at the clinic" | Add them when the owner confirms the facts |
+| The request page | Not in the design, so it is the consultation form with the contact fields replaced by "Requesting as", for one treatment: `POST /appointments/treatment` with `serviceId`, the time and the notes | One date and time picker for both requests, and the same Request received screen |
+| Rows are links | A treatment opens its page, the consultation opens the request form | The consultation is never offered a gate it does not have |
+| The tabs | Orders and Bookings are links to `?tab=`, so each list is built on the server and the back button works; a page past the last goes back to the first | The same pager as orders |
+| Not in this pull request | The owner's appointment pages (pull request 6) and calendar (pull request 7) | |
+
 ## 3. Development workflow
 
 | Topic | Decision |
