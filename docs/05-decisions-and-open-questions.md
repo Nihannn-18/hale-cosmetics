@@ -372,6 +372,17 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | After a move | Every move reloads the page from the server afterwards (even when it fails), so what is shown is what the API says | The same approach as the orders |
 | Not in this pull request | The calendar (pull request 7), and the Message on WhatsApp text for other pages | |
 
+### Decision log, phase 4 booking, pull request 7 (the dashboard calendar), 2026-11-18
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Only confirmed | The calendar shows what `GET /admin/calendar` returns: confirmed appointments. A request, a rejection, a cancellation and a finished appointment are not on it | A request is never mistaken for a booking (R2); a completed appointment leaves the diary |
+| Day and month are derived | The design draws only the week. The day is the week's grid with one column; the month is whole weeks of day cells with up to three appointments each. Both, and Previous, Today and Next, are additions for you to look at | They can be restyled or dropped without touching the rules |
+| One range, one request | A view asks for exactly the days it shows (a week, a day, or the whole grid of a month, at most 42 days: the API's limit is 62), from Colombo's midnight to the midnight after the last day, sent as UTC instants | No appointment is cut off at a day's edge, and one at 00:30 Colombo time is on its own day, not the day before |
+| Rows | The design's 9.00 to 17.00, plus a row for each other hour that has an appointment | Nothing is hidden; an early or late session is visible |
+| The title | The API's `title` ("Hydra Facial · Nethmi Perera") is split at the first separator into who and what | If the API's title format changes this must change with it |
+| Not in this pull request | Colouring by person or room (the API sends the resource but the design has one colour), dragging an appointment to a new time, and creating one from the calendar | Rescheduling stays in the appointment's dialog, where the clash check runs |
+
 ## 3. Development workflow
 
 | Topic | Decision |

@@ -4,6 +4,7 @@ import { anAdminAppointment, anAdminAppointmentRow } from "@/lib/admin-appointme
 import {
   loadAdminAppointment,
   loadAdminAppointments,
+  loadAdminCalendar,
   loadAdminCategories,
   loadAdminOrder,
   loadAdminOrders,
@@ -204,5 +205,28 @@ describe("the dashboard's appointment loaders", () => {
     await expect(loadAdminAppointments(undefined, undefined, 1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
     await expect(loadAdminAppointment(17)).rejects.toThrow("NEXT_REDIRECT /admin/login");
     await expect(loadAdminResources()).rejects.toThrow("NEXT_REDIRECT /admin/login");
+  });
+});
+
+describe("the dashboard's calendar loader", () => {
+  const entry = { id: 17, refNo: "BKG-000045", type: "TREATMENT", title: "Hydra Facial · Nethmi Perera", start: "2026-11-20T05:30:00Z", end: "2026-11-20T06:30:00Z", resourceId: 1, status: "CONFIRMED" };
+
+  it("asks for the confirmed appointments in the range, with the instants as they are, and passes the login cookie on", async () => {
+    const fetchMock = mockFetch(async () => Response.json([entry]));
+
+    const result = await loadAdminCalendar("2026-11-15T18:30:00.000Z", "2026-11-22T18:30:00.000Z");
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/calendar?from=2026-11-15T18%3A30%3A00.000Z&to=2026-11-22T18%3A30%3A00.000Z");
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
+    expect(result).toEqual({ status: "ready", entries: [entry] });
+  });
+
+  it("reports an outage as an error, and sends a lapsed login to sign in again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockFetch(async () => new Response("", { status: 503 }));
+    expect(await loadAdminCalendar("a", "b")).toEqual({ status: "error" });
+
+    mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
+    await expect(loadAdminCalendar("a", "b")).rejects.toThrow("NEXT_REDIRECT /admin/login");
   });
 });

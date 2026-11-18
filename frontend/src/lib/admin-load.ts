@@ -10,6 +10,7 @@ import {
 } from "@/lib/admin-appointments";
 import { ADMIN_ORDERS_PAGE_SIZE, type AdminOrder, type AdminOrderRow } from "@/lib/admin-orders";
 import type { AdminCategory, AdminProduct, AdminService } from "@/lib/admin-types";
+import type { CalendarEntry } from "@/lib/calendar";
 import type { PageResponse } from "@/lib/catalogue";
 import type { AppointmentStatus, AppointmentType } from "@/lib/booking";
 import type { OrderStatus } from "@/lib/orders";
@@ -78,3 +79,7 @@ export const loadAdminAppointment = (id: number) =>
 // The people and rooms an appointment can be confirmed on (one is chosen when it is confirmed).
 export const loadAdminResources = () =>
   load("the resources", () => adminGet<AdminResource[]>("/resources"), (resources) => ({ resources }));
+
+// The confirmed appointments that overlap a range (`from` included, `to` not), for the calendar's week, day and month.
+export const loadAdminCalendar = (from: string, to: string) =>
+  load("the calendar", () => adminGet<CalendarEntry[]>("/calendar", { from, to }), (entries) => ({ entries }));
