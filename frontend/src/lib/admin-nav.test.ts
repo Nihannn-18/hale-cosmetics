@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { adminNav, adminTitle, formatToday, isAdminNavActive } from "@/lib/admin-nav";
 
-// Only pages that exist are listed. The rest of the design's menu (raw materials, invoices, customers) joins with its phase.
+// Only pages that exist are listed. The rest of the design's menu (invoices, customers) joins with its phase.
 describe("adminNav", () => {
-  it("lists Overview, Appointments, Calendar, Orders, Products and Services, in the design's order", () => {
+  it("lists Overview, Appointments, Calendar, Orders, Products, Services and Raw materials, in the design's order", () => {
     expect(adminNav).toEqual([
       { label: "Overview", href: "/admin" },
       { label: "Appointments", href: "/admin/appointments" },
@@ -12,6 +12,7 @@ describe("adminNav", () => {
       { label: "Orders", href: "/admin/orders" },
       { label: "Products", href: "/admin/products" },
       { label: "Services", href: "/admin/services" },
+      { label: "Raw materials", href: "/admin/materials" },
     ]);
   });
 });
@@ -30,6 +31,18 @@ describe("isAdminNavActive", () => {
     expect(isAdminNavActive("/admin/products", "/admin/products")).toBe(true);
     expect(isAdminNavActive("/admin/products/4", "/admin/products")).toBe(true);
     expect(isAdminNavActive("/admin/productsx", "/admin/products")).toBe(false);
+  });
+});
+
+describe("the Raw materials page in the menu", () => {
+  it("is titled Raw materials, as the design does", () => {
+    expect(adminTitle("/admin/materials")).toBe("Raw materials");
+  });
+
+  it("is active on its own page, whatever tab is open", () => {
+    expect(isAdminNavActive("/admin/materials", "/admin/materials")).toBe(true);
+    expect(isAdminNavActive("/admin/materialsx", "/admin/materials")).toBe(false);
+    expect(isAdminNavActive("/admin/materials", "/admin/orders")).toBe(false);
   });
 });
 

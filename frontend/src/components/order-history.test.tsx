@@ -110,6 +110,16 @@ describe("OrderPager", () => {
     expect(html).not.toContain("orders");
   });
 
+  it("words the links for stock movements on the Raw materials page", () => {
+    const html = renderToStaticMarkup(<OrderPager noun="movements" newer="/admin/materials?tab=movements" older="/admin/materials?tab=movements&page=3" />);
+
+    expect(html).toContain("Newer movements");
+    expect(html).toContain("Older movements");
+    expect(html).toContain('aria-label="Movement pages"');
+    expect(html).not.toContain("orders");
+    expect(html).not.toContain("bookings");
+  });
+
   it("names itself the order pages for orders", () => {
     expect(renderToStaticMarkup(<OrderPager newer="/account" older={null} />)).toContain('aria-label="Order pages"');
   });

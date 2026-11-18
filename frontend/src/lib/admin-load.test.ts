@@ -6,6 +6,9 @@ import {
   loadAdminAppointments,
   loadAdminCalendar,
   loadAdminCategories,
+  loadAdminLowStock,
+  loadAdminMaterials,
+  loadAdminMovements,
   loadAdminOrder,
   loadAdminOrders,
   loadAdminProduct,
@@ -13,6 +16,7 @@ import {
   loadAdminResources,
   loadAdminService,
   loadAdminServices,
+  loadAdminSuppliers,
 } from "@/lib/admin-load";
 
 // Pages run on the server, so the cookie comes from next/headers and a lapsed login becomes a redirect.
@@ -228,5 +232,59 @@ describe("the dashboard's calendar loader", () => {
 
     mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
     await expect(loadAdminCalendar("a", "b")).rejects.toThrow("NEXT_REDIRECT /admin/login");
+  });
+});
+
+describe("the raw materials loaders", () => {
+  const material = { id: 3, name: "Alpha arbutin powder", unit: "g", lowStockThreshold: "250.000", currentStock: "120.000", active: true, low: true };
+
+  it("ask for every material and pass the login cookie on", async () => {
+    const fetchMock = mockFetch(async () => Response.json([material]));
+
+    expect(await loadAdminMaterials()).toEqual({ status: "ready", materials: [material] });
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/materials");
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
+  });
+
+  it("ask for the materials at or below their minimum", async () => {
+    const fetchMock = mockFetch(async () => Response.json([material]));
+
+    expect(await loadAdminLowStock()).toEqual({ status: "ready", materials: [material] });
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/materials/low-stock");
+  });
+
+  it("ask for the suppliers", async () => {
+    const supplier = { id: 4, name: "Colombo Botanicals", phone: "0112345678" };
+    const fetchMock = mockFetch(async () => Response.json([supplier]));
+
+    expect(await loadAdminSuppliers()).toEqual({ status: "ready", suppliers: [supplier] });
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/suppliers");
+  });
+
+  it("ask for one page of movements, counted from 1 here and from 0 by the API", async () => {
+    const movement = { id: 9, materialId: 3, material: "Alpha arbutin powder", unit: "g", type: "ADJUSTMENT", quantityChange: "-50.000", reason: "Spillage", createdAt: "2026-11-04T05:00:00Z" };
+    const fetchMock = mockFetch(async () => Response.json({ items: [movement], page: 2, size: 20, totalItems: 45, totalPages: 3 }));
+
+    const result = await loadAdminMovements(3);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/stock-movements?page=2&size=20");
+    expect(result).toEqual({ status: "ready", movements: [movement], totalPages: 3 });
+  });
+
+  it("report an outage as an error", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockFetch(async () => new Response("", { status: 503 }));
+
+    expect(await loadAdminMaterials()).toEqual({ status: "error" });
+    expect(await loadAdminLowStock()).toEqual({ status: "error" });
+    expect(await loadAdminSuppliers()).toEqual({ status: "error" });
+    expect(await loadAdminMovements(1)).toEqual({ status: "error" });
+  });
+
+  it("send the owner to sign in again when the login has lapsed", async () => {
+    mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
+
+    await expect(loadAdminMaterials()).rejects.toThrow("NEXT_REDIRECT /admin/login");
+    await expect(loadAdminMovements(1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
   });
 });

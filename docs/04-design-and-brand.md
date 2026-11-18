@@ -109,6 +109,13 @@ Colour tokens, type scale, spacing scale, radius, shadow, motion tokens; buttons
 - Accessibility: WCAG AA contrast, visible focus, 44 px touch targets, labels on every input, real text (never baked into images), alt text on all images, responsive from 360 px.
 - Use the `frontend-design` and `hale-frontend` skills for UI work and `hale-product-imagery` for imagery.
 
+Decided 2026-11-18 (phase 5, pull request 4): how the Raw materials page differs from `Hale Dashboard.dc.html`. The page is `/admin/materials`, with its tab in `?tab=` (Materials, Movements, Low stock, Suppliers) and the movements paged with `?page=`.
+
+- **Kept as designed:** the tab pills, the "Manual adjustment" and "Record purchase" buttons, the five columns of the materials table (the gold tint and clay quantity for a low material), the five columns of the movements table, and the sand low stock box with its counted heading.
+- **Not in the design, added:** the New material and Edit material dialogs (the name in a row is the Edit button; a material is switched off there, never deleted), the Suppliers tab with its New and Edit dialogs, a date and a supplier on the purchase dialog, and an optional opening stock on a new material.
+- **Left out because v1 does not record it:** the design's "Used in batch" movements (rule R5: only purchases and adjustments exist), and "logged against your name" on the adjustment dialog (a movement keeps its reason, not its author). The Monthly report tab comes with the next pull request.
+- **Placeholder wording replaced:** a purchase's Reason is a dash (the design's "Invoice from supplier" is placeholder text); a movement of another year also shows its year; the unit cost reads "Rs. 42 / g" and has no "/ units" for things counted in units.
+
 ## 9. Placeholders still to replace
 
 Product photographs, lifestyle imagery, testimonials, trust wording, address, opening hours, bank details, and the final logo files if the owner supplies better ones.

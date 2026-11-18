@@ -11,6 +11,7 @@ import {
 import { ADMIN_ORDERS_PAGE_SIZE, type AdminOrder, type AdminOrderRow } from "@/lib/admin-orders";
 import type { AdminCategory, AdminProduct, AdminService } from "@/lib/admin-types";
 import type { CalendarEntry } from "@/lib/calendar";
+import { MOVEMENTS_PAGE_SIZE, type RawMaterial, type StockMovement, type Supplier } from "@/lib/inventory";
 import type { PageResponse } from "@/lib/catalogue";
 import type { AppointmentStatus, AppointmentType } from "@/lib/booking";
 import type { OrderStatus } from "@/lib/orders";
@@ -83,3 +84,22 @@ export const loadAdminResources = () =>
 // The confirmed appointments that overlap a range (`from` included, `to` not), for the calendar's week, day and month.
 export const loadAdminCalendar = (from: string, to: string) =>
   load("the calendar", () => adminGet<CalendarEntry[]>("/calendar", { from, to }), (entries) => ({ entries }));
+
+// The raw materials page. Every material, switched-off ones too (the API sends a `low` flag, so no page holds that rule).
+export const loadAdminMaterials = () =>
+  load("the raw materials", () => adminGet<RawMaterial[]>("/materials"), (materials) => ({ materials }));
+
+// The active materials at or below their minimum.
+export const loadAdminLowStock = () =>
+  load("the low stock list", () => adminGet<RawMaterial[]>("/materials/low-stock"), (materials) => ({ materials }));
+
+export const loadAdminSuppliers = () =>
+  load("the suppliers", () => adminGet<Supplier[]>("/suppliers"), (suppliers) => ({ suppliers }));
+
+// One page of stock movements, newest first. The page is counted from 1 here and from 0 by the API.
+export const loadAdminMovements = (page: number) =>
+  load(
+    "the stock movements",
+    () => adminGet<PageResponse<StockMovement>>("/stock-movements", { page: page - 1, size: MOVEMENTS_PAGE_SIZE }),
+    (result) => ({ movements: result.items, totalPages: result.totalPages }),
+  );
