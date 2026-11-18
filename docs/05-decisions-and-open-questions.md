@@ -334,6 +334,19 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | Rate limit | A treatment request shares the consultation request's 10 an hour per address | Asking for both cannot double the allowance |
 | Not in this pull request | Every page that uses these endpoints (pull requests 4 to 7) | |
 
+### Decision log, phase 4 booking, pull request 4 (the consultation request pages), 2026-11-18
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Times are suggestions | Six fixed times and a four-week grid; nothing is asked of the API about availability and nothing is marked "taken" (the developer's choice at the phase 4 plan). On today a time that has passed is closed, because the API wants a time in the future | The owner decides at Confirm (R2, R3); a customer is never told a time is free |
+| The grid | The design's 28 cells, as four weeks from the Monday of this week, so the weekday headings line up. The design has no month, so a caption says which months it covers and the first of a month shows its name | A run of numbers across two months is not confusing, and a screen reader hears each day's full date |
+| Colombo, not the browser | `colomboNow` reads today and the minute in `Asia/Colombo`; the request is built as `2026-11-26T11:00:00+05:30`; shown times use Colombo's clock. The grid is drawn only once the browser knows today (the server and hydration show a placeholder) | A visitor abroad, or a server in another zone, still sees and sends the salon's time |
+| Sending | The form checks first (the same messages as checkout) and sends from the browser; field problems from the API map to the form's fields (`customer.phone` to the phone, `notes` to the concern, `requestedStart` to the times). Only when the API says it is received is the request kept for the next page and the person sent on, and the button stays held while that happens | One press cannot send two requests, and a refusal never loses what was typed |
+| A logged-in customer | The contact fields are replaced by "Requesting as Name (email)" and nothing is sent for them; the API uses the account's own record | Same as checkout |
+| Wording the owner has not confirmed | "We reply within one working day" and "usually the same day" are not shown | Add them when the owner says how quickly they reply |
+| Looking a request up | `/track` takes `BKG-` references too, choosing the endpoint by the start of the reference; the answer for a miss says whether it was an order or a booking. The card is new (the designs only draw an order): reference, what was asked for, status chip, the API's sentence, and the confirmed time when there is one | The customer can check a request with the reference and phone, which is how v1 tells them (no messages are sent) |
+| Not in this pull request | The treatment page with the consultation gate, the treatment request and the account's Bookings tab (pull request 5); the owner's pages (pull requests 6 and 7) | |
+
 ## 3. Development workflow
 
 | Topic | Decision |

@@ -1,8 +1,9 @@
-// The header's links. Only pages that exist are listed: Consultation joins when its page is built. (Account and Cart are
-// the two icons next to the links.)
+// The header's links, in the design's order. Only pages that exist are listed. (Account and Cart are the two icons next to
+// the links.)
 export const siteNav = [
   { label: "Shop", href: "/shop" },
   { label: "Treatments", href: "/treatments" },
+  { label: "Consultation", href: "/consultation" },
   { label: "Track order", href: "/track" },
 ] as const;
 
