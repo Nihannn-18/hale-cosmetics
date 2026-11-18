@@ -131,3 +131,33 @@ export function describeDay(date: string): string {
   const weekday = WEEKDAY_NAMES[new Date(parseDate(date)).getUTCDay()];
   return `${weekday} ${Number(date.slice(8, 10))} ${MONTH_NAMES[Number(date.slice(5, 7)) - 1]} ${date.slice(0, 4)}`;
 }
+
+// An instant as Colombo's date ("2026-11-25") and 24 hour clock ("11:00"): the forms the browser's date and time inputs take.
+// Something that is not a time gives an empty string, so the field is simply left empty.
+export function colomboDate(iso: string): string {
+  const time = new Date(iso);
+  if (Number.isNaN(time.getTime())) return "";
+  return colomboNow(time).date;
+}
+
+export function colomboClock(iso: string): string {
+  const time = new Date(iso);
+  if (Number.isNaN(time.getTime())) return "";
+  const parts = clockParts(time);
+  return `${parts.hour}:${parts.minute}`;
+}
+
+// The instant the API wants from what a date input and a time input hold, as Colombo's wall clock with its offset. null when
+// either is missing or is not a real date or time, so nothing half-made is ever sent.
+export function toStartInstant(date: string, time: string): string | null {
+  const when = /^(\d{2}):(\d{2})$/.exec(time);
+  if (!when || Number(when[1]) > 23 || Number(when[2]) > 59) return null;
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if (!day) return null;
+  const [, year, month, dayOfMonth] = day;
+  const real = new Date(Date.UTC(Number(year), Number(month) - 1, Number(dayOfMonth)));
+  if (real.getUTCFullYear() !== Number(year) || real.getUTCMonth() !== Number(month) - 1 || real.getUTCDate() !== Number(dayOfMonth)) {
+    return null;
+  }
+  return `${date}T${time}:00${OFFSET}`;
+}

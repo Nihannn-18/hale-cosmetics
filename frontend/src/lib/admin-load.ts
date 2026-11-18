@@ -2,9 +2,16 @@ import { unstable_rethrow } from "next/navigation";
 
 import { ApiError } from "@/lib/api";
 import { adminGet } from "@/lib/admin-api";
+import {
+  ADMIN_APPOINTMENTS_PAGE_SIZE,
+  type AdminAppointment,
+  type AdminAppointmentRow,
+  type AdminResource,
+} from "@/lib/admin-appointments";
 import { ADMIN_ORDERS_PAGE_SIZE, type AdminOrder, type AdminOrderRow } from "@/lib/admin-orders";
 import type { AdminCategory, AdminProduct, AdminService } from "@/lib/admin-types";
 import type { PageResponse } from "@/lib/catalogue";
+import type { AppointmentStatus, AppointmentType } from "@/lib/booking";
 import type { OrderStatus } from "@/lib/orders";
 
 // What a dashboard page needs from the owner's endpoints, with failures turned into values so the page can show
@@ -49,3 +56,25 @@ export const loadAdminOrders = (status: OrderStatus | undefined, page: number) =
 
 export const loadAdminOrder = (id: number) =>
   load(`order ${id}`, () => adminGet<AdminOrder>(`/orders/${id}`), (order) => ({ order }));
+
+// One page of appointments, newest first, optionally of one status and one type. The page is counted from 1 here and from 0 by
+// the API.
+export const loadAdminAppointments = (status: AppointmentStatus | undefined, type: AppointmentType | undefined, page: number) =>
+  load(
+    "the appointments",
+    () =>
+      adminGet<PageResponse<AdminAppointmentRow>>("/appointments", {
+        status,
+        type,
+        page: page - 1,
+        size: ADMIN_APPOINTMENTS_PAGE_SIZE,
+      }),
+    (result) => ({ appointments: result.items, totalPages: result.totalPages }),
+  );
+
+export const loadAdminAppointment = (id: number) =>
+  load(`appointment ${id}`, () => adminGet<AdminAppointment>(`/appointments/${id}`), (appointment) => ({ appointment }));
+
+// The people and rooms an appointment can be confirmed on (one is chosen when it is confirmed).
+export const loadAdminResources = () =>
+  load("the resources", () => adminGet<AdminResource[]>("/resources"), (resources) => ({ resources }));
