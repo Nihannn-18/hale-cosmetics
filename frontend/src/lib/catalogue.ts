@@ -55,6 +55,16 @@ export async function getProduct(id: number): Promise<Product | null> {
   }
 }
 
+// null means the API said NOT_FOUND (unknown or inactive service). Any other failure is thrown, as for a product.
+export async function getService(id: number): Promise<Service | null> {
+  try {
+    return await apiGet<Service>(`/services/${id}`);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
 export function getCategories(): Promise<Category[]> {
   return apiGet<Category[]>("/categories");
 }
@@ -68,4 +78,9 @@ export function getServices(): Promise<Service[]> {
 // Anything else cannot be a product, so the page can answer 404 without bothering the API.
 export function parseProductId(text: string): number | null {
   return /^[1-9]\d{0,14}$/.test(text) ? Number(text) : null;
+}
+
+// A service id from the address has the same shape as a product id.
+export function parseServiceId(text: string): number | null {
+  return parseProductId(text);
 }

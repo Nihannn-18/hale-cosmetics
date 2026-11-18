@@ -50,21 +50,35 @@ export function OrderHistory({ orders }: { orders: OrderSummary[] }) {
   );
 }
 
-// Links to the next and previous page of orders. The designs have no pager (the list is short), so this is the least that
-// keeps an old order reachable: it only appears once there is more than one page.
-export function OrderPager({ newer, older }: { newer: string | null; older: string | null }) {
+const PAGER_WORDS = {
+  orders: { newer: "Newer orders", older: "Older orders", label: "Order pages" },
+  bookings: { newer: "Newer bookings", older: "Older bookings", label: "Booking pages" },
+} as const;
+
+// Links to the next and previous page of a list (orders, or bookings on the account's other tab). The designs have no pager (the
+// list is short), so this is the least that keeps an old row reachable: it only appears once there is more than one page.
+export function OrderPager({
+  newer,
+  older,
+  noun = "orders",
+}: {
+  newer: string | null;
+  older: string | null;
+  noun?: "orders" | "bookings";
+}) {
   if (!newer && !older) return null;
+  const words = PAGER_WORDS[noun];
 
   return (
-    <nav aria-label="Order pages" className="mt-8 flex flex-wrap gap-3">
+    <nav aria-label={words.label} className="mt-8 flex flex-wrap gap-3">
       {newer ? (
         <Link href={newer} className={outlineButton}>
-          Newer orders
+          {words.newer}
         </Link>
       ) : null}
       {older ? (
         <Link href={older} className={outlineButton}>
-          Older orders
+          {words.older}
         </Link>
       ) : null}
     </nav>

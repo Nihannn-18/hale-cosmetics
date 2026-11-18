@@ -106,8 +106,19 @@ const API_FIELDS: Record<string, ConsultationField> = {
   requestedStart: "slot",
 };
 
-export async function requestConsultation(request: ConsultationRequest, env?: BrowserEnv): Promise<RequestOutcome> {
-  const result = await postJson<unknown>("/appointments/consultation", request, env);
+// What a booking request needs beyond the shared handling: what to say when the login has ended (only a treatment request
+// needs a login), and whether a problem with the service (`serviceId`) is shown on the form in the API's words.
+export type PostOptions = { loginEnded?: string; showServiceProblem?: boolean };
+
+// Sends a booking request (a consultation or a treatment) and turns the API's answer into a value for the form. Only an answer
+// that really is an appointment counts as received.
+export async function postBookingRequest(
+  path: "/appointments/consultation" | "/appointments/treatment",
+  request: unknown,
+  options: PostOptions = {},
+  env?: BrowserEnv,
+): Promise<RequestOutcome> {
+  const result = await postJson<unknown>(path, request, env);
 
   if (result.ok) {
     if (looksLikeAnAppointment(result.data)) return { status: "sent", appointment: result.data };
@@ -118,12 +129,24 @@ export async function requestConsultation(request: ConsultationRequest, env?: Br
     };
   }
 
+  if (result.status === 401 && options.loginEnded) {
+    return { status: "failed", formError: options.loginEnded, fieldErrors: {} };
+  }
+
   const failure = describeFailure(result, Object.keys(API_FIELDS));
   const fieldErrors: Partial<Record<ConsultationField, string>> = {};
   for (const [apiField, message] of Object.entries(failure.fieldErrors)) {
     fieldErrors[API_FIELDS[apiField]] = message;
   }
-  return { status: "failed", ...(failure.formError ? { formError: failure.formError } : {}), fieldErrors };
+  const serviceProblem = options.showServiceProblem
+    ? result.error.fieldErrors.find((problem) => problem.field === "serviceId")?.message
+    : undefined;
+  const formError = serviceProblem && failure.formError ? serviceProblem : failure.formError;
+  return { status: "failed", ...(formError ? { formError } : {}), fieldErrors };
+}
+
+export function requestConsultation(request: ConsultationRequest, env?: BrowserEnv): Promise<RequestOutcome> {
+  return postBookingRequest("/appointments/consultation", request, {}, env);
 }
 
 // Everything the form does to the world, handed in so the order of events can be tested without a browser.

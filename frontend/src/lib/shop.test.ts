@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { loadCategories, loadProduct, loadServices, loadShopProducts } from "@/lib/shop";
+import { loadCategories, loadProduct, loadService, loadServices, loadShopProducts } from "@/lib/shop";
 
 type FetchImpl = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -119,6 +119,34 @@ describe("loadProduct", () => {
   });
 });
 
+// A treatment page has the same three outcomes as a product page.
+describe("loadService", () => {
+  const hydra = { id: 2, name: "Hydra Facial", description: null, price: "15000.00", durationMinutes: 60, kind: "TREATMENT" };
+
+  it("returns the service", async () => {
+    mockFetch(async () => Response.json(hydra));
+
+    expect(await loadService(2)).toEqual({ status: "ready", service: hydra });
+  });
+
+  it("returns missing when the API says the service does not exist", async () => {
+    mockFetch(async () => Response.json({ code: "NOT_FOUND", message: "x", fieldErrors: [] }, { status: 404 }));
+
+    expect(await loadService(99)).toEqual({ status: "missing" });
+  });
+
+  it("returns an error, not missing, when the API fails or cannot be reached", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockFetch(async () => new Response("", { status: 500 }));
+    expect(await loadService(2)).toEqual({ status: "error" });
+
+    mockFetch(async () => {
+      throw new TypeError("fetch failed");
+    });
+    expect(await loadService(2)).toEqual({ status: "error" });
+  });
+});
+
 describe("loadServices", () => {
   const consultation = {
     id: 1,
@@ -152,6 +180,7 @@ describe("every loader", () => {
     ["loadCategories", () => loadCategories()],
     ["loadProduct", () => loadProduct(1)],
     ["loadServices", () => loadServices()],
+    ["loadService", () => loadService(2)],
   ])("%s lets Next.js's own errors through", async (_name, load) => {
     let frameworkError: unknown;
     try {

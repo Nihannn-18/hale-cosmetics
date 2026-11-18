@@ -4,6 +4,7 @@ import {
   getCategories,
   getProduct,
   getProducts,
+  getService,
   getServices,
   type Category,
   type Product,
@@ -14,6 +15,7 @@ import type { ShopFilters } from "@/lib/shop-filters";
 export type ShopProducts = { status: "ready"; products: Product[] } | { status: "error" };
 export type ProductLookup = { status: "ready"; product: Product } | { status: "missing" } | { status: "error" };
 export type TreatmentList = { status: "ready"; services: Service[] } | { status: "error" };
+export type ServiceLookup = { status: "ready"; service: Service } | { status: "missing" } | { status: "error" };
 
 // Asks the API for the shop's products. A failure becomes a value so the page can show its designed error
 // state in place of the grid. (React's rules for Server Components do not allow JSX inside try/catch,
@@ -59,6 +61,19 @@ export async function loadServices(): Promise<TreatmentList> {
   } catch (error) {
     unstable_rethrow(error);
     console.error("The shop could not load the services.", error);
+    return { status: "error" };
+  }
+}
+
+// "missing" is the API's own NOT_FOUND (an unknown or switched-off service). Any other failure is "error", so an outage is
+// never shown to the customer as "this page is not here".
+export async function loadService(id: number): Promise<ServiceLookup> {
+  try {
+    const service = await getService(id);
+    return service ? { status: "ready", service } : { status: "missing" };
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error(`The treatments page could not load service ${id}.`, error);
     return { status: "error" };
   }
 }
