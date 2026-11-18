@@ -18,9 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import jakarta.persistence.EntityManager;
 import lk.halecosmetics.backend.auth.Customer;
-import lk.halecosmetics.backend.auth.CustomerRepository;
-import lk.halecosmetics.backend.auth.User;
-import lk.halecosmetics.backend.auth.UserRepository;
+import lk.halecosmetics.backend.auth.CustomerResolver;
 import lk.halecosmetics.backend.catalog.Product;
 import lk.halecosmetics.backend.catalog.ProductRepository;
 import lk.halecosmetics.backend.common.ConflictException;
@@ -28,9 +26,7 @@ import lk.halecosmetics.backend.common.InvalidRequestException;
 import lk.halecosmetics.backend.common.Normalise;
 import lk.halecosmetics.backend.common.NotFoundException;
 import lk.halecosmetics.backend.common.PageResponse;
-import lk.halecosmetics.backend.common.UnauthenticatedException;
 import lk.halecosmetics.backend.orders.OrderResponse.BankTransferDetails;
-import lk.halecosmetics.backend.orders.PlaceOrderRequest.CustomerDetails;
 import lk.halecosmetics.backend.orders.PlaceOrderRequest.Line;
 
 // The rules of placing an order live here, not in the controller. Everything the customer pays is worked out here from
@@ -42,17 +38,15 @@ public class OrderService {
 
 	private final OrderRepository orders;
 	private final OrderPricing pricing;
-	private final CustomerRepository customers;
-	private final UserRepository users;
+	private final CustomerResolver customers;
 	private final BankProperties bank;
 	private final EntityManager entityManager;
 
-	public OrderService(OrderRepository orders, OrderPricing pricing, CustomerRepository customers,
-			UserRepository users, BankProperties bank, EntityManager entityManager) {
+	public OrderService(OrderRepository orders, OrderPricing pricing, CustomerResolver customers, BankProperties bank,
+			EntityManager entityManager) {
 		this.orders = orders;
 		this.pricing = pricing;
 		this.customers = customers;
-		this.users = users;
 		this.bank = bank;
 		this.entityManager = entityManager;
 	}
@@ -65,7 +59,7 @@ public class OrderService {
 		if (request.fulfilmentType() == FulfilmentType.DELIVERY && request.deliveryAddress() == null) {
 			throw new InvalidRequestException("deliveryAddress", "Enter the delivery address.");
 		}
-		Optional<Customer> account = accountCustomer(userId);
+		Optional<Customer> account = customers.accountCustomer(userId);
 		if (account.isEmpty() && request.customer() == null) {
 			throw new InvalidRequestException("customer", "Enter your name, phone number and email.");
 		}
@@ -73,7 +67,7 @@ public class OrderService {
 		OrderPricing.Priced priced = pricing.price(request.fulfilmentType(), request.items());
 		requireAvailable(priced);
 
-		Customer customer = account.orElseGet(() -> guestCustomer(request.customer()));
+		Customer customer = account.orElseGet(() -> customers.guest(request.customer()));
 
 		List<OrderItem> lines = new ArrayList<>();
 		priced.lines().forEach(line -> lines.add(OrderItem.of(line.product(), line.quantity())));
@@ -112,25 +106,6 @@ public class OrderService {
 		}
 	}
 
-	// A logged-in, switched-on account orders as its own customer record. Anyone else (no login, the owner, or an
-	// account that was switched off after it logged in) orders as a guest.
-	private Optional<Customer> accountCustomer(Long userId) {
-		if (userId == null) {
-			return Optional.empty();
-		}
-		return users.findById(userId).filter(User::isEnabled)
-				.flatMap(user -> customers.findByUserId(user.getId()));
-	}
-
-	// A returning guest is the guest record with the same phone AND the same email (after normalising both). Only guest
-	// records match, never an account's, so nobody can add orders to someone's account by typing their details.
-	private Customer guestCustomer(CustomerDetails details) {
-		String phone = Normalise.phone(details.phone());
-		String email = Normalise.email(details.email());
-		return customers.findFirstByEmailIgnoreCaseAndPhoneAndUserIdIsNullOrderByIdAsc(email, phone)
-				.orElseGet(() -> customers.save(Customer.guest(details.fullName(), phone, email)));
-	}
-
 	// The guest lookup. It needs the reference AND the phone, and every miss (no such order, a different phone, no phone,
 	// a phone that is not a phone) gives the same answer, so nobody can find out which part was wrong.
 	@Transactional(readOnly = true)
@@ -149,7 +124,7 @@ public class OrderService {
 	@Transactional(readOnly = true)
 	public PageResponse<OrderSummaryResponse> myOrders(Long userId, int page, int size) {
 		Sort newestFirst = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
-		Page<Order> found = loggedInCustomer(userId)
+		Page<Order> found = customers.loggedInCustomer(userId)
 				.map(customer -> orders.findByCustomerId(customer.getId(), PageRequest.of(page, size, newestFirst)))
 				.orElseGet(() -> Page.empty(PageRequest.of(page, size)));
 		return PageResponse.from(found.map(OrderSummaryResponse::from));
@@ -158,19 +133,11 @@ public class OrderService {
 	// One of their own orders. Someone else's order is "not found", exactly like one that does not exist.
 	@Transactional(readOnly = true)
 	public OrderResponse myOrder(Long userId, String orderNo) {
-		return loggedInCustomer(userId)
+		return customers.loggedInCustomer(userId)
 				.flatMap(customer -> orders.findWithItemsByOrderNoAndCustomerId(normalisedReference(orderNo),
 						customer.getId()))
 				.map(order -> OrderResponse.from(order, bankDetailsFor(order)))
 				.orElseThrow(() -> new NotFoundException("We could not find that order."));
-	}
-
-	// The logged-in customer's record. An account switched off after it logged in must stop working, as it does for
-	// GET /auth/me, so that is a 401 here; an account with no customer record simply has no orders.
-	private Optional<Customer> loggedInCustomer(Long userId) {
-		User user = users.findById(userId).filter(User::isEnabled)
-				.orElseThrow(() -> new UnauthenticatedException("You need to log in to do that."));
-		return customers.findByUserId(user.getId());
 	}
 
 	// People type the reference with spaces or in lower case: ord-000123 finds ORD-000123.

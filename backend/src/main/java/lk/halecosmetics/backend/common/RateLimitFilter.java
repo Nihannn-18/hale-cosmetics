@@ -28,6 +28,11 @@ class RateLimitFilter extends OncePerRequestFilter {
 			.matcher(HttpMethod.POST, "/api/v1/orders");
 	private static final RequestMatcher LOOKUP = PathPatternRequestMatcher.withDefaults()
 			.matcher(HttpMethod.GET, "/api/v1/orders/*");
+	// Looking a booking up is the same kind of guess as looking an order up, so both share the one allowance.
+	private static final RequestMatcher BOOKING_LOOKUP = PathPatternRequestMatcher.withDefaults()
+			.matcher(HttpMethod.GET, "/api/v1/appointments/*");
+	private static final RequestMatcher BOOKING = PathPatternRequestMatcher.withDefaults()
+			.matcher(HttpMethod.POST, "/api/v1/appointments/consultation");
 	private static final RequestMatcher QUOTE = PathPatternRequestMatcher.withDefaults()
 			.matcher(HttpMethod.POST, "/api/v1/orders/quote");
 
@@ -67,8 +72,11 @@ class RateLimitFilter extends OncePerRequestFilter {
 		if (ORDER.matches(request)) {
 			return RateRule.ORDER;
 		}
-		if (LOOKUP.matches(request)) {
+		if (LOOKUP.matches(request) || BOOKING_LOOKUP.matches(request)) {
 			return RateRule.LOOKUP;
+		}
+		if (BOOKING.matches(request)) {
+			return RateRule.BOOKING;
 		}
 		return QUOTE.matches(request) ? RateRule.QUOTE : null;
 	}
