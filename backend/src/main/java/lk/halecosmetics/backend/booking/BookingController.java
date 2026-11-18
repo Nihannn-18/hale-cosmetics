@@ -23,9 +23,11 @@ import lk.halecosmetics.backend.common.PageResponse;
 class BookingController {
 
 	private final BookingService bookingService;
+	private final ConsultationService consultations;
 
-	BookingController(BookingService bookingService) {
+	BookingController(BookingService bookingService, ConsultationService consultations) {
 		this.bookingService = bookingService;
+		this.consultations = consultations;
 	}
 
 	// Public: a guest has no token, so token is null for them. A logged-in customer's token holds their user id. There
@@ -35,6 +37,20 @@ class BookingController {
 			@AuthenticationPrincipal Jwt token) {
 		Long userId = token == null ? null : Long.valueOf(token.getSubject());
 		return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.requestConsultation(request, userId));
+	}
+
+	// Rule R1: only a logged-in customer (SecurityConfig), and only through the consultation gate (BookingService). A refusal is
+	// 409 TREATMENT_REQUIRES_CONSULTATION and nothing is saved.
+	@PostMapping("/appointments/treatment")
+	ResponseEntity<AppointmentResponse> requestTreatment(@Valid @RequestBody TreatmentRequest request,
+			@AuthenticationPrincipal Jwt token) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(bookingService.requestTreatment(request, Long.valueOf(token.getSubject())));
+	}
+
+	// Whether the logged-in customer may request a treatment, and the category of the reason if not (never the owner's notes).
+	@GetMapping("/me/eligibility")
+	EligibilityResponse eligibility(@AuthenticationPrincipal Jwt token) {
+		return consultations.mine(Long.valueOf(token.getSubject()));
 	}
 
 	// Public, but it needs both the reference and the phone. The phone is optional here only so that a missing one is

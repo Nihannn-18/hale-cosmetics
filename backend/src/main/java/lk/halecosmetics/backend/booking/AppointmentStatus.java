@@ -25,6 +25,12 @@ public enum AppointmentStatus {
 		return actions().contains(action);
 	}
 
+	// A consultation's outcome can be recorded once it could have happened: it is confirmed (recording the outcome completes
+	// it) or already completed. Never for a request, a rejection or a cancellation.
+	public boolean allowsOutcome() {
+		return this == CONFIRMED || this == COMPLETED;
+	}
+
 	// The word as it sits in a sentence: requested, confirmed, completed, rejected, cancelled.
 	public String label() {
 		return name().toLowerCase(Locale.ROOT);

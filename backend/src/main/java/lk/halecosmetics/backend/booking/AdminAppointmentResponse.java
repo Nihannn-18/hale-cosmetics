@@ -25,6 +25,11 @@ public record AdminAppointmentResponse(
 		@JsonInclude(JsonInclude.Include.NON_NULL) Instant confirmedEnd,
 		@JsonInclude(JsonInclude.Include.NON_NULL) ResourceInfo resource,
 		List<AppointmentAction> actions,
+		// The consultation gate (rule R1): the owner's outcome for this consultation if one is recorded, whether the customer may
+		// now request a treatment, and whether an outcome can still be recorded here.
+		@JsonInclude(JsonInclude.Include.NON_NULL) ConsultationRecordResponse consultationRecord,
+		EligibilityResponse eligibility,
+		boolean canRecordOutcome,
 		Instant createdAt) {
 
 	public record ServiceInfo(Long id, String name, int durationMinutes) {
@@ -36,7 +41,7 @@ public record AdminAppointmentResponse(
 	public record ResourceInfo(Long id, String name, ResourceType type) {
 	}
 
-	static AdminAppointmentResponse from(Appointment appointment) {
+	static AdminAppointmentResponse from(Appointment appointment, ConsultationRecord record, Eligibility eligibility) {
 		AestheticService service = appointment.getService();
 		Customer customer = appointment.getCustomer();
 		Resource resource = appointment.getResource();
@@ -47,7 +52,10 @@ public record AdminAppointmentResponse(
 				appointment.getNotes(), appointment.getDecisionReason(), appointment.getRequestedStart(),
 				appointment.getConfirmedStart(), appointment.getConfirmedEnd(),
 				resource == null ? null : new ResourceInfo(resource.getId(), resource.getName(), resource.getType()),
-				appointment.getStatus().actions(), appointment.getCreatedAt());
+				appointment.getStatus().actions(), record == null ? null : ConsultationRecordResponse.from(record),
+				EligibilityResponse.from(eligibility),
+				appointment.getType() == AppointmentType.CONSULTATION && appointment.getStatus().allowsOutcome() && record == null,
+				appointment.getCreatedAt());
 	}
 
 }

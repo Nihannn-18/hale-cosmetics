@@ -49,6 +49,15 @@ class AppointmentStatusTests {
 	}
 
 	@Test
+	void anOutcomeCanBeRecordedOnlyOnceTheAppointmentCouldHaveHappened() {
+		assertThat(AppointmentStatus.CONFIRMED.allowsOutcome()).isTrue();
+		assertThat(AppointmentStatus.COMPLETED.allowsOutcome()).isTrue();
+		assertThat(AppointmentStatus.REQUESTED.allowsOutcome()).isFalse();
+		assertThat(AppointmentStatus.REJECTED.allowsOutcome()).isFalse();
+		assertThat(AppointmentStatus.CANCELLED.allowsOutcome()).isFalse();
+	}
+
+	@Test
 	void theStatusWordIsInLowerCaseForASentence() {
 		assertThat(AppointmentStatus.REQUESTED.label()).isEqualTo("requested");
 		assertThat(AppointmentStatus.CANCELLED.label()).isEqualTo("cancelled");

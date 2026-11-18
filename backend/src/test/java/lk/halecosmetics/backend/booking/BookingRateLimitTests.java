@@ -29,6 +29,20 @@ class BookingRateLimitTests extends BookingTestBase {
 	}
 
 	@Test
+	void treatmentRequestsShareTheBookingAllowanceEvenWhenTheyAreRefused() throws Exception {
+		for (int i = 0; i < 2; i++) {
+			assertThat(request(consultationBody(uniqueEmail())).status()).isEqualTo(201);
+		}
+		// A guest's treatment request is refused with 401, and it still uses up an attempt.
+		assertThat(http.postWithCsrf("/api/v1/appointments/treatment", "{}").status()).isEqualTo(401);
+
+		Reply refused = request(consultationBody(uniqueEmail()));
+
+		assertThat(refused.status()).isEqualTo(429);
+		assertThat(http.postWithCsrf("/api/v1/appointments/treatment", "{}").status()).isEqualTo(429);
+	}
+
+	@Test
 	void everyAttemptCountsEvenOneThatIsRefusedForItsContent() throws Exception {
 		for (int i = 0; i < 3; i++) {
 			var bad = consultationBody(uniqueEmail());
