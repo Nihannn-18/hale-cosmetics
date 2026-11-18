@@ -424,6 +424,20 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | Purchases only | Sums `total_cost` as typed; adjustments never count; no usage, cost of goods, sales or profit field or endpoint | R5 and R6 hold, and tests scan every field name |
 | Not in this pull request | Every page (pull requests 4 and 5) | |
 
+### Decision log, phase 5 inventory, pull request 4 (the Raw materials page), 2026-11-18
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Tabs are addresses | `?tab=` and `?page=`, as links | Back button, bookmarks and refresh work; the page is a server page that loads only what its tab needs (plus the materials and suppliers for the dialogs) |
+| New and Edit material, Suppliers tab | Added (your choice in the plan); the name in a row is the Edit button | The owner can set the catalogue up without the API; flagged because the design has none |
+| Opening stock | A field on New material only, never on Edit | Matches the API: after the first adjustment, only purchases and adjustments change stock |
+| Purchase dialog | The design's three fields first, then a date (today in Colombo) and a supplier (the material's usual one by default) | The API's purchase date and supplier are reachable; a switched-off material is not offered (the API refuses it) |
+| Adjustment dialog | Every material, a switched-off one too; the change is typed with a minus sign (the design's "−" and a space are read); a reason is required | Stock still on the shelf of a retired material can be corrected |
+| The API's words | A refusal (not enough stock, a name taken, a locked unit) is shown beside its field in the API's own words, and the page asks the server again | The dialog never shows a guess; "Only 620.000 g is in hand." keeps the API's three decimals |
+| Rule R5 on screen | No "Used in batch" rows and no usage wording; only Purchase and Adjustment | The page cannot suggest consumption is tracked |
+| Low stock | Uses the API's `low` flag and its list; the tab says nothing is low when nothing is | No page holds the threshold rule |
+| Not in this pull request | The Monthly report tab (pull request 5) | |
+
 ## 3. Development workflow
 
 | Topic | Decision |

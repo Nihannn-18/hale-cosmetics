@@ -1,5 +1,4 @@
-// The dashboard's menu, in the design's order. Only pages that exist are listed; raw materials, invoices and customers
-// join with their phases.
+// The dashboard's menu, in the design's order. Only pages that exist are listed; invoices and customers join with their phases.
 export const adminNav = [
   { label: "Overview", href: "/admin" },
   { label: "Appointments", href: "/admin/appointments" },
@@ -7,6 +6,7 @@ export const adminNav = [
   { label: "Orders", href: "/admin/orders" },
   { label: "Products", href: "/admin/products" },
   { label: "Services", href: "/admin/services" },
+  { label: "Raw materials", href: "/admin/materials" },
 ] as const;
 
 // The Overview is /admin itself, so it must not count as "active" on every page below it. Any other item is
@@ -27,6 +27,7 @@ export function adminTitle(pathname: string): string {
   if (pathname.startsWith("/admin/products/")) return "Product";
   if (pathname === "/admin/services") return "Services";
   if (pathname.startsWith("/admin/services/")) return "Service";
+  if (pathname === "/admin/materials") return "Raw materials";
   return "Overview";
 }
 
