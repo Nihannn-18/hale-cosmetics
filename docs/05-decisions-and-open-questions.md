@@ -273,6 +273,22 @@ Frontend only, built to the Track an order and Account screens of the Public Scr
 | Known, not fixed here | A rate-limited lookup says "Please wait a little" and not a number of seconds, because the browser cannot read the API's `Retry-After` header (CORS does not expose it). The login form behaves the same. Exposing the header is a one-line backend change for a later pull request | |
 | Testing | `trackSteps`, the lookup, the submit flow and the account loaders are plain functions with tests, and the components are tested as static markup. What the handlers do (the form being stopped, editing a field after a miss) is checked in a real browser only | Checked against the real API at 1280, 768 and 360 px: found, not found, field errors, rate limited, delivery, collection, cancelled, the account list on two pages and an order of it |
 
+### Decision log, phase 3 orders, pull request 8 (dashboard orders pages), 2026-11-17
+
+Frontend only, built to the Orders and order screens of the dashboard design on the owner's endpoints from pull request 3. This finishes phase 3. The design has no status buttons, WhatsApp button or order-contact details, so those use the designs' own buttons and dialog and are listed here for the designer to confirm.
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Buttons come from the API | One button per move in `nextStatuses`; the page holds no lifecycle rule. A forward move is sent at once; Cancel order asks first (a native dialog: focus stays inside, Escape and the dimmed area back out). The API's `409` words are shown as they are | The rules and the buttons cannot disagree (`OrderStatus.nextFor` is the only place) |
+| The page asks the server again after every move | Whether the move worked or was refused, `router.refresh()` loads the order again, so the steps and buttons are always what the API says. A page left open while the order changed elsewhere refuses the stale click with "The order is already Confirmed." and then shows the right buttons. A lapsed login goes to sign in the same way | What is on screen is never a guess |
+| WhatsApp (A18) | "Message on WhatsApp" opens `wa.me/<phone>?text=Hello <first name>, this is HALE Cosmetics about your order <reference>.` in a new tab with `noopener noreferrer`. There is no link unless the phone is in the stored form (`94` and nine digits), because a wrong number would open a chat with a stranger | The API sends no messages in v1, so this is how the owner tells a customer. The wording is ours |
+| Left out of the design | The Create invoice button (invoices and the "Create invoice" flow are phase 6) and the Discount line (v1 has no discounts). No profit or cost figure anywhere (rule R6) | |
+| Added to the design | The customer's phone, email, delivery address and notes (the owner cannot deliver without the address); the move buttons and the cancel dialog; the WhatsApp button; the Newer and Older orders links; the Date column dropping below 900px | All use the designs' own colours, buttons and dialog. Worth showing the designer |
+| Stepper | The steps an order can pass, as on the track page (the design draws all six, but Ready is for collection and Dispatched for delivery), at the dashboard's wider spacing (110px a step) | Same decision as pull request 7 |
+| Status chip colours | The dashboard design's own chip colours make Completed green, the same as the account list, so only the Design System page's standalone badge sheet (Completed solid dark) disagrees | Tell the designer: the two screens agree and the sheet is the odd one out |
+| Not here | A search box and a date filter: the API supports `q`, `from` and `to`, but the design has neither | Easy to add if the owner wants them |
+| Testing | The loaders, `moveOrder`, the filter and address helpers and the WhatsApp link are plain functions with tests, and the components are tested as static markup and by calling their views and reading their trees (what a button sends, what the dialog does on Escape and on a click outside). What the dialog does in a browser, and the page asking the server again, are checked in a real browser only | Checked against the real API: list, filter, a page past the end, an unknown status, a bad and an unknown id, confirm, cancel through the dialog, Escape, a stale click refused with the API's `409`, and the layout at 800 and 768 px |
+
 ## 3. Development workflow
 
 | Topic | Decision |

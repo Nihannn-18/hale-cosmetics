@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { adminNav, adminTitle, formatToday, isAdminNavActive } from "@/lib/admin-nav";
 
-// Only pages that exist are listed. The rest of the design's menu (appointments, calendar, orders, raw materials,
-// invoices, customers) joins with its phase.
+// Only pages that exist are listed. The rest of the design's menu (appointments, calendar, raw materials, invoices,
+// customers) joins with its phase.
 describe("adminNav", () => {
-  it("lists Overview, Products and Services, in the design's order", () => {
+  it("lists Overview, Orders, Products and Services, in the design's order", () => {
     expect(adminNav).toEqual([
       { label: "Overview", href: "/admin" },
+      { label: "Orders", href: "/admin/orders" },
       { label: "Products", href: "/admin/products" },
       { label: "Services", href: "/admin/services" },
     ]);
@@ -39,6 +40,11 @@ describe("adminTitle", () => {
     expect(adminTitle("/admin/services")).toBe("Services");
     expect(adminTitle("/admin/services/new")).toBe("Service");
     expect(adminTitle("/admin/services/2")).toBe("Service");
+  });
+
+  it("titles the order pages", () => {
+    expect(adminTitle("/admin/orders")).toBe("Orders");
+    expect(adminTitle("/admin/orders/12")).toBe("Order");
   });
 
   it("falls back to Overview for a page it does not know", () => {

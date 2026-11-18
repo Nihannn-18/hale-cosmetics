@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { loadAdminCategories, loadAdminProduct, loadAdminProducts, loadAdminService, loadAdminServices } from "@/lib/admin-load";
+import {
+  loadAdminCategories,
+  loadAdminOrder,
+  loadAdminOrders,
+  loadAdminProduct,
+  loadAdminProducts,
+  loadAdminService,
+  loadAdminServices,
+} from "@/lib/admin-load";
 
 // Pages run on the server, so the cookie comes from next/headers and a lapsed login becomes a redirect.
 const redirect = vi.fn((path: string) => {
@@ -79,5 +87,62 @@ describe("the dashboard's loaders", () => {
 
     expect(await loadAdminCategories()).toEqual({ status: "ready", categories: [{ id: 1, name: "Serums", sortOrder: 1 }] });
     expect(await loadAdminProduct(4)).toEqual({ status: "ready", product });
+  });
+});
+
+const orderRow = {
+  id: 7,
+  orderNo: "ORD-000007",
+  status: "PLACED",
+  fulfilmentType: "DELIVERY",
+  paymentPreference: "CASH",
+  customerName: "Nimali Perera",
+  customerPhone: "94771234567",
+  total: "4450.00",
+  createdAt: "2026-11-08T04:00:00Z",
+};
+
+describe("the dashboard's order loaders", () => {
+  it("ask for a page of orders, counted from 0 for the API, with the status filter, and pass the login cookie on", async () => {
+    const fetchMock = mockFetch(async () => Response.json({ items: [orderRow], page: 1, size: 20, totalItems: 25, totalPages: 2 }));
+
+    const result = await loadAdminOrders("PLACED", 2);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/orders?status=PLACED&page=1&size=20");
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
+    expect(result).toEqual({ status: "ready", orders: [orderRow], totalPages: 2 });
+  });
+
+  it("leave the status out of the request when there is no filter", async () => {
+    const fetchMock = mockFetch(async () => Response.json({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 }));
+
+    await loadAdminOrders(undefined, 1);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/orders?page=0&size=20");
+  });
+
+  it("ask for one order by its id", async () => {
+    const order = { ...orderRow, customer: { id: 3, fullName: "Nimali Perera", phone: "94771234567", email: "n@example.lk" } };
+    const fetchMock = mockFetch(async () => Response.json(order));
+
+    expect(await loadAdminOrder(7)).toEqual({ status: "ready", order });
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/orders/7");
+  });
+
+  it("report an order that does not exist as missing, and an outage as an error", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockFetch(async () => Response.json({ code: "NOT_FOUND", message: "x", fieldErrors: [] }, { status: 404 }));
+    expect(await loadAdminOrder(99)).toEqual({ status: "missing" });
+
+    mockFetch(async () => new Response("", { status: 503 }));
+    expect(await loadAdminOrder(7)).toEqual({ status: "error" });
+    expect(await loadAdminOrders(undefined, 1)).toEqual({ status: "error" });
+  });
+
+  it("send a lapsed login to sign in again", async () => {
+    mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
+
+    await expect(loadAdminOrders(undefined, 1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
+    await expect(loadAdminOrder(7)).rejects.toThrow("NEXT_REDIRECT /admin/login");
   });
 });

@@ -76,3 +76,24 @@ describe("OrderStepper", () => {
     expect(renderToStaticMarkup(<OrderStepper steps={[]} />)).not.toContain("<li");
   });
 });
+
+// The dashboard's stepper is a little wider and further from the heading than the shop's (Hale Dashboard).
+describe("OrderStepper size", () => {
+  const sized = (size?: "customer" | "owner") =>
+    renderToStaticMarkup(<OrderStepper steps={trackSteps(anOrder())} size={size} />);
+
+  it("is the shop's size by default", () => {
+    for (const html of [sized(), sized("customer")]) {
+      expect(html).toContain("flex-[1_1_90px]");
+      expect(html).toContain("mt-[26px]");
+    }
+  });
+
+  it("is wider for the owner", () => {
+    const html = sized("owner");
+
+    expect(html).toContain("flex-[1_1_110px]");
+    expect(html).toContain("mt-[30px]");
+    expect(html).not.toContain("flex-[1_1_90px]");
+  });
+});

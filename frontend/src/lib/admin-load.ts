@@ -2,8 +2,10 @@ import { unstable_rethrow } from "next/navigation";
 
 import { ApiError } from "@/lib/api";
 import { adminGet } from "@/lib/admin-api";
+import { ADMIN_ORDERS_PAGE_SIZE, type AdminOrder, type AdminOrderRow } from "@/lib/admin-orders";
 import type { AdminCategory, AdminProduct, AdminService } from "@/lib/admin-types";
 import type { PageResponse } from "@/lib/catalogue";
+import type { OrderStatus } from "@/lib/orders";
 
 // What a dashboard page needs from the owner's endpoints, with failures turned into values so the page can show
 // its own error state (React does not allow JSX inside try/catch, so the catching happens here). A lapsed login is
@@ -36,3 +38,14 @@ export const loadAdminService = (id: number) =>
 
 export const loadAdminCategories = () =>
   load("the categories", () => adminGet<AdminCategory[]>("/categories"), (categories) => ({ categories }));
+
+// One page of orders, newest first, optionally of one status. The page is counted from 1 here and from 0 by the API.
+export const loadAdminOrders = (status: OrderStatus | undefined, page: number) =>
+  load(
+    "the orders",
+    () => adminGet<PageResponse<AdminOrderRow>>("/orders", { status, page: page - 1, size: ADMIN_ORDERS_PAGE_SIZE }),
+    (result) => ({ orders: result.items, totalPages: result.totalPages }),
+  );
+
+export const loadAdminOrder = (id: number) =>
+  load(`order ${id}`, () => adminGet<AdminOrder>(`/orders/${id}`), (order) => ({ order }));

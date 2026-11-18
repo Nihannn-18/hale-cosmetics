@@ -67,9 +67,20 @@ export function parsePage(value: string | string[] | undefined): number {
   return page > MAX_PAGE ? 1 : page;
 }
 
-// The links under the list: newer orders and older orders. The first page's address has no page in it.
-export function pagerFor(page: number, totalPages: number): { newer: string | null; older: string | null } {
-  const newer = page > 1 ? (page === 2 ? "/account" : `/account?page=${page - 1}`) : null;
-  const older = page < totalPages ? `/account?page=${page + 1}` : null;
-  return { newer, older };
+// The account page's address for a page (counted from 1). The first page's address has no page in it.
+export function accountHref(page: number): string {
+  return page === 1 ? "/account" : `/account?page=${page}`;
+}
+
+// The links under a list: newer orders and older orders. hrefFor builds the address of a page, so the owner's list can use
+// this too with its own addresses.
+export function pagerFor(
+  page: number,
+  totalPages: number,
+  hrefFor: (page: number) => string = accountHref,
+): { newer: string | null; older: string | null } {
+  return {
+    newer: page > 1 ? hrefFor(page - 1) : null,
+    older: page < totalPages ? hrefFor(page + 1) : null,
+  };
 }
