@@ -186,9 +186,9 @@ describe("materialOption", () => {
 });
 
 describe("the tabs", () => {
-  it("are Materials, Movements, Low stock and Suppliers, in that order", () => {
-    expect(STOCK_TABS.map((tab) => tab.label)).toEqual(["Materials", "Movements", "Low stock", "Suppliers"]);
-    expect(STOCK_TABS.map((tab) => tab.key)).toEqual(["materials", "movements", "low-stock", "suppliers"]);
+  it("are Materials, Movements, Low stock, Monthly report and Suppliers, in that order", () => {
+    expect(STOCK_TABS.map((tab) => tab.label)).toEqual(["Materials", "Movements", "Low stock", "Monthly report", "Suppliers"]);
+    expect(STOCK_TABS.map((tab) => tab.key)).toEqual(["materials", "movements", "low-stock", "report", "suppliers"]);
   });
 
   it("are chosen by ?tab= in the address, and Materials when it is missing or not one of them", () => {
@@ -196,8 +196,9 @@ describe("the tabs", () => {
     expect(parseStockTab("movements")).toBe("movements");
     expect(parseStockTab("low-stock")).toBe("low-stock");
     expect(parseStockTab("suppliers")).toBe("suppliers");
+    expect(parseStockTab("report")).toBe("report");
     expect(parseStockTab("materials")).toBe("materials");
-    expect(parseStockTab("report")).toBe("materials");
+    expect(parseStockTab("reports")).toBe("materials");
     expect(parseStockTab("")).toBe("materials");
     expect(parseStockTab("MOVEMENTS")).toBe("materials");
   });
@@ -214,6 +215,7 @@ describe("stockHref", () => {
     expect(stockHref("movements")).toBe("/admin/materials?tab=movements");
     expect(stockHref("low-stock")).toBe("/admin/materials?tab=low-stock");
     expect(stockHref("suppliers")).toBe("/admin/materials?tab=suppliers");
+    expect(stockHref("report")).toBe("/admin/materials?tab=report");
   });
 
   it("adds a page for the movements only, and not for the first page", () => {

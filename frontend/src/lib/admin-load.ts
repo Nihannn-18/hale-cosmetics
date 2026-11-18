@@ -15,6 +15,7 @@ import { MOVEMENTS_PAGE_SIZE, type RawMaterial, type StockMovement, type Supplie
 import type { PageResponse } from "@/lib/catalogue";
 import type { AppointmentStatus, AppointmentType } from "@/lib/booking";
 import type { OrderStatus } from "@/lib/orders";
+import type { PurchaseReport } from "@/lib/report";
 
 // What a dashboard page needs from the owner's endpoints, with failures turned into values so the page can show
 // its own error state (React does not allow JSX inside try/catch, so the catching happens here). A lapsed login is
@@ -103,3 +104,8 @@ export const loadAdminMovements = (page: number) =>
     () => adminGet<PageResponse<StockMovement>>("/stock-movements", { page: page - 1, size: MOVEMENTS_PAGE_SIZE }),
     (result) => ({ movements: result.items, totalPages: result.totalPages }),
   );
+
+// One month of the monthly "Raw material purchase expenditure" report, beside the month before. The month is "2026-11"; the page
+// has already checked its shape, and the API checks it again.
+export const loadAdminReport = (month: string) =>
+  load(`the report for ${month}`, () => adminGet<PurchaseReport>("/reports/purchases", { month }), (report) => ({ report }));

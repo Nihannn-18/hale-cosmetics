@@ -17,7 +17,7 @@ const labels = (tab: StockTab) => [...renderToStaticMarkup(<StockButtonsView {..
 // The buttons in the header: the design's two, and where something can be added, a third.
 describe("StockButtonsView", () => {
   it("has the design's Manual adjustment and Record purchase on every tab, in that order", () => {
-    for (const tab of ["materials", "movements", "low-stock", "suppliers"] as const) {
+    for (const tab of ["materials", "movements", "low-stock", "report", "suppliers"] as const) {
       const shown = labels(tab);
 
       expect(shown.slice(-2), tab).toEqual(["Manual adjustment", "Record purchase"]);
@@ -28,6 +28,7 @@ describe("StockButtonsView", () => {
     expect(labels("materials")).toEqual(["New material", "Manual adjustment", "Record purchase"]);
     expect(labels("movements")).toEqual(["Manual adjustment", "Record purchase"]);
     expect(labels("low-stock")).toEqual(["Manual adjustment", "Record purchase"]);
+    expect(labels("report")).toEqual(["Manual adjustment", "Record purchase"]);
   });
 
   it("adds New supplier on the Suppliers tab only", () => {

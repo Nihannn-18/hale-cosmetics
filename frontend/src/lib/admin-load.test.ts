@@ -13,6 +13,7 @@ import {
   loadAdminOrders,
   loadAdminProduct,
   loadAdminProducts,
+  loadAdminReport,
   loadAdminResources,
   loadAdminService,
   loadAdminServices,
@@ -271,10 +272,20 @@ describe("the raw materials loaders", () => {
     expect(result).toEqual({ status: "ready", movements: [movement], totalPages: 3 });
   });
 
+  it("ask for the report of one month", async () => {
+    const report = { title: "Raw material purchase expenditure", month: "2026-10", previousMonth: "2026-09", lines: [], total: "0.00", previousTotal: "0.00", change: "0.00" };
+    const fetchMock = mockFetch(async () => Response.json(report));
+
+    expect(await loadAdminReport("2026-10")).toEqual({ status: "ready", report });
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/reports/purchases?month=2026-10");
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
+  });
+
   it("report an outage as an error", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     mockFetch(async () => new Response("", { status: 503 }));
 
+    expect(await loadAdminReport("2026-10")).toEqual({ status: "error" });
     expect(await loadAdminMaterials()).toEqual({ status: "error" });
     expect(await loadAdminLowStock()).toEqual({ status: "error" });
     expect(await loadAdminSuppliers()).toEqual({ status: "error" });
@@ -286,5 +297,6 @@ describe("the raw materials loaders", () => {
 
     await expect(loadAdminMaterials()).rejects.toThrow("NEXT_REDIRECT /admin/login");
     await expect(loadAdminMovements(1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
+    await expect(loadAdminReport("2026-10")).rejects.toThrow("NEXT_REDIRECT /admin/login");
   });
 });
