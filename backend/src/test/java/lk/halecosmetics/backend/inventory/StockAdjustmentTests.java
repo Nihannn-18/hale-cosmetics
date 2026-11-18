@@ -177,8 +177,7 @@ class StockAdjustmentTests extends AdminInventoryTestBase {
 		Reply all = postJson(ADJUSTMENTS, Map.of());
 
 		assertThat(all.status()).isEqualTo(400);
-		String fields = names(body(all).get("fieldErrors"));
-		assertThat(fields).contains("materialId").contains("quantityChange").contains("reason");
+		assertThat(fieldsIn(body(all))).containsExactlyInAnyOrder("materialId", "quantityChange", "reason");
 	}
 
 	@Test

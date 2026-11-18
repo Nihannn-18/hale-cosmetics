@@ -428,19 +428,32 @@ Decided 2026-11-18 (phase 5, pull request 2, purchases, adjustments and history)
 
 | Method and path | Purpose |
 | --- | --- |
-| `GET /admin/reports/purchases?month=YYYY-MM` | One month, by material |
-| `GET /admin/reports/purchases/compare?from=YYYY-MM&to=YYYY-MM` | Month totals over a range with change versus the previous month |
+| `GET /admin/reports/purchases?month=YYYY-MM` | One month by material, beside the month before |
+| `GET /admin/reports/purchases/compare?from=YYYY-MM&to=YYYY-MM` | Month totals over a range (up to 24 months) with change versus the previous month |
 
 ```json
 {
   "title": "Raw material purchase expenditure",
   "month": "2026-11",
-  "lines": [ { "materialId": 3, "material": "Alpha arbutin powder", "unit": "g", "quantity": "2000.000", "totalCost": "3000.00" } ],
-  "total": "3000.00"
+  "previousMonth": "2026-10",
+  "lines": [
+    { "materialId": 3, "material": "Alpha arbutin powder", "unit": "g", "quantity": "2000.000",
+      "totalCost": "52500.00", "previousTotalCost": "42000.00", "change": "10500.00" }
+  ],
+  "total": "52500.00",
+  "previousTotal": "42000.00",
+  "change": "10500.00"
 }
 ```
 
 The compare response is `{ "title": …, "months": [ { "month": "2026-10", "total": "…", "changeFromPrevious": "…", "changePercent": "…" } ] }`. No endpoint returns profit, cost of goods, or consumption (R5, R6).
+
+Decided 2026-11-18 (phase 5, pull request 3, the monthly report). Owner only; read-only.
+
+- **The month report is the design's table.** `GET /admin/reports/purchases?month=2026-11` answers with the month, the month before (`previousMonth`, December of the year before for a January), and one line for every material bought in either month: `quantity` and `totalCost` for this month, `previousTotalCost` for the month before and `change` (this month minus last month, so a rise is positive and a fall is negative, `"-7200.00"`). A material bought only last month is there with this month at `"0.00"`. `total`, `previousTotal` and `change` are the total row, the sum of the lines. Money has two decimals and quantity three, all as strings. Lines are by material name, ignoring case. A month is a calendar month of purchase dates (a purchase date is Colombo's calendar day), the first day to the last. Switched-off materials stay in it.
+- **`month` is strict.** Four digits for the year (1000 to 2999), a dash, two digits for the month: `2026-11`. Anything else, including a blank `month=`, is `400` on `month`. Left out altogether it is the current month in Colombo. A future month is fine and empty.
+- **The comparison.** `GET /admin/reports/purchases/compare?from=2026-01&to=2026-06` lists every month from `from` to `to` (both included, oldest first, at most 24), also the months with no purchases (`total` `"0.00"`). `changeFromPrevious` is the month's total minus the month before it, and for the first month that month before is read from outside the range. `changePercent` is that change as a percentage of the month before, with one decimal, rounded half up (`"33.7"`, `"-100.0"`), and is **left out when the month before spent nothing**. A missing or malformed `from` or `to` is `400` on that field; `to` before `from`, or more than 24 months, is `400` on `to`.
+- **Purchases only.** The totals are the sum of the purchases' `total_cost` as typed (R5). Adjustments and opening stock never change them. The answer has no usage, cost of goods, sales or profit figure, and there is no endpoint for one (R6).
 
 ## 12. Billing (Owner)
 
