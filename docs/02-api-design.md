@@ -314,7 +314,7 @@ Decided 2026-11-18 (phase 4, pull request 1, the consultation request and the lo
 
 | Method and path | Purpose |
 | --- | --- |
-| `GET /admin/appointments?status=&type=&from=&to=&page=` | Inbox with filters |
+| `GET /admin/appointments?status=&type=&from=&to=&page=&size=` | Inbox with filters |
 | `GET /admin/appointments/{id}` | Detail with customer, consultation record, eligibility |
 | `POST /admin/appointments/{id}/confirm` | `REQUESTED→CONFIRMED` (R2, R3) |
 | `POST /admin/appointments/{id}/reject` | `REQUESTED→REJECTED` |
@@ -335,8 +335,20 @@ Calendar response
 
 ```json
 [ { "id": 17, "refNo": "BKG-000045", "type": "TREATMENT", "title": "Facials · Nimali Perera",
-    "start": "2026-11-28T14:00:00+05:30", "end": "2026-11-28T15:00:00+05:30", "resourceId": 1, "status": "CONFIRMED" } ]
+    "start": "2026-11-28T08:30:00Z", "end": "2026-11-28T09:30:00Z", "resourceId": 1, "status": "CONFIRMED" } ]
 ```
+
+Decided 2026-11-18 (phase 4, pull request 2, the owner's side). All of these need the owner role; a guest gets `401` and a customer `403`.
+
+- **Inbox.** Newest first, `size` 1 to 100 (default 20). `status` and `type` are the words of the enums (anything else is `400`). `from` and `to` are dates (`YYYY-MM-DD`, Colombo days, both included) of the time the customer **asked for**; a bad date, or `to` before `from`, is `400`. A row is `{ "id", "refNo", "type", "status", "serviceName", "customerName", "customerPhone", "requestedStart", "confirmedStart", "createdAt" }` (`serviceName` and `confirmedStart` left out when there are none). A page costs the same number of queries however many rows it has.
+- **Detail.** `{ "id", "refNo", "type", "status", "service": { "id", "name", "durationMinutes" }, "customer": { "id", "fullName", "phone", "email" }, "notes", "decisionReason", "requestedStart", "confirmedStart", "confirmedEnd", "resource": { "id", "name", "type" }, "actions", "createdAt" }`, with `service`, `notes`, `decisionReason`, the confirmed times and `resource` left out when there are none. `actions` is what the owner's buttons may do from here: `["CONFIRM","REJECT","CANCEL"]` for a request, `["RESCHEDULE","COMPLETE","CANCEL"]` for a confirmed appointment, empty for a finished one. The buttons are built from it and so is the `409`, from one place in the code (`AppointmentStatus.actions()`). The consultation record and eligibility join the detail with the consultation records (pull request 3). Every action answers with this same body.
+- **Confirm** (rule R2: the only thing that books an appointment). The body may be left out. `start` defaults to the time the customer asked for, `resourceId` to the first active staff member, and `end` to `start` plus the service's duration (30 minutes for a consultation with no service). `start` must be in the future (a request whose time has passed needs a new `start`), `end` after `start`, and a `resourceId` must be an active staff member or room: otherwise `400` on that field.
+- **Reschedule** needs `start`; `end` defaults as above and `resourceId` to the appointment's own. It stays `CONFIRMED`, and the clash check runs again.
+- **Reject and cancel** need a `reason` (not blank, up to 500 characters), kept for the owner and never shown to the customer. Cancelling a confirmed appointment also gives its time and resource back, so the diary has the time free again and the customer's lookup shows no time.
+- **Complete** only from `CONFIRMED`.
+- **An action the status does not allow** is `409 INVALID_STATUS_TRANSITION` ("An appointment that is rejected cannot be confirmed.") and changes nothing.
+- **No double booking** (rule R3). Confirm and reschedule lock the appointment and then its resource for the whole transaction, then look for another `CONFIRMED` appointment on that resource that overlaps (a range does not include its end, so one that ends when the next starts is fine; only confirmed appointments count). A clash is `409 APPOINTMENT_CLASH` and names what is there so the owner can pick another time: "Owner / therapist is already booked from 15:30 to 16:30 (BKG-000012, Nimali Perera)." (Colombo time). The database's exclusion constraint is the backstop behind the lock.
+- **Calendar.** `GET /admin/calendar?from=&to=` takes instants (`2027-01-04T00:00:00Z`); `from` is included and `to` is not, so one week's range can follow the last without anything showing twice. It returns the `CONFIRMED` appointments that overlap the range, in the order they happen, as `{ "id", "refNo", "type", "title", "start", "end", "resourceId", "status" }` where `title` is the service (or "Consultation") and the customer's name. A missing, empty or backwards range, or one longer than 62 days, is `400`.
 
 ## 9. Consultations (Owner)
 

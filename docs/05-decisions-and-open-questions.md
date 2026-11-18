@@ -305,6 +305,20 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | History | `GET /me/appointments` returns summaries, newest first; the service comes with the page in the same query, so a history costs three queries however long it is (a test counts) | The account page's Bookings tab needs no request per appointment |
 | Not in this pull request | The owner's side (pull request 2), consultation records, eligibility and the treatment request (pull request 3), and every page | `AppointmentStatus` has no transition rules yet; they come with the owner's side, in one place |
 
+### Decision log, phase 4 booking, pull request 2 (the owner's side), 2026-11-18
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| The lifecycle in one place | `AppointmentStatus.actions()` says what the owner may do in each status (a request: confirm, reject, cancel; a confirmed appointment: reschedule, complete, cancel; a finished one: nothing). The buttons (`actions` in the detail) and the `409 INVALID_STATUS_TRANSITION` both come from it, and the entity refuses an illegal action too as a last line of defence. Rescheduling is an action, not a status, so the appointment stays Confirmed (the design's "Rescheduled" status is not built) | The rules and the buttons cannot disagree |
+| A request is not a booking (R2) | Only `Appointment.confirm`, reached only by the owner's Confirm, gives an appointment a confirmed time and a resource | Nothing a customer sends can book |
+| No double booking (R3) | Confirm and reschedule lock the appointment row, then the resource row, then look for an overlapping confirmed appointment inside the same transaction; the exclusion constraint from V6 is the backstop. The tests fire six confirms into one time at once, five times over, and also overlapping times, the same request six times, and a confirm racing a reschedule: exactly one wins every time. They also check that each loser is told what is there: without the lock only the constraint would stop them, with its generic words, so the lock is tested and not just the constraint | Two owners clicking at once cannot both take a time |
+| Confirm defaults | With nothing sent: the time asked for, the first active staff member, the service's duration (30 minutes with no service). Past times are refused (`400` on `start`), as is an unknown or switched-off resource | One click confirms the common case |
+| Cancelling gives the time back | A cancelled appointment holds no time and no resource, so the diary is free and the customer's lookup does not show a time that no longer exists | The reason is kept for the owner only |
+| Owner's reasons are private | Reject and cancel need a reason (up to 500 characters); it is on the owner's detail and never in a customer's lookup or history | The design says the reason "is included in the message": that message is the WhatsApp text the owner writes, not the API |
+| Inbox filters | Status, type, and the Colombo day of the time the customer asked for (both days included); newest first | The design's calendar view is separate (below) |
+| Calendar | `GET /admin/calendar?from=&to=` with instants, `from` included and `to` excluded, up to 62 days, confirmed appointments only, in order. A confirmed appointment that only touches the range at its edge is not in it | Day, week and month views can be built from one endpoint |
+| Not in this pull request | The consultation record and eligibility in the detail, and recording an outcome (pull request 3); every page (pull requests 4 to 7) | |
+
 ## 3. Development workflow
 
 | Topic | Decision |
