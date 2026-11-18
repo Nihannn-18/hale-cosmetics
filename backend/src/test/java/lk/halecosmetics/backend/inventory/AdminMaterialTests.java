@@ -2,8 +2,10 @@ package lk.halecosmetics.backend.inventory;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
 
 import org.junit.jupiter.api.Test;
 
@@ -182,6 +184,25 @@ class AdminMaterialTests extends AdminInventoryTestBase {
 		assertThat(clash.status()).isEqualTo(409);
 		assertThat(body(clash).get("code").asString()).isEqualTo("MATERIAL_EXISTS");
 		assertThat(same.status()).isEqualTo(200);
+	}
+
+	// The name check before the save cannot see a request that is still in flight, so two creates with one name can both get past
+	// it. The unique index then refuses the second, and that must still be the 409 the owner is told, not a server error.
+	@Test
+	void sameNameCreatedAtTheSameTimeLeavesOneMaterialAndTheRestAre409() throws Exception {
+		for (int round = 0; round < 3; round++) {
+			String name = "Zz Test Race " + round;
+			List<Callable<Reply>> calls = new ArrayList<>();
+			for (int i = 0; i < 6; i++) {
+				calls.add(() -> postJson(MATERIALS, material(name, Map.of())));
+			}
+
+			List<Integer> statuses = atTheSameTime(calls).stream().map(Reply::status).toList();
+
+			assertThat(statuses.stream().filter(status -> status == 201).count()).as("round %d: %s", round, statuses).isEqualTo(1);
+			assertThat(statuses.stream().filter(status -> status == 409).count()).as("round %d: %s", round, statuses).isEqualTo(5);
+			assertThat(jdbc.queryForObject("SELECT count(*) FROM raw_materials WHERE lower(name) = lower(?)", Integer.class, name)).isEqualTo(1);
+		}
 	}
 
 	@Test

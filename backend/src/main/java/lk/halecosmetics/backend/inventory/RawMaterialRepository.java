@@ -6,7 +6,10 @@ import java.util.Optional;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+
+import jakarta.persistence.LockModeType;
 
 public interface RawMaterialRepository extends JpaRepository<RawMaterial, Long> {
 
@@ -19,6 +22,12 @@ public interface RawMaterialRepository extends JpaRepository<RawMaterial, Long> 
 	Optional<RawMaterial> findWithSupplierById(Long id);
 
 	Optional<RawMaterial> findByNameIgnoreCase(String name);
+
+	// The material row, locked until the transaction ends ("select ... for update"). Everyone who changes the same material's
+	// stock waits here in turn, and each then works from the stock the one before left, so two changes at the same moment can
+	// neither lose an update nor take the stock below nothing.
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<RawMaterial> findForUpdateById(Long id);
 
 	// The low-stock list (A11): switched on and at or below the minimum. The caller passes the order.
 	@EntityGraph(attributePaths = "supplier")

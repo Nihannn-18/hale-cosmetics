@@ -1,9 +1,16 @@
 package lk.halecosmetics.backend.inventory;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +39,9 @@ abstract class AdminInventoryTestBase {
 
 	static final String SUPPLIERS = "/api/v1/admin/suppliers";
 	static final String MATERIALS = "/api/v1/admin/materials";
+	static final String PURCHASES = "/api/v1/admin/purchases";
+	static final String ADJUSTMENTS = "/api/v1/admin/stock-adjustments";
+	static final String MOVEMENTS = "/api/v1/admin/stock-movements";
 
 	@LocalServerPort
 	protected int port;
@@ -132,5 +142,83 @@ abstract class AdminInventoryTestBase {
 				INSERT INTO raw_material_purchases (material_id, purchase_date, quantity, unit_cost, total_cost)
 				VALUES (?, DATE '2026-11-05', ?::numeric, ?::numeric, ?::numeric) RETURNING id""", Long.class,
 				materialId, quantity, unitCost, totalCost);
+	}
+
+	// --- purchases, adjustments and the quantity in hand -------------------------------------------------------------------
+
+	// A valid purchase request for a material. Tests change one thing at a time with the overrides.
+	protected Map<String, Object> purchase(long materialId, Map<String, Object> overrides) {
+		Map<String, Object> request = new LinkedHashMap<>();
+		request.put("materialId", materialId);
+		request.put("purchaseDate", "2026-11-05");
+		request.put("quantity", "2000.000");
+		request.put("totalCost", "3000.00");
+		request.putAll(overrides);
+		return request;
+	}
+
+	protected Reply buy(long materialId, Map<String, Object> overrides) throws Exception {
+		return postJson(PURCHASES, purchase(materialId, overrides));
+	}
+
+	protected Reply adjust(long materialId, String quantityChange, String reason) throws Exception {
+		return postJson(ADJUSTMENTS, Map.of("materialId", materialId, "quantityChange", quantityChange, "reason", reason));
+	}
+
+	protected BigDecimal stockOf(long materialId) {
+		return jdbc.queryForObject("SELECT current_stock FROM raw_materials WHERE id = ?", BigDecimal.class, materialId);
+	}
+
+	protected int movementCount(long materialId) {
+		return jdbc.queryForObject("SELECT count(*) FROM stock_movements WHERE material_id = ?", Integer.class, materialId);
+	}
+
+	protected int purchaseCount(long materialId) {
+		return jdbc.queryForObject("SELECT count(*) FROM raw_material_purchases WHERE material_id = ?", Integer.class, materialId);
+	}
+
+	// createdAt comes from the database's own clock, so it is only there if the service read the row back after writing it. Having
+	// the key is not enough (a missing value is still a key); it has to be a real time, close to now.
+	protected void assertStampedJustNow(JsonNode created) {
+		JsonNode stamp = created.get("createdAt");
+		org.assertj.core.api.Assertions.assertThat(stamp.isString()).as("createdAt is a time: %s", stamp).isTrue();
+		java.time.Instant at = java.time.OffsetDateTime.parse(stamp.asString()).toInstant();
+		org.assertj.core.api.Assertions.assertThat(at).isBetween(java.time.Instant.now().minusSeconds(120), java.time.Instant.now().plusSeconds(120));
+	}
+
+	// The invariant of docs/03 (section 4.5): a material's quantity in hand is the sum of its movements. Checked for every
+	// material in the database, so a test cannot pass while another material is wrong.
+	protected void assertStockEqualsTheSumOfTheMovements() {
+		List<String> wrong = jdbc.queryForList("""
+				SELECT m.name FROM raw_materials m
+				WHERE m.current_stock <> COALESCE((SELECT SUM(s.quantity_change) FROM stock_movements s WHERE s.material_id = m.id), 0)""",
+				String.class);
+		org.assertj.core.api.Assertions.assertThat(wrong).as("materials whose stock is not the sum of their movements").isEmpty();
+	}
+
+	// Fires every call at the same moment, from different threads, and gives back what each returned.
+	protected <T> List<T> atTheSameTime(List<Callable<T>> calls) throws Exception {
+		ExecutorService pool = Executors.newFixedThreadPool(calls.size());
+		try {
+			CountDownLatch ready = new CountDownLatch(calls.size());
+			CountDownLatch go = new CountDownLatch(1);
+			List<Future<T>> replies = new ArrayList<>();
+			for (Callable<T> call : calls) {
+				replies.add(pool.submit(() -> {
+					ready.countDown();
+					go.await();
+					return call.call();
+				}));
+			}
+			ready.await();
+			go.countDown();
+			List<T> results = new ArrayList<>();
+			for (Future<T> reply : replies) {
+				results.add(reply.get(60, TimeUnit.SECONDS));
+			}
+			return results;
+		} finally {
+			pool.shutdownNow();
+		}
 	}
 }
