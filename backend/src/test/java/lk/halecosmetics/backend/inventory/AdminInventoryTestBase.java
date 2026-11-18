@@ -35,13 +35,13 @@ import tools.jackson.databind.ObjectMapper;
 // data is named "Zz Test ..." so the clean-up touches nothing else.
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ImportTestcontainers(PostgresContainer.class)
-abstract class AdminInventoryTestBase {
+public abstract class AdminInventoryTestBase {
 
-	static final String SUPPLIERS = "/api/v1/admin/suppliers";
-	static final String MATERIALS = "/api/v1/admin/materials";
-	static final String PURCHASES = "/api/v1/admin/purchases";
-	static final String ADJUSTMENTS = "/api/v1/admin/stock-adjustments";
-	static final String MOVEMENTS = "/api/v1/admin/stock-movements";
+	public static final String SUPPLIERS = "/api/v1/admin/suppliers";
+	public static final String MATERIALS = "/api/v1/admin/materials";
+	public static final String PURCHASES = "/api/v1/admin/purchases";
+	public static final String ADJUSTMENTS = "/api/v1/admin/stock-adjustments";
+	public static final String MOVEMENTS = "/api/v1/admin/stock-movements";
 
 	@LocalServerPort
 	protected int port;
@@ -62,14 +62,14 @@ abstract class AdminInventoryTestBase {
 	protected Session owner;
 
 	@BeforeEach
-	void ownerIsLoggedIn() throws Exception {
+	protected void ownerIsLoggedIn() throws Exception {
 		http = new TestHttp(port);
 		owner = TestSessions.loginAs(Role.OWNER, users, encoder, http, json);
 	}
 
 	// Movements and purchases point at materials, so they go first.
 	@AfterEach
-	void removeWhatTheTestMade() {
+	protected void removeWhatTheTestMade() {
 		String mine = "(SELECT id FROM raw_materials WHERE name LIKE 'Zz Test%')";
 		jdbc.update("DELETE FROM stock_movements WHERE material_id IN " + mine);
 		jdbc.update("DELETE FROM raw_material_purchases WHERE material_id IN " + mine);
@@ -95,6 +95,14 @@ abstract class AdminInventoryTestBase {
 
 	protected static String names(JsonNode fieldErrors) {
 		return fieldErrors.toString();
+	}
+
+	// The names of the fields an error answer blames. names() above is the whole error as text, which also holds the messages
+	// ("Enter the quantity." has the word quantity in it), so it cannot tell which field was blamed.
+	protected static List<String> fieldsIn(JsonNode errorBody) {
+		List<String> fields = new ArrayList<>();
+		errorBody.get("fieldErrors").forEach(error -> fields.add(error.get("field").asString()));
+		return fields;
 	}
 
 	protected List<String> namesIn(JsonNode array) {

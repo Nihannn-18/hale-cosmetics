@@ -206,7 +206,7 @@ class PurchaseTests extends AdminInventoryTestBase {
 		for (String bad : List.of("0", "-1", "0.0005", "1.2345", "1000000000")) {
 			Reply reply = buy(material, Map.of("quantity", bad));
 			assertThat(reply.status()).as(bad).isEqualTo(400);
-			assertThat(names(body(reply).get("fieldErrors"))).as(bad).contains("quantity");
+			assertThat(fieldsIn(body(reply))).as(bad).containsExactly("quantity");
 		}
 		assertThat(buy(material, Map.of("quantity", "0.001")).status()).isEqualTo(201);
 		assertThat(purchaseCount(material)).isEqualTo(1);
@@ -270,9 +270,9 @@ class PurchaseTests extends AdminInventoryTestBase {
 			Reply empty = postJson(PURCHASES, request);
 
 			assertThat(missing.status()).as(field + " missing").isEqualTo(400);
-			assertThat(names(body(missing).get("fieldErrors"))).as(field + " missing").contains(field);
+			assertThat(fieldsIn(body(missing))).as(field + " missing").containsExactly(field);
 			assertThat(empty.status()).as(field + " null").isEqualTo(400);
-			assertThat(names(body(empty).get("fieldErrors"))).as(field + " null").contains(field);
+			assertThat(fieldsIn(body(empty))).as(field + " null").containsExactly(field);
 		}
 		assertThat(purchaseCount(material)).isZero();
 	}
@@ -282,8 +282,7 @@ class PurchaseTests extends AdminInventoryTestBase {
 		Reply all = postJson(PURCHASES, Map.of("quantity", "-1", "totalCost", "-1"));
 
 		assertThat(all.status()).isEqualTo(400);
-		String fields = names(body(all).get("fieldErrors"));
-		assertThat(fields).contains("materialId").contains("quantity").contains("totalCost");
+		assertThat(fieldsIn(body(all))).containsExactlyInAnyOrder("materialId", "quantity", "totalCost");
 	}
 
 	@Test

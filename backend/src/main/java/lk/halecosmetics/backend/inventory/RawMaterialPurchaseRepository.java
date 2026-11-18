@@ -45,4 +45,46 @@ public interface RawMaterialPurchaseRepository
 			ORDER BY purchase_date DESC, id DESC LIMIT 1""")
 	Optional<LastPurchase> findLastPurchaseOf(@Param("materialId") Long materialId);
 
+	// The monthly report (R5: it adds up purchases, nothing else). One row per material bought in the month or in the month before
+	// it. FILTER (WHERE ...) lets one pass over the purchases add up each month separately, so the whole table is one query however
+	// many materials there are. A purchase date is a plain date (Colombo's calendar day), so a month is simply a range of dates.
+	interface MonthLine {
+		Long getMaterialId();
+
+		String getMaterial();
+
+		String getUnit();
+
+		BigDecimal getQuantity();
+
+		BigDecimal getTotalCost();
+
+		BigDecimal getPreviousTotalCost();
+	}
+
+	@Query(nativeQuery = true, value = """
+			SELECT p.material_id AS materialId, m.name AS material, m.unit AS unit,
+			       COALESCE(SUM(p.quantity) FILTER (WHERE p.purchase_date >= :from), 0) AS quantity,
+			       COALESCE(SUM(p.total_cost) FILTER (WHERE p.purchase_date >= :from), 0) AS totalCost,
+			       COALESCE(SUM(p.total_cost) FILTER (WHERE p.purchase_date < :from), 0) AS previousTotalCost
+			FROM raw_material_purchases p JOIN raw_materials m ON m.id = p.material_id
+			WHERE p.purchase_date >= :previousFrom AND p.purchase_date < :to
+			GROUP BY p.material_id, m.name, m.unit
+			ORDER BY lower(m.name), p.material_id""")
+	List<MonthLine> findMonthLines(@Param("previousFrom") LocalDate previousFrom, @Param("from") LocalDate from, @Param("to") LocalDate to);
+
+	// What was spent in each month that had any purchase in a range of dates (`to` not included), for the comparison.
+	interface MonthTotal {
+		String getYearMonth();
+
+		BigDecimal getTotal();
+	}
+
+	@Query(nativeQuery = true, value = """
+			SELECT to_char(purchase_date, 'YYYY-MM') AS yearMonth, SUM(total_cost) AS total
+			FROM raw_material_purchases
+			WHERE purchase_date >= :from AND purchase_date < :to
+			GROUP BY to_char(purchase_date, 'YYYY-MM')""")
+	List<MonthTotal> findMonthTotals(@Param("from") LocalDate from, @Param("to") LocalDate to);
+
 }

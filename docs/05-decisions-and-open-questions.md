@@ -411,6 +411,19 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | Last purchase | The latest purchase date, then the latest entry, read for the whole list in one query (`DISTINCT ON`) | The list stays at a constant number of queries; a test counts them |
 | Not in this pull request | The monthly report (pull request 3); every page (pull requests 4 and 5) | |
 
+### Decision log, phase 5 inventory, pull request 3 (the monthly report), 2026-11-18
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| The design's table | Per material: this month, last month, change; then a total row (your choice from the plan). The endpoint carries last month's figures so the page does no sums | The page only shows what the API sends |
+| Materials on the report | Every material bought this month or last | A material you stopped buying shows its fall to nothing |
+| Change is signed | This month minus last month, as a string ("-7200.00") | The page decides the wording ("+ Rs. 10,500", "No change") |
+| One query | One grouped query for the whole table (`FILTER` adds each month separately) and one for the comparison; tests count queries | The report costs the same for 2 materials or 200 |
+| Strict month | `YYYY-MM` only (years 1000 to 2999); blank is an error; left out is the current month in Colombo | A typo is told, not guessed |
+| The comparison | Up to 24 months, empty months included, percent left out when the month before is nothing | A chart or table has no gaps and never divides by zero |
+| Purchases only | Sums `total_cost` as typed; adjustments never count; no usage, cost of goods, sales or profit field or endpoint | R5 and R6 hold, and tests scan every field name |
+| Not in this pull request | Every page (pull requests 4 and 5) | |
+
 ## 3. Development workflow
 
 | Topic | Decision |
