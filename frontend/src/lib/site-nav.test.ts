@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import { isNavActive, siteNav } from "@/lib/site-nav";
 
-// PR 2 links only to pages that exist. Consultation, Track order, Account and Cart join the
-// header when their pages are built.
+// The header links only to pages that exist. Consultation joins when its page is built.
 describe("siteNav", () => {
-  it("lists Shop and Treatments, in that order", () => {
+  it("lists Shop, Treatments and Track order, in the design's order", () => {
     expect(siteNav).toEqual([
       { label: "Shop", href: "/shop" },
       { label: "Treatments", href: "/treatments" },
+      { label: "Track order", href: "/track" },
     ]);
   });
 });

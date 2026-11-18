@@ -1,8 +1,9 @@
-// The header's links. Only pages that exist are listed: Consultation, Track order, Account and Cart
-// join when their pages are built.
+// The header's links. Only pages that exist are listed: Consultation joins when its page is built. (Account and Cart are
+// the two icons next to the links.)
 export const siteNav = [
   { label: "Shop", href: "/shop" },
   { label: "Treatments", href: "/treatments" },
+  { label: "Track order", href: "/track" },
 ] as const;
 
 // A link is active on its own page and on every page below it (/shop keeps Shop underlined on /shop/4).

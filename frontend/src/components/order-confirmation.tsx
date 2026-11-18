@@ -1,12 +1,9 @@
 import Link from "next/link";
 
-import { primaryButton } from "@/components/button-styles";
+import { primaryButton, textLink } from "@/components/button-styles";
+import { StatusBadge } from "@/components/status-badge";
 import type { OrderResponse } from "@/lib/orders";
 import { formatLocalPhone } from "@/lib/phone";
-
-function statusWord(status: string): string {
-  return status.charAt(0) + status.slice(1).toLowerCase();
-}
 
 function BankBox({ order }: { order: OrderResponse }) {
   const bank = order.bankTransferDetails;
@@ -50,18 +47,19 @@ export function OrderConfirmation({ order }: { order: OrderResponse }) {
       <div className="mt-7 rounded-md border border-espresso-900/14 px-6 py-[22px]">
         <div className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/45">Reference</div>
         <div className="mt-2 font-mono text-[22px]">{order.orderNo}</div>
-        <div className="mt-[14px] inline-flex h-[26px] items-center gap-[7px] rounded-[13px] border border-espresso-900/25 px-[11px] text-[10px] uppercase tracking-[0.12em] text-espresso-900/70">
-          <span aria-hidden="true" className="size-[5px] rounded-full bg-espresso-900/40" />
-          {statusWord(order.status)}
+        <div className="mt-[14px]">
+          <StatusBadge status={order.status} variant="dot" />
         </div>
       </div>
 
       {order.paymentPreference === "BANK_TRANSFER" ? <BankBox order={order} /> : null}
 
-      {/* The design's main button here is "Track this order". The track page comes with the next pull request, so until
-          then Continue shopping is the one action. */}
-      <div className="mt-7">
-        <Link href="/shop" className={primaryButton}>
+      {/* Only the reference goes in the address, never the phone: the person types that on the track page. */}
+      <div className="mt-7 flex flex-wrap gap-4">
+        <Link href={`/track?ref=${encodeURIComponent(order.orderNo)}`} className={primaryButton}>
+          Track this order
+        </Link>
+        <Link href="/shop" className={textLink}>
           Continue shopping
         </Link>
       </div>

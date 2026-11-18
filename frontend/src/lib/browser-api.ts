@@ -57,6 +57,21 @@ async function csrfToken(env: BrowserEnv): Promise<string | null> {
   return readCookie("XSRF-TOKEN", env.cookies());
 }
 
+// What the API answered, as a value: the data, or the error shape (and how long to wait if it is rate limiting).
+async function toResult<T>(response: Response): Promise<PostResult<T>> {
+  if (response.ok) {
+    const data = response.status === 204 ? undefined : await response.json();
+    return { ok: true, status: response.status, data: data as T };
+  }
+
+  const parsed: unknown = await response.json().catch(() => null);
+  const error = isErrorBody(parsed) ? parsed : UNKNOWN;
+  const retryAfter = Number(response.headers.get("Retry-After"));
+  return response.status === 429 && retryAfter > 0
+    ? { ok: false, status: response.status, error, retryAfterSeconds: retryAfter }
+    : { ok: false, status: response.status, error };
+}
+
 type SendOptions = { json: unknown } | { form: FormData };
 
 async function send<T>(method: string, path: string, options: SendOptions, env: BrowserEnv): Promise<PostResult<T>> {
@@ -75,17 +90,7 @@ async function send<T>(method: string, path: string, options: SendOptions, env: 
       body: "json" in options ? JSON.stringify(options.json) : options.form,
     });
 
-    if (response.ok) {
-      const data = response.status === 204 ? undefined : await response.json();
-      return { ok: true, status: response.status, data: data as T };
-    }
-
-    const parsed: unknown = await response.json().catch(() => null);
-    const error = isErrorBody(parsed) ? parsed : UNKNOWN;
-    const retryAfter = Number(response.headers.get("Retry-After"));
-    return response.status === 429 && retryAfter > 0
-      ? { ok: false, status: response.status, error, retryAfterSeconds: retryAfter }
-      : { ok: false, status: response.status, error };
+    return await toResult<T>(response);
   } catch {
     return { ok: false, status: 0, error: NETWORK };
   }
@@ -107,4 +112,29 @@ export function postJson<T = unknown>(path: string, body: unknown, env: BrowserE
 // A multipart/form-data POST, for uploading a file together with its text fields.
 export function postForm<T = unknown>(path: string, form: FormData, env: BrowserEnv = browserEnv()): Promise<PostResult<T>> {
   return send<T>("POST", path, { form }, env);
+}
+
+// A GET. It changes nothing on the server, so it needs no CSRF token. The query is encoded here, and a value that is
+// undefined is left out. (The guest order lookup asks this way, with the phone in the query: that is the API's own
+// request, not the address of the page.)
+export async function getJson<T = unknown>(
+  path: string,
+  query: Record<string, string | undefined> = {},
+  env: BrowserEnv = browserEnv(),
+): Promise<PostResult<T>> {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined) search.set(key, value);
+  }
+  const queryString = search.toString();
+
+  try {
+    const response = await env.fetch(`${env.apiBaseUrl}/api/v1${path}${queryString ? `?${queryString}` : ""}`, {
+      method: "GET",
+      credentials: "include",
+    });
+    return await toResult<T>(response);
+  } catch {
+    return { ok: false, status: 0, error: NETWORK };
+  }
 }

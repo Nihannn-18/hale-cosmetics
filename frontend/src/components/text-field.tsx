@@ -4,12 +4,15 @@ type TextFieldProps = ComponentProps<"input"> & {
   label: string;
   error?: string;
   hint?: string;
+  // Marks the field invalid (clay line, aria-invalid) without a message of its own, when the explanation is elsewhere.
+  flagged?: boolean;
 };
 
 // A labelled input in the design's style: a small label above and a single line below. A problem turns the label
 // and line clay-coloured and shows its message underneath; a screen reader hears the message with the field.
-export function TextField({ label, error, hint, id, ...input }: TextFieldProps) {
+export function TextField({ label, error, hint, flagged, id, ...input }: TextFieldProps) {
   const inputId = id ?? input.name;
+  const invalid = Boolean(error) || Boolean(flagged);
   const messageId = `${inputId}-message`;
 
   return (
@@ -22,9 +25,9 @@ export function TextField({ label, error, hint, id, ...input }: TextFieldProps) 
       </label>
       <input
         id={inputId}
-        aria-invalid={error ? true : undefined}
+        aria-invalid={invalid ? true : undefined}
         aria-describedby={error || hint ? messageId : undefined}
-        className={`min-h-[46px] w-full border-b bg-transparent text-[16px] ${error ? "border-clay-500" : "border-espresso-900/25"}`}
+        className={`min-h-[46px] w-full border-b bg-transparent text-[16px] ${invalid ? "border-clay-500" : "border-espresso-900/25"}`}
         {...input}
       />
       {error ? (
