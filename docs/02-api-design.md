@@ -46,7 +46,7 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 | `EMAIL_TAKEN` | 409 | Registration with an existing email |
 | `RATE_LIMITED` | 429 | Too many attempts |
 
-**Rate limits** (per client network address): `POST /auth/login` 10 attempts a minute and `POST /auth/register` 10 an hour (settings `hale.rate-limit.*`). Over the limit the answer is `429 RATE_LIMITED` with a `Retry-After` header in seconds. Every attempt counts, even one rejected for a missing CSRF token. `POST /orders` is limited to 10 an hour (`hale.rate-limit.order-per-hour`), counted on its own. `GET /orders/{refNo}` (the guest lookup) is limited to 10 a minute (`hale.rate-limit.lookup-per-minute`), counted on its own; every lookup counts, found or not. `POST /orders/quote` is limited to 60 a minute (`hale.rate-limit.quote-per-minute`), also on its own.
+**Rate limits** (per client network address): `POST /auth/login` 10 attempts a minute and `POST /auth/register` 10 an hour (settings `hale.rate-limit.*`). Over the limit the answer is `429 RATE_LIMITED` with a `Retry-After` header in seconds. Every attempt counts, even one rejected for a missing CSRF token. `POST /orders` is limited to 10 an hour (`hale.rate-limit.order-per-hour`), counted on its own. `GET /orders/{refNo}` (the guest lookup) is limited to 10 a minute (`hale.rate-limit.lookup-per-minute`), counted on its own; every lookup counts, found or not. `POST /appointments/consultation` is limited to 10 an hour (`hale.rate-limit.booking-per-hour`), counted on its own. `GET /appointments/{refNo}` (the guest booking lookup) shares the 10 a minute of the order lookup, because both are the same kind of guess. `POST /orders/quote` is limited to 60 a minute (`hale.rate-limit.quote-per-minute`), also on its own.
 
 **Money** is a JSON string with two decimals (`"2000.00"`, LKR) to avoid floating-point errors. **Times** are ISO-8601 with offset (`2026-11-20T10:00:00+05:30`); dates are `YYYY-MM-DD`. **IDs** are numbers. Reference numbers (`ORD-000123`, `BKG-000045`, `HC-0007`) are strings.
 
@@ -288,8 +288,19 @@ Response `201` (both)
 
 ```json
 { "refNo": "BKG-000045", "type": "TREATMENT", "status": "REQUESTED", "serviceName": "Facials",
-  "requestedStart": "2026-11-28T14:00:00+05:30", "message": "Your request is pending. We will confirm it with you." }
+  "requestedStart": "2026-11-28T08:30:00Z", "message": "Your request is pending. We will confirm it with you.",
+  "createdAt": "2026-11-20T04:35:00Z" }
 ```
+
+Decided 2026-11-18 (phase 4, pull request 1, the consultation request and the lookups):
+
+- **Who asks.** The same rule as an order, in one place (`CustomerResolver`): a logged-in, switched-on customer asks as their own record and the `customer` block is ignored; anyone else (no login, a logged-in owner, an account switched off after login) is a guest and must send `customer` (`fullName`, `phone`, `email`). A guest matches an earlier guest record only when both the normalised phone and the normalised email match, and never an account's record.
+- **The time.** `requestedStart` is required, ISO 8601 with an offset or `Z` (`2026-11-25T10:00:00+05:30`), in the future and within a year; otherwise `400` on that field. Every time in an answer is UTC (`Z`), as for orders; the website shows Colombo time.
+- **Only a consultation.** `POST /appointments/consultation` makes a `CONSULTATION` whatever else it is sent. `serviceId` may be left out (the seeded Consultation service, 30 minutes, is used) or name an active consultation; a treatment's id is `400` on `serviceId` ("A treatment is requested from its own page"), because the treatment endpoint is the consultation gate (rule R1) and this one must not be a way round it. An unknown or switched-off service is `400` too.
+- **A request is not a booking (rule R2).** It is saved `REQUESTED` with no confirmed time and no resource. A `status`, `type`, `confirmedStart`, `resourceId` or `refNo` in the request is not read. Notes are up to 1000 characters, trimmed, and blank means none. Nothing is checked against the diary until the owner confirms.
+- **The answer** is the body above without `confirmedStart` and `confirmedEnd`, which appear once the owner has confirmed (and `serviceName` is left out when there is no service). `message` is a plain sentence for the status: "Your request is pending. We will confirm it with you." / "Your appointment is confirmed." / "This appointment is complete." / "We could not confirm this time. Please contact us to arrange another." / "This appointment was cancelled."
+- **Guest lookup.** `GET /appointments/{refNo}?phone=` returns the same body. It needs the reference AND the phone (compared after normalising; the reference may be typed in lower case with spaces around it) and works for any appointment, including an account's. Every miss is the same `404 NOT_FOUND` ("No booking matches that reference and phone number."). It never shows the owner's reason, the resource, the notes or the customer's details.
+- **My appointments.** `GET /me/appointments?page=&size=` (customer) returns the logged-in customer's own appointments, newest first, as a page (`size` 1 to 100, default 20) of `{ "refNo", "type", "status", "serviceName", "requestedStart", "confirmedStart", "createdAt" }` (`serviceName` and `confirmedStart` left out when there are none). No login is `401`, the owner is `403`, an account switched off after it logged in is `401`, as for `/me/orders`. A page costs the same number of queries however many appointments it holds.
 
 `GET /me/eligibility`
 

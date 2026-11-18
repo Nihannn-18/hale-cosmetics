@@ -66,6 +66,8 @@ public class SecurityConfig {
 						.permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/v1/orders", "/api/v1/orders/quote").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/orders/*").permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/v1/appointments/consultation").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/v1/appointments/*").permitAll()
 						.requestMatchers("/api/v1/admin/**").hasRole("OWNER")
 						.requestMatchers("/api/v1/me/**").hasRole("CUSTOMER")
 						.anyRequest().authenticated())

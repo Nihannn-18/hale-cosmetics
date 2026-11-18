@@ -230,6 +230,8 @@ CREATE INDEX ix_consult_customer ON consultation_records (customer_id);
 
 Eligibility (rule R1): a customer is eligible when their most recent non-revoked row in `consultation_records` has `outcome = 'SUITABLE'`. A later `FOLLOW_UP` or `NOT_SUITABLE` record therefore removes eligibility until a new `SUITABLE` record is made (decided, see decisions file).
 
+In `V6__booking.sql` every check has a name (`ck_resource_type`, `ck_appt_type`, `ck_appt_status`, `ck_appt_treatment_service`, `ck_appt_confirmed_fields`, `ck_appt_time_order`, `ck_consult_outcome`) and the exclusion constraint is `ex_appt_no_overlap`, so a refused write says which rule it broke. The migration also seeds the two resources ("Owner / therapist", staff, and "Treatment room", room) and creates `appointment_ref_seq`. Only `CONFIRMED` appointments hold a time: a request, a rejection, a cancellation and a completed appointment never block one, and an appointment that ends when the next starts does not clash with it.
+
 The exclusion constraint is a safety net. The service still checks overlap first so it can return a friendly `APPOINTMENT_CLASH` error. Staff and a room are separate resources; for v1 each confirmed appointment holds one resource (default: one staff resource and one room, seeded).
 
 ### 4.5 Inventory

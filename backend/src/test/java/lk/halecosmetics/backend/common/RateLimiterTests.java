@@ -31,7 +31,7 @@ class RateLimiterTests {
 
 	@BeforeEach
 	void aLimiterOfThreeLoginsAMinuteAndTwoRegistrationsAnHour() {
-		limiter = new RateLimiter(new RateLimitProperties(3, 2, 4, 5, 6), clock);
+		limiter = new RateLimiter(new RateLimitProperties(3, 2, 4, 5, 6, 7), clock);
 	}
 
 	private void passTime(Duration time) {
@@ -141,6 +141,25 @@ class RateLimiterTests {
 		passTime(Duration.ofSeconds(61));
 
 		assertThat(limiter.check(RateRule.QUOTE, "10.0.0.1").allowed()).isTrue();
+	}
+
+	@Test
+	void bookingRequestsUseTheirOwnLimitAndTheirOwnWindowOfAnHour() {
+		for (int i = 0; i < 4; i++) {
+			limiter.check(RateRule.ORDER, "10.0.0.1");
+		}
+		for (int i = 0; i < 7; i++) {
+			assertThat(limiter.check(RateRule.BOOKING, "10.0.0.1").allowed()).isTrue();
+		}
+		Verdict refused = limiter.check(RateRule.BOOKING, "10.0.0.1");
+
+		assertThat(refused.allowed()).isFalse();
+		assertThat(refused.retryAfterSeconds()).isBetween(61L, 3600L);
+		assertThat(limiter.check(RateRule.ORDER, "10.0.0.1").allowed()).isFalse();
+
+		passTime(Duration.ofMinutes(61));
+
+		assertThat(limiter.check(RateRule.BOOKING, "10.0.0.1").allowed()).isTrue();
 	}
 
 	@Test
