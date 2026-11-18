@@ -54,6 +54,16 @@ describe("AppointmentStatusBadge", () => {
     expect(markup).toContain('aria-hidden="true"');
   });
 
+  it("is 24px high in its compact form, as the dashboard inbox's chip is", () => {
+    const markup = html({ status: "REQUESTED", variant: "compact" });
+
+    expect(markup).toContain("h-6");
+    expect(markup).toContain("px-[10px]");
+    expect(markup).not.toContain("h-[26px]");
+    expect(markup).not.toContain("size-[5px]");
+    expect(markup).toContain("border-champagne-500");
+  });
+
   it("can say something else than the status word, as the design's 'Awaiting confirmation'", () => {
     const markup = html({ status: "REQUESTED", variant: "dot", label: "Awaiting confirmation" });
 

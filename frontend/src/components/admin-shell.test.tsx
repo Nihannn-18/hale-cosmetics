@@ -35,8 +35,9 @@ describe("AdminShell", () => {
     const html = render();
 
     expect(html).toContain(">Overview<");
+    expect(html).toContain(">Appointments<");
     expect(html).toContain(">Orders<");
-    for (const missing of ["Appointments", "Calendar", "Invoices", "Customers", "Raw materials"]) {
+    for (const missing of ["Calendar", "Invoices", "Customers", "Raw materials"]) {
       expect(html).not.toContain(missing);
     }
   });

@@ -119,6 +119,19 @@ describe("whatsAppLink", () => {
     expect(url.searchParams.get("text")).toBe("Hello Nimali, this is HALE Cosmetics about your order ORD-000123.");
   });
 
+  it("says what the chat is about when it is not an order, such as a booking request", () => {
+    const text = (subject: string) => new URL(whatsAppLink("94771234567", "Nimali Perera", "BKG-000045", subject) as string).searchParams.get("text");
+
+    expect(text("booking request")).toBe("Hello Nimali, this is HALE Cosmetics about your booking request BKG-000045.");
+    expect(text("appointment")).toBe("Hello Nimali, this is HALE Cosmetics about your appointment BKG-000045.");
+  });
+
+  it("still says order when no subject is given, so the orders' chats do not change", () => {
+    const text = new URL(whatsAppLink("94771234567", "Nimali Perera", "ORD-000123") as string).searchParams.get("text");
+
+    expect(text).toBe("Hello Nimali, this is HALE Cosmetics about your order ORD-000123.");
+  });
+
   it("greets by the first word of the name, and by nothing odd for a one word or odd name", () => {
     const text = (name: string) => new URL(whatsAppLink("94771234567", name, "ORD-000123") as string).searchParams.get("text");
 

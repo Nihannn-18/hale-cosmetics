@@ -359,6 +359,19 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | The tabs | Orders and Bookings are links to `?tab=`, so each list is built on the server and the back button works; a page past the last goes back to the first | The same pager as orders |
 | Not in this pull request | The owner's appointment pages (pull request 6) and calendar (pull request 7) | |
 
+### Decision log, phase 4 booking, pull request 6 (the dashboard appointment pages), 2026-11-18
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| The buttons are the API's | `actions` in the detail decides which buttons show, in the design's order; the page holds no lifecycle | One place for the rules (`AppointmentStatus.actions()`), and a finished appointment shows none |
+| A resource list endpoint | `GET /admin/resources` (the active people and rooms), added in this pull request with its own tests, because the dialogs have to offer the choice and nothing listed them | The design's Staff and Room become one choice, since an appointment holds one resource (CLAUDE.md) |
+| The clash | The API's `409 APPOINTMENT_CLASH` message is shown in the design's clay box, and the dialog stays open | The owner can pick another time or resource at once; the lock and the constraint behind it are unchanged (R3) |
+| No promise of a message | The dialogs never say the customer is told; reasons stay with the owner; Message on WhatsApp is how the customer is reached | CLAUDE.md's decided wording |
+| Revoking | The design's wording is kept ("The customer will need a new consultation before requesting treatments"). It is exactly true unless an older record that is not revoked exists, which is the open question in the previous pull request's log | Decide that question before this wording is relied on |
+| History | Derived from the appointment's own facts, because there is no event log | A real log would need its own table and writes (not in v1; say if it is wanted) |
+| After a move | Every move reloads the page from the server afterwards (even when it fails), so what is shown is what the API says | The same approach as the orders |
+| Not in this pull request | The calendar (pull request 7), and the Message on WhatsApp text for other pages | |
+
 ## 3. Development workflow
 
 | Topic | Decision |

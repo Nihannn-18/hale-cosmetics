@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { anAdminAppointment, anAdminAppointmentRow } from "@/lib/admin-appointment-fixtures";
 import {
+  loadAdminAppointment,
+  loadAdminAppointments,
   loadAdminCategories,
   loadAdminOrder,
   loadAdminOrders,
   loadAdminProduct,
   loadAdminProducts,
+  loadAdminResources,
   loadAdminService,
   loadAdminServices,
 } from "@/lib/admin-load";
@@ -144,5 +148,61 @@ describe("the dashboard's order loaders", () => {
 
     await expect(loadAdminOrders(undefined, 1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
     await expect(loadAdminOrder(7)).rejects.toThrow("NEXT_REDIRECT /admin/login");
+  });
+});
+
+describe("the dashboard's appointment loaders", () => {
+  it("ask for a page of appointments, counted from 0 for the API, with both filters, and pass the login cookie on", async () => {
+    const row = anAdminAppointmentRow();
+    const fetchMock = mockFetch(async () => Response.json({ items: [row], page: 1, size: 20, totalItems: 25, totalPages: 2 }));
+
+    const result = await loadAdminAppointments("REQUESTED", "TREATMENT", 2);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/appointments?status=REQUESTED&type=TREATMENT&page=1&size=20");
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
+    expect(result).toEqual({ status: "ready", appointments: [row], totalPages: 2 });
+  });
+
+  it("leave a filter out of the request when there is none", async () => {
+    const fetchMock = mockFetch(async () => Response.json({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 }));
+
+    await loadAdminAppointments(undefined, undefined, 1);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/appointments?page=0&size=20");
+  });
+
+  it("ask for one appointment by its id", async () => {
+    const appointment = anAdminAppointment();
+    const fetchMock = mockFetch(async () => Response.json(appointment));
+
+    expect(await loadAdminAppointment(17)).toEqual({ status: "ready", appointment });
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/appointments/17");
+  });
+
+  it("ask for the people and rooms an appointment can be confirmed on", async () => {
+    const resources = [{ id: 1, name: "Owner / therapist", type: "STAFF" }, { id: 2, name: "Treatment room", type: "ROOM" }];
+    const fetchMock = mockFetch(async () => Response.json(resources));
+
+    expect(await loadAdminResources()).toEqual({ status: "ready", resources });
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/resources");
+  });
+
+  it("report an appointment that does not exist as missing, and an outage as an error", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockFetch(async () => Response.json({ code: "NOT_FOUND", message: "x", fieldErrors: [] }, { status: 404 }));
+    expect(await loadAdminAppointment(99)).toEqual({ status: "missing" });
+
+    mockFetch(async () => new Response("", { status: 503 }));
+    expect(await loadAdminAppointment(17)).toEqual({ status: "error" });
+    expect(await loadAdminAppointments(undefined, undefined, 1)).toEqual({ status: "error" });
+    expect(await loadAdminResources()).toEqual({ status: "error" });
+  });
+
+  it("send a lapsed login to sign in again", async () => {
+    mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
+
+    await expect(loadAdminAppointments(undefined, undefined, 1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
+    await expect(loadAdminAppointment(17)).rejects.toThrow("NEXT_REDIRECT /admin/login");
+    await expect(loadAdminResources()).rejects.toThrow("NEXT_REDIRECT /admin/login");
   });
 });

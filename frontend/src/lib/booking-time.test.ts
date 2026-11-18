@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   TIME_SLOTS,
   calendarDays,
+  colomboClock,
+  colomboDate,
   colomboNow,
   describeDay,
   formatSlotTime,
@@ -10,6 +12,7 @@ import {
   keepSlot,
   monthCaption,
   toRequestedStart,
+  toStartInstant,
 } from "@/lib/booking-time";
 
 // Colombo is UTC+05:30 all year (no daylight saving), so 2026-11-25 04:30Z is 10:00 there.
@@ -195,5 +198,55 @@ describe("keepSlot", () => {
 
   it("keeps the time while the page does not yet know today's date", () => {
     expect(keepSlot("2026-11-25", "9.30", null)).toBe(true);
+  });
+});
+
+// The owner's Confirm and Reschedule dialogs use the browser's own date and time inputs, which speak "2026-11-25" and
+// "11:00" (24 hour). Both are Colombo's, whatever zone the browser is in.
+describe("colomboDate and colomboClock", () => {
+  it("read an instant as Colombo's date and 24 hour clock, in the forms a date input and a time input take", () => {
+    expect(colomboDate("2026-11-25T05:30:00Z")).toBe("2026-11-25");
+    expect(colomboClock("2026-11-25T05:30:00Z")).toBe("11:00");
+  });
+
+  it("move to the next day after 18:30 UTC, and pad the hour", () => {
+    expect(colomboDate("2026-11-25T18:30:00Z")).toBe("2026-11-26");
+    expect(colomboClock("2026-11-25T18:30:00Z")).toBe("00:00");
+    expect(colomboClock("2026-11-25T03:45:00Z")).toBe("09:15");
+    expect(colomboClock("2026-11-25T14:45:00Z")).toBe("20:15");
+  });
+
+  it("give back an empty string for something that is not a time, so a field is simply left empty", () => {
+    expect(colomboDate("nope")).toBe("");
+    expect(colomboClock("nope")).toBe("");
+  });
+});
+
+describe("toStartInstant", () => {
+  it("builds the instant the API wants from a date and a time, with Colombo's offset", () => {
+    expect(toStartInstant("2026-11-25", "11:00")).toBe("2026-11-25T11:00:00+05:30");
+    expect(toStartInstant("2026-11-25", "09:05")).toBe("2026-11-25T09:05:00+05:30");
+  });
+
+  it("is the same moment as the clock says in Colombo", () => {
+    expect(new Date(toStartInstant("2026-11-25", "16:30") as string).toISOString()).toBe("2026-11-25T11:00:00.000Z");
+  });
+
+  it("is what colomboDate and colomboClock read back", () => {
+    const iso = toStartInstant("2026-11-25", "14:00") as string;
+
+    expect(colomboDate(iso)).toBe("2026-11-25");
+    expect(colomboClock(iso)).toBe("14:00");
+  });
+
+  it("is nothing when the date or the time is missing or is not one, so nothing half-made is ever sent", () => {
+    expect(toStartInstant("", "11:00")).toBeNull();
+    expect(toStartInstant("2026-11-25", "")).toBeNull();
+    expect(toStartInstant("25/11/2026", "11:00")).toBeNull();
+    expect(toStartInstant("2026-11-25", "11")).toBeNull();
+    expect(toStartInstant("2026-11-25", "24:00")).toBeNull();
+    expect(toStartInstant("2026-11-25", "25:00")).toBeNull();
+    expect(toStartInstant("2026-11-25", "11:60")).toBeNull();
+    expect(toStartInstant("2026-13-40", "11:00")).toBeNull();
   });
 });
