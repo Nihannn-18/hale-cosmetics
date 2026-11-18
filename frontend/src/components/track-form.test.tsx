@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { TrackFormView } from "@/components/track-form";
+import { anAppointment } from "@/lib/booking-fixtures";
 import { business } from "@/lib/business";
 import { anOrder } from "@/lib/order-fixtures";
 
@@ -52,10 +53,10 @@ describe("TrackFormView", () => {
   });
 
   it("shows what is wrong with a field next to that field", () => {
-    const html = view({ errors: { reference: "Enter the reference number from your confirmation.", phone: "Enter the phone number you ordered with." } });
+    const html = view({ errors: { reference: "Enter the reference number from your confirmation.", phone: "Enter the phone number you ordered or booked with." } });
 
     expect(html).toContain("Enter the reference number from your confirmation.");
-    expect(html).toContain("Enter the phone number you ordered with.");
+    expect(html).toContain("Enter the phone number you ordered or booked with.");
   });
 
   it("holds the button and says it is working while it looks the order up", () => {
@@ -68,7 +69,7 @@ describe("TrackFormView", () => {
   });
 
   it("says, for an order that was not found, what the design says and gives the shop's phone number", () => {
-    const html = view({ outcome: { status: "notfound" } });
+    const html = view({ outcome: { status: "notfound", subject: "order" } });
 
     expect(html).toContain("No order matches that reference and phone number.");
     expect(html).toContain(`Check the reference on your confirmation, or call us on ${business.phone}.`);
@@ -76,7 +77,7 @@ describe("TrackFormView", () => {
   });
 
   it("turns only the reference line clay for a miss, as the design does, and never says which part was wrong", () => {
-    const html = view({ outcome: { status: "notfound" } });
+    const html = view({ outcome: { status: "notfound", subject: "order" } });
 
     expect(html.match(/aria-invalid="true"/g)).toHaveLength(1);
     expect(html).not.toContain("text-clay-500");
@@ -99,13 +100,37 @@ describe("TrackFormView", () => {
     expect(html).not.toContain("No order matches");
   });
 
+  it("says, for a booking that was not found, that no booking matches, and keeps the order wording for an order", () => {
+    const booking = view({ outcome: { status: "notfound", subject: "booking" } });
+    const order = view({ outcome: { status: "notfound", subject: "order" } });
+
+    expect(booking).toContain("No booking matches that reference and phone number.");
+    expect(booking).not.toContain("No order matches");
+    expect(booking).toContain(`Check the reference on your confirmation, or call us on ${business.phone}.`);
+    expect(order).toContain("No order matches that reference and phone number.");
+    expect(order).not.toContain("No booking matches");
+  });
+
+  it("shows the booking card for a booking request that was found, and not the order card", () => {
+    const html = view({ outcome: { status: "foundBooking", booking: anAppointment() } });
+
+    expect(html).toContain("BKG-000045");
+    expect(html).toContain("Your request is pending. We will confirm it with you.");
+    expect(html).not.toContain("No booking matches");
+    expect(html).not.toContain("Placed");
+  });
+
+  it("asks for the reference from an order or a booking confirmation, as the field says", () => {
+    expect(view()).toContain('placeholder="ORD-000000"');
+  });
+
   it("leaves the button free to press when nothing is being looked up", () => {
     expect(view()).not.toMatch(/<button[^>]*\sdisabled=""/);
   });
 
   it("keeps a polite live region on the page at all times, so a result is announced when it arrives", () => {
     expect(view()).toContain('aria-live="polite"');
-    expect(view({ outcome: { status: "notfound" } })).toContain('aria-live="polite"');
+    expect(view({ outcome: { status: "notfound", subject: "order" } })).toContain('aria-live="polite"');
   });
 });
 

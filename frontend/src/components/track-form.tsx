@@ -3,10 +3,11 @@
 import { useState } from "react";
 
 import { primaryButton } from "@/components/button-styles";
+import { AppointmentStatusCard } from "@/components/appointment-status-card";
 import { OrderStatusCard } from "@/components/order-status-card";
 import { TextField } from "@/components/text-field";
 import { business } from "@/lib/business";
-import { submitTrack, type LookupResult, type TrackFieldErrors } from "@/lib/track";
+import { keepFound, submitTrack, type LookupResult, type TrackFieldErrors } from "@/lib/track";
 
 type ViewProps = {
   reference: string;
@@ -72,7 +73,7 @@ export function TrackFormView({ reference, phone, errors, searching, outcome, on
       <div aria-live="polite">
         {outcome?.status === "notfound" ? (
           <Notice>
-            <div className="text-[14px] text-clay-700">No order matches that reference and phone number.</div>
+            <div className="text-[14px] text-clay-700">{`No ${outcome.subject} matches that reference and phone number.`}</div>
             <div className="mt-[6px] text-[13px] text-espresso-900/65">{`Check the reference on your confirmation, or call us on ${business.phone}.`}</div>
           </Notice>
         ) : null}
@@ -82,6 +83,7 @@ export function TrackFormView({ reference, phone, errors, searching, outcome, on
           </Notice>
         ) : null}
         {outcome?.status === "found" ? <OrderStatusCard order={outcome.order} /> : null}
+        {outcome?.status === "foundBooking" ? <AppointmentStatusCard booking={outcome.booking} /> : null}
       </div>
     </div>
   );
@@ -89,7 +91,7 @@ export function TrackFormView({ reference, phone, errors, searching, outcome, on
 
 // The Track an order form. It looks the order up from the browser, so the API's limit of ten lookups a minute counts each
 // visitor on their own address. Editing a field takes away a miss or a failure (the red line is about the last try), but
-// keeps an order that was found.
+// keeps an order or a booking that was found.
 export function TrackForm({ initialReference = "" }: { initialReference?: string }) {
   const [reference, setReference] = useState(initialReference);
   const [phone, setPhone] = useState("");
@@ -111,7 +113,7 @@ export function TrackForm({ initialReference = "" }: { initialReference?: string
     setOutcome(submission.result);
   }
 
-  const dropMiss = () => setOutcome((current) => (current?.status === "found" ? current : null));
+  const dropMiss = () => setOutcome(keepFound);
 
   return (
     <TrackFormView

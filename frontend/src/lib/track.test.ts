@@ -1,9 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { BrowserEnv } from "@/lib/browser-api";
+import { anAppointment } from "@/lib/booking-fixtures";
 import { anOrder } from "@/lib/order-fixtures";
 import { PHONE_MESSAGE } from "@/lib/phone";
-import { checkTrackFields, lookupOrder, referenceFromAddress, submitTrack, type LookupResult } from "@/lib/track";
+import {
+  checkTrackFields,
+  keepFound,
+  lookupBooking,
+  lookupOrder,
+  lookupReference,
+  referenceFromAddress,
+  submitTrack,
+  type LookupResult,
+} from "@/lib/track";
 
 function browser(answer: () => Response | Promise<Response>) {
   const calls: { url: string; init: RequestInit }[] = [];
@@ -51,8 +61,8 @@ describe("lookupOrder", () => {
     const { env } = browser(() => Response.json(NOT_FOUND, { status: 404 }));
     const { env: other } = browser(() => new Response("gone", { status: 404 }));
 
-    expect(await lookupOrder("ORD-000999", "0771234567", env)).toEqual({ status: "notfound" });
-    expect(await lookupOrder("ORD-000999", "0771234567", other)).toEqual({ status: "notfound" });
+    expect(await lookupOrder("ORD-000999", "0771234567", env)).toEqual({ status: "notfound", subject: "order" });
+    expect(await lookupOrder("ORD-000999", "0771234567", other)).toEqual({ status: "notfound", subject: "order" });
   });
 
   it("is an error, not a found order, when the answer is not an order", async () => {
@@ -98,6 +108,92 @@ describe("lookupOrder", () => {
   });
 });
 
+// A booking reference (BKG-000045) is looked up the same way, with GET /appointments/{refNo}?phone= . The customer checks the
+// status of a request there, because v1 sends no notifications.
+describe("lookupBooking", () => {
+  it("asks for the booking by reference with the phone in the query", async () => {
+    const { env, calls } = browser(() => Response.json(anAppointment()));
+
+    await lookupBooking("BKG-000045", "0771234567", env);
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe("http://api.test/api/v1/appointments/BKG-000045?phone=0771234567");
+    expect(calls[0].init.method).toBe("GET");
+  });
+
+  it("trims what was typed and encodes the reference so it cannot change the path", async () => {
+    const { env, calls } = browser(() => Response.json(anAppointment()));
+
+    await lookupBooking("  BKG 1/2?x  ", "  +94 77 123 4567  ", env);
+
+    expect(calls[0].url).toBe("http://api.test/api/v1/appointments/BKG%201%2F2%3Fx?phone=%2B94+77+123+4567");
+  });
+
+  it("gives back the booking when it is found", async () => {
+    const booking = anAppointment({ status: "CONFIRMED", confirmedStart: "2026-11-25T05:30:00Z", confirmedEnd: "2026-11-25T06:00:00Z" });
+    const { env } = browser(() => Response.json(booking));
+
+    expect(await lookupBooking("BKG-000045", "0771234567", env)).toEqual({ status: "foundBooking", booking });
+  });
+
+  it("says not found, for a booking, for the API's 404 whatever its words", async () => {
+    const { env } = browser(() => Response.json(NOT_FOUND, { status: 404 }));
+    const { env: other } = browser(() => new Response("gone", { status: 404 }));
+
+    expect(await lookupBooking("BKG-000999", "0771234567", env)).toEqual({ status: "notfound", subject: "booking" });
+    expect(await lookupBooking("BKG-000999", "0771234567", other)).toEqual({ status: "notfound", subject: "booking" });
+  });
+
+  it("is an error, not a found booking, when the answer is not an appointment", async () => {
+    const { env } = browser(() => Response.json({ hello: "world" }));
+
+    expect(await lookupBooking("BKG-000045", "0771234567", env)).toEqual({
+      status: "error",
+      message: "We could not look that booking up. Please try again.",
+    });
+  });
+
+  it("tells the person how long to wait when the API is rate limiting, and says so when it cannot be reached", async () => {
+    const limited = { code: "RATE_LIMITED", message: "Too many requests.", fieldErrors: [] };
+    const { env } = browser(() => Response.json(limited, { status: 429, headers: { "Retry-After": "30" } }));
+    const down = browser(() => {
+      throw new TypeError("Failed to fetch");
+    });
+
+    const result = await lookupBooking("BKG-000045", "0771234567", env);
+
+    expect(result.status === "error" && result.message).toContain("30 seconds");
+    expect(await lookupBooking("BKG-000045", "0771234567", down.env)).toEqual({
+      status: "error",
+      message: "We could not reach the server. Check your connection and try again.",
+    });
+  });
+});
+
+describe("lookupReference", () => {
+  it("asks for a booking when the reference starts with BKG-, in any case and with spaces around it", async () => {
+    for (const typed of ["BKG-000045", "bkg-000045", "  Bkg-000045 "]) {
+      const { env, calls } = browser(() => Response.json(anAppointment()));
+
+      const result = await lookupReference(typed, "0771234567", env);
+
+      expect(calls[0].url, typed).toContain("/api/v1/appointments/");
+      expect(result.status, typed).toBe("foundBooking");
+    }
+  });
+
+  it("asks for an order for anything else", async () => {
+    for (const typed of ["ORD-000123", "ord-000123", "123", "XYZ-1"]) {
+      const { env, calls } = browser(() => Response.json(anOrder()));
+
+      const result = await lookupReference(typed, "0771234567", env);
+
+      expect(calls[0].url, typed).toContain("/api/v1/orders/");
+      expect(result.status, typed).toBe("found");
+    }
+  });
+});
+
 // Problems the page can point out before anything is sent. The API has the last word.
 describe("checkTrackFields", () => {
   it("has nothing to say about a reference and a phone", () => {
@@ -111,8 +207,8 @@ describe("checkTrackFields", () => {
   });
 
   it("asks for a phone that is blank", () => {
-    expect(checkTrackFields("ORD-000123", "")).toEqual({ phone: "Enter the phone number you ordered with." });
-    expect(checkTrackFields("ORD-000123", "  ")).toEqual({ phone: "Enter the phone number you ordered with." });
+    expect(checkTrackFields("ORD-000123", "")).toEqual({ phone: "Enter the phone number you ordered or booked with." });
+    expect(checkTrackFields("ORD-000123", "  ")).toEqual({ phone: "Enter the phone number you ordered or booked with." });
   });
 
   it("points out a phone that cannot be a Sri Lankan number", () => {
@@ -123,7 +219,7 @@ describe("checkTrackFields", () => {
   it("reports both problems at once", () => {
     expect(checkTrackFields("", "")).toEqual({
       reference: "Enter the reference number from your confirmation.",
-      phone: "Enter the phone number you ordered with.",
+      phone: "Enter the phone number you ordered or booked with.",
     });
   });
 
@@ -163,13 +259,32 @@ describe("submitTrack", () => {
   });
 
   it("passes a miss and a failure on unchanged", async () => {
-    expect(await submitTrack({ reference: "ORD-000999", phone: "0771234567" }, async () => ({ status: "notfound" }))).toEqual({
+    expect(await submitTrack({ reference: "ORD-000999", phone: "0771234567" }, async () => ({ status: "notfound", subject: "order" }))).toEqual({
       kind: "searched",
-      result: { status: "notfound" },
+      result: { status: "notfound", subject: "order" },
     });
     expect(
       await submitTrack({ reference: "ORD-000999", phone: "0771234567" }, async () => ({ status: "error", message: "Down." })),
     ).toEqual({ kind: "searched", result: { status: "error", message: "Down." } });
+  });
+
+  it("looks a booking reference up as a booking when no lookup is handed in", async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        calls.push(url);
+        return Response.json(anAppointment());
+      }),
+    );
+    try {
+      const result = await submitTrack({ reference: "BKG-000045", phone: "0771234567" });
+
+      expect(result).toEqual({ kind: "searched", result: { status: "foundBooking", booking: anAppointment() } });
+      expect(calls.some((url) => url.includes("/appointments/BKG-000045"))).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("uses the real lookup when none is handed in", async () => {
@@ -180,7 +295,7 @@ describe("submitTrack", () => {
     try {
       const result = await submitTrack({ reference: "ORD-000999", phone: "0771234567" });
 
-      expect(result).toEqual({ kind: "searched", result: { status: "notfound" } });
+      expect(result).toEqual({ kind: "searched", result: { status: "notfound", subject: "order" } });
     } finally {
       vi.unstubAllGlobals();
     }
@@ -208,5 +323,27 @@ describe("referenceFromAddress", () => {
     for (const bad of ["ORD 1", "a/b", "<script>", "ORD-1?x=1", "A".repeat(41)]) {
       expect(referenceFromAddress(bad), bad).toBe("");
     }
+  });
+});
+
+// Editing a field takes away a miss or a failure (the red line is about the last try) but keeps what was found.
+describe("keepFound", () => {
+  it("keeps an order that was found", () => {
+    const found: LookupResult = { status: "found", order: anOrder() };
+
+    expect(keepFound(found)).toBe(found);
+  });
+
+  it("keeps a booking that was found", () => {
+    const found: LookupResult = { status: "foundBooking", booking: anAppointment() };
+
+    expect(keepFound(found)).toBe(found);
+  });
+
+  it("takes away a miss and a failure, and has nothing to take away from nothing", () => {
+    expect(keepFound({ status: "notfound", subject: "order" })).toBeNull();
+    expect(keepFound({ status: "notfound", subject: "booking" })).toBeNull();
+    expect(keepFound({ status: "error", message: "Down." })).toBeNull();
+    expect(keepFound(null)).toBeNull();
   });
 });
