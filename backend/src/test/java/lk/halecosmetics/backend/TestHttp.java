@@ -67,6 +67,10 @@ public final class TestHttp {
 				.PUT(HttpRequest.BodyPublishers.ofString(json)).build());
 	}
 
+	public Reply delete(String path, String... headers) throws IOException, InterruptedException {
+		return send(builder(path, headers).DELETE().build());
+	}
+
 	public Reply patch(String path, String json, String... headers) throws IOException, InterruptedException {
 		return send(builder(path, headers).header("Content-Type", "application/json")
 				.method("PATCH", HttpRequest.BodyPublishers.ofString(json)).build());

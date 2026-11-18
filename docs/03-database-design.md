@@ -244,30 +244,38 @@ CREATE TABLE suppliers (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE UNIQUE INDEX ux_suppliers_name ON suppliers (lower(name));
 
 CREATE TABLE raw_materials (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name VARCHAR(150) NOT NULL,
-  unit VARCHAR(20) NOT NULL,                        -- g, ml, kg, l, pcs
+  unit VARCHAR(10) NOT NULL,
   supplier_id BIGINT REFERENCES suppliers(id),
   low_stock_threshold NUMERIC(12,3) NOT NULL DEFAULT 0,
-  current_stock NUMERIC(12,3) NOT NULL DEFAULT 0 CHECK (current_stock >= 0),
+  current_stock NUMERIC(12,3) NOT NULL DEFAULT 0,
   active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT ck_material_unit CHECK (unit IN ('g','kg','ml','l','units')),
+  CONSTRAINT ck_material_threshold CHECK (low_stock_threshold >= 0),
+  CONSTRAINT ck_material_stock CHECK (current_stock >= 0)
 );
+CREATE UNIQUE INDEX ux_materials_name ON raw_materials (lower(name));
+CREATE INDEX ix_materials_supplier ON raw_materials (supplier_id);
 
 CREATE TABLE raw_material_purchases (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   material_id BIGINT NOT NULL REFERENCES raw_materials(id),
   supplier_id BIGINT REFERENCES suppliers(id),
   purchase_date DATE NOT NULL,
-  quantity NUMERIC(12,3) NOT NULL CHECK (quantity > 0),
-  unit_cost NUMERIC(12,2) NOT NULL CHECK (unit_cost >= 0),
+  quantity NUMERIC(12,3) NOT NULL,
+  unit_cost NUMERIC(14,4) NOT NULL,
   total_cost NUMERIC(12,2) NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CONSTRAINT ck_purchase_total CHECK (total_cost = round(quantity * unit_cost, 2))
+  CONSTRAINT ck_purchase_quantity CHECK (quantity > 0),
+  CONSTRAINT ck_purchase_unit_cost CHECK (unit_cost >= 0),
+  CONSTRAINT ck_purchase_total CHECK (total_cost >= 0)
 );
 CREATE INDEX ix_purchases_material ON raw_material_purchases (material_id);
 CREATE INDEX ix_purchases_date ON raw_material_purchases (purchase_date);
@@ -275,16 +283,28 @@ CREATE INDEX ix_purchases_date ON raw_material_purchases (purchase_date);
 CREATE TABLE stock_movements (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   material_id BIGINT NOT NULL REFERENCES raw_materials(id),
-  type VARCHAR(15) NOT NULL CHECK (type IN ('PURCHASE','ADJUSTMENT')),
-  quantity_change NUMERIC(12,3) NOT NULL CHECK (quantity_change <> 0),
-  reference_id BIGINT,                              -- purchase id when type = PURCHASE
-  reason VARCHAR(300),                              -- required for ADJUSTMENT
+  type VARCHAR(15) NOT NULL,
+  quantity_change NUMERIC(12,3) NOT NULL,
+  reference_id BIGINT REFERENCES raw_material_purchases(id),
+  reason VARCHAR(300),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  CONSTRAINT ck_movement_reason CHECK (type <> 'ADJUSTMENT' OR reason IS NOT NULL)
+  CONSTRAINT ck_movement_type CHECK (type IN ('PURCHASE','ADJUSTMENT')),
+  CONSTRAINT ck_movement_change CHECK (quantity_change <> 0),
+  CONSTRAINT ck_movement_reason CHECK (type <> 'ADJUSTMENT' OR (reason IS NOT NULL AND btrim(reason) <> '')),
+  CONSTRAINT ck_movement_purchase CHECK (
+    (type = 'PURCHASE' AND reference_id IS NOT NULL AND quantity_change > 0)
+    OR (type = 'ADJUSTMENT' AND reference_id IS NULL))
 );
 CREATE INDEX ix_movements_material ON stock_movements (material_id, created_at DESC);
 ```
+
+Decided 2026-11-18 (phase 5, pull request 1), the migration above is `V7__inventory.sql`:
+
+- **A purchase keeps the total as typed.** The owner types the total from the supplier's invoice, so `total_cost` is stored as typed and `unit_cost` is worked out from it (total divided by quantity, four decimals) for the materials list. The earlier rule `total_cost = round(quantity * unit_cost, 2)` is gone, because a total such as 100.00 for 3 kg has no unit cost that multiplies back to it. The monthly report adds up `total_cost`.
+- **Units** are `g`, `kg`, `ml`, `l` and `units` (the design says units, not pcs), kept by a check constraint.
+- **Names are unique** ignoring case, for materials and for suppliers (a unique index on `lower(name)`).
+- **Movements are tied down.** A `PURCHASE` movement points at its purchase (`reference_id`, a foreign key) and only adds stock; an `ADJUSTMENT` points at nothing and always has a reason that is not blank. The only two types are `PURCHASE` and `ADJUSTMENT`, so no row can record usage (rule R5).
 
 Invariant: `raw_materials.current_stock` equals the sum of `stock_movements.quantity_change` for that material. Every purchase or adjustment inserts the movement and updates `current_stock` in one transaction, and the integration tests assert the invariant. Opening stock is entered as the first adjustment. Rows are never updated or deleted once written; corrections are new adjustments. There is no usage or consumption table in v1 (rule R5).
 
