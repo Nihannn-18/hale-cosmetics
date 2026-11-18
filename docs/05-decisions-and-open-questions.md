@@ -383,6 +383,19 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | The title | The API's `title` ("Hydra Facial · Nethmi Perera") is split at the first separator into who and what | If the API's title format changes this must change with it |
 | Not in this pull request | Colouring by person or room (the API sends the resource but the design has one colour), dragging an appointment to a new time, and creating one from the calendar | Rescheduling stays in the appointment's dialog, where the clash check runs |
 
+### Decision log, phase 5 inventory, pull request 1 (schema, suppliers, materials), 2026-11-18
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Purchase cost is the total | The owner types the total (your choice, as the design and a supplier invoice read); `total_cost` is stored as typed and `unit_cost` is derived to four decimals. `docs/03`'s total = quantity x unit cost check is dropped | A total of 100.00 for 3 kg is exactly 100.00; the report adds up the totals |
+| Units | `g`, `kg`, `ml`, `l`, `units`, checked by the database (the design says units; `docs/03` said pcs) | A typo cannot make a unit the report has never seen |
+| Names | Unique ignoring case for materials and for suppliers, with a clear `409` | One "Shea butter", not three |
+| Stock is not editable | The material request has no quantity; a new material starts at 0.000 and only purchases and adjustments (next pull request) change it | `current_stock` always equals the sum of the movements, by construction |
+| The database as a backstop | Stock and the minimum cannot be negative, a purchase has a quantity, an adjustment has a reason, a purchase's movement points at its purchase and only adds, and only purchases and adjustments exist as movements | Rule R5 holds even if the code is wrong: usage cannot be written |
+| Low stock | Active and at or below the minimum; the API sends `low` on every material so the pages hold no rule | A material with a 0 minimum and nothing in hand is on the list |
+| Plain arrays | Suppliers and materials return plain arrays (short lists, like categories and services), loaded in one query | A test checks the query count does not grow with the list |
+| Not in this pull request | Purchases, adjustments, the movement history, opening stock on a new material, the last purchase and unit cost on the list (pull request 2); the report (pull request 3); every page (pull requests 4 and 5) | |
+
 ## 3. Development workflow
 
 | Topic | Decision |

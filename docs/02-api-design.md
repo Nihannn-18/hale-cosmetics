@@ -404,6 +404,13 @@ Decided 2026-11-18 (phase 4, pull request 3). All of these need the owner role; 
 
 The server computes `totalCost`, inserts the purchase, inserts a `PURCHASE` stock movement, and raises `current_stock`, all in one transaction. `POST /admin/stock-adjustments` takes `{ "materialId": 3, "quantityChange": "-50.000", "reason": "Spillage" }` (positive or negative, reason required). Opening stock is entered as the first adjustment. A change that would make stock negative is `409 INSUFFICIENT_STOCK`. There is no endpoint that records usage (R5).
 
+Decided 2026-11-18 (phase 5, pull request 1, suppliers and materials). All of these need the owner role; a guest gets `401` and a customer `403`.
+
+- **Suppliers.** `GET /admin/suppliers` is a plain array by name (ignoring case). `POST` and `PUT` take `{ "name", "phone" }`: the name is required (up to 150 characters, trimmed), the phone is optional free text (up to 20 characters, blank means none). A supplier is `{ "id", "name", "phone" }` with `phone` left out when there is none. `POST` answers `201` with a `Location`. A name that exists, ignoring case, is `409 SUPPLIER_EXISTS`; an unknown id is `404`.
+- **Materials.** `GET /admin/materials` is a plain array by name (ignoring case), switched-off materials included. A material is `{ "id", "name", "unit", "supplier": { "id", "name" }, "lowStockThreshold", "currentStock", "active", "low" }`: `supplier` is left out when there is none, the two quantities are strings with three decimals (`"120.000"`), and `low` is true when the material is active and `currentStock` is at or below `lowStockThreshold`, so no page holds that rule. `POST` and `PUT` take `{ "name", "unit", "supplierId", "lowStockThreshold", "active" }`: `unit` is one of `g`, `kg`, `ml`, `l`, `units`; `supplierId` may be left out (an unknown one is `400` on that field); `lowStockThreshold` is not negative, with at most 9 digits and 3 decimals; `active` is required. **There is no quantity in hand in the request**: a new material starts with nothing, and only a purchase or an adjustment changes it. A name that exists, ignoring case, is `409 MATERIAL_EXISTS`.
+- **Low stock.** `GET /admin/materials/low-stock` is the same materials, only the active ones at or below their minimum, by name. A material with a minimum of 0 and nothing in hand is on it.
+- **Never deleted.** There is no delete: a material is switched off with `active`, so old purchases can always point at it.
+
 ## 11. Reports (Owner)
 
 | Method and path | Purpose |
