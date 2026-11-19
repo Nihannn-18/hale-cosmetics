@@ -65,13 +65,11 @@ describe("AddToCart", () => {
   });
 });
 
-// What the person is told after pressing Add to cart (the design opens a cart drawer here; this stands in until it is built).
+// What the person is told beside the button when an add did not simply work. A product that went in is answered by the notice at the
+// top right (the design's "Added to cart — ..."), so nothing is written here for it.
 describe("AddAnswer", () => {
-  it("says it was added, with a way to the cart", () => {
-    const html = renderToStaticMarkup(<AddAnswer outcome="added" />);
-
-    expect(html).toContain("Added to cart.");
-    expect(html).toMatch(/<a [^>]*href="\/cart"[^>]*>View cart</);
+  it("says nothing when the product went in, because the notice says it (and a screen reader would hear it twice)", () => {
+    expect(renderToStaticMarkup(<AddAnswer outcome="added" />)).toBe("");
   });
 
   it("says the cart now has the most of that product, and gives the number", () => {

@@ -594,7 +594,7 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | Where it lives | `/` moves from the `(site)` group to a new `(landing)` group whose layout is the site frame in its "bare" form (`SiteChrome bare`): the header and footer, with no padded column | The WhatsApp band can touch both edges, as in the design; the other public pages are unchanged |
 | The sections | Hero, From the shop, Hale Aesthetic (treatments and consultation), trust points, WhatsApp band, Visit us, in the design's order | The designed page, with the splash, the cart drawer and the motion to follow |
 | Hero | The design's text column and the existing 3D bottle panel in its "hero" look (1 : 1.06 at every width, no script line of its own). The panel's own loop (a drop falls, a ripple spreads) is used; the design's drop that starts when the page is scrolled is not | One script line on the page, as the design has. The still frame rule is unchanged (reduced motion, under 560 px, 4 or fewer cores) |
-| Heading of the product row | "From the shop", not the design's "The serums / 15 ml, amber glass" | That is true of the serums only; the row holds the first four in-stock products. Cards still open the product; the design's "Add to cart" comes with the cart drawer |
+| Heading of the product row | "From the shop", not the design's "The serums / 15 ml, amber glass" | That is true of the serums only; the row holds the first four in-stock products. The cards got the design's "Add to cart" bar with the cart drawer (pull request 8) |
 | Services | Up to six services from the API, each with its own duration and price (R7). A treatment opens its page, the consultation opens `/consultation` | Nothing is typed into the page; the section still says what it says if the API is down |
 | Trust points | Two of the design's four: "Consultation first" (rule R1) and "Cash or bank transfer" (checkout's own words) | "Made in small batches" and "dispatch within two working days" wait for the owner's wording and confirmation. The design marks this wording as a placeholder |
 | Testimonials | Left out | The design's quotes are placeholders. They come back when the owner supplies real words |
@@ -671,6 +671,18 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | The dashboard on a phone | Below 768 px the menu is a scrolling row above the page | The design has nothing for a phone; the pages no longer scroll sideways at 360 px. **Not in the designs: to confirm with the team** |
 | The date picker's buttons | Named number first; the month is drawn content | Speech control works and the look is unchanged |
 | Not covered | Keyboard-only and screen reader use, zoom to 200 percent, focus order and dialogs' focus return need a person (a checklist is in docs/04, section 9) | Stated, not claimed |
+
+### Decision log, phase 7, pull request 8 (the cart drawer and the notice), 2026-11-20
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| The drawer | A native `<dialog>` opened by the header's bag, drawn once for all public pages in the site frame; slides in and out in 450 ms (instantly for reduced motion) through four phases (closed, opening, open, closing) kept in a small tested state machine | Focus stays inside, Escape closes (and the slide out is seen), the page behind cannot be used, focus returns to the bag |
+| Prices | Only from `POST /orders/quote`, asked for while the drawer is on the page, for collection | R7: nothing is added in the page, and a closed drawer makes no request |
+| The notice | The design's "Added to cart — {name}" at the top right for 3.2 s, as a box for the eye and a hidden polite announcement | Announced once, not twice; the box keeps its words while it fades |
+| Product page | Only a product that went in shows the notice; the two problems (the most of one product, a full cart) stay beside the button | The old inline "Added to cart. View cart" line is gone |
+| Landing cards | The design's Add to cart bar over the picture (always shown on touch); the picture's link is not a keyboard stop, the name is the link; the button's name starts with its words | Add to cart works from the front door; a button is never inside a link |
+| The bag | Still a link to `/cart`; a plain click opens the drawer; modifier clicks, no scripts, and the cart and checkout pages go to the page | Nothing breaks without JavaScript, and no drawer opens on top of the cart |
+| Not in the design | The bag keeps working as a link; no Remove in the drawer (the stepper to nothing removes) | The design's drawer is followed as drawn |
 
 ## 3. Development workflow
 

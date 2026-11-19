@@ -2,6 +2,8 @@ import { Suspense, type ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import LandingLayout from "@/app/(landing)/layout";
+import { CartDrawer } from "@/components/cart-drawer";
+import { CartToast } from "@/components/cart-toast";
 import { SiteChrome } from "@/components/site-chrome";
 import { SiteHeader } from "@/components/site-header";
 import { findAll } from "@/lib/test-tree";
@@ -29,6 +31,15 @@ describe("SiteChrome", () => {
     expect(String(main.props.className)).not.toContain("px-");
     expect(String(main.props.className)).not.toContain("pt-");
     expect(findAll(main, (element) => String(element.props.className ?? "").includes("max-w-content"))).toHaveLength(0);
+  });
+
+  it("has the cart drawer and the Added to cart notice, once each, on an ordinary page and on a bare one", () => {
+    for (const bare of [false, true]) {
+      const chrome = SiteChrome({ children: child, bare });
+
+      expect(findAll(chrome, (element) => element.type === CartDrawer), `bare ${bare}`).toHaveLength(1);
+      expect(findAll(chrome, (element) => element.type === CartToast), `bare ${bare}`).toHaveLength(1);
+    }
   });
 
   it("still has the header and the footer around a bare page", () => {

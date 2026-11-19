@@ -6,20 +6,22 @@ import { useState, type ReactNode } from "react";
 import { primaryButtonWide, textLink } from "@/components/button-styles";
 import { QuantityStepper } from "@/components/quantity-stepper";
 import { MAX_LINES, MAX_QUANTITY_PER_PRODUCT, type AddOutcome } from "@/lib/cart";
-import { addProduct, browserCartStore } from "@/lib/cart-store";
+import { browserCartStore } from "@/lib/cart-store";
+import { browserCartUi } from "@/lib/cart-ui";
+import { addFromProductPage } from "@/lib/add-and-announce";
 import type { Product } from "@/lib/catalogue";
 
-// What the person is told after pressing Add to cart. The design opens a cart drawer here; until the drawer is built
-// (with the rest of the polish) the answer is this short line under the button.
+// What the person is told beside the button when an add did not simply work. A product that went in is answered by the notice at
+// the top right ("Added to cart — ..."), as the design does, and nothing is written here for it (so it is not announced twice).
+// The two problems stay beside the button, where the person is looking.
 export function AddAnswer({ outcome }: { outcome: AddOutcome }) {
+  if (outcome === "added") return null;
   if (outcome === "full") {
     return <>Your cart is full ({MAX_LINES} different products). Remove one to add this.</>;
   }
   return (
     <>
-      {outcome === "added"
-        ? "Added to cart."
-        : `Your cart now has the most you can order of this product (${MAX_QUANTITY_PER_PRODUCT}).`}{" "}
+      {`Your cart now has the most you can order of this product (${MAX_QUANTITY_PER_PRODUCT}).`}{" "}
       <Link href="/cart" className={`${textLink} min-h-0 px-0 normal-case tracking-normal`}>
         View cart
       </Link>
@@ -45,7 +47,7 @@ export function AddToCart({ product, children }: { product: Product; children?: 
   }
 
   function add() {
-    setOutcome(addProduct(browserCartStore(), product, quantity));
+    setOutcome(addFromProductPage(browserCartStore(), browserCartUi(), product, quantity));
   }
 
   return (
