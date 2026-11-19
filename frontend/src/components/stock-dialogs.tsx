@@ -1,10 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-
-import { ActionDialog } from "@/components/action-dialog";
 import { SelectField, TextAreaField, Toggle } from "@/components/form-controls";
+import { DialogShell, useSaveDialog, type Shell } from "@/components/save-dialog";
 import { useStockNotice } from "@/components/stock-workspace";
 import { TextField } from "@/components/text-field";
 import { colomboDate } from "@/lib/booking-time";
@@ -22,12 +19,10 @@ import {
   sendMaterial,
   sendPurchase,
   sendSupplier,
-  submitForm,
   supplierDialog,
   type AdjustmentBody,
   type AdjustmentField,
   type AdjustmentForm,
-  type Dialog,
   type MaterialBody,
   type MaterialField,
   type MaterialForm,
@@ -35,46 +30,10 @@ import {
   type PurchaseBody,
   type PurchaseField,
   type PurchaseForm,
-  type SaveResult,
   type SupplierBody,
   type SupplierField,
   type SupplierForm,
 } from "@/lib/stock-forms";
-
-// What every dialog's view is given: the form, what is wrong with it, the API's word for the whole form, and the handlers.
-type Shell<Form, Field extends string> = {
-  form: Form;
-  errors: Partial<Record<Field, string>>;
-  // The API's words for the whole form, when no field is to blame.
-  error: string | null;
-  // The save is on its way: both buttons wait for it.
-  busy: boolean;
-  onField: <Key extends keyof Form>(field: Key, value: Form[Key]) => void;
-  onConfirm: () => void;
-  onClose: () => void;
-};
-
-type ShellProps<Form, Field extends string> = Shell<Form, Field> & { words: Dialog };
-
-function DialogShell<Form, Field extends string>({ words, busy, error, onConfirm, onClose, children }: Pick<ShellProps<Form, Field>, "words" | "busy" | "error" | "onConfirm" | "onClose"> & { children: React.ReactNode }) {
-  return (
-    <ActionDialog
-      open
-      title={words.title}
-      body={words.body}
-      confirmLabel={words.confirmLabel}
-      keepLabel="Cancel"
-      tone="dark"
-      busy={busy}
-      clash={null}
-      error={error}
-      onConfirm={onConfirm}
-      onCancel={onClose}
-    >
-      {children}
-    </ActionDialog>
-  );
-}
 
 // --- record a purchase -----------------------------------------------------------------------------------------------
 
@@ -271,72 +230,12 @@ export function SupplierDialogView(props: SupplierViewProps) {
   );
 }
 
-// --- what the four dialogs share -------------------------------------------------------------------------------------
-
-type Prepared<Body, Field extends string> = { ok: true; body: Body } | { ok: false; errors: Partial<Record<Field, string>> };
-
-// The state of an open dialog and what pressing its button does: check, send, then act on what came of it. Saved: say so, close,
-// and ask the server for the page again, so what is on screen is what the API now says. The login ended: close and ask again,
-// which sends the owner to sign in. Refused: keep the dialog open with the API's words by the fields (or for the whole form),
-// and ask again, because a refusal such as "only 50 g is in hand" means the page was out of date.
-function useSaveDialog<Form, Field extends string, Body>(options: {
-  start: () => Form;
-  prepare: (form: Form) => Prepared<Body, Field>;
-  send: (body: Body) => Promise<SaveResult<Field>>;
-  done: string;
-  // Which problem is about which field of the form (the date's problem is the API's `purchaseDate`).
-  errorKey: (field: keyof Form) => Field;
-  onClose: () => void;
-}): Shell<Form, Field> {
-  const router = useRouter();
-  const notify = useStockNotice();
-  const [form, setForm] = useState<Form>(options.start);
-  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  async function confirm() {
-    if (busy) return;
-    setBusy(true);
-    setErrors({});
-    setError(null);
-    const outcome = await submitForm(options.prepare(form), options.send);
-    setBusy(false);
-
-    if (outcome.kind === "invalid") {
-      setErrors(outcome.errors);
-    } else if (outcome.kind === "saved") {
-      notify(options.done);
-      options.onClose();
-      router.refresh();
-    } else if (outcome.kind === "sessionEnded") {
-      options.onClose();
-      router.refresh();
-    } else {
-      setErrors(outcome.fieldErrors);
-      setError(outcome.message);
-      router.refresh();
-    }
-  }
-
-  return {
-    form,
-    errors,
-    error,
-    busy,
-    onField: (field, value) => {
-      setForm((current) => ({ ...current, [field]: value }));
-      setErrors((current) => ({ ...current, [options.errorKey(field)]: undefined }));
-    },
-    onConfirm: confirm,
-    onClose: options.onClose,
-  };
-}
-
 const today = () => colomboDate(new Date().toISOString());
 
 export function PurchaseDialog({ materials, suppliers, onClose }: { materials: RawMaterial[]; suppliers: Supplier[]; onClose: () => void }) {
+  const notify = useStockNotice();
   const dialog = useSaveDialog<PurchaseForm, PurchaseField, PurchaseBody>({
+    notify,
     start: () => ({ materialId: "", supplierId: "", date: today(), quantity: "", totalCost: "" }),
     prepare: (form) => preparePurchase(form, today()),
     send: (body) => sendPurchase(body),
@@ -348,7 +247,9 @@ export function PurchaseDialog({ materials, suppliers, onClose }: { materials: R
 }
 
 export function AdjustmentDialog({ materials, onClose }: { materials: RawMaterial[]; onClose: () => void }) {
+  const notify = useStockNotice();
   const dialog = useSaveDialog<AdjustmentForm, AdjustmentField, AdjustmentBody>({
+    notify,
     start: () => ({ materialId: "", change: "", reason: "" }),
     prepare: prepareAdjustment,
     send: (body) => sendAdjustment(body),
@@ -372,7 +273,9 @@ export function materialStart(material: RawMaterial | null): MaterialForm {
 }
 
 export function MaterialDialog({ mode, material, suppliers, onClose }: { mode: Mode; material: RawMaterial | null; suppliers: Supplier[]; onClose: () => void }) {
+  const notify = useStockNotice();
   const dialog = useSaveDialog<MaterialForm, MaterialField, MaterialBody>({
+    notify,
     start: () => materialStart(material),
     prepare: (form) => prepareMaterial(form, mode),
     send: (body) => sendMaterial(mode, material?.id ?? null, body),
@@ -384,7 +287,9 @@ export function MaterialDialog({ mode, material, suppliers, onClose }: { mode: M
 }
 
 export function SupplierDialog({ mode, supplier, onClose }: { mode: Mode; supplier: Supplier | null; onClose: () => void }) {
+  const notify = useStockNotice();
   const dialog = useSaveDialog<SupplierForm, SupplierField, SupplierBody>({
+    notify,
     start: () => ({ name: supplier?.name ?? "", phone: supplier?.phone ?? "" }),
     prepare: prepareSupplier,
     send: (body) => sendSupplier(mode, supplier?.id ?? null, body),

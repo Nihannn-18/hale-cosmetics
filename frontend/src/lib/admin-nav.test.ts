@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { adminNav, adminTitle, formatToday, isAdminNavActive } from "@/lib/admin-nav";
 
-// Only pages that exist are listed. The rest of the design's menu (invoices, customers) joins with its phase.
+// Only pages that exist are listed. The rest of the design's menu (customers) joins with its phase.
 describe("adminNav", () => {
-  it("lists Overview, Appointments, Calendar, Orders, Products, Services and Raw materials, in the design's order", () => {
+  it("lists Overview, Appointments, Calendar, Orders, Products, Services, Raw materials and Invoices, in the design's order", () => {
     expect(adminNav).toEqual([
       { label: "Overview", href: "/admin" },
       { label: "Appointments", href: "/admin/appointments" },
@@ -13,6 +13,7 @@ describe("adminNav", () => {
       { label: "Products", href: "/admin/products" },
       { label: "Services", href: "/admin/services" },
       { label: "Raw materials", href: "/admin/materials" },
+      { label: "Invoices", href: "/admin/invoices" },
     ]);
   });
 });
@@ -43,6 +44,20 @@ describe("the Raw materials page in the menu", () => {
     expect(isAdminNavActive("/admin/materials", "/admin/materials")).toBe(true);
     expect(isAdminNavActive("/admin/materialsx", "/admin/materials")).toBe(false);
     expect(isAdminNavActive("/admin/materials", "/admin/orders")).toBe(false);
+  });
+});
+
+describe("the Invoices pages in the menu", () => {
+  it("are titled as the design titles them: Invoices, and Invoice detail", () => {
+    expect(adminTitle("/admin/invoices")).toBe("Invoices");
+    expect(adminTitle("/admin/invoices/8")).toBe("Invoice detail");
+  });
+
+  it("are active on the list and on an invoice, and not on a look-alike", () => {
+    expect(isAdminNavActive("/admin/invoices", "/admin/invoices")).toBe(true);
+    expect(isAdminNavActive("/admin/invoices/8", "/admin/invoices")).toBe(true);
+    expect(isAdminNavActive("/admin/invoicesx", "/admin/invoices")).toBe(false);
+    expect(isAdminNavActive("/admin/invoices", "/admin/orders")).toBe(false);
   });
 });
 

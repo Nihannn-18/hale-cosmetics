@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { anAdminAppointment, anAdminAppointmentRow } from "@/lib/admin-appointment-fixtures";
+import { anInvoice, anInvoiceRow } from "@/lib/invoice-fixtures";
 import {
   loadAdminAppointment,
   loadAdminAppointments,
   loadAdminCalendar,
   loadAdminCategories,
+  loadAdminInvoice,
+  loadAdminInvoices,
   loadAdminLowStock,
   loadAdminMaterials,
   loadAdminMovements,
@@ -298,5 +301,51 @@ describe("the raw materials loaders", () => {
     await expect(loadAdminMaterials()).rejects.toThrow("NEXT_REDIRECT /admin/login");
     await expect(loadAdminMovements(1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
     await expect(loadAdminReport("2026-10")).rejects.toThrow("NEXT_REDIRECT /admin/login");
+  });
+});
+
+describe("the dashboard's invoice loaders", () => {
+  it("ask for a page of invoices, counted from 0 for the API, with the status and the search, and pass the login cookie on", async () => {
+    const row = anInvoiceRow();
+    const fetchMock = mockFetch(async () => Response.json({ items: [row], page: 1, size: 20, totalItems: 25, totalPages: 2 }));
+
+    const result = await loadAdminInvoices("UNPAID", "Nethmi Perera", 2);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/invoices?status=UNPAID&q=Nethmi+Perera&page=1&size=20");
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
+    expect(result).toEqual({ status: "ready", invoices: [row], totalPages: 2 });
+  });
+
+  it("leave the status and the search out of the request when there are none", async () => {
+    const fetchMock = mockFetch(async () => Response.json({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 }));
+
+    await loadAdminInvoices(undefined, undefined, 1);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/invoices?page=0&size=20");
+  });
+
+  it("ask for one invoice by its id", async () => {
+    const invoice = anInvoice();
+    const fetchMock = mockFetch(async () => Response.json(invoice));
+
+    expect(await loadAdminInvoice(8)).toEqual({ status: "ready", invoice });
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/invoices/8");
+  });
+
+  it("report an invoice that does not exist as missing, and an outage as an error", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockFetch(async () => Response.json({ code: "NOT_FOUND", message: "x", fieldErrors: [] }, { status: 404 }));
+    expect(await loadAdminInvoice(99)).toEqual({ status: "missing" });
+
+    mockFetch(async () => new Response("", { status: 503 }));
+    expect(await loadAdminInvoice(8)).toEqual({ status: "error" });
+    expect(await loadAdminInvoices(undefined, undefined, 1)).toEqual({ status: "error" });
+  });
+
+  it("send a lapsed login to sign in again", async () => {
+    mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
+
+    await expect(loadAdminInvoices(undefined, undefined, 1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
+    await expect(loadAdminInvoice(8)).rejects.toThrow("NEXT_REDIRECT /admin/login");
   });
 });

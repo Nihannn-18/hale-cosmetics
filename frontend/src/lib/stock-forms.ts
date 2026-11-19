@@ -54,15 +54,15 @@ export const DONE = {
 
 // --- reading what was typed ------------------------------------------------------------------------------------------
 
-type Rules = { signed: boolean; maxDecimals: number; maxIntegerDigits: number };
-type Parsed = { ok: true; value: string } | { ok: false; message: string };
+export type Rules = { signed: boolean; maxDecimals: number; maxIntegerDigits: number };
+export type Parsed = { ok: true; value: string } | { ok: false; message: string };
 
 const NUMBER_HINT = "Enter a number such as 500 or 12.5.";
 
 // A number as the API takes it, as text: digits and one decimal point, with a sign only where one makes sense. The design writes a
 // loss as "− 50" with a real minus sign, so that and a space after the sign are read too. Nothing is turned into a floating
 // point number, so nothing can be rounded.
-function readNumber(text: string, rules: Rules): Parsed {
+export function readNumber(text: string, rules: Rules): Parsed {
   const cleaned = text.trim().replace(/−/g, "-").replace(/^([+-])\s+/, "$1");
   const match = (rules.signed ? /^([+-]?)(\d+)(?:\.(\d+))?$/ : /^()(\d+)(?:\.(\d+))?$/).exec(cleaned);
   if (!match) return { ok: false, message: NUMBER_HINT };
@@ -76,9 +76,9 @@ function readNumber(text: string, rules: Rules): Parsed {
   return { ok: true, value: `${sign === "-" ? "-" : ""}${whole}${decimals === "" ? "" : `.${decimals}`}` };
 }
 
-const isNothing = (value: string) => /^-?0+(\.0+)?$/.test(value);
+export const isNothing = (value: string) => /^-?0+(\.0+)?$/.test(value);
 
-function isRealDate(date: string): boolean {
+export function isRealDate(date: string): boolean {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   if (!match) return false;
   const real = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
@@ -258,7 +258,7 @@ type Send = (method: "POST" | "PUT", path: string, body: unknown) => Promise<Pos
 
 // A failure as the dialog shows it. Some refusals are a state of the data (409) and not a bad field, but they belong next to the
 // field they are about: a name that is taken, a unit that is locked, a change that would take stock below nothing.
-function failed<Field extends string>(result: Extract<PostResult<unknown>, { ok: false }>, fields: readonly Field[], codeFields: Record<string, Field>): SaveResult<Field> {
+export function failed<Field extends string>(result: Extract<PostResult<unknown>, { ok: false }>, fields: readonly Field[], codeFields: Record<string, Field>): SaveResult<Field> {
   if (result.status === 401 || result.status === 403) {
     return { ok: false, message: "Your login has ended. Sign in again.", sessionEnded: true, fieldErrors: {} };
   }
