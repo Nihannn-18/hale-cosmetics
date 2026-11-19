@@ -55,9 +55,10 @@ const PAGER_WORDS = {
   bookings: { newer: "Newer bookings", older: "Older bookings", label: "Booking pages" },
   movements: { newer: "Newer movements", older: "Older movements", label: "Movement pages" },
   invoices: { newer: "Newer invoices", older: "Older invoices", label: "Invoice pages" },
+  customers: { newer: "Previous customers", older: "Next customers", label: "Customer pages" },
 } as const;
 
-// Links to the next and previous page of a list (orders, bookings on the account's other tab, stock movements or invoices). The designs have no pager (the
+// Links to the next and previous page of a list (orders, bookings on the account's other tab, stock movements, invoices or customers). The designs have no pager (the
 // list is short), so this is the least that keeps an old row reachable: it only appears once there is more than one page.
 export function OrderPager({
   newer,
@@ -66,7 +67,7 @@ export function OrderPager({
 }: {
   newer: string | null;
   older: string | null;
-  noun?: "orders" | "bookings" | "movements" | "invoices";
+  noun?: "orders" | "bookings" | "movements" | "invoices" | "customers";
 }) {
   if (!newer && !older) return null;
   const words = PAGER_WORDS[noun];

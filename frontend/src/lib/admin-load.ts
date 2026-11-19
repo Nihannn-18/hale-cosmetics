@@ -11,6 +11,7 @@ import {
 import { ADMIN_ORDERS_PAGE_SIZE, type AdminOrder, type AdminOrderRow } from "@/lib/admin-orders";
 import type { AdminCategory, AdminProduct, AdminService } from "@/lib/admin-types";
 import type { CalendarEntry } from "@/lib/calendar";
+import { CUSTOMERS_PAGE_SIZE, type Customer, type CustomerRow } from "@/lib/customers";
 import { MOVEMENTS_PAGE_SIZE, type RawMaterial, type StockMovement, type Supplier } from "@/lib/inventory";
 import { INVOICES_PAGE_SIZE, type Invoice, type InvoiceRow, type InvoiceStatus } from "@/lib/invoices";
 import { liveInvoiceOf, type InvoiceSourceRef } from "@/lib/source-invoice";
@@ -133,3 +134,15 @@ export const loadLiveInvoice = (source: InvoiceSourceRef & { refNo: string }) =>
     () => adminGet<PageResponse<InvoiceRow>>("/invoices", { q: source.refNo, page: 0, size: 100 }),
     (result) => ({ invoice: liveInvoiceOf(result.items, source) }),
   );
+
+// One page of customers, by name, optionally matching a search (the name, the email or a phone: the API decides what matches). The
+// page is counted from 1 here and from 0 by the API.
+export const loadAdminCustomers = (q: string | undefined, page: number) =>
+  load(
+    "the customers",
+    () => adminGet<PageResponse<CustomerRow>>("/customers", { q, page: page - 1, size: CUSTOMERS_PAGE_SIZE }),
+    (result) => ({ customers: result.items, totalPages: result.totalPages }),
+  );
+
+export const loadAdminCustomer = (id: number) =>
+  load(`customer ${id}`, () => adminGet<Customer>(`/customers/${id}`), (customer) => ({ customer }));

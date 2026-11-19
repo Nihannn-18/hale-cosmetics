@@ -110,6 +110,14 @@ describe("OrderPager", () => {
     expect(html).not.toContain("orders");
   });
 
+  it("words the links for customers, who are listed by name and not by date", () => {
+    const html = renderToStaticMarkup(<OrderPager noun="customers" newer="/admin/customers" older="/admin/customers?page=3" />);
+
+    expect(html).toContain("Previous customers");
+    expect(html).toContain("Next customers");
+    expect(html).toContain('aria-label="Customer pages"');
+  });
+
   it("words the links for invoices", () => {
     const html = renderToStaticMarkup(<OrderPager noun="invoices" newer="/admin/invoices" older="/admin/invoices?page=3" />);
 

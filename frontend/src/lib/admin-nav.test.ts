@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { adminNav, adminTitle, formatToday, isAdminNavActive } from "@/lib/admin-nav";
 
-// Only pages that exist are listed. The rest of the design's menu (customers) joins with its phase.
+// Only pages that exist are listed, in the design's order.
 describe("adminNav", () => {
-  it("lists Overview, Appointments, Calendar, Orders, Products, Services, Raw materials and Invoices, in the design's order", () => {
+  it("lists Overview, Appointments, Calendar, Orders, Products, Services, Raw materials, Invoices and Customers, in the design's order", () => {
     expect(adminNav).toEqual([
       { label: "Overview", href: "/admin" },
       { label: "Appointments", href: "/admin/appointments" },
@@ -14,6 +14,7 @@ describe("adminNav", () => {
       { label: "Services", href: "/admin/services" },
       { label: "Raw materials", href: "/admin/materials" },
       { label: "Invoices", href: "/admin/invoices" },
+      { label: "Customers", href: "/admin/customers" },
     ]);
   });
 });
@@ -58,6 +59,20 @@ describe("the Invoices pages in the menu", () => {
     expect(isAdminNavActive("/admin/invoices/8", "/admin/invoices")).toBe(true);
     expect(isAdminNavActive("/admin/invoicesx", "/admin/invoices")).toBe(false);
     expect(isAdminNavActive("/admin/invoices", "/admin/orders")).toBe(false);
+  });
+});
+
+describe("the Customers pages in the menu", () => {
+  it("are titled as the design titles them: Customers, and Customer", () => {
+    expect(adminTitle("/admin/customers")).toBe("Customers");
+    expect(adminTitle("/admin/customers/31")).toBe("Customer");
+  });
+
+  it("are active on the list and on a customer, and not on a look-alike", () => {
+    expect(isAdminNavActive("/admin/customers", "/admin/customers")).toBe(true);
+    expect(isAdminNavActive("/admin/customers/31", "/admin/customers")).toBe(true);
+    expect(isAdminNavActive("/admin/customersx", "/admin/customers")).toBe(false);
+    expect(isAdminNavActive("/admin/customers", "/admin/invoices")).toBe(false);
   });
 });
 

@@ -543,6 +543,22 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | Not shown | Passwords, the user id, invoices | Nothing the owner does not need; an invoice is found by the customer's name |
 | Not built | Editing a customer, merging duplicates, deleting, a customer's invoices on their page | Out of v1 |
 
+### Decision log, phase 6, pull request 7 (the Customers pages), 2026-11-19
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Two pages | `/admin/customers` (list) and `/admin/customers/[id]` (customer), "Customers" in the menu after Invoices, titled "Customers" and "Customer" as the design titles them | The design's screens, built on the endpoints from pull request 6 |
+| The list | The design's table (Customer, Phone, Orders, Bookings, Consultation), by name, 20 to a page, each row opens the customer | A page past the end goes back to page 1 with the same search |
+| Search | Added (the design's list has none): the name, the email or a phone typed any way, in the same box as the Invoices screen, now one shared `SearchForm` | A plain form that needs no script; a result can be bookmarked |
+| The Consultation chip | The design's two chips, **Eligible** (green) and **Consultation needed** (gold), plus **Not suitable** (clay) | The API knows a customer whose last consultation found them not suitable; calling that "needed" would send the owner to book a consultation that already happened. No consultation, a follow-up and a revoked outcome are all "Consultation needed" |
+| The customer screen | The design's name, one line of phone, email and address, the eligibility line, and Orders and Bookings side by side. The eligibility line is the design's own shape: "Eligible — consultation 28 Oct 2026, suitable"; the other states read "Not suitable — consultation …", "Consultation needed — follow-up after …", "… the outcome of … was revoked" and "… none recorded yet" | The date is the day the owner recorded the outcome (in Colombo), not the day of the consultation, which the record does not hold |
+| Rows open their pages | An order row opens `/admin/orders/{id}` and a booking row `/admin/appointments/{id}` (the design's rows are static) | The owner can go straight from a customer to what they ordered or booked |
+| A capped history | "Showing the newest 50 of 55 orders." under a list that holds more than the API sent | The page says it, rather than looking as if the rest did not exist |
+| Empty lists | "No orders yet.", "No bookings yet.", "There are no customers yet.", "No customers match “…”." | The design is silent; plain words in the same voice as the other lists |
+| Not shown | Whether the person has an account, passwords, invoices | The API sends `hasAccount`, but the design has no place for it; an invoice is found by the customer's name in the invoice list |
+| The numbers | The counts and every total are the API's; the eligibility is the API's (rule R1) | The page decides nothing |
+| Not built | Editing a customer, merging, deleting | Out of v1 |
+
 ## 3. Development workflow
 
 | Topic | Decision |
