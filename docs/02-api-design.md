@@ -41,6 +41,7 @@ Business rules R1 to R7 are defined in the [specification](01-specification.md);
 | `APPOINTMENT_CLASH` | 409 | Rule R3 |
 | `OVERPAYMENT` | 409 | Payment exceeds the balance (rule R4) |
 | `INVOICE_EXISTS` | 409 | A live invoice already exists for that order or appointment |
+| `NOTHING_TO_INVOICE` | 409 | The order or appointment has a total of 0 (a free item, a free service, or no service), so there is nothing to invoice |
 | `INSUFFICIENT_STOCK` | 409 | Adjustment would make stock negative |
 | `UNIT_LOCKED` | 409 | A raw material's unit cannot change once any stock has been recorded for it |
 | `PRODUCT_UNAVAILABLE` | 409 | Ordered product is inactive, out of stock, or does not exist (the answer is the same for all three, so it never says which ids exist) |
@@ -498,7 +499,7 @@ Invoice response
 
 The PDF endpoint returns `application/pdf`, built from one Thymeleaf template with the owner's logo file embedded. Re-downloading an issued invoice gives identical content.
 
-Decided 2026-11-19 (phase 6, pull request 1, create, list and read). Owner only; a guest gets `401` and a customer `403`. Payments, void and the PDF come in the next pull requests.
+Decided 2026-11-19 (phase 6, pull request 1, create, list and read). Owner only; a guest gets `401` and a customer `403`. Payments and void are described in the next block (pull request 2); the PDF comes after.
 
 - **Create.** `POST /admin/invoices` takes `{ "orderId" or "appointmentId", "discount" }`: exactly one source (neither is `400` on `orderId`, both is `400` on `appointmentId`, an unknown one is `400` on its own field) and an optional discount of 0 or more with at most 2 decimals. **Nothing else is read**: a total, a line, a status or a number in the body is ignored (R7). The answer is `201` with a `Location` and the same body as the detail.
 - **Which sources.** An **order** may be invoiced in any status but Cancelled (`409 INVALID_STATUS_TRANSITION`, "A cancelled order cannot be invoiced."), because a customer who pays by bank transfer often pays before it is ready. An **appointment** only once it is Completed (the same code, "An appointment can be invoiced only once it is Completed.").
@@ -509,6 +510,14 @@ Decided 2026-11-19 (phase 6, pull request 1, create, list and read). Owner only;
 - **The list.** `GET /admin/invoices?status=&q=&from=&to=&page=&size=` is the usual page `{ "items", "page", "size", "totalItems", "totalPages" }`, newest issue date first and, on one date, the latest first. `status` is one of the four words (anything else is `400`; blank is no filter). `q` is part of the invoice number, the customer's name, the order or booking reference (any case) or, when it is only digits, part of the phone; `%` and `_` match themselves. `from` and `to` are ISO dates on the issue date, both days included; a bad date, or `to` before `from`, is `400`. `size` is 1 to 100 (20 when left out). A row is `{ "id", "invoiceNo", "status", "issueDate", "customerId", "customerName", "customerPhone", "source": { "type", "id", "refNo" }, "total", "paid", "balance" }`.
 - **The detail.** `GET /admin/invoices/{id}` is the sample above with `source` also carrying the order's or appointment's `id`, `customer.email` left out when there is none, the payments oldest first (a payment has `method`, `amount`, `paidOn` and, when there is one, `reference`) and, only on a void invoice, `voidedReason`. `paid` is the payments added up and `balance` is `total - paid`; **a void invoice owes nothing** (`balance` `"0.00"`) though its payments stay on the record. The customer shown is the linked customer as they are now. An unknown id is `404`.
 - **A document, never edited.** There is no way to edit or delete an invoice: a wrong one is voided and replaced.
+
+Decided 2026-11-19 (phase 6, pull request 2, payments and void). Owner only.
+
+- **Record a payment.** `POST /admin/invoices/{id}/payments` takes `{ "method", "amount", "paidOn", "reference" }`. `method` is `CASH` or `BANK_TRANSFER` (anything else is `400`). `amount` is more than 0 with at most 10 digits and 2 decimals (`400` on `amount`). `paidOn` is an ISO date, today in Colombo when left out, never in the future (`400` on `paidOn`), and may be earlier than the invoice's issue date (a customer may pay before the invoice is made). `reference` is the bank transfer's, up to 100 characters, trimmed and left out when blank. **Nothing else is read**: a status, a paid amount or a balance in the body is ignored (R4). The answer is `201` with a `Location` (the invoice) and **the invoice as it now is**, so a page can show the new status and balance without asking again.
+- **One transaction, one lock (R4).** The invoice's row is locked, the payment is written and the status is worked out again from the payments' total: `UNPAID` when nothing is paid, `PARTIALLY_PAID` when something but not everything is, `PAID` when the whole total is. Two payments at the same moment take turns, so they can never together pass the total.
+- **Refusals.** A payment above the balance is `409 OVERPAYMENT` and the message says how much is still owed ("The payment is more than the balance: 750.00 is still owed."); on a Paid invoice it is "That invoice is already paid in full.". A void invoice is `409 INVALID_STATUS_TRANSITION` ("A void invoice accepts no payments."). Nothing is written when a payment is refused.
+- **Payments are only ever added.** There is no way to list, edit or delete one on its own. A mistake is put right in the open: the invoice is voided and replaced, and the payment stays on the record.
+- **Void.** `PATCH /admin/invoices/{id}/void` takes `{ "reason" }` (required, up to 300 characters, trimmed; `400` on `reason`). It works from any live status, Paid included, and answers `200` with the invoice. The invoice **keeps its number, its lines and every payment**, shows `status` `VOID` and `voidedReason`, and owes nothing (`balance` `"0.00"`). It **cannot be undone**: a void invoice voided again is `409 INVALID_STATUS_TRANSITION` ("That invoice is already void."), and there is no way to set a status back. It frees the order or appointment, so a replacement can be issued with a new number. A void and a payment at the same moment end consistently: the void always goes through, and the payment is either recorded first (and stays on the record) or refused.
 
 ## 13. Customers (Owner)
 

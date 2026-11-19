@@ -130,6 +130,50 @@ public abstract class AdminBillingTestBase {
 		return body(reply).get("id").asLong();
 	}
 
+	protected static String paymentsOf(long invoiceId) {
+		return INVOICES + "/" + invoiceId + "/payments";
+	}
+
+	// A payment through the API, the way the dashboard's dialog sends it.
+	protected Reply pay(long invoiceId, String method, String amount) throws Exception {
+		return postJson(paymentsOf(invoiceId), Map.of("method", method, "amount", amount));
+	}
+
+	protected Reply pay(long invoiceId, Map<String, Object> body) throws Exception {
+		return postJson(paymentsOf(invoiceId), body);
+	}
+
+	protected Reply voidInvoice(long invoiceId, String reason) throws Exception {
+		return http.patch(INVOICES + "/" + invoiceId + "/void", json.writeValueAsString(Map.of("reason", reason)), owner.headers());
+	}
+
+	// Rule R4 as it must hold for every invoice in the database after any test: a live invoice is Unpaid, Partially paid or Paid
+	// exactly as its payments say, and nothing is ever paid more than its total.
+	protected void assertEveryStatusMatchesItsPayments() {
+		List<String> wrong = jdbc.queryForList("""
+				SELECT i.invoice_no FROM invoices i
+				LEFT JOIN (SELECT invoice_id, SUM(amount) AS paid FROM payments GROUP BY invoice_id) p ON p.invoice_id = i.id
+				WHERE COALESCE(p.paid, 0) > i.total
+				   OR (i.status <> 'VOID' AND i.status <> CASE
+				         WHEN COALESCE(p.paid, 0) = 0 THEN 'UNPAID'
+				         WHEN COALESCE(p.paid, 0) < i.total THEN 'PARTIALLY_PAID'
+				         ELSE 'PAID' END)""", String.class);
+		org.assertj.core.api.Assertions.assertThat(wrong).as("invoices whose status or payments are wrong").isEmpty();
+	}
+
+	protected int paymentCount(long invoiceId) {
+		return jdbc.queryForObject("SELECT count(*) FROM payments WHERE invoice_id = ?", Integer.class, invoiceId);
+	}
+
+	protected String statusOf(long invoiceId) {
+		return jdbc.queryForObject("SELECT status FROM invoices WHERE id = ?", String.class, invoiceId);
+	}
+
+	// An invoice for 2000.00 made through the API from a fresh order.
+	protected long anInvoice() throws Exception {
+		return invoiceFor(anOrder("CONFIRMED"));
+	}
+
 	// --- rows written straight into the database ------------------------------------------------------------------------
 
 	protected static String uniqueEmail() {

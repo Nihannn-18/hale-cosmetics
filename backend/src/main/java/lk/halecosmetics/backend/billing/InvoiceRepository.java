@@ -8,7 +8,10 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+
+import jakarta.persistence.LockModeType;
 
 public interface InvoiceRepository extends JpaRepository<Invoice, Long>, JpaSpecificationExecutor<Invoice> {
 
@@ -21,6 +24,12 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long>, JpaSpec
 	// One invoice with its customer and source in one query. Its lines and payments are read by queries of their own.
 	@EntityGraph(attributePaths = { "customer", "order", "appointment" })
 	Optional<Invoice> findWithSourceById(Long id);
+
+	// The invoice row, locked until the transaction ends ("select ... for update"). Whoever else records a payment on, or voids, the
+	// same invoice waits here and then sees what the first one did, so two payments can never both pass the balance check and a
+	// payment can never land on an invoice that has just been voided. No entity graph: PostgreSQL cannot lock the nullable side of a join.
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	Optional<Invoice> findForUpdateById(Long id);
 
 	// The live (not void) invoice for an order or an appointment, if there is one: only one can exist at a time.
 	Optional<Invoice> findFirstByOrderIdAndStatusNot(Long orderId, InvoiceStatus status);
