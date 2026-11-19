@@ -7,7 +7,7 @@
 .DEFAULT_GOAL := help
 
 # Targets are commands, not files (the folders backend/ and frontend/ already exist).
-.PHONY: help setup db backend frontend test e2e stop
+.PHONY: help setup db backend frontend test e2e deploy-check stop
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  make %-9s %s\n", $$1, $$2}'
@@ -35,6 +35,9 @@ test: ## Run the backend and frontend tests (the backend tests start their own P
 
 e2e: ## Run the four browser journeys against a throwaway copy of the system (needs Docker; stop `make frontend` first)
 	bash scripts/e2e.sh
+
+deploy-check: ## Try the production setup (Docker Compose, HTTPS, backup and restore) on this computer and remove it again (needs Docker; minutes)
+	bash scripts/deploy-smoke.sh
 
 stop: ## Stop PostgreSQL (your data is kept)
 	docker compose stop
