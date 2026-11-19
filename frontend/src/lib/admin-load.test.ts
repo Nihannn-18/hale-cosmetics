@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { anAdminAppointment, anAdminAppointmentRow } from "@/lib/admin-appointment-fixtures";
 import { aCustomer, aCustomerRow } from "@/lib/customer-fixtures";
+import { aSummary } from "@/lib/overview-fixtures";
 import { anInvoice, anInvoiceRow } from "@/lib/invoice-fixtures";
 import {
   loadAdminAppointment,
@@ -25,6 +26,7 @@ import {
   loadAdminService,
   loadAdminServices,
   loadAdminSuppliers,
+  loadAdminSummary,
 } from "@/lib/admin-load";
 
 // Pages run on the server, so the cookie comes from next/headers and a lapsed login becomes a redirect.
@@ -432,5 +434,27 @@ describe("the dashboard's customer loaders", () => {
 
     await expect(loadAdminCustomers(undefined, 1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
     await expect(loadAdminCustomer(31)).rejects.toThrow("NEXT_REDIRECT /admin/login");
+  });
+});
+
+describe("the dashboard's summary loader", () => {
+  it("asks for the summary and passes the login cookie on", async () => {
+    const summary = aSummary();
+    const fetchMock = mockFetch(async () => Response.json(summary));
+
+    const result = await loadAdminSummary();
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/summary");
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
+    expect(result).toEqual({ status: "ready", summary });
+  });
+
+  it("reports an outage as an error, and sends a lapsed login to sign in again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockFetch(async () => new Response("", { status: 503 }));
+    expect(await loadAdminSummary()).toEqual({ status: "error" });
+
+    mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
+    await expect(loadAdminSummary()).rejects.toThrow("NEXT_REDIRECT /admin/login");
   });
 });
