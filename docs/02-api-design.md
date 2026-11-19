@@ -94,6 +94,7 @@ Creates a `users` row (`CUSTOMER`) and links it to an existing guest `customers`
 | `GET /categories` | Categories in `sort_order` |
 | `GET /services?kind=` | Active services; `kind` is `TREATMENT` or `CONSULTATION` |
 | `GET /services/{id}` | One active service |
+| `GET /business` | The business details the owner has confirmed, for the public site |
 
 Product response
 
@@ -122,6 +123,22 @@ Categories and services are short lists, so they return plain arrays instead of 
 ```
 
 `kind` is `CONSULTATION` for the consultation row, so a consultation request, and its invoice, copy a price like any other service (rule R7).
+
+Business details (decided 2026-11-19, phase 7)
+
+```json
+{
+  "name": "HALE Cosmetics & Aesthetics", "phone": "0777654756", "email": "hello@example.lk",
+  "addressLines": ["No. 12, Galle Road", "Colombo 03"],
+  "openingHours": [ { "days": "Monday - Friday", "hours": "9.00 - 18.00" }, { "days": "Sunday", "hours": "Closed" } ]
+}
+```
+
+- **Public and read-only.** No login; POST, PUT and DELETE are refused. The settings are the ones the invoice prints (`hale.business.*`), so the owner confirms each detail once: `BUSINESS_NAME`, `BUSINESS_PHONE`, `BUSINESS_ADDRESS`, `BUSINESS_EMAIL` and the new `BUSINESS_HOURS`.
+- **Only what the public site may show.** Exactly these five fields. The registration number and the invoice terms are for invoices only and are not sent.
+- **Nothing is made up.** A detail that is not set is absent (`phone`, `email`) or an empty list (`addressLines`, `openingHours`), never a blank string, `null` or a placeholder, so the site leaves that part out. `name` falls back to "HALE Cosmetics & Aesthetics".
+- **`BUSINESS_ADDRESS`** is one or more lines separated by `|`. **`BUSINESS_HOURS`** is entries written `days = hours` separated by `|` (`Monday - Friday = 9.00 - 18.00 | Sunday = Closed`), sent in the order written. Each entry is split at its first `=`, so a time such as `9:00` stays whole.
+- **A mistyped hours entry stops the API from starting**, with a message that names `BUSINESS_HOURS` and the entry, instead of the site quietly missing a line.
 
 ## 4. Catalogue admin (Owner)
 
@@ -611,7 +628,7 @@ Decided 2026-11-19 (phase 6, pull request 8, the overview). Owner only (a guest 
 | Endpoint group | Public | Customer | Owner |
 | --- | --- | --- | --- |
 | `/auth/*` | yes | yes | yes |
-| Catalogue reads, `POST /orders`, `POST /appointments/consultation` | yes | yes | yes |
+| Catalogue reads, `GET /business`, `POST /orders`, `POST /appointments/consultation` | yes | yes | yes |
 | `POST /appointments/treatment`, `/me/**` | no | yes (own data only) | no |
 | `/admin/**` | no | no | yes |
 

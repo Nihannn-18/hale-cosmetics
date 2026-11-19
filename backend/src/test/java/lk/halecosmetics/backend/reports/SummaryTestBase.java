@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.UUID;
 
 import org.junit.jupiter.api.AfterEach;
 
@@ -52,13 +53,15 @@ abstract class SummaryTestBase extends AdminBillingTestBase {
 	}
 
 	// An appointment confirmed (or in another status) for a time of the day in Colombo, with a length in minutes. The staff member's
-	// diary must not clash (rule R3's constraint), so the tests keep their times apart.
+	// diary must not clash (rule R3's constraint), so the tests keep their times apart. The reference is random (as in the booking
+	// tests' base), because references must be unique across every row the other tests have left in the shared database: a short
+	// number made from the clock repeated within a full run and failed it.
 	protected long appointmentAt(long customerId, String status, OffsetDateTime start, int minutes) {
 		boolean confirmed = status.equals("CONFIRMED") || status.equals("COMPLETED");
 		return jdbc.queryForObject("""
 				INSERT INTO appointments (ref_no, customer_id, type, service_id, requested_start, confirmed_start, confirmed_end, resource_id, status)
 				VALUES (?, ?, 'CONSULTATION', NULL, ?, ?, ?, ?, ?) RETURNING id""", Long.class,
-				"BKG-S" + String.format("%05d", System.nanoTime() % 100000), customerId, start, confirmed ? start : null,
+				"BKG-S" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(), customerId, start, confirmed ? start : null,
 				confirmed ? start.plusMinutes(minutes) : null,
 				confirmed ? jdbc.queryForObject("SELECT id FROM resources WHERE type = 'STAFF' ORDER BY id LIMIT 1", Long.class) : null, status);
 	}

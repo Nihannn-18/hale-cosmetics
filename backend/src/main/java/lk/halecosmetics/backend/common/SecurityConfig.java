@@ -58,7 +58,7 @@ public class SecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(EndpointRequest.to("health")).permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/v1/products", "/api/v1/products/*",
-								"/api/v1/categories", "/api/v1/services", "/api/v1/services/*")
+								"/api/v1/categories", "/api/v1/services", "/api/v1/services/*", "/api/v1/business")
 						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/media/**").permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register",
