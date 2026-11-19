@@ -1,12 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { anAdminAppointment, anAdminAppointmentRow } from "@/lib/admin-appointment-fixtures";
+import { aCustomer, aCustomerRow } from "@/lib/customer-fixtures";
 import { anInvoice, anInvoiceRow } from "@/lib/invoice-fixtures";
 import {
   loadAdminAppointment,
   loadAdminAppointments,
   loadAdminCalendar,
   loadAdminCategories,
+  loadAdminCustomer,
+  loadAdminCustomers,
   loadAdminInvoice,
   loadAdminInvoices,
   loadAdminLowStock,
@@ -383,5 +386,51 @@ describe("the loader of the invoice an order or an appointment has", () => {
 
     mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
     await expect(loadLiveInvoice({ type: "ORDER", id: 55, refNo: "ORD-000055" })).rejects.toThrow("NEXT_REDIRECT /admin/login");
+  });
+});
+
+describe("the dashboard's customer loaders", () => {
+  it("ask for a page of customers, counted from 0 for the API, with the search, and pass the login cookie on", async () => {
+    const row = aCustomerRow();
+    const fetchMock = mockFetch(async () => Response.json({ items: [row], page: 1, size: 20, totalItems: 25, totalPages: 2 }));
+
+    const result = await loadAdminCustomers("Nethmi Perera", 2);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/customers?q=Nethmi+Perera&page=1&size=20");
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
+    expect(result).toEqual({ status: "ready", customers: [row], totalPages: 2 });
+  });
+
+  it("leave the search out of the request when there is none", async () => {
+    const fetchMock = mockFetch(async () => Response.json({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 }));
+
+    await loadAdminCustomers(undefined, 1);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/customers?page=0&size=20");
+  });
+
+  it("ask for one customer by their id", async () => {
+    const customer = aCustomer();
+    const fetchMock = mockFetch(async () => Response.json(customer));
+
+    expect(await loadAdminCustomer(31)).toEqual({ status: "ready", customer });
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/customers/31");
+  });
+
+  it("report a customer that does not exist as missing, and an outage as an error", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockFetch(async () => Response.json({ code: "NOT_FOUND", message: "x", fieldErrors: [] }, { status: 404 }));
+    expect(await loadAdminCustomer(99)).toEqual({ status: "missing" });
+
+    mockFetch(async () => new Response("", { status: 503 }));
+    expect(await loadAdminCustomer(31)).toEqual({ status: "error" });
+    expect(await loadAdminCustomers(undefined, 1)).toEqual({ status: "error" });
+  });
+
+  it("send a lapsed login to sign in again", async () => {
+    mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
+
+    await expect(loadAdminCustomers(undefined, 1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
+    await expect(loadAdminCustomer(31)).rejects.toThrow("NEXT_REDIRECT /admin/login");
   });
 });

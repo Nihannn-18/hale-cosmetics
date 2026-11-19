@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { InvoiceStatusBadge } from "@/components/invoice-status-badge";
+import { SearchForm } from "@/components/search-form";
 import { formatPrice } from "@/lib/money";
 import {
   balanceText,
@@ -8,7 +9,6 @@ import {
   INVOICE_FILTERS,
   invoicesHref,
   invoiceStatusWord,
-  MAX_SEARCH,
   type InvoiceRow,
   type InvoiceStatus,
 } from "@/lib/invoices";
@@ -45,29 +45,13 @@ export function AdminInvoiceList({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <form
+        <SearchForm
           action="/admin/invoices"
-          method="get"
-          role="search"
-          className="flex min-h-[38px] min-w-60 max-w-[340px] flex-1 items-center gap-[9px] rounded-[4px] border border-espresso-900/20 px-3 text-[13px] focus-within:border-espresso-900/50"
-        >
-          <button type="submit" aria-label="Search" className="flex size-6 flex-none items-center justify-center text-espresso-900/60">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
-              <circle cx="11" cy="11" r="6.5" />
-              <path d="M16 16l4.5 4.5" />
-            </svg>
-          </button>
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            maxLength={MAX_SEARCH}
-            placeholder="Search by number, customer or reference"
-            aria-label="Search invoices"
-            className="min-w-0 flex-1 bg-transparent py-2"
-          />
-          {status ? <input type="hidden" name="status" value={status} /> : null}
-        </form>
+          q={q}
+          placeholder="Search by number, customer or reference"
+          label="Search invoices"
+          keep={status ? { name: "status", value: status } : undefined}
+        />
 
         <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
           {INVOICE_FILTERS.map((filter) => {
