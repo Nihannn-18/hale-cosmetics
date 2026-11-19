@@ -27,7 +27,7 @@ cd frontend && npm test                   # frontend tests (Vitest)
 
 Modular monolith: one Spring Boot app, packages by feature, each with controller, service, repository, entity and DTO.
 
-`auth`, `catalog`, `orders`, `booking`, `inventory`, `billing`, `reports`, `common` (errors, money type, audit fields, configuration).
+`auth`, `catalog`, `orders`, `booking`, `inventory`, `billing`, `customers` (the owner's read-only customer directory), `reports`, `common` (errors, money type, audit fields, configuration).
 
 - Controllers stay thin: no business logic. Rules live in services and run inside transactions.
 - Never expose entities from the API; use DTOs.

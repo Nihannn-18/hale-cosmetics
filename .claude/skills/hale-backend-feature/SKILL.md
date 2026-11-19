@@ -9,7 +9,7 @@ Read CLAUDE.md and the relevant file in `docs/` first (`docs/02-api-design.md` f
 
 ## Build one vertical slice at a time
 1. Flyway migration (see the hale-database-migrations skill).
-2. Entity and repository in the feature package (`auth`, `catalog`, `orders`, `booking`, `inventory`, `billing`, `reports`, `common`). Base package `lk.halecosmetics.backend`.
+2. Entity and repository in the feature package (`auth`, `catalog`, `orders`, `booking`, `inventory`, `billing`, `customers`, `reports`, `common`). Base package `lk.halecosmetics.backend`.
 3. Write the failing test for the rule or endpoint FIRST (see hale-business-rules for R1 to R7), then the service code.
 4. Service: business rules and transactions live here (`@Transactional` on methods that change more than one row or table).
 5. Controller: thin. Validates input with Bean Validation, calls the service, returns a DTO. Endpoints under `/api/v1`; admin endpoints under `/api/v1/admin/**`.
