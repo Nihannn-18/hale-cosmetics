@@ -1,118 +1,278 @@
 import Link from "next/link";
+import { Fragment, type ReactNode } from "react";
 
-import { outlineButton, primaryButton, textLink } from "@/components/button-styles";
+import { primaryButton, textLink } from "@/components/button-styles";
 import { ProductCard } from "@/components/product-card";
-import type { Product } from "@/lib/catalogue";
+import { ScenePanel } from "@/components/scene-panel";
 import { business } from "@/lib/business";
+import type { BusinessDetails } from "@/lib/business-details";
+import type { Product, Service } from "@/lib/catalogue";
+import { formatPrice } from "@/lib/money";
+import { formatDuration } from "@/lib/services";
 
-// The front door at "/". The designed landing page (3D hero, testimonials, visit us) is built at the end of the
-// project; until then these four sections give every visitor the same few clear ways in. They use the design's
-// own words where the design has them, and they claim nothing that is not built or confirmed.
+// The designed landing page at "/" (design/claude-design/Landing page with 3D splash/Hale Landing.dc.html), one component per
+// section. The designs' placeholders are never written into a section: prices, services and the owner's address, hours and
+// email come from the API, and anything the owner has not confirmed (testimonials, trust wording, the lifestyle photograph)
+// is left out. Motion (the section reveals, the splash, the magnetic button) is added in later pull requests.
 
-const SECTION = "mt-[clamp(48px,7vw,96px)]";
+// Each section's width and padding are the design's: 1240 px at most, sides from 20 to 72 px, and a gap below.
+const SECTION = "px-[clamp(20px,5vw,72px)] pb-[clamp(56px,8vw,112px)]";
+const INNER = "mx-auto max-w-content";
+const H2 = "font-display text-[length:clamp(28px,3.4vw,46px)] font-light";
+const EYEBROW = "text-[11px] uppercase tracking-[0.24em] text-espresso-900/45";
+const LABEL = "text-label uppercase text-espresso-900/45";
 
-export function HomeHero() {
+function Arrow() {
   return (
-    <section>
-      <h1 className="max-w-[14ch] font-display text-[length:clamp(40px,6.4vw,72px)] font-light leading-[1.1]">
-        Elevating your natural beauty.
-      </h1>
-      <p className="mt-6 max-w-[46ch] text-lead text-espresso-900/74">
-        Advanced, personalized aesthetic treatments and expert skincare.
-      </p>
-      <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Link href="/shop" className={primaryButton}>
-          Shop skincare
-        </Link>
-        <Link href="/treatments" className={outlineButton}>
-          View treatments
-        </Link>
-      </div>
-    </section>
+    <svg width="20" height="10" viewBox="0 0 20 10" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
+      <path d="M0 5h18" />
+      <path d="M14 1l4 4-4 4" />
+    </svg>
   );
 }
 
-// Two kinds of person sign in here, so the two doors are named. The shop is the one primary action on the page,
-// so neither door is a dark button.
-export function SignInChoices() {
+// The heading, the sentence under it, the two ways on, the script line, and the 3D bottle beside them. The panel's own script
+// line is left out (script={false}) because this page has its own: the design has one script line per page, never for
+// information.
+export function HomeHero() {
   return (
-    <section aria-labelledby="sign-in-heading" className={SECTION}>
-      <h2 id="sign-in-heading" className="font-display text-h2">
-        Sign in
-      </h2>
-      <div className="mt-6 grid gap-[clamp(16px,2vw,28px)] md:grid-cols-2">
-        <div className="rounded-md border border-hairline p-7">
-          <h3 className="font-display text-[26px]">Customers</h3>
-          <p className="mt-3 max-w-[44ch] text-[15px] leading-[1.7] text-espresso-900/68">
-            An account is optional. With one you can see your orders and, once your consultation is done, request
-            treatments.
+    <section className="px-[clamp(20px,5vw,72px)] pb-[clamp(56px,8vw,112px)] pt-[clamp(24px,4vw,56px)]">
+      <div
+        className={`${INNER} grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-center gap-[clamp(28px,4vw,72px)]`}
+      >
+        <div className="min-w-0">
+          <p className={`${EYEBROW} mb-[26px]`}>Cosmetics &amp; aesthetics</p>
+          <h1 className="font-display text-[length:clamp(44px,6.4vw,92px)] font-light leading-[1.02] tracking-[-0.015em]">
+            <span className="block">Elevating your</span> <span className="block">natural beauty.</span>
+          </h1>
+          <p className="mt-7 max-w-[44ch] text-[17px] font-light leading-[1.8] text-espresso-900/72">
+            Advanced, personalized aesthetic treatments and expert skincare.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href="/account/login" className={outlineButton}>
-              Log in
+          <div className="mt-[38px] flex flex-wrap items-center gap-x-[26px] gap-y-3">
+            <Link href="/shop" className={`${primaryButton} gap-3`}>
+              Shop skincare
+              <Arrow />
             </Link>
-            <Link href="/account/register" className={textLink}>
-              Create an account
+            <Link href="/treatments" className={textLink}>
+              View treatments
             </Link>
           </div>
+          <p className="mt-[46px] font-script text-[28px] text-champagne-700">Beauty inspired by real life</p>
         </div>
-        <div className="rounded-md border border-hairline p-7">
-          <h3 className="font-display text-[26px]">Owner and staff</h3>
-          <p className="mt-3 max-w-[44ch] text-[15px] leading-[1.7] text-espresso-900/68">
-            The dashboard for running the shop and the clinic. It needs the owner&apos;s login.
-          </p>
-          <div className="mt-6">
-            <Link href="/admin/login" className={outlineButton}>
-              Owner sign in
-            </Link>
-          </div>
-        </div>
+        <ScenePanel variant="hero" script={false} />
       </div>
     </section>
   );
 }
 
 // Real products with real prices from the API (R7). If there are none to show, or the API is down, the whole
-// section is left out: the front door never shows an error for something it does not depend on.
+// section is left out: the front door never shows an error for something it does not depend on. The design's
+// "Add to cart" on the card arrives with the cart drawer; until then a card opens the product.
 export function FeaturedProducts({ products }: { products: Product[] }) {
   if (products.length === 0) return null;
 
   return (
     <section aria-labelledby="featured-heading" className={SECTION}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <h2 id="featured-heading" className="font-display text-h2">
-          From the shop
-        </h2>
-        <Link href="/shop" className={textLink}>
-          See all products
-        </Link>
+      <div className={INNER}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-hairline pb-6">
+          <h2 id="featured-heading" className={H2}>
+            From the shop
+          </h2>
+          <Link href="/shop" className={textLink}>
+            All products
+          </Link>
+        </div>
+        <ul className="mt-[clamp(26px,3vw,44px)] grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-[clamp(18px,2.2vw,34px)]">
+          {products.map((product) => (
+            <li key={product.id} className="min-w-0">
+              <ProductCard product={product} />
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-[clamp(18px,2.2vw,32px)]">
-        {products.map((product) => (
-          <li key={product.id} className="min-w-0">
-            <ProductCard product={product} />
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
 
-// Only the details the owner has confirmed: the phone number. The address, opening hours and email in the
-// designs are placeholders, so they are not here until the owner gives the real ones.
-export function HomeContact() {
+const MOST_TREATMENTS_SHOWN = 6;
+
+// Every treatment begins with a consultation (rule R1), and a request is not a booking until the owner confirms it (rule R2).
+// The rows are the services the API sends, with their own prices (R7): a treatment opens its page and the consultation opens
+// its request form. The left panel is the design's tonal stand-in for a photograph, as decoration only: it has no caption and
+// no text, and is swapped for a real photograph when the owner has one.
+export function TreatmentsSection({ services }: { services: Service[] }) {
+  const shown = services.slice(0, MOST_TREATMENTS_SHOWN);
+
   return (
-    <section aria-labelledby="contact-heading" className={SECTION}>
-      <h2 id="contact-heading" className="font-display text-h2">
-        Questions about your skin?
-      </h2>
-      <p className="mt-3 text-[15px] leading-[1.7] text-espresso-900/68">
-        Message us on WhatsApp or call {business.phone}.
-      </p>
-      <div className="mt-4">
-        <a href={business.whatsappUrl} className={textLink}>
-          Ask on WhatsApp
-        </a>
+    <section aria-labelledby="treatments-heading" className={SECTION}>
+      <div className={`${INNER} grid grid-cols-[repeat(auto-fit,minmax(290px,1fr))] items-center gap-[clamp(28px,4vw,76px)]`}>
+        <div
+          aria-hidden="true"
+          className="relative aspect-[4/5] min-w-0 overflow-hidden rounded-md bg-[radial-gradient(120%_90%_at_22%_10%,var(--color-sand-75)_0%,var(--color-sand-400)_48%,var(--color-sand-500)_100%)]"
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(42%_42%_at_62%_58%,rgb(255_255_255/0.5)_0%,rgb(255_255_255/0)_70%)]" />
+        </div>
+        <div className="min-w-0">
+          <p className={EYEBROW}>Hale Aesthetic</p>
+          <h2 id="treatments-heading" className={`${H2} mt-4 leading-[1.1]`}>
+            Every treatment begins with a consultation.
+          </h2>
+          <p className="mt-5 max-w-[46ch] text-[16px] font-light leading-[1.8] text-espresso-900/72">
+            We assess your skin first, then recommend what suits it. A requested time is not a booking until we confirm it.
+          </p>
+          {shown.length > 0 ? (
+            <ul className="mt-8 border-t border-hairline">
+              {shown.map((service) => (
+                <li key={service.id}>
+                  <Link
+                    href={service.kind === "CONSULTATION" ? "/consultation" : `/treatments/${service.id}`}
+                    className="flex items-baseline justify-between gap-5 border-b border-hairline py-[18px] transition-colors duration-(--motion-micro) ease-hale hover:bg-champagne-500/7"
+                  >
+                    <span className="font-display text-[22px]">{service.name}</span>
+                    <span className="flex items-baseline gap-5 whitespace-nowrap">
+                      <span className="text-[11px] uppercase tracking-[0.14em] text-espresso-900/50">
+                        {formatDuration(service.durationMinutes)}
+                      </span>
+                      <span className="text-[15px]">{formatPrice(service.price)}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="mt-[30px]">
+            <Link href="/consultation" className={textLink}>
+              Request a consultation
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// The design's four trust points are marked "placeholder wording, to confirm with the owner", so only the two the shop itself
+// guarantees are here: the consultation comes first (rule R1), and checkout takes cash or a bank transfer (the wording is the
+// checkout's own). "Made in small batches" and "dispatch within two working days" are claims only the owner can confirm.
+const TRUST_POINTS = [
+  { title: "Consultation first", body: "Treatments follow an assessment." },
+  { title: "Cash or bank transfer", body: "Pay the courier or at collection, or by bank transfer." },
+];
+
+export function TrustPoints() {
+  return (
+    <div className="px-[clamp(20px,5vw,72px)] pb-[clamp(56px,8vw,104px)]">
+      <ul
+        className={`${INNER} grid grid-cols-[repeat(auto-fit,minmax(max(170px,21%),1fr))] gap-[26px] border-y border-hairline py-8`}
+      >
+        {TRUST_POINTS.map((point) => (
+          <li key={point.title} className="flex min-w-0 items-start gap-[13px]">
+            <span aria-hidden="true" className="mt-2 size-1 flex-none rounded-full bg-champagne-500" />
+            <div>
+              <div className="text-[14px] font-medium">{point.title}</div>
+              <div className="mt-[5px] text-[13px] leading-[1.6] text-espresso-900/58">{point.body}</div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// The dark band: ask a question on WhatsApp. The design adds "We reply during opening hours", which is not promised here
+// because the owner has not confirmed any hours.
+export function WhatsAppBand() {
+  return (
+    <section aria-labelledby="whatsapp-heading" className="pb-[clamp(56px,8vw,112px)]">
+      <div className="bg-espresso-900 px-[clamp(20px,5vw,72px)] py-[clamp(44px,6vw,86px)] text-ivory">
+        <div className={`${INNER} flex flex-wrap items-end justify-between gap-7`}>
+          <div className="min-w-0">
+            <p className="text-[11px] uppercase tracking-[0.24em] text-ivory/50">Questions about your skin?</p>
+            <h2
+              id="whatsapp-heading"
+              className="mt-[14px] font-display text-[length:clamp(30px,4.2vw,56px)] font-light leading-[1.1]"
+            >
+              Message us on WhatsApp.
+            </h2>
+            <p className="mt-[14px] text-[15px] text-ivory/65">{business.phone}</p>
+          </div>
+          <a
+            href={business.whatsappUrl}
+            className="inline-flex min-h-12 items-center gap-3 rounded-md bg-champagne-500 px-7 text-[12px] font-medium uppercase tracking-[0.16em] text-espresso-900 transition-colors duration-(--motion-micro) ease-hale hover:bg-champagne-300"
+          >
+            Ask on WhatsApp
+            <Arrow />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Detail({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <div className={LABEL}>{label}</div>
+      <div className="mt-2 text-[16px] leading-[1.7]">{children}</div>
+    </div>
+  );
+}
+
+// The owner's address, contact details and opening hours, as set in the API's settings. A part the owner has not set is not
+// drawn (no empty heading), and with neither an address nor hours the whole section is left out: it never shows a
+// placeholder. The design's sentence about the studio and the clinic sharing an address is a claim the owner has not
+// confirmed, so it is not here.
+export function VisitUs({ details }: { details: BusinessDetails }) {
+  const { addressLines, email, openingHours } = details;
+  if (addressLines.length === 0 && openingHours.length === 0) return null;
+
+  return (
+    <section aria-labelledby="visit-heading" className="px-[clamp(20px,5vw,72px)] pb-[clamp(56px,8vw,104px)]">
+      <div className={`${INNER} grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-[clamp(28px,4vw,72px)]`}>
+        <div className="min-w-0">
+          <h2 id="visit-heading" className={H2}>
+            Visit us
+          </h2>
+        </div>
+        <div className="grid min-w-0 content-start gap-6">
+          {addressLines.length > 0 ? (
+            <Detail label="Address">
+              {addressLines.map((line, index) => (
+                <Fragment key={line}>
+                  {index > 0 ? <br /> : null}
+                  {line}
+                </Fragment>
+              ))}
+            </Detail>
+          ) : null}
+          <Detail label="Contact">
+            {business.phone}
+            {email ? (
+              <>
+                <br />
+                <a href={`mailto:${email}`} className="transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700">
+                  {email}
+                </a>
+              </>
+            ) : null}
+          </Detail>
+        </div>
+        {openingHours.length > 0 ? (
+          <div className="min-w-0">
+            <div className={LABEL}>Opening hours</div>
+            <dl className="mt-3 border-t border-hairline">
+              {openingHours.map((entry) => (
+                <div
+                  key={`${entry.days}|${entry.hours}`}
+                  className="flex justify-between gap-4 border-b border-hairline py-[13px] text-[15px]"
+                >
+                  <dt className="text-espresso-900/60">{entry.days}</dt>
+                  <dd>{entry.hours}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ) : null}
       </div>
     </section>
   );
