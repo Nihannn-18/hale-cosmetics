@@ -141,5 +141,6 @@ Full project documentation lives in `docs/`. Read it before starting any task; d
 4. `docs/03-database-design.md`: tables, constraints, migrations plan.
 5. `docs/04-design-and-brand.md`: brand, UI direction, product imagery, motion.
 6. `docs/05-decisions-and-open-questions.md`: decisions, assumptions to confirm, phases, risks.
+7. `docs/06-demo-script.md`: the step-by-step demo of every owner workflow. Keep it true when a screen or a label it names changes.
 
 When behaviour, an endpoint, or a table changes, update the matching doc in the same pull request. If code and docs disagree, say so and ask before choosing.

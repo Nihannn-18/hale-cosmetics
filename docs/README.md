@@ -11,6 +11,7 @@ Read this folder before changing code. It explains what the system is, how it be
 | [03-database-design.md](03-database-design.md) | The 17 tables as PostgreSQL SQL, constraints, sequences, reports, migration plan |
 | [04-design-and-brand.md](04-design-and-brand.md) | Brand, visual language, product imagery system, motion, screens |
 | [05-decisions-and-open-questions.md](05-decisions-and-open-questions.md) | Stack and workflow decisions, assumptions to confirm, phases, deployment options, risks, owner questions |
+| [06-demo-script.md](06-demo-script.md) | A 30 minute walk through everything the owner can do, step by step, which also shows each business rule working |
 
 ## One-paragraph summary
 
@@ -25,4 +26,4 @@ Hale Cosmetics is a cosmetics and aesthetic salon in Sri Lanka. The system is a 
 
 ## Status
 
-Version 1 scope agreed. Design screens exist in Claude Design. Repository scaffold, Docker database, and Flyway baseline are in place. The open scope questions were settled on 2026-11-09 and are logged in the decisions file. Implementation proceeds in the six phases in that file.
+Version 1 scope agreed and built through phase 6 (catalogue, orders, booking and the consultation gate, inventory and reports, billing, customers and the overview). Phase 7 is the landing page, browser tests, the API description, the README and the demo script, and then deployment; the phases and every decision are logged in the decisions file.

@@ -609,7 +609,10 @@ Decided 2026-11-19 (phase 6, pull request 8, the overview). Owner only (a guest 
 | Path | Purpose |
 | --- | --- |
 | `GET /actuator/health` | Health check (open); other actuator endpoints stay closed. When the database is unreachable it answers `503` with status `DOWN` within about 2 seconds (`spring.datasource.hikari.connection-timeout`) |
-| `GET /v3/api-docs` | OpenAPI JSON (development and staging) |
+| `GET /v3/api-docs` | OpenAPI JSON (development and staging). Only when `OPENAPI_ENABLED=true`; otherwise `404`. Open to anyone when on |
+| `GET /swagger-ui.html` | The Swagger page that reads it (same switch) |
+
+Decided 2026-11-19 (phase 7, pull request 4). springdoc-openapi 3.2.0 writes the description from the controllers and DTOs, so it cannot drift from the code. It describes only `/api/v1/**` (60 paths, 72 operations, grouped by controller), and says what code alone cannot: the title and a description of who may call what and how the login cookie and the `X-XSRF-TOKEN` header work; a `cookieAuth` scheme (an API key in the `hale_session` cookie) that **every `/admin/**`, `/me/**`, treatment request and `GET /auth/me` operation requires**; and that **money is a string** with two decimals (`"2000.00"`), as the API really sends it. It never mentions profit (R6). It is off unless `OPENAPI_ENABLED=true`: `make setup` turns it on in a developer's `.env`, and a deployed site leaves it unset. Known limit: springdoc cannot see that a controller answers `201` or `409`, so it lists the default `200`; this document is the authority for status codes and error codes.
 
 ## 16. Rule to endpoint map
 

@@ -61,6 +61,9 @@ public class SecurityConfig {
 								"/api/v1/categories", "/api/v1/services", "/api/v1/services/*", "/api/v1/business")
 						.permitAll()
 						.requestMatchers(HttpMethod.GET, "/media/**").permitAll()
+						// The API description and its Swagger page. They only exist when OPENAPI_ENABLED=true; when it is off these
+						// addresses answer 404 like any other unknown page.
+						.requestMatchers(HttpMethod.GET, "/v3/api-docs", "/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register",
 								"/api/v1/auth/logout")
 						.permitAll()

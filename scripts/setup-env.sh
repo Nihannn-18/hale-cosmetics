@@ -31,6 +31,8 @@ add_if_missing() {
 
 add_if_missing JWT_SECRET "$(openssl rand -hex 32)" || true
 add_if_missing OWNER_EMAIL "owner@hale.local" || true
+# Local development publishes the API description (http://localhost:8080/swagger-ui.html). A deployed site leaves this unset.
+add_if_missing OPENAPI_ENABLED "true" || true
 # Letters and digits only: .env values are read as plain KEY=VALUE, so no quotes or symbols to trip over.
 password="$(openssl rand -base64 24 | tr -d '/+=\n' | cut -c1-20)"
 if add_if_missing OWNER_PASSWORD "$password"; then
@@ -38,7 +40,7 @@ if add_if_missing OWNER_PASSWORD "$password"; then
 fi
 
 if [ -z "$added" ]; then
-  echo "$ENV_FILE already has JWT_SECRET, OWNER_EMAIL and OWNER_PASSWORD. Nothing changed."
+  echo "$ENV_FILE already has JWT_SECRET, OWNER_EMAIL, OWNER_PASSWORD and OPENAPI_ENABLED. Nothing changed."
 else
   echo "Added to $ENV_FILE:${added}"
 fi
