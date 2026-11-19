@@ -83,7 +83,7 @@ Enforced in the backend (not just the screens) and tested before the code was wr
 
 ## Documentation
 
-Start with [docs/README.md](docs/README.md). In short: [specification](docs/01-specification.md), [API design](docs/02-api-design.md), [database design](docs/03-database-design.md), [design and brand](docs/04-design-and-brand.md), [decisions and open questions](docs/05-decisions-and-open-questions.md), the [deployment guide](docs/07-deployment.md), and the [demo script](docs/06-demo-script.md): a 30 minute walk through everything the owner can do, which also shows each business rule working.
+Start with [docs/README.md](docs/README.md). In short: [specification](docs/01-specification.md), [API design](docs/02-api-design.md), [database design](docs/03-database-design.md), [design and brand](docs/04-design-and-brand.md), [decisions and open questions](docs/05-decisions-and-open-questions.md), the [deployment guide](docs/07-deployment.md), the [owner's guide](docs/08-handover-guide.md) (add a product, handle an order and a booking, record a purchase, issue an invoice), and the [demo script](docs/06-demo-script.md): a 30 minute walk through everything the owner can do, which also shows each business rule working.
 
 ## Working on it
 

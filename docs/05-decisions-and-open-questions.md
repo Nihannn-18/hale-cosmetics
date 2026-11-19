@@ -649,6 +649,15 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | Images | `backend/Dockerfile`: JDK builds the jar, a JRE runs it as an ordinary user with a health check. `frontend/Dockerfile`: `npm ci`, `npm run build`, `next start`, with the whole install kept because Next reads `next.config.ts` and needs TypeScript to do so | The frontend image is large (hundreds of MB), which does not matter for one server |
 | Not done | No monitoring or alerts, no standby, no email | Written in the guide's "Known limits" |
 
+### Decision log, phase 7, pull request 6 (the owner's guide), 2026-11-20
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| The guide | `docs/08-handover-guide.md`, written for the salon owner (no technical words): signing in and the Overview, adding a product, handling an order, handling a booking (including the consultation outcome and what it unlocks), recording a purchase, issuing an invoice, then services, customers, a daily, weekly and monthly routine, what to do when something looks wrong, and who looks after what | The four things the deployment requirement asks the handover guide to cover (add a product, handle a booking, record a purchase, issue an invoice) and the rest of the dashboard |
+| Four things the system never does | A request is not a booking (R2), an invoice is not a payment (R4), it sends no messages (the owner uses Message on WhatsApp), prices come from the system (R7) | The rules are explained as the owner meets them, not as rules |
+| Exact words | The guide names every button, tab and field as the screen words it; each bold label was checked against the frontend's text, and three statements that were wrong on first writing were corrected (the Overview's Low stock tile, no search on the Appointments list, payments can never be removed) | CLAUDE.md asks that it is kept true when a label changes |
+| What the owner cannot do | Changing the business details, fees, bank account or the owner's password after the first start are not screens in v1 | The guide says to ask whoever looks after the server |
+
 ## 3. Development workflow
 
 | Topic | Decision |

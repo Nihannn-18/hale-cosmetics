@@ -143,5 +143,6 @@ Full project documentation lives in `docs/`. Read it before starting any task; d
 6. `docs/05-decisions-and-open-questions.md`: decisions, assumptions to confirm, phases, risks.
 7. `docs/06-demo-script.md`: the step-by-step demo of every owner workflow. Keep it true when a screen or a label it names changes.
 8. `docs/07-deployment.md`: the production setup in `deploy/` (one server, Docker Compose, Caddy, nightly backups, restore). `make deploy-check` tries it locally.
+9. `docs/08-handover-guide.md`: the owner's guide in plain language. It names buttons and fields exactly as the screens do; keep it true when a label changes.
 
 When behaviour, an endpoint, or a table changes, update the matching doc in the same pull request. If code and docs disagree, say so and ask before choosing.
