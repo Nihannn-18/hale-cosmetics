@@ -13,6 +13,7 @@ Read this folder before changing code. It explains what the system is, how it be
 | [05-decisions-and-open-questions.md](05-decisions-and-open-questions.md) | Stack and workflow decisions, assumptions to confirm, phases, deployment options, risks, owner questions |
 | [06-demo-script.md](06-demo-script.md) | A 30 minute walk through everything the owner can do, step by step, which also shows each business rule working |
 | [07-deployment.md](07-deployment.md) | Putting the system on one server with HTTPS, nightly backups and a tested restore: first start, updating, restoring, looking after it |
+| [08-handover-guide.md](08-handover-guide.md) | The owner's guide, in plain steps: add a product, handle an order and a booking, record a purchase, issue an invoice |
 
 ## One-paragraph summary
 

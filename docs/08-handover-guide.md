@@ -1,0 +1,144 @@
+# Owner's guide
+
+For the owner of Hale Cosmetics. It shows, in plain steps, how to run the shop and the clinic from the dashboard: add a product, handle an order, handle a booking, record a purchase and issue an invoice. You do not need to know anything technical. The words in **bold** are the names of buttons, tabs and fields on the screen.
+
+## Signing in
+
+Go to your website's address followed by `/admin/login` (for example `https://yourshop.lk/admin/login`) and sign in with the email and password you chose when the system was set up. You stay signed in for about two hours; after that, sign in again.
+
+The first page is **Overview**, headed "Needs your attention". It shows, in boxes you can click:
+
+- **Awaiting confirmation**: customers who asked for an appointment and are waiting for you
+- **New orders**: orders nobody has confirmed yet
+- **Low stock**: raw materials at or below their minimum
+- **Unpaid invoices**: how many, and how much they owe in all
+- **Today's appointments**: what you have confirmed for today
+
+Below that are today's appointments and the materials that are running low. Start every day here.
+
+The menu has: **Overview, Appointments, Calendar, Orders, Products, Services, Raw materials, Invoices, Customers**.
+
+## Four things the system never does for you
+
+Knowing these avoids most surprises.
+
+1. **A request is not a booking.** A customer who asks for an appointment has only asked. It is **Requested** until you press **Confirm**. Nothing is promised to them before that.
+2. **An invoice is not a payment.** An invoice starts as **Unpaid**. It becomes **Partially paid** or **Paid** only when *you* record a payment.
+3. **It never sends messages.** There are no emails or texts. When you confirm, reject or change something, tell the customer yourself: on an order or an appointment page, press **Message on WhatsApp** and a chat opens with the message already written. Customers can look up their order or booking on the website with the reference number you gave them.
+4. **Prices come from the system.** A customer cannot change a price. If you change a product's price, orders and invoices that already exist keep the price they were made with.
+
+## Adding a product
+
+1. **Products**, then **New product**.
+2. Fill in **Name**, **Size** (for example `15 ml`), **Category**, **Packaging**, **Price (LKR)** (just the number, for example `2400`), **Description** and **How to use**.
+3. To add a photo, choose the file (JPG, PNG or WebP, up to 5 MB) and write a short **Photo description** (it is read out to people who cannot see the picture). Without a photo, the website draws a neat bottle for the product.
+4. **In stock** is on when you can sell it; switch it off when you run out and the website shows "Out of stock". **Active on the website** is on when customers can see the product; switch it off to hide it without deleting it.
+5. **Save product**. It is on the shop straight away.
+
+To change a product (price, photo, wording), open it from **Products**, change it and **Save product** again.
+
+## Handling an order
+
+An order goes through these steps: **Placed**, **Confirmed**, then **Ready** (for collection) or **Dispatched** (for delivery), then **Completed**. It can be **Cancelled** only while it is Placed or Confirmed.
+
+1. **Orders** lists the newest first. Click the filter at the top (for example **Placed**) to see only those, or use the search box (an order number, a customer's name, or part of their phone number typed any way).
+2. Open the order. You see who ordered, their phone, email and delivery address, what they ordered, and the total.
+3. Press the button for the next step: **Confirm order**, then **Mark ready** or **Mark dispatched**, then **Mark completed**. The page tells you each time that it worked.
+4. To tell the customer, press **Message on WhatsApp**.
+5. If you cannot fulfil it, press **Cancel order** (it asks you first).
+
+The customer follows their order on the website's **Track order** page with the reference (like `ORD-000012`) and the phone number they ordered with. Both are needed.
+
+## Handling a booking
+
+Customers ask for two kinds of appointment on the website: a **consultation** (anyone can ask) and a **treatment** (only a customer with an account whose consultation you recorded as Suitable).
+
+**A new request**
+
+1. **Appointments** lists them; **Requested** is the filter for the ones waiting for you. Open one to see who it is, what they asked for and the time they would like.
+2. Press **Confirm**, choose the **Date** and **Time** (you can choose a different time from the one they asked for), and who or what it uses (**Staff or room**), then **Confirm appointment**. It is now **Confirmed**, and on the **Calendar**.
+3. Tell the customer with **Message on WhatsApp**.
+4. If you cannot do it, press **Reject** and give a short reason. The reason is for your records and is not shown to the customer.
+
+**The system will not double book.** If the time overlaps another confirmed appointment of the same person or room, the dialog says something like "is already booked from 11:00 to 12:00" and nothing changes. Choose another time. A time that starts exactly when the other ends is fine.
+
+**Changing a confirmed appointment**
+
+- **Reschedule** picks a new date and time; it stays Confirmed (and the same overlap check applies).
+- **Cancel** needs a reason, which is kept on the record.
+- **Mark completed** closes it once it has happened.
+
+**After a consultation: record the outcome.** This is what lets a customer request treatments.
+
+1. Open the consultation (it must be Confirmed or Completed). In the **Consultation outcome** panel choose **Suitable**, **Not suitable** or **Follow-up needed**, add notes if you like (customers never see them), and press **Save outcome**.
+2. **Suitable**: the customer can now request treatments (they must be signed in to their account). The page shows "May request treatments".
+3. **Not suitable** or **Follow-up needed**: they cannot request a treatment until a new consultation ends **Suitable**. A later outcome always replaces an earlier one.
+4. If you recorded the wrong outcome, press **Revoke consultation eligibility** and give a reason; the customer's treatment access ends until a new Suitable outcome.
+
+A guest who asked for a consultation and later opens an account with **the same email and the same phone number** gets their consultation joined to the account. If either differs, the account starts fresh and will need its own consultation.
+
+**Treatment requests** arrive in the same list. Confirm them like any other appointment.
+
+## Recording a purchase
+
+Use **Raw materials** to record what you buy for making products. It feeds a monthly report of what you spent.
+
+1. The tabs are **Materials**, **Movements**, **Low stock**, **Monthly report** and **Suppliers**.
+2. **First time only.** On **Suppliers**, **New supplier** (a name and phone), **Add supplier**. On **Materials**, **New material**: **Name**, **Unit** (g, ml, and so on), **Supplier**, **Minimum** (when stock falls to this or below, it appears under **Low stock**) and **Opening stock** (what you have now, or empty for none), **Add material**.
+3. **Each time you buy.** Press **Record purchase**: choose the **Material**, the **Quantity** (in its unit), the **Total cost (Rs.)** from the supplier's invoice, the **Date** and the **Supplier**, then **Record purchase**. The quantity in hand goes up by what you bought.
+4. **If the count is wrong** (something spilled, or you recounted): **Manual adjustment**. Choose the material, the **Change** (use a minus sign to take stock away, for example `-50`) and a **Reason** (always required). It is kept in **Movements** with the reason.
+5. **Movements** shows every change to stock, newest first.
+6. **Monthly report** ("Raw material purchase expenditure") shows what you spent on each material this month against last month, and the total. It counts what you **bought**, not what you used, and the system shows **no profit figure anywhere**: it does not know your selling costs.
+
+## Issuing an invoice
+
+You can invoice an order and a completed appointment (a consultation or treatment). The invoice is a branded A4 page with your logo and details.
+
+1. Open the order (or the Completed appointment) and press **Create invoice**. Enter a **Discount (Rs.)** if you are giving one (or leave it empty), then **Create invoice**. The page says "Invoice created" and shows **View invoice** with its number (like `HC-0007`). Each order or appointment has one invoice at a time.
+2. The invoice opens as **Unpaid**. **View PDF** opens the printable invoice; use the browser's own download or print button.
+3. **Recording a payment.** When the customer pays, press **Record payment**: the **Amount (Rs.)** is already the balance (change it for a part payment), choose the **Method** (cash or bank transfer), the **Date**, and a **Reference** for a bank transfer if you like, then **Record payment**. The status becomes **Partially paid** while something is still owed and **Paid** when nothing is. You cannot record more than is owed.
+4. **If an invoice was made by mistake**, press **Void** and give a reason. A void invoice keeps its number and is marked **Void** on its PDF, and is never deleted. Then you can make a new invoice for the same order.
+5. **Invoices** lists all of them with their status; the **Overview** shows how many are unpaid and how much is owed.
+
+## Services (treatments)
+
+**Services** is the list on the website's Treatments page. **New service** or open one to change its **Name**, **Description**, **Price (LKR)**, **Duration (minutes)** and **Kind** (treatment or consultation); **Active on the website** hides one without deleting it. The consultation is also a service: change its price here.
+
+## Customers
+
+**Customers** lists everyone who has ordered, booked or registered. Search by name, email or phone. Open one to see their orders and bookings, and whether they may request a treatment and which consultation decided it.
+
+## A simple routine
+
+**Every day**
+
+- Open **Overview**. Answer what is under **Awaiting confirmation** and **New orders**.
+- Check **Today's appointments**, and **Message on WhatsApp** customers who need to know about changes.
+- Mark finished orders and appointments **Completed**, and record payments you have received.
+
+**When you buy materials:** **Record purchase** the same day.
+
+**Every week:** look at **Low stock** and **Unpaid invoices**.
+
+**Every month:** open the **Monthly report**. Also ask whoever looks after the server to copy the backups somewhere safe (see "Who looks after what").
+
+## If something looks wrong
+
+| What you see | What it means and what to do |
+| --- | --- |
+| It asks you to sign in again | Your two hours ended. Sign in again |
+| "We could not load…" on a page | The website could not reach its data for a moment. Try again after a minute; if it stays, tell the person who looks after the server |
+| A customer cannot request a treatment | Open **Customers** and the customer: it says whether they may and why. They need a Suitable outcome and to be signed in to an account made with the same email and phone as their consultation |
+| A customer lost their reference | For an order, search **Orders** by their name or phone number. For a booking, search **Customers**, open the customer and open the booking: its reference is on the page. Give it to them again |
+| A total looks wrong | Totals are worked out by the system from the product prices when the order was made. Check the product's price and the delivery fee. An order keeps the price it was made with even if the product's price changed later |
+| "…is already booked from … to …" | You chose a time that overlaps another confirmed appointment. Pick another |
+| You made a mistake on an invoice or a payment | **Void** the invoice (with a reason) and make a new one. Payments are never removed: a wrong one stays on the record of the voided invoice, and the new invoice starts clean |
+| Something else | Write down what you pressed and what the page said, and tell the person who looks after the system |
+
+## Who looks after what
+
+**You** run the shop and the clinic in the dashboard, as above, and keep your sign in private.
+
+**The person who looks after the server** (set up in `07-deployment.md`) keeps the system updated and healthy, makes sure the nightly backups are working, and copies them to a second place now and then. If data is ever lost, they can put the latest backup back; everything entered after that backup would need to be entered again, which is why the copies matter.
+
+**Your details on the invoice and the website** (address, email, opening hours, phone, bank account for transfers, your terms) are settings, not screens. To change any of them, ask the person who looks after the server.
