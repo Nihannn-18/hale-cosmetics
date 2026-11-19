@@ -66,12 +66,12 @@ export function AdminAppointmentList({
         <div className="mt-7 rounded-md border border-hairline px-6 py-[72px] text-center">
           <div aria-hidden="true" className="mx-auto mb-4 size-7 rounded-full border border-espresso-900/25" />
           <div className="font-display text-[24px]">Nothing in this view</div>
-          <div className="mt-2 text-[13px] text-espresso-900/60">No appointments match these filters.</div>
+          <div className="mt-2 text-[13px] text-espresso-900/68">No appointments match these filters.</div>
         </div>
       ) : (
         <div className="mt-6 overflow-x-auto rounded-md border border-hairline">
           <div className="min-w-[480px]">
-            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/50`}>
+            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
               <div>Reference</div>
               <div>Customer</div>
               <div className="hidden min-[900px]:block">Type</div>
@@ -89,7 +89,7 @@ export function AdminAppointmentList({
                 <div className="font-mono text-[12px]">{appointment.refNo}</div>
                 <div className="min-w-0">
                   {appointment.customerName}
-                  <div className="mt-[3px] text-[11px] text-espresso-900/50 min-[900px]:hidden">
+                  <div className="mt-[3px] text-[11px] text-espresso-900/68 min-[900px]:hidden">
                     {appointment.serviceName ?? "Consultation"}
                   </div>
                 </div>

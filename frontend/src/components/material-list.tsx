@@ -9,13 +9,13 @@ const ROW = "grid grid-cols-[1.8fr_1fr_1fr_1fr_1fr] gap-[14px] px-[18px]";
 // purchase are the latest purchase's, worked out by the API.
 export function MaterialList({ materials, suppliers }: { materials: RawMaterial[]; suppliers: Supplier[] }) {
   if (materials.length === 0) {
-    return <p className="text-[14px] text-espresso-900/60">There are no raw materials yet. Choose New material to add the first.</p>;
+    return <p className="text-[14px] text-espresso-900/68">There are no raw materials yet. Choose New material to add the first.</p>;
   }
 
   return (
     <div className="overflow-x-auto rounded-md border border-hairline">
       <div className="min-w-[640px]">
-        <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/50`}>
+        <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
           <div>Material</div>
           <div>In hand</div>
           <div>Minimum</div>
@@ -28,9 +28,9 @@ export function MaterialList({ materials, suppliers }: { materials: RawMaterial[
               <EditMaterialButton material={material} suppliers={suppliers} />
             </div>
             <div className={material.low ? "text-clay-700" : ""}>{formatQuantity(material.currentStock, material.unit)}</div>
-            <div className="text-espresso-900/60">{formatQuantity(material.lowStockThreshold, material.unit)}</div>
+            <div className="text-espresso-900/68">{formatQuantity(material.lowStockThreshold, material.unit)}</div>
             <div>{material.lastPurchase ? formatUnitCost(material.lastPurchase.unitCost, material.unit) : "—"}</div>
-            <div className="text-espresso-900/60">{formatPurchaseDate(material.lastPurchase?.purchaseDate)}</div>
+            <div className="text-espresso-900/68">{formatPurchaseDate(material.lastPurchase?.purchaseDate)}</div>
           </div>
         ))}
       </div>

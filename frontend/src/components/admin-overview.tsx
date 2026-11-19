@@ -5,7 +5,7 @@ import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
 import type { RawMaterial } from "@/lib/inventory";
 import { attentionTiles, lowStockLine, type Summary, type TileTone, type TodayRow } from "@/lib/overview";
 
-const SECTION = "border-b border-espresso-900/12 pb-3 text-[11px] uppercase tracking-[0.18em] text-espresso-900/45";
+const SECTION = "border-b border-espresso-900/12 pb-3 text-[11px] uppercase tracking-[0.18em] text-espresso-900/68";
 const ROW = "border-b border-espresso-900/8 py-4";
 
 // The colour of a tile's number in the design: gold for what waits on the owner, plain for new orders, clay for what is running low,
@@ -34,7 +34,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 export function AdminOverview({ summary, today, lowStock }: { summary: Summary; today: TodayRow[] | null; lowStock: RawMaterial[] | null }) {
   return (
     <div>
-      <h1 className="font-display text-[length:clamp(26px,3vw,36px)] font-light">Needs your attention</h1>
+      <h2 className="font-display text-[length:clamp(26px,3vw,36px)] font-light">Needs your attention</h2>
 
       {/* One box with hairlines between the tiles. The lines are the tiles' own right and bottom borders, and the grid is pulled 1px
           out of the box on those two sides so the box clips the outer ones: when the tiles wrap, an empty place stays empty instead
@@ -47,9 +47,9 @@ export function AdminOverview({ summary, today, lowStock }: { summary: Summary; 
               href={tile.href}
               className="border-b border-r border-espresso-900/12 bg-ivory px-5 py-[22px] text-left transition-colors duration-(--motion-micro) ease-hale hover:bg-sand-50"
             >
-              <div className="text-[11px] uppercase tracking-[0.14em] text-espresso-900/50">{tile.label}</div>
+              <div className="text-[11px] uppercase tracking-[0.14em] text-espresso-900/68">{tile.label}</div>
               <div className={`mt-[10px] font-display text-[40px] font-light ${NUMBER[tile.tone]}`}>{tile.count}</div>
-              <div className="mt-[6px] text-[12px] text-espresso-900/55">{tile.note}</div>
+              <div className="mt-[6px] text-[12px] text-espresso-900/68">{tile.note}</div>
             </Link>
           ))}
         </div>
@@ -58,9 +58,9 @@ export function AdminOverview({ summary, today, lowStock }: { summary: Summary; 
       <div className="mt-[34px] grid grid-cols-[repeat(auto-fit,minmax(320px,1fr))] gap-7">
         <Section title="Today's appointments">
           {today === null ? (
-            <p className="mt-4 text-[14px] text-espresso-900/60">We could not load today&apos;s appointments.</p>
+            <p className="mt-4 text-[14px] text-espresso-900/68">We could not load today&apos;s appointments.</p>
           ) : today.length === 0 ? (
-            <p className="mt-4 text-[14px] text-espresso-900/60">Nothing is booked for today.</p>
+            <p className="mt-4 text-[14px] text-espresso-900/68">Nothing is booked for today.</p>
           ) : (
             today.map((row) => (
               <Link
@@ -70,7 +70,7 @@ export function AdminOverview({ summary, today, lowStock }: { summary: Summary; 
               >
                 <div className="min-w-0">
                   <div className="text-[15px]">{row.who}</div>
-                  <div className="mt-1 text-[12px] text-espresso-900/55">{row.what}</div>
+                  <div className="mt-1 text-[12px] text-espresso-900/68">{row.what}</div>
                 </div>
                 <div className="whitespace-nowrap text-right">
                   <div className="text-[14px]">{row.time}</div>
@@ -85,9 +85,9 @@ export function AdminOverview({ summary, today, lowStock }: { summary: Summary; 
 
         <Section title="Low stock — raw materials">
           {lowStock === null ? (
-            <p className="mt-4 text-[14px] text-espresso-900/60">We could not load the low stock list.</p>
+            <p className="mt-4 text-[14px] text-espresso-900/68">We could not load the low stock list.</p>
           ) : lowStock.length === 0 ? (
-            <p className="mt-4 text-[14px] text-espresso-900/60">Nothing is running low.</p>
+            <p className="mt-4 text-[14px] text-espresso-900/68">Nothing is running low.</p>
           ) : (
             lowStock.map((material) => (
               <div key={material.id} className={`${ROW} flex items-baseline justify-between gap-4`}>

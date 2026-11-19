@@ -57,7 +57,7 @@ export function ConsultationFormView({ values, errors, now, account, busy, formE
         {account ? (
           <p className="text-[15px] leading-[1.7]">
             Requesting as <span className="font-medium">{account.fullName}</span>{" "}
-            <span className="text-espresso-900/55">{`(${account.email})`}</span>.
+            <span className="text-espresso-900/68">{`(${account.email})`}</span>.
           </p>
         ) : (
           <>
@@ -121,7 +121,7 @@ export function ConsultationFormView({ values, errors, now, account, busy, formE
         <button type="submit" disabled={busy} className={`${formButton} mt-7`}>
           {busy ? "Sending…" : "Send request"}
         </button>
-        <p className="mt-3 text-[12px] leading-[1.6] text-espresso-900/50">Nothing is reserved until we confirm.</p>
+        <p className="mt-3 text-[12px] leading-[1.6] text-espresso-900/68">Nothing is reserved until we confirm.</p>
       </div>
     </form>
   );

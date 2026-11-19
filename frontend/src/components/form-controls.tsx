@@ -11,7 +11,7 @@ function Message({ id, error, hint }: { id: string; error?: string; hint?: strin
     );
   }
   return hint ? (
-    <p id={id} className="mt-[6px] text-[12px] text-espresso-900/55">
+    <p id={id} className="mt-[6px] text-[12px] text-espresso-900/68">
       {hint}
     </p>
   ) : null;
@@ -30,7 +30,7 @@ export function SelectField({
   const messageId = `${selectId}-message`;
   return (
     <div>
-      <label htmlFor={selectId} className={`${LABEL} ${error ? "text-clay-500" : "text-espresso-900/50"}`}>
+      <label htmlFor={selectId} className={`${LABEL} ${error ? "text-clay-500" : "text-espresso-900/68"}`}>
         {label}
       </label>
       <select
@@ -59,7 +59,7 @@ export function TextAreaField({
   const messageId = `${areaId}-message`;
   return (
     <div>
-      <label htmlFor={areaId} className={`${LABEL} ${error ? "text-clay-500" : "text-espresso-900/50"}`}>
+      <label htmlFor={areaId} className={`${LABEL} ${error ? "text-clay-500" : "text-espresso-900/68"}`}>
         {label}
       </label>
       <textarea

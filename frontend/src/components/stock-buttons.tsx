@@ -69,7 +69,7 @@ export function EditMaterialButton({ material, suppliers }: { material: RawMater
         {material.name}
       </button>
       {material.active ? null : (
-        <span className="ml-2 inline-block whitespace-nowrap rounded-[3px] border border-espresso-900/20 px-[7px] py-[2px] text-[10px] uppercase tracking-[0.12em] text-espresso-900/55">Switched off</span>
+        <span className="ml-2 inline-block whitespace-nowrap rounded-[3px] border border-espresso-900/20 px-[7px] py-[2px] text-[10px] uppercase tracking-[0.12em] text-espresso-900/68">Switched off</span>
       )}
       {open ? <MaterialDialog mode="edit" material={material} suppliers={suppliers} onClose={() => setOpen(false)} /> : null}
     </>

@@ -19,8 +19,8 @@ import { formatDuration } from "@/lib/services";
 const SECTION = "px-[clamp(20px,5vw,72px)] pb-[clamp(56px,8vw,112px)]";
 const INNER = "mx-auto max-w-content";
 const H2 = "font-display text-[length:clamp(28px,3.4vw,46px)] font-light";
-const EYEBROW = "text-[11px] uppercase tracking-[0.24em] text-espresso-900/45";
-const LABEL = "text-label uppercase text-espresso-900/45";
+const EYEBROW = "text-[11px] uppercase tracking-[0.24em] text-espresso-900/68";
+const LABEL = "text-label uppercase text-espresso-900/68";
 
 function Arrow() {
   return (
@@ -130,7 +130,7 @@ export function TreatmentsSection({ services }: { services: Service[] }) {
                   >
                     <span className="font-display text-[22px]">{service.name}</span>
                     <span className="flex items-baseline gap-5 whitespace-nowrap">
-                      <span className="text-[11px] uppercase tracking-[0.14em] text-espresso-900/50">
+                      <span className="text-[11px] uppercase tracking-[0.14em] text-espresso-900/68">
                         {formatDuration(service.durationMinutes)}
                       </span>
                       <span className="text-[15px]">{formatPrice(service.price)}</span>
@@ -170,7 +170,7 @@ export function TrustPoints() {
             <span aria-hidden="true" className="mt-2 size-1 flex-none rounded-full bg-champagne-500" />
             <div>
               <div className="text-[14px] font-medium">{point.title}</div>
-              <div className="mt-[5px] text-[13px] leading-[1.6] text-espresso-900/58">{point.body}</div>
+              <div className="mt-[5px] text-[13px] leading-[1.6] text-espresso-900/68">{point.body}</div>
             </div>
           </li>
         ))}
@@ -187,7 +187,7 @@ export function WhatsAppBand() {
       <div className="bg-espresso-900 px-[clamp(20px,5vw,72px)] py-[clamp(44px,6vw,86px)] text-ivory">
         <div className={`${INNER} flex flex-wrap items-end justify-between gap-7`}>
           <div className="min-w-0">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-ivory/50">Questions about your skin?</p>
+            <p className="text-[11px] uppercase tracking-[0.24em] text-ivory/60">Questions about your skin?</p>
             <h2
               id="whatsapp-heading"
               className="mt-[14px] font-display text-[length:clamp(30px,4.2vw,56px)] font-light leading-[1.1]"
@@ -250,7 +250,7 @@ export function VisitUs({ details }: { details: BusinessDetails }) {
             {email ? (
               <>
                 <br />
-                <a href={`mailto:${email}`} className="transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700">
+                <a href={`mailto:${email}`} className="inline-flex items-center pointer-coarse:min-h-11 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900">
                   {email}
                 </a>
               </>
@@ -266,7 +266,7 @@ export function VisitUs({ details }: { details: BusinessDetails }) {
                   key={`${entry.days}|${entry.hours}`}
                   className="flex justify-between gap-4 border-b border-hairline py-[13px] text-[15px]"
                 >
-                  <dt className="text-espresso-900/60">{entry.days}</dt>
+                  <dt className="text-espresso-900/68">{entry.days}</dt>
                   <dd>{entry.hours}</dd>
                 </div>
               ))}

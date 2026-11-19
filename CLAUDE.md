@@ -71,7 +71,7 @@ Customer accounts are optional: guests can order and request bookings. Guest ord
 - Currency LKR, time zone `Asia/Colombo`, English UI.
 - Never put secrets in Git: no real passwords, keys or tokens in any committed file. Shared non-secret config lives in `application.properties`. Secrets come from environment variables, locally and when deployed; there is no `local.properties`. Locally, put them in the git-ignored repo-root `.env` (template: `.env.example`, plain `KEY=VALUE` lines without quotes). Docker Compose reads it, and Spring imports it through `spring.config.import=optional:file:../.env[.properties]` in `application.properties`. A real environment variable still wins over the file, and deployed environments set real variables and have no `.env`.
 - Frontend never talks to the database; it only calls the API. Do not trust client-side validation; the API validates every input.
-- Accessibility: responsive from 360 px, WCAG AA contrast. Visual design follows the approved designs in `design/claude-design/` (see "Frontend designs" below): warm ivory, espresso and champagne gold accent, HALE wordmark, calm and minimal. Reuse the owner's logo files; do not redraw the logo.
+- Accessibility: responsive from 360 px, WCAG AA contrast, 44 px touch targets (`pointer-coarse`). The "Browser journeys" check runs axe on every page; muted text is brown at 68 percent or darker (60 percent on the dark ground), see `docs/04` section 9 and `contrast.test.ts`. Visual design follows the approved designs in `design/claude-design/` (see "Frontend designs" below): warm ivory, espresso and champagne gold accent, HALE wordmark, calm and minimal. Reuse the owner's logo files; do not redraw the logo.
 
 ## Frontend designs (source of truth)
 

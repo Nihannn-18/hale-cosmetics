@@ -56,23 +56,47 @@ describe("DateTimePicker", () => {
     expect(headings).toEqual(["M", "T", "W", "T", "F", "S", "S"]);
   });
 
+  // WCAG 2.5.3 (label in name): a person who says what they see ("1") must be understood by speech control, so each day's accessible
+  // name starts with the number written on the button, then says the whole date for a screen reader.
+  it("names each day starting with the number written on its button, then the whole date", () => {
+    const buttonsMarkup = [...html().matchAll(/<button[^>]*aria-label="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
+    const visible = buttonsMarkup.map((match) => match[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
+
+    expect(buttonsMarkup).toHaveLength(28);
+    buttonsMarkup.forEach((match, index) => {
+      expect(visible[index], "the only text on a day button is its number").toMatch(/^\d{1,2}$/);
+      expect(match[1].startsWith(`${visible[index]}, `), `${match[1]} for the text "${visible[index]}"`).toBe(true);
+      expect(match[1]).toMatch(/day \d/);
+    });
+  });
+
+  it("shows the month above the first day of a month as drawn content, not as text", () => {
+    const markup = html();
+
+    expect(markup).toMatch(/data-month="Dec"[^>]*>1<\/span>/);
+    expect(markup).not.toMatch(/>Dec</);
+    expect(markup).toContain("before:content-[attr(data-month)]");
+    // small and quiet above the number, as in the design (9 px, at the quiet text level that passes contrast)
+    expect(markup).toContain("before:text-[9px] before:text-espresso-900/68");
+  });
+
   it("offers 28 days and six times", () => {
     expect(days()).toHaveLength(28);
     expect(slots()).toHaveLength(6);
   });
 
-  it("writes each day in full for a screen reader", () => {
+  it("writes each day in full for a screen reader, after the number written on the button", () => {
     const labels = days().map((day) => day.label);
 
-    expect(labels[0]).toBe("Monday 23 November 2026");
-    expect(labels[2]).toBe("Wednesday 25 November 2026");
-    expect(labels[27]).toBe("Sunday 20 December 2026");
+    expect(labels[0]).toBe("23, Monday 23 November 2026");
+    expect(labels[2]).toBe("25, Wednesday 25 November 2026");
+    expect(labels[27]).toBe("20, Sunday 20 December 2026");
   });
 
   it("greys out and disables the days before today, and leaves today and later open", () => {
     const grid = days();
 
-    expect(grid.filter((day) => day.disabled).map((day) => day.label)).toEqual(["Monday 23 November 2026", "Tuesday 24 November 2026"]);
+    expect(grid.filter((day) => day.disabled).map((day) => day.label)).toEqual(["23, Monday 23 November 2026", "24, Tuesday 24 November 2026"]);
     expect(grid[2].disabled).toBe(false);
     expect(html()).toContain("text-espresso-900/28");
   });
@@ -81,9 +105,9 @@ describe("DateTimePicker", () => {
     const markup = html();
 
     expect(markup).toContain(">25<");
-    expect(markup).toContain(">Dec<");
-    expect(markup.match(/>Dec</g)).toHaveLength(1);
-    expect(markup).not.toContain(">Nov<");
+    expect(markup).toContain('data-month="Dec"');
+    expect(markup.match(/data-month="/g)).toHaveLength(1);
+    expect(markup).not.toContain('data-month="Nov"');
   });
 
   it("says which months the grid covers", () => {
@@ -93,7 +117,7 @@ describe("DateTimePicker", () => {
   it("marks the chosen day as pressed, with the champagne outline, and no other", () => {
     const grid = days({ date: "2026-11-27" });
 
-    expect(grid.filter((day) => day.pressed === true).map((day) => day.label)).toEqual(["Friday 27 November 2026"]);
+    expect(grid.filter((day) => day.pressed === true).map((day) => day.label)).toEqual(["27, Friday 27 November 2026"]);
     expect(html({ date: "2026-11-27" })).toContain("border-champagne-500");
     expect(html()).not.toContain("border-champagne-500");
   });

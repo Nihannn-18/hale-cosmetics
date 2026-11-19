@@ -11,7 +11,7 @@ function EmptyOrders() {
     <div className="mt-[26px] rounded-md border border-hairline px-7 py-18 text-center">
       <div aria-hidden="true" className="mx-auto mb-[18px] size-[30px] rounded-full border border-espresso-900/25" />
       <p className="font-display text-[26px]">No orders yet</p>
-      <p className="mt-2 text-[14px] text-espresso-900/62">Orders you place while you are logged in will show here.</p>
+      <p className="mt-2 text-[14px] text-espresso-900/68">Orders you place while you are logged in will show here.</p>
       <Link href="/shop" className={`${outlineButton} mt-5`}>
         Go to the shop
       </Link>
@@ -35,7 +35,7 @@ export function OrderHistory({ orders }: { orders: OrderSummary[] }) {
             <div className="min-w-0">
               <div className="font-mono text-[13px]">{order.orderNo}</div>
               <div className="mt-[6px] text-[14px] text-espresso-900/70">{order.itemsSummary}</div>
-              <div className="mt-[5px] text-[12px] text-espresso-900/50">{formatDate(order.createdAt)}</div>
+              <div className="mt-[5px] text-[12px] text-espresso-900/68">{formatDate(order.createdAt)}</div>
             </div>
             <div className="text-right">
               <div className="text-[16px]">{formatPrice(order.total)}</div>

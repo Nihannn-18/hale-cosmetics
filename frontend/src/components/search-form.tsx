@@ -23,7 +23,7 @@ export function SearchForm({
       role="search"
       className="flex min-h-[38px] min-w-60 max-w-[340px] flex-1 items-center gap-[9px] rounded-[4px] border border-espresso-900/20 px-3 text-[13px] focus-within:border-espresso-900/50"
     >
-      <button type="submit" aria-label="Search" className="flex size-6 flex-none items-center justify-center text-espresso-900/60">
+      <button type="submit" aria-label="Search" className="flex size-6 flex-none items-center justify-center text-espresso-900/68">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5" />
           <path d="M16 16l4.5 4.5" />

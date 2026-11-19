@@ -30,7 +30,7 @@ const GUEST_RESOLVER = zodResolver(checkoutSchema({ asGuest: true }));
 const ACCOUNT_RESOLVER = zodResolver(checkoutSchema({ asGuest: false }));
 
 const SECTION_HEADING =
-  "border-b border-hairline pb-3 text-[11px] font-normal uppercase tracking-[0.18em] text-espresso-900/45";
+  "border-b border-hairline pb-3 text-[11px] font-normal uppercase tracking-[0.18em] text-espresso-900/68";
 
 // The two radio-like choices from the design: Delivery or Collection, Cash on delivery or Bank transfer. They are real
 // radio buttons (so the keyboard and screen readers work as they should) drawn as the design's cards.
@@ -56,7 +56,7 @@ function ChoiceCards({
         >
           <input type="radio" value={option.value} defaultChecked={option.value === defaultValue} className="sr-only" {...registration} />
           <span className="block text-[15px]">{option.label}</span>
-          <span className="mt-[5px] block text-[12px] text-espresso-900/58">{option.note}</span>
+          <span className="mt-[5px] block text-[12px] text-espresso-900/68">{option.note}</span>
         </label>
       ))}
     </div>
@@ -85,7 +85,7 @@ function GuestChoice() {
       </span>
       <Link
         href={`/account/login?next=${encodeURIComponent("/checkout")}`}
-        className="inline-flex min-h-11 items-center gap-[10px] transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700"
+        className="inline-flex min-h-11 items-center gap-[10px] transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
       >
         <Ring selected={false} />
         Use my account
@@ -177,7 +177,7 @@ export function CheckoutFormBody({ cart, account, onPlaced }: CheckoutFormBodyPr
           {account ? (
             <p className="mt-5 text-[15px] leading-[1.7]">
               Ordering as <span className="font-medium">{account.fullName}</span>{" "}
-              <span className="text-espresso-900/55">({account.email})</span>.
+              <span className="text-espresso-900/68">({account.email})</span>.
             </p>
           ) : (
             <div className="mt-5 grid gap-5">

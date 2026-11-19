@@ -11,7 +11,7 @@ import type { QuoteState } from "@/lib/use-quote";
 const COLUMNS =
   "grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-start gap-[clamp(28px,4vw,64px)]";
 const BOX = "min-w-0 rounded-md border border-hairline p-6";
-const BOX_LABEL = "text-[11px] uppercase tracking-[0.18em] text-espresso-900/45";
+const BOX_LABEL = "text-[11px] uppercase tracking-[0.18em] text-espresso-900/68";
 
 function Bar({ width, height = "h-[14px]" }: { width: string; height?: string }) {
   return <div aria-hidden="true" className={`shimmer ${height} ${width} rounded-[2px]`} />;
@@ -50,7 +50,7 @@ export function EmptyCart() {
     <div className="rounded-md border border-hairline px-7 py-20 text-center">
       <div aria-hidden="true" className="mx-auto mb-[18px] size-[30px] rounded-full border border-espresso-900/25" />
       <p className="font-display text-[26px]">Your cart is empty</p>
-      <p className="mt-2 text-[14px] text-espresso-900/62">Nothing added yet.</p>
+      <p className="mt-2 text-[14px] text-espresso-900/68">Nothing added yet.</p>
       <Link href="/shop" className={`${primaryButton} mt-[22px]`}>
         Browse products
       </Link>
@@ -83,7 +83,7 @@ function Line({ line, priced, pricing, onQuantity, onRemove }: LineProps) {
         {unavailable ? (
           <div className="mt-1 text-[12px] text-clay-700">Not available right now</div>
         ) : detail ? (
-          <div className="mt-1 text-[12px] text-espresso-900/55">{detail}</div>
+          <div className="mt-1 text-[12px] text-espresso-900/68">{detail}</div>
         ) : pricing === "waiting" ? (
           <div className="mt-2">
             <Bar width="w-[40%]" height="h-[12px]" />
@@ -101,7 +101,7 @@ function Line({ line, priced, pricing, onQuantity, onRemove }: LineProps) {
             type="button"
             aria-label={`Remove ${name} from your cart`}
             onClick={() => onRemove(line.product.id)}
-            className="border-b border-espresso-900/20 text-[12px] text-espresso-900/50 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700"
+            className="inline-flex items-center border-b border-espresso-900/20 text-[12px] pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
           >
             Remove
           </button>
@@ -156,11 +156,11 @@ export function CartContent({ cart, quote, onQuantity, onRemove, onRetry }: Cart
       <div className={BOX}>
         <div className={BOX_LABEL}>Order summary</div>
         <div className="mt-[18px] flex justify-between text-[15px]">
-          <span className="text-espresso-900/60">Subtotal</span>
+          <span className="text-espresso-900/68">Subtotal</span>
           <span>{shown ? formatPrice(shown.subtotal) : pricing === "failed" ? "—" : <Bar width="w-16" />}</span>
         </div>
         <div className="mt-[10px] flex justify-between text-[15px]">
-          <span className="text-espresso-900/60">Delivery</span>
+          <span className="text-espresso-900/68">Delivery</span>
           <span>Calculated next</span>
         </div>
 

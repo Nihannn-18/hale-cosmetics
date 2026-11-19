@@ -31,7 +31,7 @@ function EmptyState({ filtered }: { filtered: boolean }) {
       {filtered ? (
         <>
           <p className="font-display text-[26px]">No products match that</p>
-          <p className="mt-2 text-[14px] text-espresso-900/62">Try another word, or clear the category filter.</p>
+          <p className="mt-2 text-[14px] text-espresso-900/68">Try another word, or clear the category filter.</p>
           <Link href="/shop" className={`${outlineButton} mt-5`}>
             Clear filters
           </Link>
@@ -39,7 +39,7 @@ function EmptyState({ filtered }: { filtered: boolean }) {
       ) : (
         <>
           <p className="font-display text-[26px]">No products yet</p>
-          <p className="mt-2 text-[14px] text-espresso-900/62">Please check back soon.</p>
+          <p className="mt-2 text-[14px] text-espresso-900/68">Please check back soon.</p>
         </>
       )}
     </div>

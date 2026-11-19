@@ -54,10 +54,10 @@ export function ServiceForm({ service }: { service?: AdminService }) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-[560px]">
-      <Link href="/admin/services" className="text-label uppercase text-espresso-900/55 hover:text-champagne-700">
+      <Link href="/admin/services" className="text-label uppercase text-espresso-900/68 hover:text-champagne-900">
         ← Services
       </Link>
-      <h1 className="mt-4 font-display text-[34px] font-light">{service?.name ?? "New service"}</h1>
+      <h2 className="mt-4 font-display text-[34px] font-light">{service?.name ?? "New service"}</h2>
 
       <div className="mt-7 grid gap-5">
         <TextField label="Name" error={errors.name?.message} defaultValue={defaults.name} {...register("name")} />

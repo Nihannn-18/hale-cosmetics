@@ -45,7 +45,7 @@ export function OrderConfirmation({ order }: { order: OrderResponse }) {
       </p>
 
       <div className="mt-7 rounded-md border border-espresso-900/14 px-6 py-[22px]">
-        <div className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/45">Reference</div>
+        <div className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/68">Reference</div>
         <div className="mt-2 font-mono text-[22px]">{order.orderNo}</div>
         <div className="mt-[14px]">
           <StatusBadge status={order.status} variant="dot" />

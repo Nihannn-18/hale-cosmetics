@@ -32,7 +32,7 @@ export default async function OwnerSignInPage({ searchParams }: PageProps<"/admi
         <div className="w-full max-w-[360px]">
           <Image src="/logo.png" alt="HALE" width={366} height={135} priority className="h-6 w-auto" />
           <h1 className="mt-[34px] font-display text-[40px] font-light">Owner sign in</h1>
-          <p className="mt-[10px] text-[14px] text-espresso-900/60">This area is for the owner and staff.</p>
+          <p className="mt-[10px] text-[14px] text-espresso-900/68">This area is for the owner and staff.</p>
           <div className="mt-8">
             <LoginForm variant="owner" next={next.startsWith("/admin") ? next : "/admin"} />
           </div>

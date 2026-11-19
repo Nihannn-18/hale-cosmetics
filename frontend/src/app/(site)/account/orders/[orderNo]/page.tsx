@@ -10,7 +10,7 @@ import { loadMyOrder } from "@/lib/my-orders";
 export const metadata: Metadata = { title: "Your order" };
 
 const BACK_LINK =
-  "text-label uppercase text-espresso-900/55 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700";
+  "text-label uppercase text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900";
 
 // One of the customer's own orders, opened from the list on the account page. It is the Track an order card (the designs
 // have no page of their own for this): the reference, when it was placed, the total and the stepper. Someone else's order,

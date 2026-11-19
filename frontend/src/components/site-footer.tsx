@@ -31,13 +31,13 @@ export function SiteFooter({ categories, year }: { categories: Category[]; year:
           </div>
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title} className="min-w-0">
-              <div className="text-label uppercase text-on-espresso/45">{column.title}</div>
+              <div className="text-label uppercase text-on-espresso/60">{column.title}</div>
               <ul className="mt-4 flex flex-col gap-[11px]">
                 {column.links.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-[14px] text-on-espresso/78 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-300"
+                      className="inline-flex items-center text-[14px] pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-on-espresso/78 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-300"
                     >
                       {link.label}
                     </Link>
@@ -47,7 +47,7 @@ export function SiteFooter({ categories, year }: { categories: Category[]; year:
             </nav>
           ))}
         </div>
-        <div className="mt-[clamp(36px,5vw,68px)] flex flex-wrap justify-between gap-5 border-t border-on-espresso/15 pt-5 text-[12px] text-on-espresso/50">
+        <div className="mt-[clamp(36px,5vw,68px)] flex flex-wrap justify-between gap-5 border-t border-on-espresso/15 pt-5 text-[12px] text-on-espresso/60">
           <span>
             © {year} {business.name}
           </span>
@@ -56,7 +56,7 @@ export function SiteFooter({ categories, year }: { categories: Category[]; year:
             {/* No public page links to the owner's sign in, so every page's footer does. */}
             <Link
               href="/admin/login"
-              className="inline-flex min-h-6 items-center transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-300"
+              className="inline-flex min-h-6 items-center pointer-coarse:min-h-11 pointer-coarse:min-w-11 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-300"
             >
               Owner sign in
             </Link>

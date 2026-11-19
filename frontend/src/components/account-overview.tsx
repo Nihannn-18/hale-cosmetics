@@ -26,7 +26,7 @@ export function AccountOverview({
     <div>
       <div className="flex flex-wrap items-end justify-between gap-5">
         <h1 className="font-display text-[length:clamp(32px,4vw,50px)] font-light">{name}</h1>
-        <div className="text-[13px] text-espresso-900/60">{email}</div>
+        <div className="text-[13px] text-espresso-900/68">{email}</div>
       </div>
       <nav aria-label="Account sections" className="mt-8 flex gap-7 border-b border-espresso-900/12">
         {TABS.map((item) => (
@@ -35,7 +35,7 @@ export function AccountOverview({
             href={accountTabHref(item.tab, 1)}
             aria-current={item.tab === tab ? "page" : undefined}
             className={`-mb-px inline-flex min-h-11 items-center border-b-[1.5px] pb-3 text-[12px] uppercase tracking-[0.14em] transition-colors duration-(--motion-micro) ease-hale ${
-              item.tab === tab ? "border-champagne-500 text-espresso-900" : "border-transparent text-espresso-900/50 hover:text-espresso-900"
+              item.tab === tab ? "border-champagne-500 text-espresso-900" : "border-transparent text-espresso-900/68 hover:text-espresso-900"
             }`}
           >
             {item.label}

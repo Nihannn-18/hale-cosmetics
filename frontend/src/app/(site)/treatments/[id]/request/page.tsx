@@ -12,7 +12,7 @@ import { loadService } from "@/lib/shop";
 export const metadata: Metadata = { title: "Request a treatment" };
 
 const BACK_LINK =
-  "text-label uppercase text-espresso-900/55 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700";
+  "inline-flex items-center pointer-coarse:min-h-11 text-label uppercase text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900";
 
 // The treatment request page: only for a logged-in customer whose consultation was suitable (rule R1). A guest is sent to log
 // in and brought back, the owner to the dashboard, and a customer whose gate is closed back to the treatment's page, which says

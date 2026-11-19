@@ -1,7 +1,7 @@
 import { formatDay, type TrackStep } from "@/lib/order-status";
 
 const BAR = { reached: "bg-champagne-500", pending: "bg-espresso-900/15", cancelled: "bg-clay-500" } as const;
-const LABEL = { reached: "text-espresso-900", pending: "text-espresso-900/45", cancelled: "text-clay-700" } as const;
+const LABEL = { reached: "text-espresso-900", pending: "text-espresso-900/68", cancelled: "text-clay-700" } as const;
 const FOR_SCREEN_READERS = { reached: "Reached", pending: "Not reached yet", cancelled: "The order ended here" } as const;
 
 // The shop's stepper is a little narrower than the dashboard's (the designs draw them at 90px and 110px a step).
@@ -22,7 +22,7 @@ export function OrderStepper({ steps, size = "customer" }: { steps: TrackStep[];
             {step.label}
             <span className="sr-only">. {FOR_SCREEN_READERS[step.state]}</span>
           </div>
-          <div className="mt-1 text-[11px] text-espresso-900/45">{step.at ? formatDay(step.at) : "—"}</div>
+          <div className="mt-1 text-[11px] text-espresso-900/68">{step.at ? formatDay(step.at) : "—"}</div>
         </li>
       ))}
     </ol>

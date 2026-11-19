@@ -5,7 +5,7 @@ import { changeTone, formatChange, monthName, reportHref, type MonthPill, type P
 
 const PILL = "inline-flex min-h-[36px] items-center rounded-[3px] border px-[14px] text-[12px] transition-colors duration-(--motion-micro) ease-hale";
 const ROW = "grid grid-cols-[1.6fr_1fr_1fr_1fr] items-center gap-[14px] px-[18px]";
-const TONE = { rise: "text-clay-700", fall: "text-forest-700", none: "text-espresso-900/50" } as const;
+const TONE = { rise: "text-clay-700", fall: "text-forest-700", none: "text-espresso-900/68" } as const;
 
 // The Monthly report tab, as the design draws it: the title, a pill for each month and a table of what was spent on each material
 // this month against last month, with the change and a total row. Every figure is the API's own, formatted and never added up
@@ -20,7 +20,7 @@ export function PurchaseReportView({ report, months, current }: { report: Purcha
       <div className="flex flex-wrap items-end justify-between gap-[18px]">
         <div>
           <h2 className="font-display text-[30px] font-light">{report.title}</h2>
-          <p className="mt-[6px] text-[13px] text-espresso-900/60">Spend on materials only. No profit or cost-of-goods figures are shown anywhere.</p>
+          <p className="mt-[6px] text-[13px] text-espresso-900/68">Spend on materials only. No profit or cost-of-goods figures are shown anywhere.</p>
         </div>
         <nav aria-label="Report month" className="flex flex-wrap items-center gap-2">
           {months.map((pill) => (
@@ -37,11 +37,11 @@ export function PurchaseReportView({ report, months, current }: { report: Purcha
       </div>
 
       {report.lines.length === 0 ? (
-        <p className="mt-6 text-[14px] text-espresso-900/60">{`No raw materials were bought in ${previous} or ${month}.`}</p>
+        <p className="mt-6 text-[14px] text-espresso-900/68">{`No raw materials were bought in ${previous} or ${month}.`}</p>
       ) : (
         <div className="mt-6 overflow-x-auto rounded-md border border-hairline">
           <div className="min-w-[560px]">
-            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/50`}>
+            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
               <div>Material</div>
               <div className="text-right">{previous}</div>
               <div className="text-right">{month}</div>
@@ -50,14 +50,14 @@ export function PurchaseReportView({ report, months, current }: { report: Purcha
             {report.lines.map((line) => (
               <div key={line.materialId} className={`${ROW} border-b border-espresso-900/8 py-[15px] text-[14px]`}>
                 <div className="min-w-0">{line.material}</div>
-                <div className="text-right text-espresso-900/65">{formatPrice(line.previousTotalCost)}</div>
+                <div className="text-right text-espresso-900/68">{formatPrice(line.previousTotalCost)}</div>
                 <div className="text-right">{formatPrice(line.totalCost)}</div>
                 <div className={`text-right ${TONE[changeTone(line.change)]}`}>{formatChange(line.change)}</div>
               </div>
             ))}
             <div className={`${ROW} bg-sand-50 py-4 text-[15px]`}>
               <div>Total spend</div>
-              <div className="text-right text-espresso-900/65">{formatPrice(report.previousTotal)}</div>
+              <div className="text-right text-espresso-900/68">{formatPrice(report.previousTotal)}</div>
               <div className="text-right">{formatPrice(report.total)}</div>
               <div className={`text-right ${TONE[changeTone(report.change)]}`}>{formatChange(report.change)}</div>
             </div>

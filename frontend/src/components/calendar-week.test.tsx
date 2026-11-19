@@ -61,8 +61,8 @@ describe("CalendarWeek, the grid", () => {
   it("colours today's number gold and no other day's", () => {
     const html = week();
 
-    expect(html.match(/text-champagne-700/g)).toHaveLength(1);
-    expect(html).toMatch(/text-champagne-700[^>]*>18</);
+    expect(html.match(/text-champagne-900/g)).toHaveLength(1);
+    expect(html).toMatch(/text-champagne-900[^>]*>18</);
   });
 
   it("has a cell for each day and hour", () => {
@@ -75,6 +75,11 @@ describe("CalendarWeek, the grid", () => {
     expect(html.match(/data-day="/g)).toHaveLength(9);
     expect(html).toContain(">Wed</div>");
     expect(html).not.toContain(">Thu<");
+  });
+
+  // WCAG 2.1.1: an area that scrolls must be reachable from the keyboard, or a keyboard user cannot see the days that are off screen.
+  it("lets a keyboard reach the part that scrolls, and names it", () => {
+    expect(week()).toMatch(/<div tabindex="0" role="region" aria-label="Calendar[^"]*" class="overflow-x-auto/);
   });
 
   it("scrolls sideways on a narrow screen instead of squeezing the days, with room for seven of them", () => {

@@ -43,6 +43,14 @@ describe("ProductForm", () => {
     expect(html.match(/role="switch" aria-checked="true"/g)).toHaveLength(2);
   });
 
+  // The dashboard's top bar already has the page's h1 ("Product"), so the form's own title is an h2: one h1 per page.
+  it("titles the form with an h2, never a second h1", () => {
+    const html = renderToStaticMarkup(<ProductForm categories={categories} />);
+
+    expect(html).toMatch(/<h2 [^>]*>New product<\/h2>/);
+    expect(html).not.toContain("<h1");
+  });
+
   it("opens an existing product with its own values, switched off where it is", () => {
     const html = renderToStaticMarkup(<ProductForm categories={categories} product={product} />);
 
@@ -89,6 +97,8 @@ describe("ServiceForm", () => {
     expect(html).toContain(">Consultation<");
     expect(html).toContain("Active on the website");
     expect(html).toContain(">New service<");
+    expect(html).toMatch(/<h2 [^>]*>New service<\/h2>/);
+    expect(html).not.toContain("<h1");
     expect(html).toContain(">Save service<");
   });
 

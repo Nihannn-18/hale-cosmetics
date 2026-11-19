@@ -8,8 +8,8 @@ import { formatDate, trackSteps } from "@/lib/order-status";
 import { formatLocalPhone } from "@/lib/phone";
 
 const BACK_LINK =
-  "text-[11px] uppercase tracking-[0.16em] text-espresso-900/55 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700";
-const LABEL = "text-[10px] uppercase tracking-[0.14em] text-espresso-900/50";
+  "text-[11px] uppercase tracking-[0.16em] text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900";
+const LABEL = "text-[10px] uppercase tracking-[0.14em] text-espresso-900/68";
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -33,9 +33,9 @@ export function AdminOrderDetail({ order, actions }: { order: AdminOrder; action
 
       <div className="mt-[18px] flex flex-wrap items-start justify-between gap-5">
         <div>
-          <div className="font-mono text-[13px] text-espresso-900/60">{order.orderNo}</div>
+          <div className="font-mono text-[13px] text-espresso-900/68">{order.orderNo}</div>
           <h2 className="mt-2 font-display text-[34px] font-light">{order.customer.fullName}</h2>
-          <div className="mt-2 text-[14px] text-espresso-900/62">
+          <div className="mt-2 text-[14px] text-espresso-900/68">
             {`Placed ${formatDate(order.createdAt)} · ${fulfilmentWord(order.fulfilmentType)} · ${paymentWord(order.paymentPreference)}`}
           </div>
         </div>
@@ -75,12 +75,12 @@ export function AdminOrderDetail({ order, actions }: { order: AdminOrder; action
       <div className="flex justify-end py-[18px]">
         <div className="w-[260px]">
           <div className="flex justify-between py-[5px] text-[14px]">
-            <span className="text-espresso-900/60">Subtotal</span>
+            <span className="text-espresso-900/68">Subtotal</span>
             <span>{formatPrice(order.subtotal)}</span>
           </div>
           {order.fulfilmentType === "DELIVERY" ? (
             <div className="flex justify-between py-[5px] text-[14px]">
-              <span className="text-espresso-900/60">Delivery fee</span>
+              <span className="text-espresso-900/68">Delivery fee</span>
               <span>{formatPrice(order.deliveryFee)}</span>
             </div>
           ) : null}

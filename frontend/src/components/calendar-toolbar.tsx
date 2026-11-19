@@ -39,7 +39,7 @@ export function CalendarToolbar({ view, date, today }: { view: CalendarView; dat
           Next
         </Link>
       </nav>
-      <div className="text-[13px] text-espresso-900/60 min-[900px]:ml-auto">{`${rangeHeading(view, date)} · confirmed only`}</div>
+      <div className="text-[13px] text-espresso-900/68 min-[900px]:ml-auto">{`${rangeHeading(view, date)} · confirmed only`}</div>
     </div>
   );
 }

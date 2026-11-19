@@ -46,7 +46,7 @@ describe("OrderStepper", () => {
 
     // The date under a step is faint too, so the labels are told apart by their own tracking class.
     expect(html.match(/tracking-\[0\.1em\] text-espresso-900"/g)).toHaveLength(1);
-    expect(html.match(/tracking-\[0\.1em\] text-espresso-900\/45"/g)).toHaveLength(3);
+    expect(html.match(/tracking-\[0\.1em\] text-espresso-900\/68"/g)).toHaveLength(3);
   });
 
   it("tells a screen reader which steps were reached", () => {

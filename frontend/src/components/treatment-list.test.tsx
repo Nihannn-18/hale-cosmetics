@@ -29,7 +29,7 @@ describe("TreatmentList", () => {
     expect(html.match(/Consultation first/g)).toHaveLength(2);
     expect(html.match(/No gate/g)).toHaveLength(1);
     expect(html.match(/text-champagne-900[^>]*>Consultation first/g)).toHaveLength(2);
-    expect(html).toMatch(/text-espresso-900\/45[^>]*>No gate/);
+    expect(html).toMatch(/text-espresso-900\/68[^>]*>No gate/);
     expect(html).not.toMatch(/text-champagne-900[^>]*>No gate/);
   });
 

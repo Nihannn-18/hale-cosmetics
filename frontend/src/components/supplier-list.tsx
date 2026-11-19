@@ -7,13 +7,13 @@ const ROW = "grid grid-cols-[1.8fr_1fr] gap-[14px] px-[18px]";
 // is chosen on a material and on a purchase.
 export function SupplierList({ suppliers }: { suppliers: Supplier[] }) {
   if (suppliers.length === 0) {
-    return <p className="text-[14px] text-espresso-900/60">There are no suppliers yet. Choose New supplier to add the first.</p>;
+    return <p className="text-[14px] text-espresso-900/68">There are no suppliers yet. Choose New supplier to add the first.</p>;
   }
 
   return (
     <div className="overflow-x-auto rounded-md border border-hairline">
       <div className="min-w-[420px]">
-        <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/50`}>
+        <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
           <div>Supplier</div>
           <div>Phone</div>
         </div>
@@ -22,7 +22,7 @@ export function SupplierList({ suppliers }: { suppliers: Supplier[] }) {
             <div className="min-w-0">
               <EditSupplierButton supplier={supplier} />
             </div>
-            <div className="text-espresso-900/60">{supplier.phone ?? "—"}</div>
+            <div className="text-espresso-900/68">{supplier.phone ?? "—"}</div>
           </div>
         ))}
       </div>

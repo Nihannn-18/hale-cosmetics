@@ -8,9 +8,9 @@ import { formatDate } from "@/lib/order-status";
 import { formatLocalPhone } from "@/lib/phone";
 
 const BACK_LINK =
-  "text-[11px] uppercase tracking-[0.16em] text-espresso-900/55 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700";
-const SECTION = "border-b border-hairline pb-3 text-[11px] uppercase tracking-[0.18em] text-espresso-900/45";
-const LABEL = "text-[10px] uppercase tracking-[0.14em] text-espresso-900/50";
+  "text-[11px] uppercase tracking-[0.16em] text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900";
+const SECTION = "border-b border-hairline pb-3 text-[11px] uppercase tracking-[0.18em] text-espresso-900/68";
+const LABEL = "text-[10px] uppercase tracking-[0.14em] text-espresso-900/68";
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -51,9 +51,9 @@ export function AdminAppointmentDetail({
 
       <div className="mt-[18px] flex flex-wrap items-start justify-between gap-5">
         <div>
-          <div className="font-mono text-[13px] text-espresso-900/60">{appointment.refNo}</div>
+          <div className="font-mono text-[13px] text-espresso-900/68">{appointment.refNo}</div>
           <h2 className="mt-2 font-display text-[34px] font-light">{`${appointment.service?.name ?? "Consultation"} — ${appointment.customer.fullName}`}</h2>
-          <div className="mt-2 text-[14px] text-espresso-900/62">
+          <div className="mt-2 text-[14px] text-espresso-900/68">
             {`Requested ${formatDate(appointment.requestedStart)}, ${formatSlotTime(appointment.requestedStart)} · ${formatLocalPhone(appointment.customer.phone)}`}
           </div>
         </div>
@@ -78,7 +78,7 @@ export function AdminAppointmentDetail({
           <ul>
             {historyFor(appointment).map((item, index) => (
               <li key={index} className="flex gap-[14px] border-b border-espresso-900/8 py-[15px]">
-                <div className="w-[92px] flex-none whitespace-nowrap text-[12px] text-espresso-900/50">{item.when}</div>
+                <div className="w-[92px] flex-none whitespace-nowrap text-[12px] text-espresso-900/68">{item.when}</div>
                 <div className="min-w-0 text-[14px]">{item.what}</div>
               </li>
             ))}

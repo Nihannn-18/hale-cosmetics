@@ -32,6 +32,11 @@ function cell(html: string, date: string): string {
 // The month is not drawn in the design (it only has the week): it is the same blocks in a grid of days, each day opening its
 // own day view.
 describe("CalendarMonth", () => {
+  // WCAG 2.1.1: an area that scrolls must be reachable from the keyboard.
+  it("lets a keyboard reach the part that scrolls sideways on a narrow screen, and names it", () => {
+    expect(month()).toMatch(/<div tabindex="0" role="region" aria-label="Month calendar[^"]*" class="overflow-x-auto/);
+  });
+
   it("has the weekday headings, Monday first, and a cell for every day of the weeks shown", () => {
     const html = month();
 

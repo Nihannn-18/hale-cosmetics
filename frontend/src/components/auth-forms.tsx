@@ -74,7 +74,7 @@ export function LoginForm({ variant, next }: { variant: "owner" | "customer"; ne
         Sign in
       </button>
       {variant === "customer" ? (
-        <p className="text-[14px] text-espresso-900/60">
+        <p className="text-[14px] text-espresso-900/68">
           New here?{" "}
           <Link href={`/account/register?next=${encodeURIComponent(next)}`} className="border-b border-espresso-900/25 text-espresso-900">
             Create an account
@@ -135,7 +135,7 @@ export function RegisterForm({ next }: { next: string }) {
       <button type="submit" disabled={isSubmitting} className={formButton}>
         Create account
       </button>
-      <p className="text-[14px] text-espresso-900/60">
+      <p className="text-[14px] text-espresso-900/68">
         Already have an account?{" "}
         <Link href={`/account/login?next=${encodeURIComponent(next)}`} className="border-b border-espresso-900/25 text-espresso-900">
           Log in

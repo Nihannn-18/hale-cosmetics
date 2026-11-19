@@ -17,7 +17,7 @@ export default async function ServicesPage({ searchParams }: PageProps<"/admin/s
     <div className="max-w-[980px]">
       {params.saved === "1" ? <SavedNotice>Service saved</SavedNotice> : null}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="text-[13px] text-espresso-900/60">Treatments offered in the clinic</div>
+        <div className="text-[13px] text-espresso-900/68">Treatments offered in the clinic</div>
         <Link href="/admin/services/new" className={`${primaryButton} min-h-[42px] px-5 tracking-[0.14em]`}>
           New service
         </Link>
@@ -39,15 +39,15 @@ export default async function ServicesPage({ searchParams }: PageProps<"/admin/s
                     {service.name}
                   </Link>
                   {service.active ? null : (
-                    <span className="ml-3 rounded-full border border-espresso-900/25 px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-espresso-900/60">
+                    <span className="ml-3 rounded-full border border-espresso-900/25 px-2 py-0.5 text-[10px] uppercase tracking-[0.1em] text-espresso-900/68">
                       Hidden
                     </span>
                   )}
-                  {service.description ? <div className="mt-1 truncate text-[12px] text-espresso-900/55">{service.description}</div> : null}
+                  {service.description ? <div className="mt-1 truncate text-[12px] text-espresso-900/68">{service.description}</div> : null}
                 </div>
                 <div className="text-[14px]">{formatDuration(service.durationMinutes)}</div>
                 <div className="text-[14px]">{formatPrice(service.price)}</div>
-                <div className={`text-[12px] uppercase tracking-[0.08em] ${gate.locked ? "text-champagne-900" : "text-espresso-900/45"}`}>
+                <div className={`text-[12px] uppercase tracking-[0.08em] ${gate.locked ? "text-champagne-900" : "text-espresso-900/68"}`}>
                   {gate.label}
                 </div>
               </li>
