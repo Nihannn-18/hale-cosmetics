@@ -42,11 +42,16 @@ Settings come from environment variables; locally they live in the git-ignored `
 
 Never put real secrets in a committed file.
 
+## Put it on a server
+
+`deploy/` holds the production setup: Docker images for the API and the website, a Docker Compose file that runs them with PostgreSQL, Caddy (which gets the HTTPS certificate by itself), and a nightly backup service that keeps seven days of backups, plus a script to restore one. [docs/07-deployment.md](docs/07-deployment.md) is the step-by-step guide: what a server needs, the first start, updating, backups, restoring and looking after it. `make deploy-check` tries the whole thing on your own computer and removes it again.
+
 ## Tests
 
 ```bash
 make test    # backend tests (each run starts its own throwaway PostgreSQL) and frontend tests
-make e2e     # the four journeys in a real browser against a throwaway copy of the whole system (needs Docker)
+make e2e     # the four journeys in a real browser against a throwaway copy of the whole system, then proves a backup of it restores exactly (needs Docker)
+make deploy-check   # the production setup (Docker, HTTPS, backup and restore) tried on this computer (needs Docker; minutes)
 ```
 
 CI runs four checks on every pull request: **Backend tests**, **Frontend build** (lint, tests, build), **Browser journeys** (the same as `make e2e`) and **Repo rules** (`BASE_REF=development bash .github/scripts/check-repo-rules.sh` runs them locally).
@@ -73,11 +78,12 @@ Enforced in the backend (not just the screens) and tested before the code was wr
 | `backend/` | The Spring Boot API, by feature: `auth`, `catalog`, `orders`, `booking`, `inventory`, `billing`, `customers`, `reports`, `common`; database migrations in `src/main/resources/db/migration` |
 | `docs/` | The specification, API and database design, design and brand, decisions, and the demo script |
 | `design/claude-design/` | The approved screen designs the frontend is built to match |
-| `scripts/` | Local setup and the throwaway system for the browser journeys |
+| `deploy/` | The production setup: Docker Compose, Caddy, the backup and restore scripts |
+| `scripts/` | Local setup, the throwaway system for the browser journeys, and the restore and deployment tests |
 
 ## Documentation
 
-Start with [docs/README.md](docs/README.md). In short: [specification](docs/01-specification.md), [API design](docs/02-api-design.md), [database design](docs/03-database-design.md), [design and brand](docs/04-design-and-brand.md), [decisions and open questions](docs/05-decisions-and-open-questions.md), and the [demo script](docs/06-demo-script.md): a 30 minute walk through everything the owner can do, which also shows each business rule working.
+Start with [docs/README.md](docs/README.md). In short: [specification](docs/01-specification.md), [API design](docs/02-api-design.md), [database design](docs/03-database-design.md), [design and brand](docs/04-design-and-brand.md), [decisions and open questions](docs/05-decisions-and-open-questions.md), the [deployment guide](docs/07-deployment.md), and the [demo script](docs/06-demo-script.md): a 30 minute walk through everything the owner can do, which also shows each business rule working.
 
 ## Working on it
 

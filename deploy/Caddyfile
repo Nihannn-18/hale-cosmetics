@@ -1,0 +1,26 @@
+# Caddy is the only thing the internet can reach. For the domain in DOMAIN it asks Let's Encrypt for a certificate by itself
+# (this needs DNS pointing at the server and ports 80 and 443 open), renews it, sends http to https, and passes requests on:
+# /api and /media to the API, everything else to the website. Caddy adds the visitor's address in X-Forwarded-For, which the
+# API uses for its rate limits.
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy backend:8080
+	}
+
+	handle /media/* {
+		reverse_proxy backend:8080
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

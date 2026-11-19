@@ -630,6 +630,25 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | README | Rewritten: what the system is, the stack, running it, settings, tests and the four CI checks, the seven rules, the folders and the docs | A new reader (or the marker) can start from it |
 | Demo script | `docs/06-demo-script.md`: the seven parts of the acceptance test as clickable steps, with what to see and which rule each shows, using a throwaway copy of the system so nothing of the developer's is touched | The owner can run the acceptance without help; CLAUDE.md asks that it is kept true |
 
+### Decision log, phase 7, pull request 5 (deployment, backups and the restore test), 2026-11-19
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Shape | One server, Docker Compose (`deploy/docker-compose.yml`): `db` (PostgreSQL 17), `backend`, `frontend`, `caddy`, `backup`. Only Caddy publishes ports (80 and 443) | The database, the API and the website are on a private network |
+| One domain | Caddy sends `/api` and `/media` to the API and everything else to the website; the website is built with its own address as the API address (`NEXT_PUBLIC_API_BASE_URL`) and reaches the API privately at `http://backend:8080` | No cross-site requests or CORS in production, one certificate, the cookie stays on one site |
+| HTTPS | Caddy gets and renews the certificate from Let's Encrypt by itself, sends http to https, and adds Strict-Transport-Security and no `Server` header | Needs a real domain pointing at the server and ports 80 and 443 open |
+| Settings | `deploy/.env` (copied from `deploy/.env.example`, git-ignored): `DOMAIN`, `DB_PASSWORD`, `JWT_SECRET`, `OWNER_EMAIL` and `OWNER_PASSWORD` are required (the compose refuses to start without them); the business details, delivery fee and bank account are optional | Secrets are only on the server. The owner's password is chosen at the first start and cannot be changed through `.env` afterwards |
+| Client address behind the proxy | New setting `FORWARD_HEADERS_STRATEGY` (`none` by default, `native` in the compose): the API takes the visitor's address from `X-Forwarded-For`, only from a trusted (private) proxy address. Closes the item noted in the rate limit decision ("when deployed behind a proxy, forwarded headers must be configured") | The rate limits are per visitor, not one allowance shared by everyone; a made-up header does nothing when not behind a proxy. Tests over real HTTP check both |
+| Database address | `DB_HOST` setting (`localhost` by default, `db` in the compose) | The only change to the datasource |
+| API description | `OPENAPI_ENABLED` is `false` in the compose | A deployed site does not publish it |
+| Backups | A `backup` service dumps the database (`hale-YYYYMMDD-HHMMSS.sql.gz`) and the product photos (`hale-uploads-....tar.gz`) every night at 02:00 Colombo time into `deploy/backups/`, and removes backups 7 or more days old, only after a good new one (written under a temporary name, checked with `gzip -t`, then renamed) | The last seven nights are kept. Photos are saved too: they are files on disk, not in the database |
+| Off the machine | The backups stay on the server until someone copies them (the guide shows `rsync`) | A backup on the same machine does not survive the machine. Known limit |
+| Restore | `deploy/restore.sh` stops the website and the API, replaces the database (and the photos if given) in one transaction, starts them again, and asks for `RESTORE` first | A damaged file leaves the database empty, not half-filled; everything since the backup is lost, and the script says so |
+| The restore is tested | `scripts/restore-test.sh` runs at the end of `make e2e` (so in CI's Browser journeys check): a real backup of the journeys' database (the real `backup.sh`) is restored into a brand new PostgreSQL (the real `restore-database.sh`) and compared table by table and sequence by sequence; it also checks the seven-day rule (a backup of 7 days and 1 hour is removed, 6 days 23 hours stays, a file that is not a backup is untouched) | "A daily backup with a tested restore" (the deployment requirement) is a check that runs on every pull request, not a promise |
+| Production on a laptop | `make deploy-check` (`scripts/deploy-smoke.sh`) builds both images, starts all five services with Caddy's own certificate for `localhost`, checks the site and API through the proxy, that health, the API description and the database, API and website ports are not reachable, the owner's login cookie flags, a backup, a change and a restore | The real Let's Encrypt certificate and a copy to another machine are the parts it cannot try. It is not a CI check (it builds two images, several minutes) |
+| Images | `backend/Dockerfile`: JDK builds the jar, a JRE runs it as an ordinary user with a health check. `frontend/Dockerfile`: `npm ci`, `npm run build`, `next start`, with the whole install kept because Next reads `next.config.ts` and needs TypeScript to do so | The frontend image is large (hundreds of MB), which does not matter for one server |
+| Not done | No monitoring or alerts, no standby, no email | Written in the guide's "Known limits" |
+
 ## 3. Development workflow
 
 | Topic | Decision |
@@ -679,6 +698,8 @@ Nothing in the build depends on this. The apps run anywhere Docker runs: a backe
 | One server with Docker Compose | about 7 to 10 |
 
 Medium use means about 200 visitors and 20 orders or bookings a day. These are estimates, not load tests.
+
+Decided 2026-11-19 (phase 7, pull request 5): **one server with Docker Compose**, the cheapest option and the one the developer chose. It is built in `deploy/` and described in `07-deployment.md`: PostgreSQL 17, the API and the website as images built from `backend/Dockerfile` and `frontend/Dockerfile`, Caddy in front (automatic HTTPS, one domain, `/api` and `/media` to the API and the rest to the website), and a backup service. The provider, the domain and who maintains the server are still the owner's to decide (open question 17); nothing in the build depends on them.
 
 Operations requirements regardless of provider: environment variables for secrets, HTTPS only, daily database backup with a tested restore, owner account created by a one-time seed, and a short handover guide (add a product, handle a booking, record a purchase, issue an invoice).
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs the four browser journeys (Playwright) against a throwaway copy of the whole system, then removes the copy.
+# Runs the four browser journeys (Playwright) against a throwaway copy of the whole system, proves a backup of what they made
+# restores exactly (scripts/restore-test.sh), then removes the copy.
 #
 #   bash scripts/e2e.sh                       all four journeys
 #   bash scripts/e2e.sh e2e/order.journey.ts  one journey (anything after the script name goes to Playwright)
@@ -26,3 +27,10 @@ fi
 
 cd "$ROOT/frontend"
 npx playwright test "$@"
+
+# The journeys have made real orders, appointments and invoices in the database. Prove that a backup of it restores exactly
+# (scripts/restore-test.sh). E2E_SKIP_RESTORE_TEST=1 leaves this out.
+if [ -z "${E2E_SKIP_RESTORE_TEST:-}" ]; then
+  cd "$ROOT"
+  bash scripts/restore-test.sh hale-e2e-db
+fi
