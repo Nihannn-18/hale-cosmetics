@@ -118,7 +118,7 @@ final class InvoiceDocuments {
 
 	private static String toneOf(InvoiceStatus status) {
 		return switch (status) {
-			case UNPAID -> "plain";
+			case UNPAID -> "gold";
 			case PARTIALLY_PAID -> "gold";
 			case PAID -> "forest";
 			case VOID -> "clay";

@@ -18,7 +18,7 @@ record InvoiceDocument(
 		String reference,
 		String documentType,
 		String statusWord,
-		// plain, gold, forest or clay: which colour the status pill is drawn in.
+		// gold, forest or clay: which colour the status pill is drawn in (the dashboard's chips: unpaid and partly paid are gold).
 		String statusTone,
 		boolean isVoid,
 		List<Line> lines,

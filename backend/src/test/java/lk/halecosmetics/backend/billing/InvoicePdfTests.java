@@ -420,10 +420,10 @@ class InvoicePdfTests extends InvoicePdfTestBase {
 
 		// The text colour of each tone is used nowhere else on the invoice, so it says which tone the status pill is drawn in.
 		// The sand box behind "Balance due" (f6eede) is for an invoice that is still live; a void one has a plain outline.
-		assertThat(fillColours(pdfBytes(unpaid))).as("unpaid: plain").contains("cbbfae", "f6eede").doesNotContain("7f6128", "2f4a3b", "8e432f");
-		assertThat(fillColours(pdfBytes(partly))).as("partially paid: gold").contains("7f6128", "f6eede").doesNotContain("cbbfae", "2f4a3b", "8e432f");
-		assertThat(fillColours(pdfBytes(paid))).as("paid: forest").contains("3f5d4c", "2f4a3b", "f2f4f2", "f6eede").doesNotContain("cbbfae", "7f6128", "8e432f");
-		assertThat(fillColours(pdfBytes(voided))).as("void: clay").contains("a8563f", "8e432f", "f9f3f2").doesNotContain("cbbfae", "7f6128", "2f4a3b", "f6eede");
+		assertThat(fillColours(pdfBytes(unpaid))).as("unpaid: gold, like the dashboard's chip").contains("7f6128", "f6eede").doesNotContain("2f4a3b", "8e432f");
+		assertThat(fillColours(pdfBytes(partly))).as("partially paid: gold").contains("7f6128", "f6eede").doesNotContain("2f4a3b", "8e432f");
+		assertThat(fillColours(pdfBytes(paid))).as("paid: forest").contains("3f5d4c", "2f4a3b", "f2f4f2", "f6eede").doesNotContain("7f6128", "8e432f");
+		assertThat(fillColours(pdfBytes(voided))).as("void: clay").contains("a8563f", "8e432f", "f9f3f2").doesNotContain("7f6128", "2f4a3b", "f6eede");
 	}
 
 	// The Void mark is drawn with wide letter spacing and a faint colour. If those settings carried on into the page's own text, every
