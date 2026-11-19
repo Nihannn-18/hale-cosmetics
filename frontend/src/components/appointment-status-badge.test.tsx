@@ -54,6 +54,19 @@ describe("AppointmentStatusBadge", () => {
     expect(markup).toContain('aria-hidden="true"');
   });
 
+  it("is 22px high in its small form, as the overview's list of today's appointments draws it", () => {
+    const markup = html({ status: "CONFIRMED", variant: "small" });
+
+    expect(markup).toContain("h-[22px]");
+    expect(markup).toContain("rounded-[11px]");
+    expect(markup).toContain("px-[9px]");
+    expect(markup).toContain("text-[9px]");
+    expect(markup).not.toContain("h-6");
+    expect(markup).not.toContain("size-[5px]");
+    expect(markup).toContain("text-forest-700");
+    expect(markup).toContain(">Confirmed<");
+  });
+
   it("is 24px high in its compact form, as the dashboard inbox's chip is", () => {
     const markup = html({ status: "REQUESTED", variant: "compact" });
 

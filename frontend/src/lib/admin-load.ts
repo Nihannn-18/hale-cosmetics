@@ -14,6 +14,7 @@ import type { CalendarEntry } from "@/lib/calendar";
 import { CUSTOMERS_PAGE_SIZE, type Customer, type CustomerRow } from "@/lib/customers";
 import { MOVEMENTS_PAGE_SIZE, type RawMaterial, type StockMovement, type Supplier } from "@/lib/inventory";
 import { INVOICES_PAGE_SIZE, type Invoice, type InvoiceRow, type InvoiceStatus } from "@/lib/invoices";
+import type { Summary } from "@/lib/overview";
 import { liveInvoiceOf, type InvoiceSourceRef } from "@/lib/source-invoice";
 import type { PageResponse } from "@/lib/catalogue";
 import type { AppointmentStatus, AppointmentType } from "@/lib/booking";
@@ -146,3 +147,7 @@ export const loadAdminCustomers = (q: string | undefined, page: number) =>
 
 export const loadAdminCustomer = (id: number) =>
   load(`customer ${id}`, () => adminGet<Customer>(`/customers/${id}`), (customer) => ({ customer }));
+
+// The counts behind the overview's tiles: appointment requests and new orders waiting, low stock, unpaid invoices and what they
+// owe, and today's confirmed appointments. Counts only (rule R6); the details come from the lists themselves.
+export const loadAdminSummary = () => load("the summary", () => adminGet<Summary>("/summary"), (summary) => ({ summary }));

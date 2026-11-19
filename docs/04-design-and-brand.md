@@ -124,6 +124,8 @@ Decided 2026-11-19 (phase 6, pull request 5): the order's page gets the design's
 
 Decided 2026-11-19 (phase 6, pull request 7): the Customers pages follow the dashboard design's Customers and Customer screens. The list is the design's five columns (Customer, Phone, Orders, Bookings, Consultation) with a search box added (the design has none); the Consultation chip is the design's Eligible (green) and Consultation needed (gold), with Not suitable (clay) for a customer the last consultation found not suitable. The customer screen is the name in the display face, one line of contact details, the eligibility line ("Eligible — consultation 28 Oct 2026, suitable"), and Orders and Bookings side by side; each row opens its order or appointment, and a history longer than fifty says it shows the newest.
 
+Decided 2026-11-19 (phase 6, pull request 8): the dashboard's Overview follows the design's Overview screen: "Needs your attention" with five tiles in one hairline box (each number in the display face, gold, plain, clay or green as the design colours it, and each tile a link to the page it counts), then Today's appointments (customer, service and room, the time, a small Confirmed chip) and Low stock (what is left and the minimum, in clay) side by side. The design's Requested row in today's list is left out (a request is not on the calendar); "below minimum" reads "at or below minimum".
+
 ## 9. Placeholders still to replace
 
 Product photographs, lifestyle imagery, testimonials, trust wording, address, opening hours, bank details, and the final logo files if the owner supplies better ones.

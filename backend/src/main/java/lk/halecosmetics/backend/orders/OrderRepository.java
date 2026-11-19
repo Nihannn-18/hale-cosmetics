@@ -14,6 +14,9 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecificationExecutor<Order> {
 
+	// How many orders are in one status (the dashboard's "awaiting confirmation" is the PLACED ones).
+	long countByStatus(OrderStatus status);
+
 	// The owner's list: filters come as a Specification, and each order's customer is loaded by the same query, so the
 	// name and phone on every row do not cost one extra query per order.
 	@Override

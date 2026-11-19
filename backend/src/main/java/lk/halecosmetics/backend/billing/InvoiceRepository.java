@@ -38,6 +38,24 @@ public interface InvoiceRepository extends JpaRepository<Invoice, Long>, JpaSpec
 
 	// The next number from the database sequence invoice_no_seq. The database hands each number out once, even when two invoices
 	// are made at the same moment, and never takes one back. That is why invoice numbers are unique and never reused.
+	// What the dashboard shows of unpaid invoices: how many live invoices still owe something (Unpaid or Partially paid, never Void or
+	// Paid) and how much they owe in all, in one query. A payment is summed per invoice first, so an invoice with many payments is
+	// still counted once and its payments are never added to another's.
+	interface Outstanding {
+
+		long getCount();
+
+		java.math.BigDecimal getAmount();
+
+	}
+
+	@Query(value = """
+			SELECT count(*) AS count, COALESCE(SUM(i.total - COALESCE(p.paid, 0)), 0) AS amount
+			FROM invoices i
+			LEFT JOIN (SELECT invoice_id, SUM(amount) AS paid FROM payments GROUP BY invoice_id) p ON p.invoice_id = i.id
+			WHERE i.status IN ('UNPAID', 'PARTIALLY_PAID')""", nativeQuery = true)
+	Outstanding outstanding();
+
 	@Query(value = "SELECT nextval('invoice_no_seq')", nativeQuery = true)
 	long nextInvoiceNumber();
 

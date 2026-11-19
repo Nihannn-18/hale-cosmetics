@@ -559,6 +559,21 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | The numbers | The counts and every total are the API's; the eligibility is the API's (rule R1) | The page decides nothing |
 | Not built | Editing a customer, merging, deleting | Out of v1 |
 
+### Decision log, phase 6, pull request 8 (the Overview), 2026-11-19
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| The summary API | `GET /admin/summary` with five figures, each counted by the database: appointments waiting (REQUESTED), orders waiting (PLACED), low stock (the same count as the low-stock list), unpaid invoices (Unpaid or Partially paid: how many and what they owe) and today's confirmed appointments (the calendar's rule, Colombo midnight to midnight) | The tiles always agree with the lists they open. Counts only, no profit or cost figure (R6). Five small queries whatever the shop holds (a test checks) |
+| The page | `/admin`, replacing the placeholder: the design's "Needs your attention" with five tiles in one box, then Today's appointments and Low stock side by side | The design's screen, built last as planned |
+| Tiles go somewhere | Awaiting confirmation to the appointments filtered to REQUESTED, New orders to orders filtered to PLACED, Low stock to the Low stock tab, Today's appointments to the calendar's day view | One click from "4 waiting" to the four |
+| Unpaid invoices | The tile goes to the whole invoice list | It counts Unpaid and Partially paid together and the list shows one status at a time |
+| Today's appointments | The calendar for today (Colombo) with the rooms' and people's names from the resources list, each row opens the appointment | Only confirmed appointments are on the calendar (a request is not a booking until the owner confirms it, R2). **The design draws a Requested one in this list**; it cannot be here, and the requests are on their own tile |
+| Low stock | The low-stock list with what is left and the minimum, in clay | The design's row, with each material's own unit |
+| One tile word changed | "Raw materials at or below minimum" where the design says "below minimum" | A material exactly at its minimum counts as low (the existing rule), so "below" would be wrong |
+| Failures stay local | If the summary cannot be loaded the page says so; if only the calendar or the low-stock list cannot be, that list says so and the rest shows | An outage in one place does not blank the dashboard, and is never shown as "nothing today" |
+| Empty lists | "Nothing is booked for today." and "Nothing is running low." | The design is silent |
+| A third chip size | The status chip of today's rows is the design's 22px one, added as the "small" variant of the appointment badge | One badge, four sizes |
+
 ## 3. Development workflow
 
 | Topic | Decision |

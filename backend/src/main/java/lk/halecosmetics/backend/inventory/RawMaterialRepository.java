@@ -29,6 +29,10 @@ public interface RawMaterialRepository extends JpaRepository<RawMaterial, Long> 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	Optional<RawMaterial> findForUpdateById(Long id);
 
+	// How many materials the low-stock list holds: the same condition, counted (the dashboard's tile).
+	@Query("select count(m) from RawMaterial m where m.active = true and m.currentStock <= m.lowStockThreshold")
+	long countLowStock();
+
 	// The low-stock list (A11): switched on and at or below the minimum. The caller passes the order.
 	@EntityGraph(attributePaths = "supplier")
 	@Query("select m from RawMaterial m where m.active = true and m.currentStock <= m.lowStockThreshold")
