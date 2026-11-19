@@ -14,7 +14,7 @@ export function OrderStatusCard({
     <div className="mt-[34px] rounded-md border border-espresso-900/14 p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-[18px]">
         <div className="font-mono text-[15px]">{order.orderNo}</div>
-        <div className="text-[13px] text-espresso-900/60">{`Placed ${formatDate(order.createdAt)} · ${formatPrice(order.total)}`}</div>
+        <div className="text-[13px] text-espresso-900/68">{`Placed ${formatDate(order.createdAt)} · ${formatPrice(order.total)}`}</div>
       </div>
       <p className="sr-only">Status: {statusWord(order.status)}</p>
       <OrderStepper steps={trackSteps(order)} />

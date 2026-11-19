@@ -19,7 +19,7 @@ export function TextField({ label, error, hint, flagged, id, ...input }: TextFie
     <div>
       <label
         htmlFor={inputId}
-        className={`mb-[7px] block text-[11px] uppercase tracking-[0.14em] ${error ? "text-clay-500" : "text-espresso-900/50"}`}
+        className={`mb-[7px] block text-[11px] uppercase tracking-[0.14em] ${error ? "text-clay-500" : "text-espresso-900/68"}`}
       >
         {label}
       </label>
@@ -35,7 +35,7 @@ export function TextField({ label, error, hint, flagged, id, ...input }: TextFie
           {error}
         </p>
       ) : hint ? (
-        <p id={messageId} className="mt-[6px] text-[12px] text-espresso-900/55">
+        <p id={messageId} className="mt-[6px] text-[12px] text-espresso-900/68">
           {hint}
         </p>
       ) : null}

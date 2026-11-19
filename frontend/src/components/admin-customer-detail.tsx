@@ -9,8 +9,8 @@ import { formatDate } from "@/lib/order-status";
 import { formatLocalPhone } from "@/lib/phone";
 
 const BACK_LINK =
-  "text-[11px] uppercase tracking-[0.16em] text-espresso-900/55 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700";
-const SECTION = "border-b border-espresso-900/12 pb-3 text-[11px] uppercase tracking-[0.18em] text-espresso-900/45";
+  "text-[11px] uppercase tracking-[0.16em] text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900";
+const SECTION = "border-b border-espresso-900/12 pb-3 text-[11px] uppercase tracking-[0.18em] text-espresso-900/68";
 const ROW =
   "flex justify-between gap-[14px] border-b border-espresso-900/8 py-[14px] text-[14px] transition-colors duration-(--motion-micro) ease-hale hover:bg-sand-50";
 
@@ -21,8 +21,8 @@ function Section({ title, note, empty, children }: { title: string; note: string
   return (
     <div className="min-w-0">
       <div className={SECTION}>{title}</div>
-      {empty ? <p className="mt-4 text-[14px] text-espresso-900/60">{empty}</p> : children}
-      {note ? <p className="mt-3 text-[12px] text-espresso-900/55">{note}</p> : null}
+      {empty ? <p className="mt-4 text-[14px] text-espresso-900/68">{empty}</p> : children}
+      {note ? <p className="mt-3 text-[12px] text-espresso-900/68">{note}</p> : null}
     </div>
   );
 }
@@ -40,7 +40,7 @@ export function AdminCustomerDetail({ customer }: { customer: Customer }) {
         ← Customers
       </Link>
       <h2 className="mt-4 font-display text-[34px] font-light">{customer.fullName}</h2>
-      <div className="mt-2 text-[14px] text-espresso-900/62">{contact}</div>
+      <div className="mt-2 text-[14px] text-espresso-900/68">{contact}</div>
       <div className="mt-5">
         <EligibilityChip text={eligibilityLine(customer.eligibility)} tone={chip.tone} size="line" />
       </div>
@@ -54,7 +54,7 @@ export function AdminCustomerDetail({ customer }: { customer: Customer }) {
           {customer.orders.map((order) => (
             <Link key={order.id} href={`/admin/orders/${order.id}`} className={ROW}>
               <div className="font-mono text-[12px]">{order.orderNo}</div>
-              <div className="text-espresso-900/60">{formatDate(order.createdAt)}</div>
+              <div className="text-espresso-900/68">{formatDate(order.createdAt)}</div>
               <div>{formatPrice(order.total)}</div>
             </Link>
           ))}
@@ -68,7 +68,7 @@ export function AdminCustomerDetail({ customer }: { customer: Customer }) {
           {customer.appointments.map((booking) => (
             <Link key={booking.id} href={`/admin/appointments/${booking.id}`} className={ROW}>
               <div className="min-w-0">{bookingName(booking)}</div>
-              <div className="text-espresso-900/60">{bookingWhen(booking)}</div>
+              <div className="text-espresso-900/68">{bookingWhen(booking)}</div>
               <div className={`text-[12px] ${STATUS_TONE[appointmentTone(booking.status)]}`}>{appointmentStatusWord(booking.status)}</div>
             </Link>
           ))}

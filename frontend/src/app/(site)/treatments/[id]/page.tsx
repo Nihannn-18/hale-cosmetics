@@ -13,7 +13,7 @@ import { loadService } from "@/lib/shop";
 const serviceFor = cache(loadService);
 
 const BACK_LINK =
-  "text-label uppercase text-espresso-900/55 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700";
+  "inline-flex items-center pointer-coarse:min-h-11 text-label uppercase text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900";
 
 export async function generateMetadata({ params }: PageProps<"/treatments/[id]">): Promise<Metadata> {
   const id = parseServiceId((await params).id);

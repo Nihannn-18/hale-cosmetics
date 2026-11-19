@@ -9,7 +9,7 @@ import { formatDuration } from "@/lib/services";
 function Block({ title, children }: { title: string; children: string }) {
   return (
     <div className="border-t border-hairline pt-4">
-      <div className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/45">{title}</div>
+      <div className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/68">{title}</div>
       <p className="mt-[10px] max-w-[50ch] text-[15px] leading-[1.8] text-espresso-900/74">{children}</p>
     </div>
   );
@@ -24,18 +24,18 @@ export function TreatmentDetail({ service, gate }: { service: Service; gate: Gat
     <div>
       <Link
         href="/treatments"
-        className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/55 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700"
+        className="inline-flex items-center pointer-coarse:min-h-11 text-[11px] uppercase tracking-[0.18em] text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
       >
         ← All treatments
       </Link>
       <div className="mt-[26px] grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-start gap-[clamp(28px,4vw,72px)]">
         <div aria-hidden="true" className="sand-panel aspect-[4/5] min-w-0 rounded-md" />
         <div className="min-w-0">
-          <div className="text-[11px] uppercase tracking-[0.22em] text-espresso-900/45">Treatment</div>
+          <div className="text-[11px] uppercase tracking-[0.22em] text-espresso-900/68">Treatment</div>
           <h1 className="mt-[14px] font-display text-[length:clamp(32px,4vw,50px)] font-light">{service.name}</h1>
           <div className="mt-4 flex items-baseline gap-5">
             <div className="text-[22px]">{formatPrice(service.price)}</div>
-            <div className="text-[13px] text-espresso-900/55">{formatDuration(service.durationMinutes)}</div>
+            <div className="text-[13px] text-espresso-900/68">{formatDuration(service.durationMinutes)}</div>
           </div>
           <div className="mt-[26px] grid gap-[22px]">
             {service.description ? <Block title="What it is">{service.description}</Block> : null}

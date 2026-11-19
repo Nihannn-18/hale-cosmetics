@@ -9,7 +9,7 @@ import { formatDate } from "@/lib/order-status";
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4">
-      <span className="text-espresso-900/60">{label}</span>
+      <span className="text-espresso-900/68">{label}</span>
       <span>{value}</span>
     </div>
   );
@@ -33,7 +33,7 @@ export function BookingReceived({ booking }: { booking: AppointmentResponse }) {
       <div className="mt-7 rounded-md border border-espresso-900/14 p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-[18px]">
           <div>
-            <div className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/45">Reference</div>
+            <div className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/68">Reference</div>
             <div className="mt-2 font-mono text-[20px]">{booking.refNo}</div>
           </div>
           <AppointmentStatusBadge status={booking.status} variant="dot" label="Awaiting confirmation" />

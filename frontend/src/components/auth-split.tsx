@@ -11,7 +11,7 @@ export function AuthSplit({ title, intro, children }: { title: string; intro?: s
     <div className="grid items-center gap-[clamp(28px,4vw,72px)] md:grid-cols-2">
       <div className="mx-auto w-full max-w-[400px]">
         <h1 className="font-display text-[length:clamp(34px,4.4vw,48px)] font-light">{title}</h1>
-        {intro ? <p className="mt-3 text-[14px] leading-[1.7] text-espresso-900/60">{intro}</p> : null}
+        {intro ? <p className="mt-3 text-[14px] leading-[1.7] text-espresso-900/68">{intro}</p> : null}
         <div className="mt-8">{children}</div>
       </div>
       <ScenePanel className="order-first md:order-last" />

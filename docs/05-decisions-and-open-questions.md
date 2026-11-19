@@ -658,6 +658,20 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | Exact words | The guide names every button, tab and field as the screen words it; each bold label was checked against the frontend's text, and three statements that were wrong on first writing were corrected (the Overview's Low stock tile, no search on the Appointments list, payments can never be removed) | CLAUDE.md asks that it is kept true when a label changes |
 | What the owner cannot do | Changing the business details, fees, bank account or the owner's password after the first start are not screens in v1 | The guide says to ask whoever looks after the server |
 
+### Decision log, phase 7, pull request 7 (the accessibility pass), 2026-11-20
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| The check | `e2e/accessibility.journey.ts` (axe, WCAG 2.0 to 2.2 A and AA) over 33 pages at 1280 px and 360 px, plus a 44 px touch size check and no sideways scroll at 360 px, part of the Browser journeys check | Accessibility cannot get worse unnoticed; a failure names the rule and the elements |
+| What it found | 571 problem elements on 44 page and width combinations (569 low contrast and 2 a day button whose name did not contain its label), the dashboard's 11 list pages with no heading, the dashboard scrolling sideways on a phone, small tap targets (first on every public page), and a calendar area the keyboard could not reach | All fixed in this pull request |
+| Contrast versus the designs | The designs' muted text (45 to 60 percent brown) fails AA, which CLAUDE.md requires. Quiet text is now 68 percent on light grounds and 60 percent on the dark one | **A design change for the designer to review.** The three greys become one. CLAUDE.md says the designs win on look but the accessibility requirement is the project's own, and the two conflicted: AA was kept. The change is mechanical and in one test (`contrast.test.ts`), so it can be tuned |
+| The gold | champagne-700 only for large type; champagne-900 for small gold text and hover colours; champagne-500 never as text | Hover colours are a shade darker than the design's |
+| Touch | 44 px on a touch screen through Tailwind's `pointer-coarse`, the designs' sizes for a mouse | The desktop looks as designed; a phone gets usable targets |
+| Headings | The dashboard's top bar title is the page's `h1`; the pages' titles are `h2` | One `h1` per page; a screen reader can jump to the page's title |
+| The dashboard on a phone | Below 768 px the menu is a scrolling row above the page | The design has nothing for a phone; the pages no longer scroll sideways at 360 px. **Not in the designs: to confirm with the team** |
+| The date picker's buttons | Named number first; the month is drawn content | Speech control works and the look is unchanged |
+| Not covered | Keyboard-only and screen reader use, zoom to 200 percent, focus order and dialogs' focus return need a person (a checklist is in docs/04, section 9) | Stated, not claimed |
+
 ## 3. Development workflow
 
 | Topic | Decision |

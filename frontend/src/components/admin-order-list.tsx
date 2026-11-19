@@ -35,13 +35,13 @@ export function AdminOrderList({ orders, status }: { orders: AdminOrderRow[]; st
       </nav>
 
       {orders.length === 0 ? (
-        <p className="mt-[22px] text-[14px] text-espresso-900/60">
+        <p className="mt-[22px] text-[14px] text-espresso-900/68">
           {status ? `There are no ${statusWord(status).toLowerCase()} orders.` : "There are no orders yet."}
         </p>
       ) : (
         <div className="mt-[22px] overflow-x-auto rounded-md border border-hairline">
           <div className="min-w-[480px]">
-            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/50`}>
+            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
               <div>Reference</div>
               <div>Customer</div>
               <div className="hidden min-[900px]:block">Date</div>
@@ -57,7 +57,7 @@ export function AdminOrderList({ orders, status }: { orders: AdminOrderRow[]; st
                 <div className="font-mono text-[12px]">{order.orderNo}</div>
                 <div className="min-w-0">
                   {order.customerName}
-                  <div className="mt-[3px] text-[11px] text-espresso-900/50 min-[900px]:hidden">{formatDate(order.createdAt)}</div>
+                  <div className="mt-[3px] text-[11px] text-espresso-900/68 min-[900px]:hidden">{formatDate(order.createdAt)}</div>
                 </div>
                 <div className="hidden text-espresso-900/70 min-[900px]:block">{formatDate(order.createdAt)}</div>
                 <div>{formatPrice(order.total)}</div>

@@ -29,7 +29,7 @@ export default async function AppointmentPage({ params }: PageProps<"/admin/appo
       <div>
         <Link
           href="/admin/appointments"
-          className="text-[11px] uppercase tracking-[0.16em] text-espresso-900/55 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700"
+          className="text-[11px] uppercase tracking-[0.16em] text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
         >
           ← Appointment inbox
         </Link>

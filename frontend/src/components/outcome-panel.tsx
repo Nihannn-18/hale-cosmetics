@@ -25,7 +25,7 @@ import {
 } from "@/lib/consultation-outcome";
 import { formatDate } from "@/lib/order-status";
 
-const SECTION = "border-b border-hairline pb-3 text-[11px] uppercase tracking-[0.18em] text-espresso-900/45";
+const SECTION = "border-b border-hairline pb-3 text-[11px] uppercase tracking-[0.18em] text-espresso-900/68";
 
 type ViewProps = {
   type: AppointmentType;
@@ -64,9 +64,9 @@ export function OutcomePanelView(props: ViewProps) {
         <div className={SECTION}>Treatment eligibility</div>
         <p className="mt-[18px] text-[14px]">{eligibilityText(eligibility)}</p>
         {eligibility.eligible && eligibility.decidedAt ? (
-          <p className="mt-2 text-[13px] text-espresso-900/60">{`Outcome recorded ${formatDate(eligibility.decidedAt)}`}</p>
+          <p className="mt-2 text-[13px] text-espresso-900/68">{`Outcome recorded ${formatDate(eligibility.decidedAt)}`}</p>
         ) : null}
-        <p className="mt-4 text-[13px] text-espresso-900/60">Outcomes are recorded on the customer&apos;s consultation.</p>
+        <p className="mt-4 text-[13px] text-espresso-900/68">Outcomes are recorded on the customer&apos;s consultation.</p>
       </div>
     );
   }
@@ -143,15 +143,15 @@ export function OutcomePanelView(props: ViewProps) {
       ) : record ? (
         <div className="mt-[18px]">
           <p className="text-[14px]">
-            <span className="text-espresso-900/60">Outcome </span>
+            <span className="text-espresso-900/68">Outcome </span>
             {outcomeLabel(record.outcome)}
-            <span className="text-espresso-900/60">{` · recorded ${formatDate(record.createdAt)}`}</span>
+            <span className="text-espresso-900/68">{` · recorded ${formatDate(record.createdAt)}`}</span>
           </p>
           {record.notes ? <p className="mt-3 whitespace-pre-line text-[14px] leading-[1.7] text-espresso-900/74">{record.notes}</p> : null}
           {record.revoked ? (
             <p className="mt-3 text-[13px] text-clay-700">{`Revoked${record.revokedReason ? ` — ${record.revokedReason}` : ""}`}</p>
           ) : null}
-          <p className="mt-3 text-[13px] text-espresso-900/60">{eligibilityText(eligibility)}</p>
+          <p className="mt-3 text-[13px] text-espresso-900/68">{eligibilityText(eligibility)}</p>
           {error ? (
             <p role="alert" className="mt-3 text-[13px] text-clay-700">
               {error}
@@ -168,7 +168,7 @@ export function OutcomePanelView(props: ViewProps) {
           ) : null}
         </div>
       ) : (
-        <p className="mt-[18px] text-[14px] text-espresso-900/62">
+        <p className="mt-[18px] text-[14px] text-espresso-900/68">
           {status === "REQUESTED"
             ? "An outcome can be recorded once the consultation is confirmed."
             : "No outcome is recorded for a consultation that was rejected or cancelled."}

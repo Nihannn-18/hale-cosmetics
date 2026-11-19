@@ -22,8 +22,9 @@ const overview = (overrides: Partial<Props> = {}) =>
 // The Overview of the dashboard design: "Needs your attention" with five tiles, then Today's appointments and Low stock side by side.
 // Every number is the API's own.
 describe("AdminOverview tiles", () => {
-  it("has the design's heading in the display face", () => {
-    expect(overview()).toMatch(/<h1 [^>]*font-display[^>]*>Needs your attention<\/h1>/);
+  it("has the design's heading in the display face, as an h2 under the dashboard's own h1 (the top bar's page title)", () => {
+    expect(overview()).toMatch(/<h2 [^>]*font-display[^>]*>Needs your attention<\/h2>/);
+    expect(overview()).not.toContain("<h1");
   });
 
   it("has the five tiles, each a link to its page", () => {

@@ -77,11 +77,11 @@ export function TreatmentGateBox({ gate, serviceId }: { gate: GateView; serviceI
         </Link>
       )}
       {gate.kind === "guest" ? (
-        <p className="mt-4 text-[13px] text-espresso-900/62">
+        <p className="mt-4 text-[13px] text-espresso-900/68">
           Already had your consultation?{" "}
           <Link
             href={`/account/login?next=${encodeURIComponent(`/treatments/${serviceId}`)}`}
-            className="underline underline-offset-4 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700"
+            className="underline underline-offset-4 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
           >
             Log in
           </Link>

@@ -74,7 +74,7 @@ export function TrackFormView({ reference, phone, errors, searching, outcome, on
         {outcome?.status === "notfound" ? (
           <Notice>
             <div className="text-[14px] text-clay-700">{`No ${outcome.subject} matches that reference and phone number.`}</div>
-            <div className="mt-[6px] text-[13px] text-espresso-900/65">{`Check the reference on your confirmation, or call us on ${business.phone}.`}</div>
+            <div className="mt-[6px] text-[13px] text-espresso-900/68">{`Check the reference on your confirmation, or call us on ${business.phone}.`}</div>
           </Notice>
         ) : null}
         {outcome?.status === "error" ? (

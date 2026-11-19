@@ -9,7 +9,7 @@ function EmptyBookings() {
     <div className="mt-[26px] rounded-md border border-hairline px-7 py-18 text-center">
       <div aria-hidden="true" className="mx-auto mb-[18px] size-[30px] rounded-full border border-espresso-900/25" />
       <p className="font-display text-[26px]">No bookings yet</p>
-      <p className="mt-2 text-[14px] text-espresso-900/62">
+      <p className="mt-2 text-[14px] text-espresso-900/68">
         Consultations and treatments you request while you are logged in will show here.
       </p>
       <Link href="/consultation" className={`${outlineButton} mt-5`}>
@@ -34,7 +34,7 @@ export function BookingHistory({ bookings }: { bookings: AppointmentSummary[] })
         >
           <div className="min-w-0">
             <div className="font-display text-[20px]">{booking.serviceName ?? "Consultation"}</div>
-            <div className="mt-[5px] text-[13px] text-espresso-900/60">{`${bookingWhen(booking)} · ${booking.refNo}`}</div>
+            <div className="mt-[5px] text-[13px] text-espresso-900/68">{`${bookingWhen(booking)} · ${booking.refNo}`}</div>
           </div>
           <AppointmentStatusBadge status={booking.status} />
         </li>

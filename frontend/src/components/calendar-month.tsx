@@ -15,10 +15,10 @@ export function CalendarMonth({ days, month, entries, today }: { days: string[];
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-md border border-hairline">
+      <div tabIndex={0} role="region" aria-label="Month calendar (scrolls sideways on a narrow screen)" className="overflow-x-auto rounded-md border border-hairline">
         <div className="grid min-w-[720px] grid-cols-7">
           {HEADINGS.map((name) => (
-            <div key={name} className="border-b border-l border-hairline bg-sand-50 px-3 py-[10px] text-[10px] uppercase tracking-[0.14em] text-espresso-900/50 first:border-l-0">
+            <div key={name} className="border-b border-l border-hairline bg-sand-50 px-3 py-[10px] text-[10px] uppercase tracking-[0.14em] text-espresso-900/68 first:border-l-0">
               {name}
             </div>
           ))}
@@ -49,7 +49,7 @@ export function CalendarMonth({ days, month, entries, today }: { days: string[];
                     </Link>
                   ))}
                   {events.length > SHOWN_PER_DAY ? (
-                    <Link href={calendarHref({ view: "day", date })} className="px-[6px] text-[11px] text-espresso-900/60 hover:text-champagne-700">
+                    <Link href={calendarHref({ view: "day", date })} className="px-[6px] text-[11px] text-espresso-900/68 hover:text-champagne-900">
                       {`+${events.length - SHOWN_PER_DAY} more`}
                     </Link>
                   ) : null}
@@ -59,7 +59,7 @@ export function CalendarMonth({ days, month, entries, today }: { days: string[];
           })}
         </div>
       </div>
-      {shown.length === 0 ? <p className="mt-4 text-[13px] text-espresso-900/60">No confirmed appointments in these days.</p> : null}
+      {shown.length === 0 ? <p className="mt-4 text-[13px] text-espresso-900/68">No confirmed appointments in these days.</p> : null}
     </div>
   );
 }

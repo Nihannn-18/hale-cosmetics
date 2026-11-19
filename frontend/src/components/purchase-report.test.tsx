@@ -84,7 +84,7 @@ describe("PurchaseReportView, the table", () => {
   it("says No change for a material that cost the same", () => {
     const html = view();
 
-    expect(html).toMatch(/text-espresso-900\/50[^>]*>No change</);
+    expect(html).toMatch(/text-espresso-900\/68[^>]*>No change</);
     expect(html.match(/>Rs\. 32,500</g)).toHaveLength(2);
   });
 

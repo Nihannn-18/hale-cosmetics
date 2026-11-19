@@ -6,7 +6,7 @@ import { outlineButton } from "@/components/button-styles";
 export default function DashboardNotFound() {
   return (
     <div className="max-w-[52ch]">
-      <h1 className="font-display text-[length:clamp(26px,3vw,36px)] font-light">That page is not here</h1>
+      <h2 className="font-display text-[length:clamp(26px,3vw,36px)] font-light">That page is not here</h2>
       <p className="mt-3 text-[15px] leading-[1.7] text-espresso-900/68">
         The link may be old, or the product or service may not exist. Go back to a list and choose from there.
       </p>

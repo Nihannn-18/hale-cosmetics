@@ -39,7 +39,7 @@ export function OrderSummary({ cart, quote, fulfilmentLabel, paymentLabel, busy,
       className="min-w-0 rounded-md border border-hairline p-6 md:sticky md:top-30"
       aria-busy={quote.status === "loading" || busy ? true : undefined}
     >
-      <div className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/45">Order summary</div>
+      <div className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/68">Order summary</div>
 
       <ul className={`mt-4 grid gap-3 ${quote.status === "loading" && shown ? "opacity-60" : ""}`}>
         {cart.lines.map((line) => {
@@ -98,7 +98,7 @@ export function OrderSummary({ cart, quote, fulfilmentLabel, paymentLabel, busy,
       <button type="submit" disabled={!canPlace} className={`${formButton} mt-5`}>
         Place order
       </button>
-      <p className="mt-3 text-[12px] leading-[1.6] text-espresso-900/50">
+      <p className="mt-3 text-[12px] leading-[1.6] text-espresso-900/68">
         Totals come from the catalogue. We confirm your order by phone before dispatch.
       </p>
     </div>

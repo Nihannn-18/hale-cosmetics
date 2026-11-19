@@ -16,7 +16,7 @@ import { loadProduct } from "@/lib/shop";
 const productFor = cache(loadProduct);
 
 const BACK_LINK =
-  "text-label uppercase text-espresso-900/55 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700";
+  "inline-flex items-center pointer-coarse:min-h-11 text-label uppercase text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900";
 
 export async function generateMetadata({ params }: PageProps<"/shop/[id]">): Promise<Metadata> {
   const id = parseProductId((await params).id);
@@ -61,19 +61,19 @@ export default async function ProductPage({ params }: PageProps<"/shop/[id]">) {
         </div>
 
         <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-espresso-900/45">{product.categoryName}</p>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-espresso-900/68">{product.categoryName}</p>
           <h1 className="mt-[14px] font-display text-[length:clamp(32px,4vw,50px)] font-light leading-[1.08]">
             {product.name}
           </h1>
 
           <div className="mt-[18px] flex flex-wrap items-baseline gap-x-[18px] gap-y-2">
             <div className="text-[24px]">{formatPrice(product.price)}</div>
-            {product.sizeLabel ? <div className="text-[13px] text-espresso-900/55">{product.sizeLabel}</div> : null}
+            {product.sizeLabel ? <div className="text-[13px] text-espresso-900/68">{product.sizeLabel}</div> : null}
             <div
               className={`inline-flex h-[26px] items-center gap-[7px] rounded-[13px] border px-[11px] text-[10px] uppercase tracking-[0.12em] ${
                 product.inStock
                   ? "border-forest-500/40 bg-forest-500/8 text-forest-700"
-                  : "border-espresso-900/25 text-espresso-900/60"
+                  : "border-espresso-900/25 text-espresso-900/68"
               }`}
             >
               <span
@@ -92,7 +92,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[id]">) {
 
           {product.howToUse ? (
             <div className="mt-7 border-t border-hairline pt-[18px]">
-              <h2 className="text-label uppercase text-espresso-900/45">How to use</h2>
+              <h2 className="text-label uppercase text-espresso-900/68">How to use</h2>
               <p className="mt-[10px] max-w-[48ch] text-[15px] leading-[1.8] text-espresso-900/74">{product.howToUse}</p>
             </div>
           ) : null}
@@ -104,7 +104,7 @@ export default async function ProductPage({ params }: PageProps<"/shop/[id]">) {
               </a>
             </AddToCart>
           </div>
-          <p className="mt-4 text-[12px] text-espresso-900/50">
+          <p className="mt-4 text-[12px] text-espresso-900/68">
             Price comes from the catalogue and cannot be changed at checkout.
           </p>
         </div>

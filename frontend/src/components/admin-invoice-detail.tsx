@@ -7,9 +7,9 @@ import { formatLocalPhone } from "@/lib/phone";
 import { formatIssuedDate, paymentTitle, sourceWord, type Invoice } from "@/lib/invoices";
 
 const BACK_LINK =
-  "text-[11px] uppercase tracking-[0.16em] text-espresso-900/55 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700";
-const SECTION = "border-b border-espresso-900/12 pb-3 text-[11px] uppercase tracking-[0.18em] text-espresso-900/45";
-const LABEL = "text-[10px] uppercase tracking-[0.14em] text-espresso-900/50";
+  "text-[11px] uppercase tracking-[0.16em] text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900";
+const SECTION = "border-b border-espresso-900/12 pb-3 text-[11px] uppercase tracking-[0.18em] text-espresso-900/68";
+const LABEL = "text-[10px] uppercase tracking-[0.14em] text-espresso-900/68";
 
 // An amount of nothing, as the API writes it ("0.00"). Compared as text, never as a number.
 const NOTHING = /^0+(\.0+)?$/;
@@ -26,7 +26,7 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 function Row({ label, tone, children }: { label: string; tone?: string; children: ReactNode }) {
   return (
     <div className="flex justify-between gap-4">
-      <span className="text-espresso-900/62">{label}</span>
+      <span className="text-espresso-900/68">{label}</span>
       <span className={tone}>{children}</span>
     </div>
   );
@@ -48,9 +48,9 @@ export function AdminInvoiceDetail({ invoice, actions }: { invoice: Invoice; act
 
       <div className="mt-[18px] flex flex-wrap items-start justify-between gap-5">
         <div>
-          <div className="font-mono text-[13px] text-espresso-900/60">{invoice.invoiceNo}</div>
+          <div className="font-mono text-[13px] text-espresso-900/68">{invoice.invoiceNo}</div>
           <h2 className="mt-2 font-display text-[34px] font-light">{invoice.customer.fullName}</h2>
-          <div className="mt-2 text-[14px] text-espresso-900/62">{`Issued ${formatIssuedDate(invoice.issueDate)} · ${sourceWord(invoice.source)}`}</div>
+          <div className="mt-2 text-[14px] text-espresso-900/68">{`Issued ${formatIssuedDate(invoice.issueDate)} · ${sourceWord(invoice.source)}`}</div>
         </div>
         <div className="flex flex-wrap items-center gap-[10px]">
           <InvoiceStatusBadge status={invoice.status} variant="dot" />
@@ -58,7 +58,7 @@ export function AdminInvoiceDetail({ invoice, actions }: { invoice: Invoice; act
         </div>
       </div>
 
-      <p className="mt-[14px] text-[12px] text-espresso-900/55">
+      <p className="mt-[14px] text-[12px] text-espresso-900/68">
         The document and its payment status are separate. Voiding the document does not delete recorded payments.
       </p>
 
@@ -105,7 +105,7 @@ export function AdminInvoiceDetail({ invoice, actions }: { invoice: Invoice; act
             <Row label="Paid" tone="text-forest-700">
               {formatPrice(invoice.paid)}
             </Row>
-            <Row label="Balance due" tone={isVoid || NOTHING.test(invoice.balance) ? "text-espresso-900/55" : "text-clay-700"}>
+            <Row label="Balance due" tone={isVoid || NOTHING.test(invoice.balance) ? "text-espresso-900/68" : "text-clay-700"}>
               {isVoid ? "Not collectable — voided" : formatPrice(invoice.balance)}
             </Row>
           </div>
@@ -114,15 +114,15 @@ export function AdminInvoiceDetail({ invoice, actions }: { invoice: Invoice; act
         <div className="min-w-0">
           <div className={SECTION}>Payment history</div>
           {invoice.payments.length === 0 ? (
-            <p className="mt-4 text-[14px] text-espresso-900/60">No payments have been recorded yet.</p>
+            <p className="mt-4 text-[14px] text-espresso-900/68">No payments have been recorded yet.</p>
           ) : (
             invoice.payments.map((payment, index) => (
               <div key={index} className="flex justify-between gap-4 border-b border-espresso-900/8 py-[14px] text-[14px]">
                 <div>
                   <div>{formatPrice(payment.amount)}</div>
-                  <div className="mt-[3px] text-[12px] text-espresso-900/55">{paymentTitle(payment)}</div>
+                  <div className="mt-[3px] text-[12px] text-espresso-900/68">{paymentTitle(payment)}</div>
                 </div>
-                <div className="text-[13px] text-espresso-900/60">{formatIssuedDate(payment.paidOn)}</div>
+                <div className="text-[13px] text-espresso-900/68">{formatIssuedDate(payment.paidOn)}</div>
               </div>
             ))
           )}

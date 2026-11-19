@@ -23,7 +23,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
     <div>
       {params.saved === "1" ? <SavedNotice>Product saved</SavedNotice> : null}
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="text-[13px] text-espresso-900/60">
+        <div className="text-[13px] text-espresso-900/68">
           {result.status === "ready" ? `${result.products.length} ${result.products.length === 1 ? "product" : "products"}` : ""}
         </div>
         <Link href="/admin/products/new" className={`${primaryButton} min-h-[42px] px-5 tracking-[0.14em]`}>
@@ -34,11 +34,11 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
       {result.status !== "ready" ? (
         <LoadError title="We could not load the products.">Check your connection and try again.</LoadError>
       ) : result.products.length === 0 ? (
-        <p className="mt-[22px] text-[14px] text-espresso-900/60">There are no products yet. Add the first one.</p>
+        <p className="mt-[22px] text-[14px] text-espresso-900/68">There are no products yet. Add the first one.</p>
       ) : (
         <div className="mt-[22px] overflow-x-auto rounded-md border border-hairline">
           <div>
-            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/50`}>
+            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
               <div />
               <div>Product</div>
               <div className="hidden min-[900px]:block">Category</div>
@@ -53,7 +53,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
                 </div>
                 <Link href={`/admin/products/${product.id}`} className="min-w-0 text-espresso-900">
                   {product.name}
-                  <div className="mt-[3px] text-[11px] text-espresso-900/50">
+                  <div className="mt-[3px] text-[11px] text-espresso-900/68">
                     {product.sizeLabel}
                     {product.sizeLabel ? <span className="min-[900px]:hidden"> · </span> : null}
                     <span className="min-[900px]:hidden">{product.categoryName}</span>

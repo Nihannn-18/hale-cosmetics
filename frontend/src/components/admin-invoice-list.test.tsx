@@ -133,7 +133,7 @@ describe("AdminInvoiceList table", () => {
     const html = list();
 
     expect(html).toMatch(/<div class="[^"]*text-clay-700[^"]*">Rs\. 7,950<\/div>/);
-    expect(html).toMatch(/<div class="[^"]*text-espresso-900\/40[^"]*">—<\/div>/);
+    expect(html).toMatch(/<div class="[^"]*text-espresso-900\/68[^"]*">—<\/div>/);
   });
 
   it("writes the date as the design does, with the year only for another year", () => {

@@ -45,7 +45,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-60 border-b border-hairline bg-ivory/96 px-[clamp(18px,4vw,56px)] py-3">
       {/* min-h-11 is the height of the design's 44px icon buttons, so the header keeps its designed height. */}
       <div className="mx-auto flex min-h-11 max-w-content items-center justify-between gap-6">
-        <Link href="/" className="flex items-center">
+        <Link href="/" className="flex items-center pointer-coarse:min-h-11">
           <Image src="/logo.png" alt="HALE" width={366} height={135} className="h-[22px] w-auto" />
         </Link>
 
@@ -60,7 +60,7 @@ export function SiteHeader() {
                 className={`border-b pb-[3px] text-label uppercase transition-colors duration-(--motion-micro) ease-hale ${
                   active
                     ? "border-champagne-500 text-espresso-900"
-                    : "border-transparent text-espresso-900/60 hover:text-champagne-700"
+                    : "border-transparent text-espresso-900/68 hover:text-champagne-900"
                 }`}
               >
                 {item.label}
@@ -74,7 +74,7 @@ export function SiteHeader() {
           <Link
             href="/account"
             aria-label="Account"
-            className="grid size-11 place-items-center transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700"
+            className="grid size-11 place-items-center transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
               <circle cx="12" cy="8.5" r="4" />
@@ -127,7 +127,7 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="mt-auto text-[13px] leading-[1.8] text-espresso-900/55">{business.phone}</div>
+        <div className="mt-auto text-[13px] leading-[1.8] text-espresso-900/68">{business.phone}</div>
       </dialog>
     </header>
   );

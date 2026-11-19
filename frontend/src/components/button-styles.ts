@@ -16,7 +16,7 @@ export const outlineButton = `${base} min-h-11 rounded-md border border-espresso
 
 // The underlined text link: "Ask on WhatsApp".
 export const textLink =
-  "inline-flex min-h-12 items-center border-b border-espresso-900/25 px-1 text-[12px] uppercase tracking-[0.16em] transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700";
+  "inline-flex min-h-12 items-center border-b border-espresso-900/25 px-1 text-[12px] uppercase tracking-[0.16em] transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900";
 
 // The dark button across a whole form: "Sign in", "Create account".
 export const formButton = `${base} min-h-[50px] w-full rounded-md bg-espresso-900 tracking-[0.16em] text-ivory hover:bg-espresso-800 disabled:opacity-60`;

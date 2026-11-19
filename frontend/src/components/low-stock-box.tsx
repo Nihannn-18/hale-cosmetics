@@ -4,7 +4,7 @@ import { formatQuantity, lowStockHeading, type RawMaterial } from "@/lib/invento
 // minimum. The list is the API's (active materials only), so a switched-off material is never on it.
 export function LowStockBox({ materials }: { materials: RawMaterial[] }) {
   if (materials.length === 0) {
-    return <p className="text-[14px] text-espresso-900/60">Nothing is at or below its minimum.</p>;
+    return <p className="text-[14px] text-espresso-900/68">Nothing is at or below its minimum.</p>;
   }
 
   return (

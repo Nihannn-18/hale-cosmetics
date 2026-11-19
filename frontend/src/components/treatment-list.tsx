@@ -20,7 +20,7 @@ export function TreatmentList({ services }: { services: Service[] }) {
             >
               <div className="min-w-0">
                 <h2 className="font-display text-[28px] font-normal">{service.name}</h2>
-                <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-espresso-900/50">
+                <p className="mt-2 text-[11px] uppercase tracking-[0.14em] text-espresso-900/68">
                   {formatDuration(service.durationMinutes)}
                 </p>
               </div>
@@ -29,7 +29,7 @@ export function TreatmentList({ services }: { services: Service[] }) {
                 <div className="text-[18px]">{formatPrice(service.price)}</div>
                 <div
                   className={`mt-[7px] text-[11px] uppercase tracking-[0.1em] ${
-                    gate.locked ? "text-champagne-900" : "text-espresso-900/45"
+                    gate.locked ? "text-champagne-900" : "text-espresso-900/68"
                   }`}
                 >
                   {gate.label}

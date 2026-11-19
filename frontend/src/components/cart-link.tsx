@@ -14,7 +14,7 @@ export function CartIcon({ count }: { count: number | null }) {
     <Link
       href="/cart"
       aria-label={label}
-      className="relative grid size-11 place-items-center transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-700"
+      className="relative grid size-11 place-items-center transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
         <path d="M5 7.5h14l-1.1 12.2a1.4 1.4 0 0 1-1.4 1.3H7.5a1.4 1.4 0 0 1-1.4-1.3Z" />

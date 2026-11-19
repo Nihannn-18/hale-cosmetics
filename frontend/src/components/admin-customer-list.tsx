@@ -19,11 +19,11 @@ export function AdminCustomerList({ customers, q }: { customers: CustomerRow[]; 
       <SearchForm action="/admin/customers" q={q} placeholder="Search by name, phone or email" label="Search customers" />
 
       {customers.length === 0 ? (
-        <p className="mt-[22px] text-[14px] text-espresso-900/60">{q ? `No customers match “${q}”.` : "There are no customers yet."}</p>
+        <p className="mt-[22px] text-[14px] text-espresso-900/68">{q ? `No customers match “${q}”.` : "There are no customers yet."}</p>
       ) : (
         <div className="mt-[22px] overflow-x-auto rounded-md border border-hairline">
           <div className="min-w-[460px]">
-            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/50`}>
+            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
               <div>Customer</div>
               <div className="hidden min-[900px]:block">Phone</div>
               <div>Orders</div>
@@ -40,7 +40,7 @@ export function AdminCustomerList({ customers, q }: { customers: CustomerRow[]; 
                 >
                   <div className="min-w-0">
                     {customer.fullName}
-                    <div className="mt-[3px] text-[11px] text-espresso-900/50 min-[900px]:hidden">{formatLocalPhone(customer.phone)}</div>
+                    <div className="mt-[3px] text-[11px] text-espresso-900/68 min-[900px]:hidden">{formatLocalPhone(customer.phone)}</div>
                   </div>
                   <div className="hidden text-espresso-900/70 min-[900px]:block">{formatLocalPhone(customer.phone)}</div>
                   <div>{customer.orderCount}</div>

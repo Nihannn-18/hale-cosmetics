@@ -71,11 +71,11 @@ export function AdminInvoiceList({
       </div>
 
       {invoices.length === 0 ? (
-        <p className="mt-[22px] text-[14px] text-espresso-900/60">{emptyWords(status, q)}</p>
+        <p className="mt-[22px] text-[14px] text-espresso-900/68">{emptyWords(status, q)}</p>
       ) : (
         <div className="mt-[22px] overflow-x-auto rounded-md border border-hairline">
           <div className="min-w-[484px]">
-            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/50`}>
+            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
               <div>Invoice</div>
               <div>Customer</div>
               <div className="hidden min-[900px]:block">Issued</div>
@@ -94,11 +94,11 @@ export function AdminInvoiceList({
                   <div className="font-mono text-[12px]">{invoice.invoiceNo}</div>
                   <div className="min-w-0">
                     {invoice.customerName}
-                    <div className="mt-[3px] text-[11px] text-espresso-900/50 min-[900px]:hidden">{formatIssuedDay(invoice.issueDate, now)}</div>
+                    <div className="mt-[3px] text-[11px] text-espresso-900/68 min-[900px]:hidden">{formatIssuedDay(invoice.issueDate, now)}</div>
                   </div>
                   <div className="hidden text-espresso-900/70 min-[900px]:block">{formatIssuedDay(invoice.issueDate, now)}</div>
                   <div className="whitespace-nowrap">{formatPrice(invoice.total)}</div>
-                  <div className={`whitespace-nowrap ${owed ? "text-clay-700" : "text-espresso-900/40"}`}>{balanceText(invoice)}</div>
+                  <div className={`whitespace-nowrap ${owed ? "text-clay-700" : "text-espresso-900/68"}`}>{balanceText(invoice)}</div>
                   <div>
                     <InvoiceStatusBadge status={invoice.status} />
                   </div>

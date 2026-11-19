@@ -50,7 +50,7 @@ Never put real secrets in a committed file.
 
 ```bash
 make test    # backend tests (each run starts its own throwaway PostgreSQL) and frontend tests
-make e2e     # the four journeys in a real browser against a throwaway copy of the whole system, then proves a backup of it restores exactly (needs Docker)
+make e2e     # the four journeys and an accessibility check of every page, in a real browser against a throwaway copy of the whole system, then proves a backup of it restores exactly (needs Docker)
 make deploy-check   # the production setup (Docker, HTTPS, backup and restore) tried on this computer (needs Docker; minutes)
 ```
 

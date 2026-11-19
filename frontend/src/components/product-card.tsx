@@ -29,7 +29,7 @@ export function ProductCard({ product }: { product: Product }) {
               className="absolute bottom-0 left-0 h-px w-0 bg-champagne-500 transition-[width] duration-(--motion-base) ease-hale group-hover:w-full group-focus-visible:w-full motion-reduce:transition-none"
             />
           </div>
-          <div className="mt-[5px] text-[12px] text-espresso-900/55">{detail}</div>
+          <div className="mt-[5px] text-[12px] text-espresso-900/68">{detail}</div>
         </div>
         <div className="text-right">
           <div className="whitespace-nowrap text-[15px]">{formatPrice(product.price)}</div>

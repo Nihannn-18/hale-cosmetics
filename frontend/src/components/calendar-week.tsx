@@ -23,7 +23,7 @@ export function CalendarWeek({ days, entries, today }: { days: string[]; entries
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-md border border-hairline">
+      <div tabIndex={0} role="region" aria-label="Calendar (scrolls sideways on a narrow screen)" className="overflow-x-auto rounded-md border border-hairline">
         <div className={days.length > 1 ? "min-w-[720px]" : "min-w-[360px]"} style={{ display: "grid", gridTemplateColumns: columns }}>
           <div className="border-b border-hairline bg-sand-50" />
           {days.map((date) => (
@@ -32,8 +32,8 @@ export function CalendarWeek({ days, entries, today }: { days: string[]; entries
               aria-current={date === today ? "date" : undefined}
               className="border-b border-l border-hairline bg-sand-50 px-3 py-[10px]"
             >
-              <div className="text-[10px] uppercase tracking-[0.14em] text-espresso-900/50">{dayName(date)}</div>
-              <div className={`mt-[3px] text-[17px] ${date === today ? "text-champagne-700" : ""}`}>{Number(date.slice(8, 10))}</div>
+              <div className="text-[10px] uppercase tracking-[0.14em] text-espresso-900/68">{dayName(date)}</div>
+              <div className={`mt-[3px] text-[17px] ${date === today ? "text-champagne-900" : ""}`}>{Number(date.slice(8, 10))}</div>
             </div>
           ))}
           {hours.map((hour) => (
@@ -41,7 +41,7 @@ export function CalendarWeek({ days, entries, today }: { days: string[]; entries
           ))}
         </div>
       </div>
-      {shown.length === 0 ? <p className="mt-4 text-[13px] text-espresso-900/60">No confirmed appointments in these days.</p> : null}
+      {shown.length === 0 ? <p className="mt-4 text-[13px] text-espresso-900/68">No confirmed appointments in these days.</p> : null}
     </div>
   );
 }
@@ -49,7 +49,7 @@ export function CalendarWeek({ days, entries, today }: { days: string[]; entries
 function Row({ hour, days, cells }: { hour: number; days: string[]; cells: (date: string) => CalendarEntry[] }) {
   return (
     <>
-      <div className="border-b border-espresso-900/7 px-[10px] py-2 text-right text-[11px] text-espresso-900/45">{`${hour}.00`}</div>
+      <div className="border-b border-espresso-900/7 px-[10px] py-2 text-right text-[11px] text-espresso-900/68">{`${hour}.00`}</div>
       {days.map((date) => (
         <div key={date} data-day={date} data-hour={hour} className="flex min-h-[54px] flex-col gap-1 border-b border-l border-espresso-900/7 p-1">
           {cells(date).map((entry) => {
@@ -61,8 +61,8 @@ function Row({ hour, days, cells }: { hour: number; days: string[]; cells: (date
                 className="block rounded-sm border border-forest-500/40 bg-forest-500/8 px-2 py-[6px] transition-colors duration-(--motion-micro) ease-hale hover:border-forest-500"
               >
                 <div className="text-[11px] leading-[1.35] text-forest-700">{who}</div>
-                {what ? <div className="mt-[2px] text-[10px] text-espresso-900/50">{what}</div> : null}
-                <div className="mt-[2px] text-[10px] text-espresso-900/50">{`${formatSlotTime(entry.start)} to ${formatSlotTime(entry.end)}`}</div>
+                {what ? <div className="mt-[2px] text-[10px] text-espresso-900/68">{what}</div> : null}
+                <div className="mt-[2px] text-[10px] text-espresso-900/68">{`${formatSlotTime(entry.start)} to ${formatSlotTime(entry.end)}`}</div>
               </Link>
             );
           })}

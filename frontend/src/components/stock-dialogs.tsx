@@ -194,7 +194,7 @@ export function MaterialFields({ mode, form, errors, suppliers, onField }: Pick<
       ) : (
         <div>
           <Toggle label="In use" checked={form.active} onChange={(checked) => onField("active", checked)} />
-          <p className="text-[12px] text-espresso-900/55">A material that is switched off keeps its history but cannot be bought.</p>
+          <p className="text-[12px] text-espresso-900/68">A material that is switched off keeps its history but cannot be bought.</p>
         </div>
       )}
     </>

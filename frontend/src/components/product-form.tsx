@@ -123,10 +123,10 @@ export function ProductForm({ categories, product }: { categories: AdminCategory
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-[880px]">
-      <Link href="/admin/products" className="text-label uppercase text-espresso-900/55 hover:text-champagne-700">
+      <Link href="/admin/products" className="text-label uppercase text-espresso-900/68 hover:text-champagne-900">
         ← Products
       </Link>
-      <h1 className="mt-4 font-display text-[34px] font-light">{product?.name ?? "New product"}</h1>
+      <h2 className="mt-4 font-display text-[34px] font-light">{product?.name ?? "New product"}</h2>
 
       <div className="mt-7 grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-start gap-9">
         <div className="grid min-w-0 gap-5">
@@ -188,7 +188,7 @@ export function ProductForm({ categories, product }: { categories: AdminCategory
         </div>
 
         <div className="min-w-0">
-          <div className="text-[11px] uppercase tracking-[0.14em] text-espresso-900/50">Product photo</div>
+          <div className="text-[11px] uppercase tracking-[0.14em] text-espresso-900/68">Product photo</div>
           <div className="mt-3">
             <ProductPlate product={preview} tilt={false} />
           </div>
@@ -202,7 +202,7 @@ export function ProductForm({ categories, product }: { categories: AdminCategory
             className={`mt-3 rounded-md border border-dashed p-5 text-center ${dragging ? "border-champagne-500 bg-sand-100" : "border-espresso-900/30"}`}
           >
             <div className="text-[14px]">{photo ? photo.file.name : "Drop a photo here, or browse"}</div>
-            <p className="mt-2 text-[12px] leading-[1.7] text-espresso-900/60">
+            <p className="mt-2 text-[12px] leading-[1.7] text-espresso-900/68">
               Square, at least 1200 × 1200. Plain white or soft sand background, product centred, no text on the image. Until
               you upload one, the plate above is shown. JPG, PNG or WebP, up to 5 MB.
             </p>
