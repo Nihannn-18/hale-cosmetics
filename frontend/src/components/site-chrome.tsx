@@ -12,7 +12,10 @@ async function FooterWithCategories({ year }: { year: number }) {
 
 // The public site's frame: header, page, footer. The (site) layout wraps every public page in it, and
 // the app-wide 404 page uses it too, because an unknown address is not inside any route group.
-export function SiteChrome({ children }: { children: ReactNode }) {
+//
+// An ordinary page sits in a padded, centred column. A "bare" page (the landing page) gets the whole width and sets its own
+// padding, because its dark WhatsApp band runs from edge to edge.
+export function SiteChrome({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
   const year = new Date().getFullYear();
 
   // The screens only set a line height where they mean one (paragraphs, headings). Everything else uses the
@@ -20,9 +23,13 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-1 flex-col leading-[normal]">
       <SiteHeader />
-      <main className="flex-1 px-[clamp(18px,4vw,56px)] pb-30 pt-[clamp(28px,5vw,64px)]">
-        <div className="mx-auto max-w-content">{children}</div>
-      </main>
+      {bare ? (
+        <main className="flex-1">{children}</main>
+      ) : (
+        <main className="flex-1 px-[clamp(18px,4vw,56px)] pb-30 pt-[clamp(28px,5vw,64px)]">
+          <div className="mx-auto max-w-content">{children}</div>
+        </main>
+      )}
       <Suspense fallback={<SiteFooter categories={[]} year={year} />}>
         <FooterWithCategories year={year} />
       </Suspense>

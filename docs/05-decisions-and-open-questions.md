@@ -587,6 +587,25 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | Kept out | The registration number and the invoice terms are not sent | They are for invoices only |
 | Where it lives | The class that reads the settings stays in `billing` next to the invoice, and the controller beside it | Nothing moved; a service layer would add nothing, because there is nothing to decide |
 
+### Decision log, phase 7, pull request 2 (the landing sections), 2026-11-19
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Where it lives | `/` moves from the `(site)` group to a new `(landing)` group whose layout is the site frame in its "bare" form (`SiteChrome bare`): the header and footer, with no padded column | The WhatsApp band can touch both edges, as in the design; the other public pages are unchanged |
+| The sections | Hero, From the shop, Hale Aesthetic (treatments and consultation), trust points, WhatsApp band, Visit us, in the design's order | The designed page, with the splash, the cart drawer and the motion to follow |
+| Hero | The design's text column and the existing 3D bottle panel in its "hero" look (1 : 1.06 at every width, no script line of its own). The panel's own loop (a drop falls, a ripple spreads) is used; the design's drop that starts when the page is scrolled is not | One script line on the page, as the design has. The still frame rule is unchanged (reduced motion, under 560 px, 4 or fewer cores) |
+| Heading of the product row | "From the shop", not the design's "The serums / 15 ml, amber glass" | That is true of the serums only; the row holds the first four in-stock products. Cards still open the product; the design's "Add to cart" comes with the cart drawer |
+| Services | Up to six services from the API, each with its own duration and price (R7). A treatment opens its page, the consultation opens `/consultation` | Nothing is typed into the page; the section still says what it says if the API is down |
+| Trust points | Two of the design's four: "Consultation first" (rule R1) and "Cash or bank transfer" (checkout's own words) | "Made in small batches" and "dispatch within two working days" wait for the owner's wording and confirmation. The design marks this wording as a placeholder |
+| Testimonials | Left out | The design's quotes are placeholders. They come back when the owner supplies real words |
+| The tonal panel | The design's gradient, as decoration with no caption | Swapped for a photograph when the owner has one (no human faces until then) |
+| WhatsApp band | The design's question, heading and button, with the phone number | "We reply during opening hours" is not promised: there are no confirmed hours |
+| Visit us | Address, contact and opening hours from `GET /business`, only the parts that are set, and only when there is an address or hours | The owner sets them in `.env`; nothing is shown that was not confirmed |
+| Header | The site's one header is kept | The landing design's header is clear until scroll and has a Search button; navigation stays the same on every page |
+| Sign in section | Removed from `/` | The design has none; the Account icon and the footer's Owner sign in link remain |
+| The phone | Every page, including this one, still shows the built-in `0777654756` from `lib/business.ts` | `BUSINESS_PHONE` changes invoices only for now; making every page read it from `GET /business` is a follow-up (the header menu and the WhatsApp links are client components in several places) |
+| Known polish item | The shared underlined text link keeps the 48 px tap target by putting its underline at the bottom of a 48 px box | The underline sits further below the words than the design's 4 px. To settle in the accessibility pass |
+
 ## 3. Development workflow
 
 | Topic | Decision |
