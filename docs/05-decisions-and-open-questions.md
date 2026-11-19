@@ -10,7 +10,7 @@
 | Backend libraries | Java 21, Maven, Spring Web, Data JPA, Security, Validation, Actuator, Flyway, springdoc-openapi |
 | Database | PostgreSQL 17, Flyway migrations, `ddl-auto=validate` |
 | Auth | Spring Security, JWT in an httpOnly cookie, BCrypt, roles `OWNER` and `CUSTOMER`, CSRF protection |
-| Invoice PDF | Thymeleaf template to PDF (OpenPDF or openhtmltopdf), logo embedded |
+| Invoice PDF | Thymeleaf template to PDF with openhtmltopdf (decided 2026-11-19), logo and fonts embedded |
 | Images | Stored through an `ImageStorage` interface: local disk (git-ignored folder) while developing, and Cloudinary or an S3-compatible bucket chosen when hosting is decided. Only URLs are stored in the database |
 | Config format | `application.properties` (not YAML), because the team finds it easier to learn |
 | Testing | JUnit 5, Spring Boot Test, Testcontainers; Vitest and Playwright. Tests for R1 to R7 are written before the code. Backend integration tests run against a PostgreSQL 17 container that Testcontainers starts once per test run, so they never touch the development database |
@@ -478,6 +478,23 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | Voiding | From any live status, Paid included; final; keeps payments; owes nothing | The design's rule: voiding the document does not delete recorded payments. What to do about money already paid on a void invoice is outside the system in v1 (no refunds, as decided) |
 | Errors | `OVERPAYMENT` for too much (and for "already paid"), `INVALID_STATUS_TRANSITION` for a void invoice, no new codes; `NOTHING_TO_INVOICE` from pull request 1 is added to the error table | One code per cause, in the standard shape |
 | Not in this pull request | The PDF (pull request 3) and every page (4 and 5) | |
+
+### Decision log, phase 6 billing, pull request 3 (the invoice PDF), 2026-11-19
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Library | Thymeleaf (its own engine, XML mode, not a web view) fills one XHTML template; openhtmltopdf with PDFBox draws it | One restylable template file; no browser or external service to run on the server |
+| Layout | Tables, not the design's flexbox and grid; the design's sizes, colours and wording are kept | The library draws CSS 2.1 only. The page looks like the design, checked by eye against `Hale Invoice.dc.html` and by tests that measure colours and the Void mark |
+| Fonts | Cormorant Garamond (300, 400), Jost (400, 500) and IBM Plex Mono (400, the numbers), embedded; static TrueType files downloaded from Google's font servers on 2026-11-19, SIL OFL 1.1, licences kept beside them | The invoice looks the same on every machine. The design's monospace is a system font stack, so a real face is embedded. Latin letters only: Sinhala and Tamil names print as boxes (open item) |
+| Same file every time | The issue date is the file's date, the producer is fixed and the identifier comes from the content | Re-downloading an issued invoice gives identical bytes (the spec's rule); a test compares them a second apart |
+| Delivery | A row of its own in the totals, as in the design, though stored as the invoice's last line | The table shows products only; the subtotal is the invoice's own less the fee. Only a line that is called Delivery, is one, and is at the order's fee is moved |
+| Blank is not printed | The business address, email, registration number, terms and bank account are blank until the owner confirms them; a blank is left out | No placeholder, "null" or half a bank account can reach a customer. The design's placeholder text is not used |
+| Business settings | `hale.business.*` from environment variables (`BUSINESS_NAME` and so on, documented in `.env.example`) | The owner's details change without a code change; nothing real is committed |
+| Void mark | Drawn behind the content on every page: clay, 12%, 22 degrees, 112.5 pt, as the design | Never hides a figure |
+| Cache | `Cache-Control: no-store`, shown inline | A customer's details are not left in a shared cache |
+| Not in this pull request | Every page (4 and 5), including the print view | |
+
+**Open items for you and the owner:** the business address, email and registration number, the bank account and the terms (blank until given); whether Sinhala or Tamil customer names must print (needs a font that has those letters).
 
 ## 3. Development workflow
 

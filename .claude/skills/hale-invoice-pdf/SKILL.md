@@ -23,7 +23,10 @@ A main owner requirement: a professional, branded A4 bill for product orders, co
 - An invoice links to exactly one of an order or an appointment.
 
 ## Implementation
-- Thymeleaf HTML template rendered to A4 PDF (OpenPDF or openhtmltopdf), with the logo and fonts embedded; one template file that can be restyled without touching billing code.
-- Endpoint: `GET /api/v1/admin/invoices/{id}/pdf`. A browser print stylesheet gives the same layout.
-- Test: generate a PDF for an order and for a treatment, assert the totals and invoice number appear, and that a re-download is identical to the issued one.
+- Built (phase 6, pull request 3): Thymeleaf fills `backend/src/main/resources/invoice/invoice.html` from an `InvoiceDocument` (everything already written in words; the template holds no rule) and openhtmltopdf draws it as A4, with the logo and the fonts embedded (`invoice/fonts/`, SIL OFL 1.1, keep the licence texts with them). The template is XHTML with tables (the library has no flexbox or grid); the design's sizes are used as they are.
+- Endpoint: `GET /api/v1/admin/invoices/{id}/pdf`, inline, `no-store`. A browser print view in the dashboard (pull request 4) gives the same layout.
+- The same invoice in the same state is the same file byte for byte (issue date as the file's date, fixed producer, identifier from the content). Keep it so: never put the clock or a random value into the file.
+- A blank business setting (`hale.business.*`, `hale.bank.*`) is left out of the invoice: never print a placeholder, "null" or half a bank account.
+- Text extraction ignores letter spacing and the picture is what matters: after changing the template, render the pages (the tests write them to `backend/target/invoice-samples/`) and look at them; a text-only test passed while a stray setting had spread every letter across the page.
+- Tests: `InvoicePdfTests`, `InvoicePdfUnconfiguredTests` (text, colours, the Void mark's size and place, the delivery row, payments, determinism, long invoices, hostile text) and unit tests for the formatting and the business settings.
 - Open items to confirm with the owner: business name as printed, registration or tax number, bank account, footer terms.

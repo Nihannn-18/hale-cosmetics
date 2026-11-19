@@ -38,6 +38,10 @@ public final class TestHttp {
 
 	}
 
+	// The same, for an answer that is a file (a PDF), whose bytes must not be turned into text.
+	public record BytesReply(int status, HttpHeaders headers, byte[] body) {
+	}
+
 	private final HttpClient client = HttpClient.newHttpClient();
 	private final String base;
 
@@ -48,6 +52,11 @@ public final class TestHttp {
 	// headers are name, value, name, value ...
 	public Reply get(String path, String... headers) throws IOException, InterruptedException {
 		return send(builder(path, headers).GET().build());
+	}
+
+	public BytesReply getFile(String path, String... headers) throws IOException, InterruptedException {
+		HttpResponse<byte[]> response = client.send(builder(path, headers).GET().build(), HttpResponse.BodyHandlers.ofByteArray());
+		return new BytesReply(response.statusCode(), response.headers(), response.body());
 	}
 
 	public Reply post(String path, String json, String... headers) throws IOException, InterruptedException {
