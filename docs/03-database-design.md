@@ -311,6 +311,8 @@ Invariant: `raw_materials.current_stock` equals the sum of `stock_movements.quan
 ### 4.6 Billing
 
 ```sql
+CREATE SEQUENCE invoice_no_seq START 1;
+
 CREATE TABLE invoices (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   invoice_no VARCHAR(20) NOT NULL UNIQUE,
@@ -321,31 +323,35 @@ CREATE TABLE invoices (
   subtotal NUMERIC(12,2) NOT NULL,
   discount NUMERIC(12,2) NOT NULL DEFAULT 0 CHECK (discount >= 0),
   total NUMERIC(12,2) NOT NULL,
-  status VARCHAR(20) NOT NULL DEFAULT 'UNPAID'
-    CHECK (status IN ('UNPAID','PARTIALLY_PAID','PAID','VOID')),
+  status VARCHAR(20) NOT NULL DEFAULT 'UNPAID',
   voided_reason VARCHAR(300),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT ck_invoice_no_format CHECK (invoice_no ~ '^HC-[0-9]{4,}$'),
+  CONSTRAINT ck_invoice_status CHECK (status IN ('UNPAID','PARTIALLY_PAID','PAID','VOID')),
   CONSTRAINT ck_invoice_one_source CHECK (num_nonnulls(order_id, appointment_id) = 1),
-  CONSTRAINT ck_invoice_total CHECK (total = subtotal - discount AND total >= 0)
+  CONSTRAINT ck_invoice_total CHECK (total = subtotal - discount AND total > 0),
+  CONSTRAINT ck_invoice_void_reason CHECK ((status = 'VOID') = (voided_reason IS NOT NULL AND btrim(voided_reason) <> ''))
 );
 CREATE INDEX ix_invoices_customer ON invoices (customer_id);
 CREATE INDEX ix_invoices_status ON invoices (status);
--- one live invoice per order or appointment; a void invoice frees the link for a replacement
+CREATE INDEX ix_invoices_issue_date ON invoices (issue_date DESC, id DESC);
 CREATE UNIQUE INDEX ux_invoices_order ON invoices (order_id) WHERE order_id IS NOT NULL AND status <> 'VOID';
 CREATE UNIQUE INDEX ux_invoices_appt ON invoices (appointment_id) WHERE appointment_id IS NOT NULL AND status <> 'VOID';
 
 CREATE TABLE invoice_lines (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   invoice_id BIGINT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
-  description VARCHAR(250) NOT NULL,                -- copied at invoice time
+  description VARCHAR(250) NOT NULL,              
   quantity INT NOT NULL CHECK (quantity > 0),
-  unit_price NUMERIC(12,2) NOT NULL,
+  unit_price NUMERIC(12,2) NOT NULL CHECK (unit_price >= 0),
   line_total NUMERIC(12,2) NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT ck_invoice_line_description CHECK (btrim(description) <> ''),
   CONSTRAINT ck_invoice_line_total CHECK (line_total = unit_price * quantity)
 );
+CREATE INDEX ix_invoice_lines_invoice ON invoice_lines (invoice_id);
 
 CREATE TABLE payments (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -353,12 +359,23 @@ CREATE TABLE payments (
   method VARCHAR(20) NOT NULL CHECK (method IN ('CASH','BANK_TRANSFER')),
   amount NUMERIC(12,2) NOT NULL CHECK (amount > 0),
   paid_on DATE NOT NULL,
-  reference VARCHAR(100),                           -- bank transfer reference
+  reference VARCHAR(100),                         
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX ix_payments_invoice ON payments (invoice_id);
 ```
+
+Decided 2026-11-19 (phase 6, pull request 1), the migration above is `V8__billing.sql`. It differs from the first draft in these ways, each also enforced by the database:
+
+- **A total is more than nothing** (`total > 0`, the draft said `>= 0`): a payment is always of something and never more than the total, so an invoice for 0 could never be paid and would sit Unpaid for ever. The service refuses to make one (`NOTHING_TO_INVOICE`).
+- **The invoice number has a shape** (`HC-` and at least four digits), so a number from a mock-up such as `INV-2026-0184` can never be stored.
+- **Only a void invoice has a reason, and every void invoice has one** that is not blank.
+- **A line has a description that is not blank and a price that is not negative**, besides the quantity and the exact line total.
+- **An invoice with payments cannot be deleted**: the payments' foreign key has no `ON DELETE CASCADE`, so the database refuses. (Invoices are never deleted anyway: a wrong one is voided.)
+- Two indexes the draft did not list: `ix_invoices_issue_date` (the history is newest first) and `ix_invoice_lines_invoice`.
+
+`invoice_no_seq` is created by the same migration. It starts at 1 and hands out each number once; a number lost to a refused save is never given again, so numbers are unique and never reused but may have gaps.
 
 The partial unique indexes allow one live invoice per order or appointment; voiding an invoice lets the owner issue a replacement. Invoice status is stored but always recomputed from payments in the same transaction: `UNPAID` when paid is 0, `PARTIALLY_PAID` when 0 < paid < total, `PAID` when paid = total. A payment that would exceed the total is rejected (`OVERPAYMENT`). Void invoices accept no payments and are never deleted.
 

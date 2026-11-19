@@ -450,6 +450,22 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | Purchases only | The design's own line about no profit or cost-of-goods figures is kept; the quantity bought is not shown; a test scans the page for profit, margin, sales, usage and consumption wording | Rules R5 and R6 hold on screen as well as in the API |
 | Not built | The month-by-month comparison endpoint (`/reports/purchases/compare`) has no screen: the design shows none | It stays in the API for when you want a chart |
 
+### Decision log, phase 6 billing, pull request 1 (the schema, create, list and read), 2026-11-19
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Which orders (your choice in the plan) | Any status but Cancelled; an appointment only once Completed | Bank-transfer customers can be invoiced before the order is ready |
+| Cancelling an order that has a live invoice | Not blocked in this pull request: the owner voids the invoice (next pull request) | An open question for you: should cancelling an order with a live invoice be refused until it is voided? |
+| Delivery | The flat fee is its own invoice line, so the invoice total equals the order total | The printed invoice shows the delivery charge, as docs/03 intended |
+| Appointment price | The service's price when the invoice is made | Appointments hold no price; a price change after invoicing never alters an invoice (R7) |
+| A total of nothing | Refused: `NOTHING_TO_INVOICE` (and the database says `total > 0`) | No invoice that can never be paid; a free consultation is simply not invoiced |
+| Numbers | `HC-` plus the next sequence value, at least four digits, taken after every check | Unique, never reused, gaps possible |
+| One live invoice | A second is `409 INVOICE_EXISTS` naming the first; two at once leave one (row lock plus unique index) | A double click cannot make two invoices |
+| Nothing from the client | Only the source and a discount are read | A tampered total, line, status or number does nothing (R7); a test sends all of them |
+| The customer on an invoice | The linked customer, shown as they are now | An invoice keeps no copy of the customer's details; docs/03 has none |
+| No edit, no delete | Create, list and read only | A wrong invoice is voided and replaced; payments and void come next |
+| Not in this pull request | Payments and void (pull request 2), the PDF (3), every page (4 and 5) | |
+
 ## 3. Development workflow
 
 | Topic | Decision |
