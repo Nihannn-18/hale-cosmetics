@@ -86,7 +86,55 @@ public class InvoiceService {
 	@Transactional(readOnly = true)
 	public InvoiceResponse get(Long id) {
 		Invoice invoice = invoices.findWithSourceById(id).orElseThrow(() -> new NotFoundException("That invoice does not exist."));
-		return InvoiceResponse.from(invoice, lines.findByInvoiceIdOrderByIdAsc(id), payments.findByInvoiceIdOrderByPaidOnAscIdAsc(id));
+		return detailOf(invoice);
+	}
+
+	private InvoiceResponse detailOf(Invoice invoice) {
+		return InvoiceResponse.from(invoice, lines.findByInvoiceIdOrderByIdAsc(invoice.getId()),
+				payments.findByInvoiceIdOrderByPaidOnAscIdAsc(invoice.getId()));
+	}
+
+	// Records a payment (A14). In ONE transaction, with the invoice's row locked: the payment is written and the status is worked out
+	// again from the payments' total (rule R4). The lock makes two payments at the same moment take turns, so they can never both
+	// pass the balance check, and a payment can never land on an invoice that has just been voided. More than is owed is refused.
+	public InvoiceResponse recordPayment(Long invoiceId, PaymentRequest request) {
+		LocalDate today = LocalDate.now(COLOMBO);
+		LocalDate paidOn = request.paidOn() != null ? request.paidOn() : today;
+		if (paidOn.isAfter(today)) {
+			throw new InvalidRequestException("paidOn", "A payment cannot be dated in the future.");
+		}
+
+		Invoice invoice = invoices.findForUpdateById(invoiceId).orElseThrow(() -> new NotFoundException("That invoice does not exist."));
+		if (invoice.getStatus() == InvoiceStatus.VOID) {
+			throw new ConflictException("INVALID_STATUS_TRANSITION", "A void invoice accepts no payments.");
+		}
+		BigDecimal paidSoFar = payments.totalPaid(invoiceId).setScale(2);
+		BigDecimal balance = invoice.getTotal().subtract(paidSoFar);
+		if (balance.signum() == 0) {
+			throw new ConflictException("OVERPAYMENT", "That invoice is already paid in full.");
+		}
+		BigDecimal amount = request.amount().setScale(2);
+		if (amount.compareTo(balance) > 0) {
+			throw new ConflictException("OVERPAYMENT", "The payment is more than the balance: " + balance.toPlainString() + " is still owed.");
+		}
+
+		payments.save(Payment.record(invoice, request.method(), amount, paidOn, request.reference()));
+		invoice.followPayments(paidSoFar.add(amount));
+		invoices.flush();
+		return detailOf(invoice);
+	}
+
+	// Voids an invoice (A14): the document is kept with its number, lines and payments, marked Void with the reason, and owes nothing
+	// any more. It cannot be undone, and it frees the order or appointment for a replacement. The row is locked, so two voids at once
+	// leave one success and one "already void".
+	public InvoiceResponse voidInvoice(Long invoiceId, VoidRequest request) {
+		Invoice invoice = invoices.findForUpdateById(invoiceId).orElseThrow(() -> new NotFoundException("That invoice does not exist."));
+		if (invoice.getStatus() == InvoiceStatus.VOID) {
+			throw new ConflictException("INVALID_STATUS_TRANSITION", "That invoice is already void.");
+		}
+		invoice.voidFor(request.reason());
+		invoices.flush();
+		return detailOf(invoice);
 	}
 
 	@Transactional(readOnly = true)

@@ -13,8 +13,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lk.halecosmetics.backend.common.BaseEntity;
 
-// A payment the owner recorded against an invoice. It is never edited or removed (a mistake is put right in the open). Recording
-// payments comes with the next pull request; this pull request only reads them, so what has been paid and what is owed is real.
+// A payment the owner recorded against an invoice. It is never edited or removed (a mistake is put right in the open: the invoice
+// is voided and replaced, and the payment stays on the record).
 @Entity
 @Table(name = "payments")
 public class Payment extends BaseEntity {
@@ -37,6 +37,17 @@ public class Payment extends BaseEntity {
 	private String reference;
 
 	protected Payment() {
+	}
+
+	// A payment the owner records. It is only ever added: nothing edits or deletes it afterwards.
+	static Payment record(Invoice invoice, PaymentMethod method, BigDecimal amount, LocalDate paidOn, String reference) {
+		Payment payment = new Payment();
+		payment.invoice = invoice;
+		payment.method = method;
+		payment.amount = amount.setScale(2);
+		payment.paidOn = paidOn;
+		payment.reference = reference;
+		return payment;
 	}
 
 	public PaymentMethod getMethod() {

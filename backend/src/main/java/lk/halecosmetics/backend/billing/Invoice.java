@@ -100,6 +100,37 @@ public class Invoice extends BaseEntity {
 		return invoice;
 	}
 
+	// Rule R4 in one place: the status of a live invoice follows from what has been paid and from nothing else. Nothing paid is
+	// Unpaid, something but not everything is Partially paid, the whole total is Paid. More than the total, or less than nothing,
+	// is not a status but a bug (the service refuses an overpayment before it gets here, and the database refuses a payment of
+	// nothing or less).
+	static InvoiceStatus statusFor(BigDecimal total, BigDecimal paid) {
+		if (paid.signum() < 0 || paid.compareTo(total) > 0) {
+			throw new IllegalStateException("Paid " + paid + " cannot be less than nothing or more than the total " + total + ".");
+		}
+		if (paid.signum() == 0) {
+			return InvoiceStatus.UNPAID;
+		}
+		return paid.compareTo(total) < 0 ? InvoiceStatus.PARTIALLY_PAID : InvoiceStatus.PAID;
+	}
+
+	// After a payment is recorded: the status follows the payments' total. Never for a void invoice (it takes no payments).
+	void followPayments(BigDecimal paid) {
+		if (status == InvoiceStatus.VOID) {
+			throw new IllegalStateException("A void invoice has no status to follow.");
+		}
+		this.status = statusFor(total, paid);
+	}
+
+	// Voiding is final: the invoice keeps its number, its lines and its payments, and says why.
+	void voidFor(String reason) {
+		if (status == InvoiceStatus.VOID) {
+			throw new IllegalStateException("That invoice is already void.");
+		}
+		this.status = InvoiceStatus.VOID;
+		this.voidedReason = reason;
+	}
+
 	// What is still owed: the total less what has been paid. A void invoice owes nothing, though its payments stay on the record.
 	public BigDecimal balance(BigDecimal paid) {
 		return status == InvoiceStatus.VOID ? NOTHING : total.subtract(paid);

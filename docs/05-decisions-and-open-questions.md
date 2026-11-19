@@ -466,6 +466,19 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | No edit, no delete | Create, list and read only | A wrong invoice is voided and replaced; payments and void come next |
 | Not in this pull request | Payments and void (pull request 2), the PDF (3), every page (4 and 5) | |
 
+### Decision log, phase 6 billing, pull request 2 (payments and void), 2026-11-19
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Where R4 lives | One function, `Invoice.statusFor(total, paid)`, used by the service after every payment; the entity refuses an overpaid or negative total as a bug | The status cannot drift from the payments; a unit test lists every case |
+| Locking | The invoice row is locked (`select ... for update`) for a payment and for a void | Parallel payments can never pass the total (tests fire 6 at once, three rounds); a payment cannot land on an invoice that has just been voided |
+| No trigger | "Payments never exceed the total and the status matches" is held by the service and asserted by a test helper after every scenario, not by a database trigger | A trigger would need its own migration (V8 may not be edited once merged); the only risk is a future code path that skips the service |
+| The answer | A payment and a void answer with the invoice as it now is | The Invoices page (pull request 4) refreshes from one response |
+| Dates | A payment may be dated before the invoice was issued, never in the future | A bank-transfer customer who paid before the invoice was made can still be recorded truthfully |
+| Voiding | From any live status, Paid included; final; keeps payments; owes nothing | The design's rule: voiding the document does not delete recorded payments. What to do about money already paid on a void invoice is outside the system in v1 (no refunds, as decided) |
+| Errors | `OVERPAYMENT` for too much (and for "already paid"), `INVALID_STATUS_TRANSITION` for a void invoice, no new codes; `NOTHING_TO_INVOICE` from pull request 1 is added to the error table | One code per cause, in the standard shape |
+| Not in this pull request | The PDF (pull request 3) and every page (4 and 5) | |
+
 ## 3. Development workflow
 
 | Topic | Decision |

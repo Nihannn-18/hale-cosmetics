@@ -29,6 +29,21 @@ class BillingAccessTests extends AdminBillingTestBase {
 	}
 
 	@Test
+	void paymentsAndVoidAreTheOwnersToo() throws Exception {
+		Session customer = TestSessions.loginAs(Role.CUSTOMER, users, encoder, http, json);
+		long invoice = invoiceFor(anOrder("CONFIRMED"));
+		String payment = json.writeValueAsString(Map.of("method", "CASH", "amount", "100.00"));
+		String voiding = json.writeValueAsString(Map.of("reason", "Wrong customer"));
+
+		assertThat(http.postWithCsrf(paymentsOf(invoice), payment).status()).as("payment, guest").isEqualTo(401);
+		assertThat(http.post(paymentsOf(invoice), payment, customer.headers()).status()).as("payment, customer").isEqualTo(403);
+		assertThat(http.patch(INVOICES + "/" + invoice + "/void", voiding, customer.headers()).status()).as("void, customer").isEqualTo(403);
+		assertThat(http.patch(INVOICES + "/" + invoice + "/void", voiding).status()).as("void, guest").isIn(401, 403);
+		assertThat(paymentCount(invoice)).isZero();
+		assertThat(statusOf(invoice)).isEqualTo("UNPAID");
+	}
+
+	@Test
 	void aCustomerCannotCreateAnInvoiceForTheirOwnOrder() throws Exception {
 		Session customer = TestSessions.loginAs(Role.CUSTOMER, users, encoder, http, json);
 		long order = anOrder("CONFIRMED");

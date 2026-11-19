@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -20,7 +21,8 @@ import jakarta.validation.constraints.Min;
 import lk.halecosmetics.backend.common.PageResponse;
 
 // The owner's invoices. Everything under /api/v1/admin/** needs the OWNER role (see SecurityConfig). Thin on purpose: read the
-// request, call InvoiceService, build the answer. An invoice is never edited or deleted here: it is created, listed and read.
+// request, call InvoiceService, build the answer. An invoice is never edited or deleted here: it is created, listed and read, paid
+// (a payment is only ever added) and voided.
 @RestController
 @RequestMapping("/api/v1/admin/invoices")
 public class AdminInvoiceController {
@@ -51,6 +53,20 @@ public class AdminInvoiceController {
 	@GetMapping("/{id}")
 	InvoiceResponse get(@PathVariable Long id) {
 		return invoices.get(id);
+	}
+
+	// A payment has no address of its own (payments are only ever added): the answer is the invoice as it now is, and Location is
+	// the invoice.
+	@PostMapping("/{id}/payments")
+	ResponseEntity<InvoiceResponse> recordPayment(@PathVariable Long id, @Valid @RequestBody PaymentRequest request) {
+		InvoiceResponse updated = invoices.recordPayment(id, request);
+		URI invoice = ServletUriComponentsBuilder.fromCurrentContextPath().path("/api/v1/admin/invoices/{id}").buildAndExpand(id).toUri();
+		return ResponseEntity.created(invoice).body(updated);
+	}
+
+	@PatchMapping("/{id}/void")
+	InvoiceResponse voidInvoice(@PathVariable Long id, @Valid @RequestBody VoidRequest request) {
+		return invoices.voidInvoice(id, request);
 	}
 
 	// The address of the invoice just made: this request's address plus its id.
