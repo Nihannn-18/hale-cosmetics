@@ -39,9 +39,8 @@ describe("AdminShell", () => {
     expect(html).toContain(">Calendar<");
     expect(html).toContain(">Orders<");
     expect(html).toContain(">Raw materials<");
-    for (const missing of ["Invoices", "Customers"]) {
-      expect(html).not.toContain(missing);
-    }
+    expect(html).toContain(">Invoices<");
+    expect(html).not.toContain("Customers");
   });
 
   it("marks the current page in the menu and titles the top bar after it", () => {

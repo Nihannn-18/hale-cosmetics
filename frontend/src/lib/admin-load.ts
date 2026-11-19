@@ -12,6 +12,7 @@ import { ADMIN_ORDERS_PAGE_SIZE, type AdminOrder, type AdminOrderRow } from "@/l
 import type { AdminCategory, AdminProduct, AdminService } from "@/lib/admin-types";
 import type { CalendarEntry } from "@/lib/calendar";
 import { MOVEMENTS_PAGE_SIZE, type RawMaterial, type StockMovement, type Supplier } from "@/lib/inventory";
+import { INVOICES_PAGE_SIZE, type Invoice, type InvoiceRow, type InvoiceStatus } from "@/lib/invoices";
 import type { PageResponse } from "@/lib/catalogue";
 import type { AppointmentStatus, AppointmentType } from "@/lib/booking";
 import type { OrderStatus } from "@/lib/orders";
@@ -109,3 +110,15 @@ export const loadAdminMovements = (page: number) =>
 // has already checked its shape, and the API checks it again.
 export const loadAdminReport = (month: string) =>
   load(`the report for ${month}`, () => adminGet<PurchaseReport>("/reports/purchases", { month }), (report) => ({ report }));
+
+// One page of invoices, newest first, optionally of one status and matching a search (the invoice number, the customer, the order
+// or booking reference, or part of a phone: the API decides what matches). The page is counted from 1 here and from 0 by the API.
+export const loadAdminInvoices = (status: InvoiceStatus | undefined, q: string | undefined, page: number) =>
+  load(
+    "the invoices",
+    () => adminGet<PageResponse<InvoiceRow>>("/invoices", { status, q, page: page - 1, size: INVOICES_PAGE_SIZE }),
+    (result) => ({ invoices: result.items, totalPages: result.totalPages }),
+  );
+
+export const loadAdminInvoice = (id: number) =>
+  load(`invoice ${id}`, () => adminGet<Invoice>(`/invoices/${id}`), (invoice) => ({ invoice }));

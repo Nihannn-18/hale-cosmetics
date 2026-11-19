@@ -496,6 +496,25 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 
 **Open items for you and the owner:** the business address, email and registration number, the bank account and the terms (blank until given); whether Sinhala or Tamil customer names must print (needs a font that has those letters).
 
+### Decision log, phase 6 billing, pull request 4 (the Invoices pages), 2026-11-19
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Two pages | `/admin/invoices` (list) and `/admin/invoices/[id]` (detail), "Invoices" in the menu after Raw materials, titled "Invoices" and "Invoice detail" as the design titles them | The design's screens, built on the endpoints from pull requests 1 and 2 |
+| The list | Search, five filter pills (All, Unpaid, Partially paid, Paid, Void), and the six columns Invoice, Customer, Issued, Total, Balance, Payment status; 20 to a page, each row opens the invoice | As the design; a page past the end goes back to page 1 with the same filter and search |
+| Search | A plain form (`?q=`) that asks the server again, and the pills keep what was searched, so it needs no script; the API decides what matches (number, customer, order or booking reference, part of a phone) | Works the same with the keyboard, and a result can be bookmarked or shared. Capped at 100 characters |
+| The numbers | Total, Balance, Paid and every line are the API's figures, formatted (rule R7). A balance of nothing is a dash, as in the design | The page adds nothing up |
+| Delivery | A line of the invoice, in the lines table, **not** a row of Totals as in the design | The design's Totals show Subtotal, Discount, Delivery, Total, but the invoice stores the fee as a line and its subtotal includes it, so showing Delivery apart would mean subtracting on the page. The PDF does that on the server |
+| Added to the design | The customer's phone and email, the lines, a clay box with the reason on a void invoice, "No payments have been recorded yet." | The owner needs them to collect a payment and to see what an invoice is for. The Totals and Payment history are the design's |
+| Left out | The design's "Bank transfer — awaiting / Not received" payment row | Only received payments are recorded in v1 (no expected payments) |
+| Buttons | Record payment (dark), Void (clay outline), as designed; plus **View PDF**, which the design lacks. Record payment is offered only while something is owed, Void on any live invoice, a void invoice has only View PDF | The API decides and answers 409 for the rest; the page keeps out only what could never work |
+| Print and download | View PDF opens the API's PDF in a new tab, where the browser's viewer has Download and Print | One layout, the owner's branded invoice, no second print stylesheet to keep in step. The link needs the owner's login cookie, which the browser sends |
+| Record payment | The design's Amount, Method and Date, plus an optional bank reference. The amount starts as the whole balance, the method as cash, the date as today in Colombo | The API refuses an overpayment (409 `OVERPAYMENT`) and the words, which say how much is owed, appear beside the amount |
+| Void | The design's Reason (required, 300 characters), a clay button, and a line saying it cannot be undone | Voiding is final; the design's words do not say so |
+| After a save | The dialog closes, the dark notice says "Payment recorded" or "Invoice voided", and the page asks the server again | What is on screen is what the API now says |
+| Shared dialog code | The hook and shell behind the Raw materials dialogs moved to `components/save-dialog.tsx` and the invoice dialogs use them | One place for "check, send, then act on the result"; the Raw materials dialogs behave as before |
+| Not built | Creating an invoice (pull request 5, buttons on the order and booking pages), the customer link (pull request 7) | |
+
 ## 3. Development workflow
 
 | Topic | Decision |
