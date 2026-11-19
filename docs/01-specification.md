@@ -197,7 +197,7 @@ These are small business settings, kept as configuration rather than database ta
 
 | Value | Where | Default |
 | --- | --- | --- |
-| Business name, address, phone, email, invoice footer text | `application.properties` (`hale.business.*`) | Placeholders; phone `0777654756` appears on the owner's flyers |
+| Business name, address, phone, email, opening hours, invoice footer text | `application.properties` (`hale.business.*`); the public site reads them from `GET /business` | Placeholders; phone `0777654756` appears on the owner's flyers |
 | Bank account details for transfers | Environment variables (not in Git) | none |
 | Flat delivery fee | `hale.delivery.flat-fee` | 0 until the owner sets it |
 | Owner seed account email | Environment variable | none; password also from environment |

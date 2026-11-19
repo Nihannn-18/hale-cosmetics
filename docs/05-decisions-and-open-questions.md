@@ -574,6 +574,19 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | Empty lists | "Nothing is booked for today." and "Nothing is running low." | The design is silent |
 | A third chip size | The status chip of today's rows is the design's 22px one, added as the "small" variant of the appointment badge | One badge, four sizes |
 
+### Decision log, phase 7, pull request 1 (the business details API), 2026-11-19
+
+Phase 7 is the landing page, motion polish, the accessibility pass, browser tests, OpenAPI and the README, and deployment. The designed landing page needs the address, the opening hours and the email, which the designs mark as placeholders, so they have to come from the owner's configuration. This is the first piece.
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| One place for the details | `GET /business` (public, read-only) sends the name, phone, email, address lines and opening hours from `hale.business.*`, the settings the invoice already prints | The owner confirms each detail once and the invoice and the site agree |
+| New setting | `BUSINESS_HOURS`, entries written `days = hours` separated by `|` | The Visit us section shows the owner's real hours, or no hours |
+| Nothing made up | A detail that is not set is absent or an empty list | The site leaves that part out; no placeholder ever reaches a visitor |
+| Fail loudly | A mistyped hours entry stops the API from starting with a message that names `BUSINESS_HOURS` and the entry | A typo cannot quietly drop a line of the hours |
+| Kept out | The registration number and the invoice terms are not sent | They are for invoices only |
+| Where it lives | The class that reads the settings stays in `billing` next to the invoice, and the controller beside it | Nothing moved; a service layer would add nothing, because there is nothing to decide |
+
 ## 3. Development workflow
 
 | Topic | Decision |
@@ -599,7 +612,8 @@ Each phase ends with something demonstrable. No calendar dates are fixed because
 | 3 | Orders: cart, checkout (guest and customer), confirmation, admin order list, detail with WhatsApp link (A18) and status changes | A guest order appears in the dashboard with correct server-calculated totals |
 | 4 | Booking and consultation gate: requests, inbox, confirm, reject, reschedule, cancel, consultation records, calendar, clash check, WhatsApp link on appointment detail | R1, R2, R3 each have a passing automated test |
 | 5 | Inventory and reports: materials, purchases, adjustments, movements, low-stock, monthly report and comparison | Entering a purchase raises stock and appears in the right month's report |
-| 6 | Billing, overview, polish, deployment: invoices, payments, PDF, customer account page with order and booking history, dashboard overview (A17, built last), accessibility pass, deployment, backup and restore test, handover guide | R4 passes its test and the owner can complete every workflow in the demo script without help |
+| 6 | Billing, customers and overview: invoices, payments, PDF, the customers directory, dashboard overview (A17, built last) | R4 passes its test and the owner can create, pay and print an invoice |
+| 7 | Landing and finish: the designed landing page with the 3D splash, motion polish, accessibility pass, browser tests of the four key journeys (a fourth CI check), OpenAPI and a fuller README, deployment with HTTPS, nightly backups, a restore test and the handover guide | The owner can complete every workflow in the demo script without help, on a deployed site that has survived a restore test |
 
 ## 5. Testing and acceptance
 
@@ -654,7 +668,7 @@ Defaults in brackets are what v1 assumes if no answer comes.
 10. What the owner means by monthly cost. [Raw material purchases only, labelled as such]
 11. Email or SMS notifications. [Not in v1; on-screen reference numbers only, plus a manual WhatsApp link for the owner]
 12. Brand files: original logo (vector if possible), exact colours and fonts, real photography. [Logo as supplied; colours estimated]
-13. The official business name and the real phone, email, address, and social accounts. [Placeholders]
+13. The official business name and the real phone, email, address, opening hours, and social accounts. [Blank until set (`BUSINESS_*` in `.env`), and then left out of the site and the invoices]
 14. Whether `halecosmetics.lk` will host the new system. [Yes; to be confirmed]
 15. Wording and claims for the Minoxidil Serum and the whitening products. [Neutral labels, no medical claims]
 16. Business bank account details for transfers, and the invoice footer terms. [Placeholders, supplied through environment variables]
