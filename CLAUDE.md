@@ -13,7 +13,7 @@ Full spec: the `docs/` folder (start with `docs/README.md`, then `docs/01-specif
 
 ## Run locally (macOS)
 
-Short commands (type `make` to list them): `make setup` (creates the local secrets in `.env`: a JWT key and the owner login), `make db` (PostgreSQL), `make backend` (API on :8080, runs `make setup` and starts the database first), `make frontend` (site on :3000), `make test` (backend and frontend tests; the backend tests start their own throwaway PostgreSQL in Docker, so they never touch your development database) and `make stop`. They are defined in the `Makefile` and are shortcuts for the commands below, which still work on their own:
+Short commands (type `make` to list them): `make setup` (creates the local secrets in `.env`: a JWT key and the owner login), `make db` (PostgreSQL), `make backend` (API on :8080, runs `make setup` and starts the database first), `make frontend` (site on :3000), `make test` (backend and frontend tests; the backend tests start their own throwaway PostgreSQL in Docker, so they never touch your development database), `make e2e` (the four browser journeys, Playwright, against a throwaway copy of the whole system; needs Docker, and stop `make frontend` first because it builds the site into `frontend/.next`) and `make stop`. They are defined in the `Makefile` and are shortcuts for the commands below, which still work on their own:
 
 ```bash
 docker compose up -d                      # PostgreSQL on localhost:5433
@@ -21,6 +21,7 @@ cd backend && ./mvnw spring-boot:run      # API on :8080
 cd frontend && npm install && npm run dev # site on :3000
 cd backend && ./mvnw test                 # backend tests (own PostgreSQL container)
 cd frontend && npm test                   # frontend tests (Vitest)
+bash scripts/e2e.sh                       # browser journeys (Playwright), own database, API and site on ports 5435, 8200, 3200
 ```
 
 ## Backend structure
@@ -110,7 +111,7 @@ Rules while implementing:
 - Branches: `main` is stable, demo-ready code. `development` is the integration branch. Never commit directly to `main` or `development`.
 - Branch from `development` for every change (`feature/...`, `fix/...`, `chore/...`, `docs/...`, `ci/...`) and open the pull request into `development`. Short, present-tense commit messages ("Add product entity").
 - When a phase is complete and CI is green on `development`, merge `development` into `main` through a pull request.
-- CI (`.github/workflows/ci.yml`) runs on every pull request and every push to `development` and `main`. It has three checks: "Backend tests", "Frontend build" and "Repo rules". All three must be green before merging. Run the repo rules locally with `BASE_REF=development bash .github/scripts/check-repo-rules.sh`.
+- CI (`.github/workflows/ci.yml`) runs on every pull request and every push to `development` and `main`. It has four checks: "Backend tests", "Frontend build", "Browser journeys" (the four main journeys in a real browser, the same command as `make e2e`) and "Repo rules". All four must be green before merging. Run the repo rules locally with `BASE_REF=development bash .github/scripts/check-repo-rules.sh`.
 - Before committing, run `git status` and check that no `.env`, `local.properties`, `node_modules`, `target` or `.next` is staged.
 - Do not run `npm audit fix --force` or upgrade major dependency versions without asking.
 - Update this file when a decision changes.
