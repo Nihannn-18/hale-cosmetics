@@ -684,6 +684,21 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | The bag | Still a link to `/cart`; a plain click opens the drawer; modifier clicks, no scripts, and the cart and checkout pages go to the page | Nothing breaks without JavaScript, and no drawer opens on top of the cart |
 | Not in the design | The bag keeps working as a link; no Remove in the drawer (the stepper to nothing removes) | The design's drawer is followed as drawn |
 
+### Decision log, phase 7, pull request 9 (the splash), 2026-11-20
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| What it is | The design's full-screen intro on the landing page: the 3D bottle, the logo drawn in at 2.1 s, the screen splitting open at 3.1 s, gone at 4.0 s; a click or any key skips | The front door has the designed first moment, and it never holds anyone up for more than four seconds |
+| How often | Once a browser session, through the session cookie `hale-splash-seen` that the cover sets itself; the server reads it and leaves the cover out of the page for someone who has seen it | No flash of the page before the cover; a reload or another page does not bring it back |
+| Reduced motion | Never shown, and no cookie; a tiny script hides the cover before the first paint and the cover asks the browser again when it starts | A still screen for four seconds is only a wait |
+| Without JavaScript | The cover is hidden by a `noscript` rule | The site is never stuck behind a cover that nothing can remove |
+| The scene | Reuses the real scene, framed as the design's splash (looks at 1.5) with the design's single drop (swells 1.6 to 1.9 s, falls to 2.32 s, ripple 2.3 to 3.2 s, ring 5.4 wide); the hero keeps its camera (1.3) and its calmer drop loop | The intro is finished before the cover opens; the logo is over the bottle's lower part as in the design |
+| Two scenes | While the splash is up the hero's scene does not draw; afterwards it starts settled and its first drop begins at once | One WebGL scene at a time on a phone; no second turn and lift, and no ripple from nowhere |
+| Skipping | A skip opens the cover at once from where it was and it is gone 900 ms later; skipping something opening or gone changes nothing | The same motion as the timeline's own split |
+| Accessibility | Hidden from a screen reader; the page behind does not scroll meanwhile; the caption uses the quiet text level of docs/04 section 9 | Decoration only, and AA |
+| Journeys | `skipSplash(context)` in `e2e/support.ts` sets the cookie (`guestContext` calls it); `splash.journey.ts` has the splash's own five checks | The other journeys are not hidden behind the cover |
+| Not in the design | The caption's colour (AA) and the real scene instead of the prototype's own | Stated here, not hidden |
+
 ## 3. Development workflow
 
 | Topic | Decision |

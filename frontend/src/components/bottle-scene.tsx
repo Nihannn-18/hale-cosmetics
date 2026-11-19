@@ -6,14 +6,18 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 import {
-  DROP_START,
   cameraScale,
+  dropClock,
   dropCycle,
   dropperPose,
   inQuad,
   introPose,
+  lookAtY,
   outCubic,
+  rippleSize,
+  sceneTime,
   seg,
+  splashDrop,
 } from "@/lib/scene-motion";
 import { scenePalette } from "@/lib/scene-palette";
 
@@ -144,7 +148,7 @@ function ContactShadow() {
 
 type Pointer = { x: number; y: number; targetX: number; targetY: number };
 
-function Bottle({ still }: { still: boolean }) {
+function Bottle({ still, skipIntro, splash }: { still: boolean; skipIntro: boolean; splash: boolean }) {
   const bottle = useRef<THREE.Group>(null);
   const dropper = useRef<THREE.Group>(null);
   const tip = useRef<THREE.Object3D>(null);
@@ -189,7 +193,8 @@ function Bottle({ still }: { still: boolean }) {
       return;
     }
 
-    const t = state.clock.elapsedTime;
+    // After the splash has played the intro, the hero starts where it ends instead of turning and lifting a second time.
+    const t = sceneTime(state.clock.elapsedTime, skipIntro);
     const intro = introPose(t);
     // After the intro, a slow sway and the cursor ease in, so nothing jumps.
     const settled = seg(t, 2.0, 4.0);
@@ -203,16 +208,17 @@ function Bottle({ still }: { still: boolean }) {
     bottleGroup.rotation.x = settled * p.y * 0.09;
 
     camera.position.set(0.15 + settled * p.x * 0.12, intro.cameraY, intro.cameraZ * scale);
-    // The design looks at 1.5 (hero) and 0.85 (still); this looks a little lower, so the bottle sits higher in the
+    // The splash looks where the design does; the hero looks a little lower (see lookAtY), so the bottle sits higher in the
     // frame and the script line under it never crosses the bottle's base on a short panel.
-    camera.lookAt(0.3, 1.3, 0);
+    camera.lookAt(0.3, lookAtY(splash), 0);
 
     const lifted = dropperPose(intro.lift);
     dropperGroup.position.set(lifted.x, lifted.y, 0);
     dropperGroup.rotation.z = lifted.rotationZ;
     bottleGroup.updateWorldMatrix(true, true);
 
-    const cycle = dropCycle(t - DROP_START);
+    // The splash plays one drop with the design's timing; the hero loops a calmer one (see dropClock for where it starts).
+    const cycle = splash ? splashDrop(t) : dropCycle(dropClock(state.clock.elapsedTime, skipIntro));
     // While the drop swells it follows the pipette's tip; once it lets go it falls straight down.
     if (cycle.fall === 0) tipPoint.getWorldPosition(release.current);
 
@@ -230,7 +236,7 @@ function Bottle({ still }: { still: boolean }) {
     rippleMesh.visible = cycle.ripple > 0 && cycle.ripple < 1;
     if (rippleMesh.visible) {
       rippleMesh.position.set(release.current.x, RIPPLE_Y, release.current.z);
-      rippleMesh.scale.setScalar(0.35 + outCubic(cycle.ripple) * 3.2);
+      rippleMesh.scale.setScalar(0.35 + outCubic(cycle.ripple) * rippleSize(splash));
       (rippleMesh.material as THREE.MeshBasicMaterial).opacity = (1 - cycle.ripple) * 0.5;
     }
   });
@@ -298,11 +304,15 @@ function Bottle({ still }: { still: boolean }) {
 type BottleSceneProps = {
   // Draw one frame and stop (reduced motion, low power) instead of animating.
   still: boolean;
+  // The splash has just played the intro, so start settled.
+  skipIntro?: boolean;
+  // This is the splash: the design's framing, and its one drop, which falls and ripples before the cover opens.
+  splash?: boolean;
   // Called once the first frame is on screen, so the panel can fade the scene in.
   onReady?: () => void;
 };
 
-export function BottleScene({ still, onReady }: BottleSceneProps) {
+export function BottleScene({ still, skipIntro = false, splash = false, onReady }: BottleSceneProps) {
   return (
     <Canvas
       // Pixel ratio is capped at 2: sharper than that costs a lot and nobody can see it.
@@ -328,7 +338,7 @@ export function BottleScene({ still, onReady }: BottleSceneProps) {
       </mesh>
       <ContactShadow />
 
-      <Bottle still={still} />
+      <Bottle still={still} skipIntro={skipIntro} splash={splash} />
     </Canvas>
   );
 }

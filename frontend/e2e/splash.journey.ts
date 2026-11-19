@@ -1,0 +1,117 @@
+import { expect, test } from "@playwright/test";
+
+import { SITE } from "./support";
+
+// The landing page's splash (the design's full-screen intro with the 3D bottle): once a session, never for someone who asked for
+// reduced motion, skipped by a click or any key, and out of the way of the rest of the site. The splash is `#hale-splash`.
+const SPLASH = "#hale-splash";
+
+async function visitor(browser: import("@playwright/test").Browser, options: { reducedMotion?: "reduce" | "no-preference" } = {}) {
+  const context = await browser.newContext({ baseURL: SITE, viewport: { width: 1280, height: 900 }, ...options });
+  return { context, page: await context.newPage() };
+}
+
+test("the splash covers the page on a first visit, any key skips it, and it is not shown again this session", async ({ browser }) => {
+  const { context, page } = await visitor(browser);
+
+  await page.goto("/");
+  await expect(page.locator(SPLASH)).toBeVisible();
+  await expect(page.locator(SPLASH)).toContainText("Click or press any key to skip");
+
+  // It is decoration: hidden from a screen reader, and the page behind it does not scroll meanwhile.
+  await expect(page.locator(SPLASH)).toHaveAttribute("aria-hidden", "true");
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("hidden");
+
+  // Any key skips it: it splits open and is gone in about a second.
+  await page.keyboard.press("Space");
+  await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: 3000 });
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+
+  // The page was under it all the time.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  expect((await context.cookies()).some((cookie) => cookie.name === "hale-splash-seen")).toBe(true);
+
+  // Not again this session: not on a reload, and not even in the page the server sends.
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(SPLASH)).toHaveCount(0);
+  const html = await (await context.request.get(SITE + "/")).text();
+  expect(html).not.toContain("hale-splash");
+
+  await context.close();
+});
+
+test("the splash goes by itself after four seconds, and a click skips it too", async ({ browser }) => {
+  const patient = await visitor(browser);
+  await patient.page.goto("/");
+  await expect(patient.page.locator(SPLASH)).toBeVisible();
+  await expect(patient.page.locator(SPLASH)).toHaveCount(0, { timeout: 7000 });
+  await patient.context.close();
+
+  const clicker = await visitor(browser);
+  await clicker.page.goto("/");
+  await expect(clicker.page.locator(SPLASH)).toBeVisible();
+  await clicker.page.locator(SPLASH).click();
+  await expect(clicker.page.locator(SPLASH)).toHaveCount(0, { timeout: 3000 });
+  await clicker.context.close();
+});
+
+test("the hero's own scene waits for the splash to be over", async ({ browser }) => {
+  const { context, page } = await visitor(browser);
+
+  await page.goto("/");
+  await expect(page.locator(SPLASH)).toBeVisible();
+  // The splash's own scene is the one on screen. Once its canvas is there the 3D library has arrived, and the hero's scene, which
+  // would have used the same library, has had its chance to draw: a negative check made earlier would pass before it could.
+  await expect(page.locator(`${SPLASH} canvas`)).toHaveCount(1);
+  await expect(page.locator("[data-scene-panel]")).toHaveCount(1);
+  await page.waitForTimeout(500);
+  // While the splash is up there is one scene (the splash's) and the hero panel has none.
+  await expect(page.locator("[data-scene-panel] canvas")).toHaveCount(0);
+
+  await page.keyboard.press("Enter");
+  await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: 3000 });
+  // Then it is the hero's turn.
+  await expect(page.locator("[data-scene-panel] canvas")).toHaveCount(1);
+
+  await context.close();
+});
+
+test("someone who has asked for reduced motion never sees the splash", async ({ browser }) => {
+  const { context, page } = await visitor(browser, { reducedMotion: "reduce" });
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(SPLASH)).toHaveCount(0);
+  // It never started, so it never left its mark.
+  expect((await context.cookies()).some((cookie) => cookie.name === "hale-splash-seen")).toBe(false);
+
+  await context.close();
+});
+
+test("a browser without JavaScript is not stuck behind the cover", async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: SITE, viewport: { width: 1280, height: 900 }, javaScriptEnabled: false });
+  const page = await context.newPage();
+
+  await page.goto("/");
+  // The server drew the cover (it is in the page), but nothing could ever take it away, so it is not displayed.
+  await expect(page.locator(SPLASH)).toHaveCount(1);
+  await expect(page.locator(SPLASH)).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: /shop skincare/i }).first().click();
+  await expect(page).toHaveURL(/\/shop/);
+
+  await context.close();
+});
+
+test("only the landing page has a splash", async ({ browser }) => {
+  const { context, page } = await visitor(browser);
+
+  for (const path of ["/shop", "/treatments", "/track"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator(SPLASH)).toHaveCount(0);
+  }
+
+  await context.close();
+});

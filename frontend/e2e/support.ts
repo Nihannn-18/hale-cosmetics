@@ -24,7 +24,9 @@ export async function ownerContext(browser: Browser): Promise<BrowserContext> {
 }
 
 export async function guestContext(browser: Browser): Promise<BrowserContext> {
-  return browser.newContext({ baseURL: SITE, viewport: { width: 1280, height: 900 } });
+  const context = await browser.newContext({ baseURL: SITE, viewport: { width: 1280, height: 900 } });
+  await skipSplash(context);
+  return context;
 }
 
 // Logs the owner in through the real sign in page.
@@ -118,4 +120,11 @@ export async function requestConsultationAsGuest(tag: string): Promise<{ referen
   if (!response.ok()) throw new Error(`POST /appointments/consultation answered ${response.status()}: ${await response.text()}`);
   const booking = (await response.json()) as { refNo: string };
   return { reference: booking.refNo, phone };
+}
+
+// The landing page's splash covers the page for four seconds on a visitor's first visit of the session, and a click anywhere under it
+// waits until it is gone. The journeys that are not about the splash mark it as already seen (the cookie it leaves), as a returning
+// visitor would be.
+export async function skipSplash(context: BrowserContext): Promise<void> {
+  await context.addCookies([{ name: "hale-splash-seen", value: "1", url: SITE }]);
 }
