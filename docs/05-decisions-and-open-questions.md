@@ -515,6 +515,20 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | Shared dialog code | The hook and shell behind the Raw materials dialogs moved to `components/save-dialog.tsx` and the invoice dialogs use them | One place for "check, send, then act on the result"; the Raw materials dialogs behave as before |
 | Not built | Creating an invoice (pull request 5, buttons on the order and booking pages), the customer link (pull request 7) | |
 
+### Decision log, phase 6 billing, pull request 5 (Create invoice), 2026-11-19
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Where | A **Create invoice** button (the design's dark one) under the owner's buttons on an order's page, and the same on a **Completed** appointment's page | The design has the button on the order screen only; the appointment's is the same control, since an appointment is invoiced only once Completed |
+| When | An order that is not Cancelled, an appointment that is Completed, and no live invoice yet | The API decides and answers 409 for the rest; the page keeps the button off what could never work |
+| A dialog, not a click | The button opens a small dialog with an optional **Discount (Rs.)**; the design's Create invoice makes the invoice at once | An invoice (and the printed one) has a discount, and without this field the owner could never set one. Leaving it empty is the design's one click plus Create |
+| Only two things are sent | The order or appointment id and the discount | Lines, prices, totals and the number are the server's (rule R7) |
+| Finding the invoice an order has | The order and appointment answers carry no invoice id, so the page asks the invoice list for the reference and takes the live invoice whose own source is that order or appointment (a reference search can match a longer one, so the source is compared, never the text) | No backend change in this pull request. A void invoice does not count: it frees the order, and the button returns for a replacement |
+| After creating | The dialog closes, the dark notice says "Invoice created", and the button gives way to "View invoice HC-0007" with where the invoice stands | The page asks the server again, so it is what the API says |
+| If the lookup fails | Nothing is offered | Without knowing whether an invoice is there, the page does not invite a second one |
+| Refusals | A discount that is not a number, or too large, appears by the discount; "already has a live invoice" (it names the invoice), "nothing to invoice" and a cancelled order or unfinished appointment appear for the whole form, in the API's words | |
+| Not built | A discount on an invoice that exists (there is no endpoint to change an invoice: a wrong one is voided and replaced) | |
+
 ## 3. Development workflow
 
 | Topic | Decision |

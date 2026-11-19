@@ -120,6 +120,8 @@ Decided 2026-11-18 (phase 5, pull request 5): the Monthly report tab, `?tab=repo
 
 Decided 2026-11-19 (phase 6, pull request 4): the Invoices pages follow the dashboard design's Invoices and Invoice detail screens. The list is a search, the five status pills and the six-column table; the detail is the customer's name in the display face, the status pill with Record payment and Void, the note that the document and its payments are separate, then Totals and Payment history side by side. Where the design is silent: the customer's contact details, the lines and the reason a void invoice was voided are added, there is a View PDF button (the PDF opens in the browser's viewer, which has Download and Print, so there is no second print layout), and Delivery is a line rather than a row of Totals (the page adds nothing up). The Unpaid and Partially paid chips are gold, Paid is green and Void is clay, as the design's chips are, and the printed invoice follows the same colours.
 
+Decided 2026-11-19 (phase 6, pull request 5): the order's page gets the design's dark **Create invoice** button, and so does a Completed appointment's page (the design has it on the order only). It opens a small dialog with an optional discount (the design creates the invoice at once, but then a discount could never be set). Once there is a live invoice the button gives way to a link, "View invoice HC-0007", with the invoice's status chip.
+
 ## 9. Placeholders still to replace
 
 Product photographs, lifestyle imagery, testimonials, trust wording, address, opening hours, bank details, and the final logo files if the owner supplies better ones.

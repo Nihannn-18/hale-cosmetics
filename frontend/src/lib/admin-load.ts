@@ -13,6 +13,7 @@ import type { AdminCategory, AdminProduct, AdminService } from "@/lib/admin-type
 import type { CalendarEntry } from "@/lib/calendar";
 import { MOVEMENTS_PAGE_SIZE, type RawMaterial, type StockMovement, type Supplier } from "@/lib/inventory";
 import { INVOICES_PAGE_SIZE, type Invoice, type InvoiceRow, type InvoiceStatus } from "@/lib/invoices";
+import { liveInvoiceOf, type InvoiceSourceRef } from "@/lib/source-invoice";
 import type { PageResponse } from "@/lib/catalogue";
 import type { AppointmentStatus, AppointmentType } from "@/lib/booking";
 import type { OrderStatus } from "@/lib/orders";
@@ -122,3 +123,13 @@ export const loadAdminInvoices = (status: InvoiceStatus | undefined, q: string |
 
 export const loadAdminInvoice = (id: number) =>
   load(`invoice ${id}`, () => adminGet<Invoice>(`/invoices/${id}`), (invoice) => ({ invoice }));
+
+// The live invoice an order or an appointment already has, or null. The order and appointment endpoints do not carry an invoice id,
+// so this asks the invoice list for the reference (the API searches the order and booking references) and takes the one whose own
+// source is this order or appointment. A hundred is the most the API gives at once, and a reference matches only a few.
+export const loadLiveInvoice = (source: InvoiceSourceRef & { refNo: string }) =>
+  load(
+    `the invoice of ${source.refNo}`,
+    () => adminGet<PageResponse<InvoiceRow>>("/invoices", { q: source.refNo, page: 0, size: 100 }),
+    (result) => ({ invoice: liveInvoiceOf(result.items, source) }),
+  );

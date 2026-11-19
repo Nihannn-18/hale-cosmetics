@@ -21,8 +21,8 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 }
 
 // The order screen of the dashboard design: who and when, the stepper, the lines and the totals. The design also shows a
-// Create invoice button and a Discount line; invoices come with phase 6 and v1 has no discounts, so neither is here. What
-// the design lacks and the owner needs (the customer's phone, email and address, the notes) is under the stepper, and the
+// Discount line, but an order has no discount (only an invoice does), so it is not here. Its Create invoice button is one of the
+// `actions` the page puts in. What the design lacks and the owner needs (the customer's phone, email and address, the notes) is under the stepper, and the
 // buttons are whatever the page puts in `actions`. The totals are the API's own figures (rule R7), never added up here.
 export function AdminOrderDetail({ order, actions }: { order: AdminOrder; actions: ReactNode }) {
   return (

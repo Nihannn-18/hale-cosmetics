@@ -10,6 +10,7 @@ import {
   loadAdminInvoice,
   loadAdminInvoices,
   loadAdminLowStock,
+  loadLiveInvoice,
   loadAdminMaterials,
   loadAdminMovements,
   loadAdminOrder,
@@ -347,5 +348,40 @@ describe("the dashboard's invoice loaders", () => {
 
     await expect(loadAdminInvoices(undefined, undefined, 1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
     await expect(loadAdminInvoice(8)).rejects.toThrow("NEXT_REDIRECT /admin/login");
+  });
+});
+
+// The order and appointment pages do not carry an invoice id, so the page asks the invoice list for the reference and takes the
+// live invoice made from exactly that order or appointment.
+describe("the loader of the invoice an order or an appointment has", () => {
+  const page = (items: unknown[]) => Response.json({ items, page: 0, size: 100, totalItems: items.length, totalPages: 1 });
+
+  it("searches the invoices for the reference and finds the one made from this order", async () => {
+    const mine = anInvoiceRow({ id: 2, source: { type: "ORDER", id: 55, refNo: "ORD-000055" } });
+    const other = anInvoiceRow({ id: 3, source: { type: "ORDER", id: 551, refNo: "ORD-0000551" } });
+    const fetchMock = mockFetch(async () => page([other, mine]));
+
+    const result = await loadLiveInvoice({ type: "ORDER", id: 55, refNo: "ORD-000055" });
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/invoices?q=ORD-000055&page=0&size=100");
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
+    expect(result).toEqual({ status: "ready", invoice: mine });
+  });
+
+  it("finds nothing when no invoice was made from it, or only a void one", async () => {
+    mockFetch(async () => page([]));
+    expect(await loadLiveInvoice({ type: "ORDER", id: 55, refNo: "ORD-000055" })).toEqual({ status: "ready", invoice: null });
+
+    mockFetch(async () => page([anInvoiceRow({ status: "VOID" })]));
+    expect(await loadLiveInvoice({ type: "ORDER", id: 55, refNo: "ORD-000055" })).toEqual({ status: "ready", invoice: null });
+  });
+
+  it("reports an outage as an error, and sends a lapsed login to sign in again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockFetch(async () => new Response("", { status: 503 }));
+    expect(await loadLiveInvoice({ type: "ORDER", id: 55, refNo: "ORD-000055" })).toEqual({ status: "error" });
+
+    mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
+    await expect(loadLiveInvoice({ type: "ORDER", id: 55, refNo: "ORD-000055" })).rejects.toThrow("NEXT_REDIRECT /admin/login");
   });
 });
