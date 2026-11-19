@@ -619,6 +619,17 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | Repeatable | Every journey names its data with a fresh tag and books on a different day each run | A run on a database that already holds an earlier run's data still passes (the same staff member cannot be double booked) |
 | Test API settings | Rate limits raised, delivery fee 450, bank and business details set to test values | The journeys can place many orders; the totals they check are the server's (Rs. 2,000 plus Rs. 450 delivery) |
 
+### Decision log, phase 7, pull request 4 (OpenAPI, README and the demo script), 2026-11-19
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| API description | springdoc-openapi 3.2.0 (the line for Spring Boot 4, pinned by hand like Bucket4j), serving `/v3/api-docs` and the Swagger page, only when `OPENAPI_ENABLED=true` | Written from the code, so it cannot drift. Off by default, so a deployed site does not publish it |
+| What it says | Title, who may call what, how the cookie login and CSRF header work, a `cookieAuth` scheme required by every owner, customer-own and treatment endpoint, money as a string, only `/api/v1/**` | A reader of it is not misled about login, money or scope. Tests check each of these and that it never says "profit" (R6) |
+| Local convenience | `make setup` adds `OPENAPI_ENABLED=true` to `.env` | `make backend` shows the Swagger page at http://localhost:8080/swagger-ui.html |
+| Known limit | Status codes are springdoc's default `200` where a controller answers `201`; error codes are not listed | docs/02 stays the authority for those |
+| README | Rewritten: what the system is, the stack, running it, settings, tests and the four CI checks, the seven rules, the folders and the docs | A new reader (or the marker) can start from it |
+| Demo script | `docs/06-demo-script.md`: the seven parts of the acceptance test as clickable steps, with what to see and which rule each shows, using a throwaway copy of the system so nothing of the developer's is touched | The owner can run the acceptance without help; CLAUDE.md asks that it is kept true |
+
 ## 3. Development workflow
 
 | Topic | Decision |

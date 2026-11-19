@@ -52,6 +52,13 @@
 			<artifactId>bucket4j_jdk17-core</artifactId>
 			<version>8.22.0</version>
 		</dependency>
+		<!-- Describes the API as OpenAPI (GET /v3/api-docs) and serves the Swagger page that reads it, both only when OPENAPI_ENABLED=true.
+		     Not in Spring Boot's BOM, so the version is pinned by hand; the 3.x line is the one for Spring Boot 4. -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>3.2.0</version>
+		</dependency>
 		<!-- Brings Spring Security's JWT support (Nimbus): it signs the login cookie and checks it on each request. -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
