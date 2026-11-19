@@ -10,7 +10,7 @@ public record AdminEligibilityResponse(
 		EligibilityReason reason,
 		@JsonInclude(JsonInclude.Include.NON_NULL) ConsultationRecordResponse decidingRecord) {
 
-	static AdminEligibilityResponse from(Long customerId, Eligibility eligibility) {
+	public static AdminEligibilityResponse from(Long customerId, Eligibility eligibility) {
 		ConsultationRecord deciding = eligibility.decidingRecord();
 		return new AdminEligibilityResponse(customerId, eligibility.eligible(), eligibility.reason(),
 				deciding == null ? null : ConsultationRecordResponse.from(deciding));

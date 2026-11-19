@@ -537,6 +537,27 @@ Decided 2026-11-19 (phase 6, pull request 3, the PDF). Owner only (a guest gets 
 | `GET /admin/customers?q=&page=` | List by name, phone, or email |
 | `GET /admin/customers/{id}` | Detail with linked orders, appointments, and eligibility |
 
+Decided 2026-11-19 (phase 6, pull request 6, the customers API). Owner only (a guest gets `401`, a customer `403`). **Read-only**: customers are made by orders, bookings and registration, so there is no way to create, change or delete one here.
+
+- **The list.** `GET /admin/customers?q=&page=&size=` is the usual page `{ "items", "page", "size", "totalItems", "totalPages" }`, sorted by name ignoring case and, for the same name, by id. `size` is 1 to 100 (20 when left out) and `page` is 0 or more; anything else is `400`. `q` is part of the **name or the email** (any case) or, when it looks like a phone number, part of the **phone**: only digits count (spaces, dashes, dots, brackets and a leading `+` are dropped, and a leading `0` is the local form of `94`), at least three of them, so `0712345678`, `071 234 5678`, `+94 71 234 5678` and `71234` all find `94712345678`. `%` and `_` match themselves. A blank or missing `q` is no search, and the text is trimmed.
+- **A row** is `{ "id", "fullName", "phone", "email", "hasAccount", "orderCount", "bookingCount", "eligibility": { "eligible", "reason" } }`, and nothing else. `phone` is as stored (`94771234567`); `email` is left out when the customer gave none; `hasAccount` is whether the person registered (a guest is `false`), and nothing about the account itself is shown. The two counts are **every** order and **every** booking of that customer, of any status or type. `eligibility` is rule R1 (may they request a treatment), decided by the same function as `GET /admin/customers/{id}/eligibility` and the customer's own page, so they cannot disagree; `reason` is `NO_CONSULTATION`, `NOT_SUITABLE`, `FOLLOW_UP_NEEDED` or `REVOKED`, and is left out when `eligible` is true.
+- **One customer.** `GET /admin/customers/{id}` answers
+
+```json
+{
+  "id": 31, "fullName": "Nethmi Perera", "phone": "94771234567", "email": "nethmi@example.com", "address": "42/3 Test Avenue, Nugegoda",
+  "hasAccount": true, "createdAt": "2026-10-28T04:10:00Z",
+  "eligibility": { "customerId": 31, "eligible": true, "decidingRecord": { "…": "the consultation record that decided it, with the owner's notes" } },
+  "orderCount": 6, "bookingCount": 3,
+  "orders": [ { "id": 55, "orderNo": "ORD-000055", "status": "COMPLETED", "total": "13950.00", "createdAt": "2026-11-08T04:00:00Z" } ],
+  "appointments": [ { "id": 17, "refNo": "BKG-000017", "type": "TREATMENT", "status": "REQUESTED", "serviceName": "Hydra Facial",
+                      "requestedStart": "2026-11-14T05:00:00Z", "createdAt": "2026-11-08T04:10:00Z" } ]
+}
+```
+
+  `email` and `address` are left out when there are none; `serviceName` when an appointment has no service (a consultation may have none), and `confirmedStart` until it is confirmed. `eligibility` is exactly the answer of the eligibility endpoint. `orders` and `appointments` are the customer's own, **newest first, at most the newest fifty of each**, and `orderCount` and `bookingCount` say how many there are in all (a customer of many years must not make a huge page). The `id` of an order or appointment is what the owner's order and appointment pages open. An unknown id is `404` and an id that is not a number `400`. No password, user id, or invoice is shown: invoices are found in the invoice list by the customer's name.
+- **A fixed number of queries.** The list costs a page, its total, one query for all the page's counts and one for all its consultation records; one customer costs the customer, their records, and a page and a total for each of orders and bookings. Tests check that neither grows with the number of customers, orders, bookings or records.
+
 ## 14. Dashboard summary (Owner)
 
 | Method and path | Purpose |

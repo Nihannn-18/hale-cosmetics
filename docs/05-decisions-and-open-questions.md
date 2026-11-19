@@ -5,7 +5,7 @@
 | Topic | Decision |
 | --- | --- |
 | Architecture | Decoupled web app. Next.js frontend calls a Spring Boot REST API, which owns all business rules and the PostgreSQL database. The frontend never touches the database |
-| Backend structure | Modular monolith, one Spring Boot app, packages by feature under `lk.halecosmetics.backend`: `auth`, `catalog`, `orders`, `booking`, `inventory`, `billing`, `reports`, `common`; each with controller, service, repository, entity, DTO |
+| Backend structure | Modular monolith, one Spring Boot app, packages by feature under `lk.halecosmetics.backend`: `auth`, `catalog`, `orders`, `booking`, `inventory`, `billing`, `customers`, `reports`, `common`; each with controller, service, repository, entity, DTO |
 | Frontend | Next.js App Router, TypeScript, Tailwind, shadcn/ui, React Hook Form, Zod, TanStack Query, Framer Motion, React Three Fiber. React Compiler on, Cache Components off |
 | Backend libraries | Java 21, Maven, Spring Web, Data JPA, Security, Validation, Actuator, Flyway, springdoc-openapi |
 | Database | PostgreSQL 17, Flyway migrations, `ddl-auto=validate` |
@@ -528,6 +528,20 @@ Phase 4 is seven small pull requests, in this order (the developer chose backend
 | If the lookup fails | Nothing is offered | Without knowing whether an invoice is there, the page does not invite a second one |
 | Refusals | A discount that is not a number, or too large, appears by the discount; "already has a live invoice" (it names the invoice), "nothing to invoice" and a cancelled order or unfinished appointment appear for the whole form, in the API's words | |
 | Not built | A discount on an invoice that exists (there is no endpoint to change an invoice: a wrong one is voided and replaced) | |
+
+### Decision log, phase 6, pull request 6 (the customers API), 2026-11-19
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| A new package | `customers`: the owner's customer directory, a read model over `auth` (the customer), `orders` and `booking`. Nothing depends on it | `CLAUDE.md` and the backend skill list it among the packages. It sits apart so that `auth` does not have to know about orders and bookings |
+| Read-only by construction | Its repository extends the bare `Repository`, so it has no save or delete, and only the queries written there can run | Editing, merging and deleting customers are not v1 (and a delete would touch orders and invoices); a test checks that POST, PUT and DELETE are refused |
+| Search | The name, the email, or a phone typed in any common form; `%` and `_` are ordinary characters | The same rules as the invoice search, from the same helper (`SearchText`), so the two boxes behave alike |
+| The counts | Two separate subqueries in one query, not a join | A join of orders and bookings would count orders times bookings; a test with 3 orders, 4 bookings and 2 records checks it |
+| Eligibility | Rule R1 through `Eligibility.decide` for the list (one query for all the page's records) and for the detail; the list gives `eligible` and the reason, the detail the whole eligibility answer | The Consultation column, the detail's chip and the customer's own page cannot disagree; a test compares the list with the single endpoint for four different histories |
+| History | The newest fifty orders and fifty bookings, with the totals | A page that stays small however long someone has been a customer. The screen shows a handful, so fifty is generous |
+| Guests too | Every customer record is listed, guest or registered, with `hasAccount` | A returning guest and their orders are the owner's customers whether or not they registered |
+| Not shown | Passwords, the user id, invoices | Nothing the owner does not need; an invoice is found by the customer's name |
+| Not built | Editing a customer, merging duplicates, deleting, a customer's invoices on their page | Out of v1 |
 
 ## 3. Development workflow
 
