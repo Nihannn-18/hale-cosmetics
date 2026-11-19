@@ -606,6 +606,19 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | The phone | Every page, including this one, still shows the built-in `0777654756` from `lib/business.ts` | `BUSINESS_PHONE` changes invoices only for now; making every page read it from `GET /business` is a follow-up (the header menu and the WhatsApp links are client components in several places) |
 | Known polish item | The shared underlined text link keeps the 48 px tap target by putting its underline at the bottom of a 48 px box | The underline sits further below the words than the design's 4 px. To settle in the accessibility pass |
 
+### Decision log, phase 7, pull request 3 (the browser journeys), 2026-11-19
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| The four journeys | Playwright drives the four journeys of the specification in a real browser: order a product as a guest to Completed; consultation to treatment (guest asks, opens an account with the same email and phone, the treatment is locked, the owner confirms, completes and records Suitable, the treatment unlocks, the owner confirms it, and an overlapping confirm is refused while an adjacent one is accepted); purchase to monthly report; order to invoice to payment (a discount, an Unpaid invoice, a part payment, the rest, a real PDF) | R1, R2, R3, R4, R5, R6 and R7 are each seen working through the real screens, as well as in the backend tests |
+| A real system, not mocks | `scripts/e2e-stack.sh` starts a PostgreSQL 17 container (port 5435), the API jar (8200) and the production build of the site (3200); `scripts/e2e.sh` runs the journeys and always removes the container; `make e2e` is the short command | Nothing touches the development database, `.env` or the developer's own servers (the API runs from an empty folder so it cannot read `.env`) |
+| Same command locally and in CI | A fourth CI job, "Browser journeys", runs `bash scripts/e2e.sh` and uploads the report, a screenshot and trace of a failing step, and the API and site logs | CLAUDE.md now says four checks. The new check should be added to the branch protection's required checks once it has run green |
+| Browser | CI installs Playwright's Chromium. On a Mac with Google Chrome the script uses that Chrome (`E2E_BROWSER_CHANNEL=chrome`), so nothing is downloaded | Playwright 1.65.1 wants a newer Chromium than the one already cached on this machine |
+| Sign in once | A setup step signs the owner in through the real sign in page and saves the login for the journeys that need the dashboard | Fewer logins (the login is rate limited) |
+| Data a journey starts from | Where the journey is about something else, the starting data is made through the API with the CSRF header the website sends (an order for the invoice journey, a second consultation request for the clash check) | Each journey drives the screens it is about |
+| Repeatable | Every journey names its data with a fresh tag and books on a different day each run | A run on a database that already holds an earlier run's data still passes (the same staff member cannot be double booked) |
+| Test API settings | Rate limits raised, delivery fee 450, bank and business details set to test values | The journeys can place many orders; the totals they check are the server's (Rs. 2,000 plus Rs. 450 delivery) |
+
 ## 3. Development workflow
 
 | Topic | Decision |
