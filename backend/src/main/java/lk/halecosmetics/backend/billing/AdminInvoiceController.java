@@ -4,6 +4,10 @@ import java.net.URI;
 import java.time.LocalDate;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -28,9 +32,11 @@ import lk.halecosmetics.backend.common.PageResponse;
 public class AdminInvoiceController {
 
 	private final InvoiceService invoices;
+	private final InvoicePdfService pdfs;
 
-	public AdminInvoiceController(InvoiceService invoices) {
+	public AdminInvoiceController(InvoiceService invoices, InvoicePdfService pdfs) {
 		this.invoices = invoices;
+		this.pdfs = pdfs;
 	}
 
 	@PostMapping
@@ -53,6 +59,16 @@ public class AdminInvoiceController {
 	@GetMapping("/{id}")
 	InvoiceResponse get(@PathVariable Long id) {
 		return invoices.get(id);
+	}
+
+	// The branded A4 invoice. Shown in the browser's own viewer (inline) and named after the invoice when saved. Never cached: it
+	// holds a customer's details and changes when a payment is recorded.
+	@GetMapping("/{id}/pdf")
+	ResponseEntity<byte[]> pdf(@PathVariable Long id) {
+		InvoicePdfService.InvoicePdf file = pdfs.pdf(id);
+		return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore())
+				.header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.inline().filename(file.invoiceNo() + ".pdf").build().toString())
+				.body(file.content());
 	}
 
 	// A payment has no address of its own (payments are only ever added): the answer is the invoice as it now is, and Location is
