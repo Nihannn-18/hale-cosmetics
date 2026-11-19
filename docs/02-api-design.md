@@ -576,6 +576,17 @@ Decided 2026-11-19 (phase 6, pull request 6, the customers API). Owner only (a g
 
 Counts only, computed over existing tables. The page lists the details with `GET /admin/calendar` (today), `GET /admin/materials/low-stock` and the existing order, appointment and invoice lists. No profit or cost-of-goods figure appears here (R6). Built last, in phase 6.
 
+Decided 2026-11-19 (phase 6, pull request 8, the overview). Owner only (a guest gets `401`, a customer `403`). Read-only: nothing can be changed through it.
+
+- **What each figure is.** Every one is counted by the database from the tables themselves, so it is always what the lists show.
+  - `appointmentsAwaitingConfirmation`: appointments in status `REQUESTED`.
+  - `ordersAwaitingConfirmation`: orders in status `PLACED`.
+  - `lowStockMaterials`: the number of materials in `GET /admin/materials/low-stock` (switched on and at or below their minimum; one exactly at the minimum counts).
+  - `unpaidInvoices`: the live invoices that still owe something (`UNPAID` or `PARTIALLY_PAID`; never `PAID` or `VOID`). `count` is how many, and `amountOutstanding` is what they owe in all, each invoice's total less its payments, as money with two decimals (`"0.00"` when nothing is owed). An invoice with many payments or lines is counted once.
+  - `todaysConfirmedAppointments`: `CONFIRMED` appointments that overlap **today in Colombo** (midnight to midnight), the same rule as the calendar, so it is the number of entries `GET /admin/calendar` gives for today. One that runs past midnight is today's and tomorrow's; a request, or one already completed, is not counted.
+- **Counts and one amount, nothing more**: no profit, cost or sales figure (R6), and no list. The page reads the details from the endpoints that already exist: the calendar for today, the low-stock list, and the order, appointment and invoice lists.
+- **Five small queries**, however much the shop holds; a test checks the number does not grow.
+
 ## 15. Operations
 
 | Path | Purpose |

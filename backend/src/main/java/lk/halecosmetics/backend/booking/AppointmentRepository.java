@@ -53,6 +53,16 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long>,
 			order by a.confirmedStart, a.id""")
 	List<Appointment> findOnCalendar(@Param("from") Instant from, @Param("to") Instant to, @Param("confirmed") AppointmentStatus confirmed);
 
+	// How many appointments are in one status (the dashboard's "awaiting confirmation" is the REQUESTED ones).
+	long countByStatus(AppointmentStatus status);
+
+	// How many CONFIRMED appointments overlap [from, to): the same rule as the calendar, so the dashboard's count for today is the number
+	// of entries the calendar shows for today.
+	@Query("""
+			select count(a) from Appointment a
+			where a.status = :confirmed and a.confirmedStart < :to and a.confirmedEnd > :from""")
+	long countOnCalendar(@Param("from") Instant from, @Param("to") Instant to, @Param("confirmed") AppointmentStatus confirmed);
+
 	// An appointment with its customer and service loaded by the same query. Without the entity graph each of them
 	// would be a separate query later (and a failure outside the transaction).
 	@EntityGraph(attributePaths = { "customer", "service" })
