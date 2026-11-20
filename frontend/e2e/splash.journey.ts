@@ -57,7 +57,15 @@ test("the splash goes by itself after four seconds, and a click skips it too", a
   const clicker = await visitor(browser);
   await clicker.page.goto("/");
   await expect(clicker.page.locator(SPLASH)).toBeVisible();
-  await clicker.page.locator(SPLASH).click();
+  // The cover's own script has started when it has locked the page's scrolling. The click is made from inside the page, at once: on a
+  // slow machine, waiting for the page to say the cover is "stable" can take longer than the cover is on the page (it goes by itself).
+  await clicker.page.waitForFunction(() => document.documentElement.style.overflow === "hidden", null, { polling: 50, timeout: 30_000 });
+  const clicked = await clicker.page.evaluate(() => {
+    const cover = document.getElementById("hale-splash");
+    cover?.click();
+    return cover !== null;
+  });
+  expect(clicked, "the cover was still up to be clicked").toBe(true);
   await expect(clicker.page.locator(SPLASH)).toHaveCount(0, { timeout: ENDS });
   await clicker.context.close();
 });
