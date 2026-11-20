@@ -90,6 +90,11 @@ test("a section far down the page waits until it is scrolled into view, and then
 
   await page.goto("/");
   await running(page);
+  // The sections above the band arrive as the page loads, and the web font changes the size of the text: the layout is settled when
+  // both are in. (The placing below also looks again until the band stops moving.)
+  await expect(page.locator("#featured-heading")).toBeAttached();
+  await expect(page.locator("#treatments-heading")).toBeAttached();
+  await page.evaluate(() => document.fonts.ready);
   await expect(band(page)).toHaveAttribute("data-reveal", "pending");
   expect(await opacityOf(band(page))).toBe("0");
 
@@ -98,7 +103,7 @@ test("a section far down the page waits until it is scrolled into view, and then
   await placeFromBottom(band(page), 20);
   await page.waitForTimeout(500);
   await expect(band(page)).toHaveAttribute("data-reveal", "pending");
-  await page.evaluate(() => window.scrollBy({ top: 200, behavior: "instant" }));
+  await placeFromBottom(band(page), 300);
   await expect(band(page)).toHaveAttribute("data-reveal", "shown");
   await expect.poll(() => opacityOf(band(page)), { timeout: HAPPENS }).toBe("1");
 
@@ -204,15 +209,23 @@ test("the hero's dark button leans toward the pointer and comes back, and stays 
   await page.goto("/");
   await running(page);
   const button = page.getByRole("link", { name: /shop skincare/i }).first();
-  const translation = () => button.evaluate((element) => getComputedStyle(element).translate);
+  // How far the button has leaned across, in pixels (0 when it has not).
+  const leaning = () =>
+    button.evaluate((element) => {
+      const translate = getComputedStyle(element).translate;
+      return translate === "none" ? 0 : parseFloat(translate);
+    });
 
-  expect(await translation()).toBe("none");
+  // The button's width changes when the web font arrives, so it is measured after that, and just before the pointer goes to its edge.
+  await page.evaluate(() => document.fonts.ready);
+  expect(await leaning()).toBe(0);
   const box = (await button.boundingBox())!;
   await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2);
-  await expect.poll(translation).toMatch(/^3\.\d+px/);
+  await expect.poll(leaning).toBeGreaterThan(2);
+  expect(await leaning()).toBeLessThanOrEqual(3.5);
 
   await page.mouse.move(box.x - 40, box.y - 40);
-  await expect.poll(translation).toBe("none");
+  await expect.poll(leaning).toBe(0);
   await context.close();
 
   const calm = await visitor(browser, { reducedMotion: "reduce" });
