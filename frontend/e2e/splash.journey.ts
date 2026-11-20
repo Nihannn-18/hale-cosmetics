@@ -10,7 +10,6 @@ const SPLASH = "#hale-splash";
 // card (the CI runner) the 3D scene is drawn in software and holds the page up for a second or two at a time, so the cover's timers
 // and its key handler can run seconds late.
 const ENDS = 15_000;
-const ENDS_BY_ITSELF = 20_000;
 
 async function visitor(browser: import("@playwright/test").Browser, options: { reducedMotion?: "reduce" | "no-preference" } = {}) {
   const context = await browser.newContext({ baseURL: SITE, viewport: { width: 1280, height: 900 }, ...options });
@@ -47,19 +46,34 @@ test("the splash covers the page on a first visit, any key skips it, and it is n
   await context.close();
 });
 
-test("the splash goes by itself after four seconds, and a click skips it too", async ({ browser }) => {
-  const patient = await visitor(browser);
-  await patient.page.goto("/");
-  await expect(patient.page.locator(SPLASH)).toBeVisible();
-  await expect(patient.page.locator(SPLASH)).toHaveCount(0, { timeout: ENDS_BY_ITSELF });
-  await patient.context.close();
+test("the splash goes by itself after four seconds, and a key or a click skips it at once", async ({ browser }) => {
+  // The page's clock is held still and moved by hand, so the answer does not depend on how slowly this machine draws the 3D scene (waiting
+  // cannot tell a skip from the splash going by itself: a slow runner needs generous waits, and the splash ends by itself after 4 seconds
+  // whatever happens). The cover ends 4 s after it starts, and a skip takes 0.9 s.
+  for (const how of ["nothing", "a key", "a click"] as const) {
+    const { context, page } = await visitor(browser);
+    // Frozen before the page loads, so that no timer of the cover's can fire early on a slow machine.
+    const start = Date.now();
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(start + 1000);
+    await page.goto("/");
+    await expect(page.locator(SPLASH)).toBeVisible();
+    // The cover's own script has started when it has locked the page's scrolling; its key handler is on from then.
+    await page.waitForFunction(() => document.documentElement.style.overflow === "hidden", null, { polling: 50, timeout: 30_000 });
 
-  const clicker = await visitor(browser);
-  await clicker.page.goto("/");
-  await expect(clicker.page.locator(SPLASH)).toBeVisible();
-  await clicker.page.locator(SPLASH).click();
-  await expect(clicker.page.locator(SPLASH)).toHaveCount(0, { timeout: ENDS });
-  await clicker.context.close();
+    if (how === "a key") await page.keyboard.press("Space");
+    if (how === "a click") await page.evaluate(() => document.getElementById("hale-splash")?.click());
+
+    await page.clock.runFor(1000);
+    const afterOneSecond = await page.locator(SPLASH).count();
+    await page.clock.runFor(4000);
+    const afterFiveSeconds = await page.locator(SPLASH).count();
+
+    if (how === "nothing") expect(afterOneSecond, "still up after one second").toBe(1);
+    else expect(afterOneSecond, `${how} skips it within a second`).toBe(0);
+    expect(afterFiveSeconds, `gone by five seconds after ${how}`).toBe(0);
+    await context.close();
+  }
 });
 
 test("the hero's own scene waits for the splash to be over", async ({ browser }) => {
