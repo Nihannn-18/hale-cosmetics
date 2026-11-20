@@ -27,6 +27,12 @@ export function shouldShowSplash({ seen, reducedMotion }: { seen: boolean; reduc
   return !seen && !reducedMotion;
 }
 
+// The hero's text enters after the splash (Hale Landing.dc.html sets heroIn when the splash ends), so it is held back while the splash is
+// up. When there is no splash (seen already, reduced motion, or before the page runs) there is no entrance to wait for: it is simply there.
+export function entranceWaits(splash: SplashFlagState): boolean {
+  return splash.active;
+}
+
 // A session cookie, not session storage, so the server can leave the cover off the page for a visitor who has seen it (otherwise
 // the page would show for a moment before the cover came over it). It holds nothing but "yes".
 export const SPLASH_COOKIE = "hale-splash-seen";

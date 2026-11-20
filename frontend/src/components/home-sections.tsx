@@ -3,6 +3,9 @@ import { Fragment, type ReactNode } from "react";
 
 import { primaryButton, textLink } from "@/components/button-styles";
 import { FeaturedProductCard } from "@/components/featured-product-card";
+import { HeroStep } from "@/components/hero-step";
+import { MagneticLink } from "@/components/magnetic-link";
+import { Reveal } from "@/components/reveal";
 import { ScenePanel } from "@/components/scene-panel";
 import { business } from "@/lib/business";
 import type { BusinessDetails } from "@/lib/business-details";
@@ -13,7 +16,9 @@ import { formatDuration } from "@/lib/services";
 // The designed landing page at "/" (design/claude-design/Landing page with 3D splash/Hale Landing.dc.html), one component per
 // section. The designs' placeholders are never written into a section: prices, services and the owner's address, hours and
 // email come from the API, and anything the owner has not confirmed (testimonials, trust wording, the lifestyle photograph)
-// is left out. Motion (the section reveals, the splash, the magnetic button) is added in later pull requests.
+// is left out. Motion, from the design: the hero's text enters when the splash ends (hero-step.tsx), every section after the hero
+// fades and rises as it scrolls into view (reveal.tsx), the prices count up (animated-price.tsx), and the hero's dark button leans
+// toward the pointer (magnetic-link.tsx). All of it is quiet for reduced motion.
 
 // Each section's width and padding are the design's: 1240 px at most, sides from 20 to 72 px, and a gap below.
 const SECTION = "px-[clamp(20px,5vw,72px)] pb-[clamp(56px,8vw,112px)]";
@@ -41,23 +46,27 @@ export function HomeHero() {
         className={`${INNER} grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-center gap-[clamp(28px,4vw,72px)]`}
       >
         <div className="min-w-0">
-          <p className={`${EYEBROW} mb-[26px]`}>Cosmetics &amp; aesthetics</p>
+          <HeroStep step="eyebrow" className={`${EYEBROW} mb-[26px]`}>
+            Cosmetics &amp; aesthetics
+          </HeroStep>
           <h1 className="font-display text-[length:clamp(44px,6.4vw,92px)] font-light leading-[1.02] tracking-[-0.015em]">
-            <span className="block">Elevating your</span> <span className="block">natural beauty.</span>
+            <HeroStep step="lineOne">Elevating your</HeroStep> <HeroStep step="lineTwo">natural beauty.</HeroStep>
           </h1>
-          <p className="mt-7 max-w-[44ch] text-[17px] font-light leading-[1.8] text-espresso-900/72">
+          <HeroStep step="paragraph" className="mt-7 max-w-[44ch] text-[17px] font-light leading-[1.8] text-espresso-900/72">
             Advanced, personalized aesthetic treatments and expert skincare.
-          </p>
-          <div className="mt-[38px] flex flex-wrap items-center gap-x-[26px] gap-y-3">
-            <Link href="/shop" className={`${primaryButton} gap-3`}>
+          </HeroStep>
+          <HeroStep step="actions" className="mt-[38px] flex flex-wrap items-center gap-x-[26px] gap-y-3">
+            <MagneticLink href="/shop" className={`${primaryButton} gap-3`}>
               Shop skincare
               <Arrow />
-            </Link>
+            </MagneticLink>
             <Link href="/treatments" className={textLink}>
               View treatments
             </Link>
-          </div>
-          <p className="mt-[46px] font-script text-[28px] text-champagne-700">Beauty inspired by real life</p>
+          </HeroStep>
+          <HeroStep step="script" className="mt-[46px] font-script text-[28px] text-champagne-700">
+            Beauty inspired by real life
+          </HeroStep>
         </div>
         <ScenePanel variant="hero" script={false} />
       </div>
@@ -72,7 +81,7 @@ export function FeaturedProducts({ products }: { products: Product[] }) {
   if (products.length === 0) return null;
 
   return (
-    <section aria-labelledby="featured-heading" className={SECTION}>
+    <Reveal as="section" aria-labelledby="featured-heading" className={SECTION}>
       <div className={INNER}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-hairline pb-6">
           <h2 id="featured-heading" className={H2}>
@@ -90,7 +99,7 @@ export function FeaturedProducts({ products }: { products: Product[] }) {
           ))}
         </ul>
       </div>
-    </section>
+    </Reveal>
   );
 }
 
@@ -104,7 +113,7 @@ export function TreatmentsSection({ services }: { services: Service[] }) {
   const shown = services.slice(0, MOST_TREATMENTS_SHOWN);
 
   return (
-    <section aria-labelledby="treatments-heading" className={SECTION}>
+    <Reveal as="section" aria-labelledby="treatments-heading" className={SECTION}>
       <div className={`${INNER} grid grid-cols-[repeat(auto-fit,minmax(290px,1fr))] items-center gap-[clamp(28px,4vw,76px)]`}>
         <div
           aria-hidden="true"
@@ -147,7 +156,7 @@ export function TreatmentsSection({ services }: { services: Service[] }) {
           </div>
         </div>
       </div>
-    </section>
+    </Reveal>
   );
 }
 
@@ -161,7 +170,7 @@ const TRUST_POINTS = [
 
 export function TrustPoints() {
   return (
-    <div className="px-[clamp(20px,5vw,72px)] pb-[clamp(56px,8vw,104px)]">
+    <Reveal className="px-[clamp(20px,5vw,72px)] pb-[clamp(56px,8vw,104px)]">
       <ul
         className={`${INNER} grid grid-cols-[repeat(auto-fit,minmax(max(170px,21%),1fr))] gap-[26px] border-y border-hairline py-8`}
       >
@@ -175,7 +184,7 @@ export function TrustPoints() {
           </li>
         ))}
       </ul>
-    </div>
+    </Reveal>
   );
 }
 
@@ -183,7 +192,7 @@ export function TrustPoints() {
 // because the owner has not confirmed any hours.
 export function WhatsAppBand() {
   return (
-    <section aria-labelledby="whatsapp-heading" className="pb-[clamp(56px,8vw,112px)]">
+    <Reveal as="section" aria-labelledby="whatsapp-heading" className="pb-[clamp(56px,8vw,112px)]">
       <div className="bg-espresso-900 px-[clamp(20px,5vw,72px)] py-[clamp(44px,6vw,86px)] text-ivory">
         <div className={`${INNER} flex flex-wrap items-end justify-between gap-7`}>
           <div className="min-w-0">
@@ -205,7 +214,7 @@ export function WhatsAppBand() {
           </a>
         </div>
       </div>
-    </section>
+    </Reveal>
   );
 }
 
@@ -227,7 +236,7 @@ export function VisitUs({ details }: { details: BusinessDetails }) {
   if (addressLines.length === 0 && openingHours.length === 0) return null;
 
   return (
-    <section aria-labelledby="visit-heading" className="px-[clamp(20px,5vw,72px)] pb-[clamp(56px,8vw,104px)]">
+    <Reveal as="section" aria-labelledby="visit-heading" className="px-[clamp(20px,5vw,72px)] pb-[clamp(56px,8vw,104px)]">
       <div className={`${INNER} grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-[clamp(28px,4vw,72px)]`}>
         <div className="min-w-0">
           <h2 id="visit-heading" className={H2}>
@@ -274,6 +283,6 @@ export function VisitUs({ details }: { details: BusinessDetails }) {
           </div>
         ) : null}
       </div>
-    </section>
+    </Reveal>
   );
 }

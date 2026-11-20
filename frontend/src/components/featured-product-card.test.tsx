@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { AnimatedPrice } from "@/components/animated-price";
 import { FeaturedProductCard, FeaturedProductCardView } from "@/components/featured-product-card";
 import { addAndAnnounce } from "@/lib/add-and-announce";
 import { browserCartStore } from "@/lib/cart-store";
@@ -86,6 +87,16 @@ describe("FeaturedProductCardView", () => {
     (button.props.onClick as () => void)();
 
     expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("FeaturedProductCardView and the price", () => {
+  it("shows the API's price through the counting price, with its own look, and not as a number made here", () => {
+    const tree = FeaturedProductCardView({ product: SERUM, onAdd: () => {} });
+    const [price] = findAll(tree, (element) => element.type === AnimatedPrice);
+
+    expect(price.props.price).toBe(SERUM.price);
+    expect(price.props.className).toBe("whitespace-nowrap text-[15px]");
   });
 });
 

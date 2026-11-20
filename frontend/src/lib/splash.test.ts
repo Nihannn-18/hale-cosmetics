@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   browserSplashFlag,
   createSplashFlag,
+  entranceWaits,
   END_AT_MS,
   LOGO_AT_MS,
   nextOnSkip,
@@ -132,5 +133,21 @@ describe("browserSplashFlag", () => {
 
     expect(listener).toHaveBeenCalledTimes(2);
     unsubscribe();
+  });
+});
+
+// The hero's text enters after the splash (Hale Landing.dc.html: heroIn is set when the splash ends). With no splash there is no
+// entrance to wait for: the text is simply there.
+describe("entranceWaits", () => {
+  it("holds the hero's entrance back while the splash is up", () => {
+    expect(entranceWaits({ active: true, played: false })).toBe(true);
+  });
+
+  it("lets it play once the splash is over", () => {
+    expect(entranceWaits({ active: false, played: true })).toBe(false);
+  });
+
+  it("has nothing to wait for when there is no splash (seen already, or reduced motion, or before the page runs)", () => {
+    expect(entranceWaits({ active: false, played: false })).toBe(false);
   });
 });

@@ -19,7 +19,7 @@ bash scripts/e2e-stack.sh start     # PostgreSQL, the API and the website; takes
 
 Use two browser windows: one for the **customer** (a private window, so there is no login), one for the **owner**.
 
-The home page opens with the **splash** (the bottle, the HALE logo, then the screen splitting open, about four seconds; a click or any key skips it). It shows once per browser session, so a private window shows it again, and it is not shown to someone who has asked their device for reduced motion.
+The home page opens with the **splash** (the bottle, the HALE logo, then the screen splitting open, about four seconds; a click or any key skips it). It shows once per browser session, so a private window shows it again, and it is not shown to someone who has asked their device for reduced motion. After it the home page's text slides in, each section fades in as you scroll to it, the prices count up and the dark Shop skincare button leans toward the pointer; none of that moves for reduced motion.
 
 ## 1. The owner adds a product and sees it on the site
 

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 
+import { AnimatedPrice } from "@/components/animated-price";
 import { ProductPlate } from "@/components/product-plate";
 import { addAndAnnounce } from "@/lib/add-and-announce";
 import { browserCartStore } from "@/lib/cart-store";
 import { browserCartUi } from "@/lib/cart-ui";
 import type { Product } from "@/lib/catalogue";
-import { formatPrice } from "@/lib/money";
 
 // A card of the landing page's "From the shop" (Hale Landing.dc.html): the picture and the name open the product, and a bar slides
 // up over the bottom of the picture with "Add to cart". The button is its own control beside the links, because a button cannot be
@@ -45,7 +45,7 @@ export function FeaturedProductCardView({ product, onAdd }: { product: Product; 
           </span>
           <span className="mt-[5px] block text-[12px] text-espresso-900/68">{detail}</span>
         </Link>
-        <div className="whitespace-nowrap text-[15px]">{formatPrice(product.price)}</div>
+        <AnimatedPrice price={product.price} className="whitespace-nowrap text-[15px]" />
       </div>
     </div>
   );

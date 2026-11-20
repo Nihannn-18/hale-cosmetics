@@ -112,6 +112,34 @@
   --motion-shimmer: 1900ms;
 }
 
+/* Section reveals (Hale Landing.dc.html): a section waits 16 px low and clear, and comes into place the first time it is scrolled into
+   view. components/reveal.tsx sets data-reveal to "pending", and to "shown" once the section has been seen. Nothing is hidden without
+   scripts or for reduced motion (the hiding is inside the media query), and if the page's scripts never start (html never gets
+   data-hydrated) everything is shown after five seconds, so no content is ever lost. */
+[data-reveal] {
+  transition:
+    opacity var(--motion-reveal) var(--ease-hale),
+    translate var(--motion-reveal) var(--ease-hale);
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"] {
+    opacity: 0;
+    translate: 0 16px;
+  }
+
+  html:not([data-hydrated]) [data-reveal="pending"] {
+    animation: hale-reveal-failsafe 0.01s 5s forwards;
+  }
+}
+
+@keyframes hale-reveal-failsafe {
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
 /* Loading placeholder: a sand block with a lighter band that sweeps across. The Design System's loading
    state uses the same animation. The band is sand-300, one step off the screens' own #EBE0CE. */
 @keyframes hale-shimmer {

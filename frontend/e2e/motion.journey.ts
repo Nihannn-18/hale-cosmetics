@@ -1,0 +1,184 @@
+import { expect, test, type Browser, type Locator } from "@playwright/test";
+
+import { SITE, skipSplash } from "./support";
+
+// The landing page's motion, from the design: the hero's text enters when the splash ends, the sections reveal as they scroll into
+// view, the prices count up, and the hero's dark button leans toward the pointer. All of it stays out of the way of reduced motion and
+// of a browser without scripts. Opacity is read from the page's own computed styles, because a faded out element is still "visible"
+// to Playwright.
+const SPLASH = "#hale-splash";
+const opacityOf = (locator: Locator) => locator.evaluate((element) => getComputedStyle(element).opacity);
+
+async function visitor(browser: Browser, options: { reducedMotion?: "reduce"; javaScriptEnabled?: boolean; seen?: boolean } = {}) {
+  const { seen = true, ...rest } = options;
+  const context = await browser.newContext({ baseURL: SITE, viewport: { width: 1280, height: 600 }, ...rest });
+  if (seen) await skipSplash(context);
+  return { context, page: await context.newPage() };
+}
+
+// The first line of the heading, and the one under the section that is far down the page (the WhatsApp band).
+const firstLine = (page: import("@playwright/test").Page) => page.locator("h1 > span > span").first();
+const band = (page: import("@playwright/test").Page) => page.locator('[data-reveal][aria-labelledby="whatsapp-heading"]');
+
+test("the hero's text waits under the splash and enters when the splash goes", async ({ browser }) => {
+  const { context, page } = await visitor(browser, { seen: false });
+
+  await page.goto("/");
+  await expect(page.locator(SPLASH)).toBeVisible();
+  // Under the cover the text is held back, ready to enter.
+  await expect.poll(() => opacityOf(firstLine(page))).toBe("0");
+  await expect.poll(() => opacityOf(page.getByText("Cosmetics & aesthetics").first())).toBe("0");
+
+  await page.keyboard.press("Space");
+  await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: 3000 });
+  // And now it enters, one part after another.
+  await expect.poll(() => opacityOf(firstLine(page)), { timeout: 3000 }).toBe("1");
+  await expect.poll(() => opacityOf(page.getByText("Beauty inspired by real life").first()), { timeout: 4000 }).toBe("1");
+
+  await context.close();
+});
+
+test("with no splash the hero is simply there", async ({ browser }) => {
+  const { context, page } = await visitor(browser);
+
+  await page.goto("/");
+
+  expect(await opacityOf(firstLine(page))).toBe("1");
+  expect(await opacityOf(page.getByText("Beauty inspired by real life").first())).toBe("1");
+  await context.close();
+});
+
+test("a section far down the page waits until it is scrolled into view, and then comes in", async ({ browser }) => {
+  const { context, page } = await visitor(browser);
+
+  await page.goto("/");
+  await expect(band(page)).toHaveAttribute("data-reveal", "pending");
+  expect(await opacityOf(band(page))).toBe("0");
+
+  // A section only counts as in view when it is clear of the bottom 8 percent of the screen: with its top 20 px up from the bottom
+  // edge it is on screen but still waits, and a little further up it comes in.
+  await band(page).evaluate((element) => window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top - (window.innerHeight - 20)));
+  await page.waitForTimeout(500);
+  await expect(band(page)).toHaveAttribute("data-reveal", "pending");
+  await page.evaluate(() => window.scrollBy(0, 200));
+  await expect(band(page)).toHaveAttribute("data-reveal", "shown");
+  await expect.poll(() => opacityOf(band(page)), { timeout: 3000 }).toBe("1");
+
+  await context.close();
+});
+
+test("once the page is running, a section far down keeps waiting even past the five seconds the safety allows", async ({ browser }) => {
+  const { context, page } = await visitor(browser);
+
+  await page.goto("/");
+  await expect(band(page)).toHaveAttribute("data-reveal", "pending");
+  await page.waitForTimeout(6500);
+  // The safety is only for a page whose scripts never started; this one did, so the section still waits for its moment.
+  expect(await opacityOf(band(page))).toBe("0");
+  await band(page).scrollIntoViewIfNeeded();
+  await expect(band(page)).toHaveAttribute("data-reveal", "shown");
+
+  await context.close();
+});
+
+test("someone who has asked for reduced motion finds every section in place at once", async ({ browser }) => {
+  const { context, page } = await visitor(browser, { reducedMotion: "reduce" });
+
+  await page.goto("/");
+
+  for (const section of await page.locator("[data-reveal]").all()) expect(await opacityOf(section)).toBe("1");
+  expect(await opacityOf(band(page))).toBe("1");
+  await context.close();
+});
+
+test("a browser without scripts finds every section in place too", async ({ browser }) => {
+  const { context, page } = await visitor(browser, { javaScriptEnabled: false });
+
+  await page.goto("/");
+
+  await expect(band(page)).toHaveAttribute("data-reveal", "pending");
+  expect(await opacityOf(band(page))).toBe("1");
+  await context.close();
+});
+
+test("if the page's scripts never start, a waiting section still appears after a few seconds", async ({ browser }) => {
+  const { context, page } = await visitor(browser);
+  await context.route(/\/_next\/static\/.*\.js/, (route) => route.abort());
+
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+
+  await expect(band(page)).toHaveAttribute("data-reveal", "pending");
+  expect(await opacityOf(band(page))).toBe("0");
+  await expect.poll(() => opacityOf(band(page)), { timeout: 9000 }).toBe("1");
+  await context.close();
+});
+
+test("the prices count up from nothing to the API's price when they scroll into view, and end exactly on it", async ({ browser }) => {
+  // What the price is, with reduced motion (no counting).
+  const calm = await visitor(browser, { reducedMotion: "reduce" });
+  await calm.page.goto("/");
+  const price = calm.page.locator('[aria-labelledby="featured-heading"] li').first().getByText(/^Rs\. /);
+  const final = (await price.textContent()) ?? "";
+  expect(final).toMatch(/^Rs\. [\d,]+(\.\d\d)?$/);
+  // And it stays that: scrolled into view, with reduced motion, the price is never rewritten.
+  await price.evaluate((element) => {
+    const seen: string[] = [];
+    (window as unknown as { __seen: string[] }).__seen = seen;
+    new MutationObserver(() => seen.push(element.textContent ?? "")).observe(element, { childList: true, characterData: true, subtree: true });
+  });
+  await price.scrollIntoViewIfNeeded();
+  await calm.page.waitForTimeout(1300);
+  expect(await calm.page.evaluate(() => (window as unknown as { __seen: string[] }).__seen)).toEqual([]);
+  await calm.context.close();
+
+  // The same price, counted. A short window keeps the shop row below the fold until it is scrolled to.
+  const { context, page } = await visitor(browser);
+  await page.goto("/");
+  const counted = page.locator('[aria-labelledby="featured-heading"] li').first().getByText(/^Rs\. /);
+  await counted.evaluate((element) => {
+    const seen: string[] = [];
+    (window as unknown as { __seen: string[] }).__seen = seen;
+    new MutationObserver(() => seen.push(element.textContent ?? "")).observe(element, { childList: true, characterData: true, subtree: true });
+  });
+
+  // A visitor scrolls some time after the page has loaded, so the count has to measure its own time and not the page's.
+  await page.waitForTimeout(1500);
+  await counted.scrollIntoViewIfNeeded();
+  // The price already says its final text before it counts, so wait until the count has been seen to finish (it starts when the page
+  // has started and the price is in view).
+  const lastSeen = () => page.evaluate(() => (window as unknown as { __seen: string[] }).__seen.at(-1));
+  await expect.poll(lastSeen, { timeout: 8000 }).toBe(final);
+  const seen = await page.evaluate(() => (window as unknown as { __seen: string[] }).__seen);
+  const rupees = seen.map((text) => Number(text.replace(/\.\d\d$/, "").replace(/[^\d]/g, "")));
+
+  expect(seen[0], "it starts from nothing").toBe("Rs. 0");
+  expect(seen.at(-1), "and ends on the API's own text").toBe(final);
+  expect(seen.length, "with steps in between").toBeGreaterThan(3);
+  expect(rupees, "never going back down").toEqual([...rupees].sort((a, b) => a - b));
+  await context.close();
+});
+
+test("the hero's dark button leans toward the pointer and comes back, and stays put for reduced motion", async ({ browser }) => {
+  const { context, page } = await visitor(browser);
+  await page.goto("/");
+  const button = page.getByRole("link", { name: /shop skincare/i }).first();
+  const translation = () => button.evaluate((element) => getComputedStyle(element).translate);
+
+  expect(await translation()).toBe("none");
+  const box = (await button.boundingBox())!;
+  await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2);
+  await expect.poll(translation).toMatch(/^3\.\d+px/);
+
+  await page.mouse.move(box.x - 40, box.y - 40);
+  await expect.poll(translation).toBe("none");
+  await context.close();
+
+  const calm = await visitor(browser, { reducedMotion: "reduce" });
+  await calm.page.goto("/");
+  const still = calm.page.getByRole("link", { name: /shop skincare/i }).first();
+  const stillBox = (await still.boundingBox())!;
+  await calm.page.mouse.move(stillBox.x + stillBox.width - 1, stillBox.y + stillBox.height / 2);
+  await calm.page.waitForTimeout(400);
+  expect(await still.evaluate((element) => getComputedStyle(element).translate)).toBe("none");
+  await calm.context.close();
+});
