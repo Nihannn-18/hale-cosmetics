@@ -7,6 +7,11 @@ import { SITE, skipSplash } from "./support";
 // of a browser without scripts. Opacity is read from the page's own computed styles, because a faded out element is still "visible"
 // to Playwright.
 const SPLASH = "#hale-splash";
+
+// These waits are for "it does happen", not for how fast (the timings are tested in the unit tests). On a machine with no graphics card
+// (the CI runner) the 3D scene is drawn in software and holds the page up for a second or two at a time, so transitions and timers can
+// run seconds late.
+const HAPPENS = 15_000;
 const opacityOf = (locator: Locator) => locator.evaluate((element) => getComputedStyle(element).opacity);
 
 async function visitor(browser: Browser, options: { reducedMotion?: "reduce"; javaScriptEnabled?: boolean; seen?: boolean } = {}) {
@@ -30,10 +35,10 @@ test("the hero's text waits under the splash and enters when the splash goes", a
   await expect.poll(() => opacityOf(page.getByText("Cosmetics & aesthetics").first())).toBe("0");
 
   await page.keyboard.press("Space");
-  await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: 3000 });
+  await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: HAPPENS });
   // And now it enters, one part after another.
-  await expect.poll(() => opacityOf(firstLine(page)), { timeout: 3000 }).toBe("1");
-  await expect.poll(() => opacityOf(page.getByText("Beauty inspired by real life").first()), { timeout: 4000 }).toBe("1");
+  await expect.poll(() => opacityOf(firstLine(page)), { timeout: HAPPENS }).toBe("1");
+  await expect.poll(() => opacityOf(page.getByText("Beauty inspired by real life").first()), { timeout: HAPPENS }).toBe("1");
 
   await context.close();
 });
@@ -62,7 +67,7 @@ test("a section far down the page waits until it is scrolled into view, and then
   await expect(band(page)).toHaveAttribute("data-reveal", "pending");
   await page.evaluate(() => window.scrollBy(0, 200));
   await expect(band(page)).toHaveAttribute("data-reveal", "shown");
-  await expect.poll(() => opacityOf(band(page)), { timeout: 3000 }).toBe("1");
+  await expect.poll(() => opacityOf(band(page)), { timeout: HAPPENS }).toBe("1");
 
   await context.close();
 });
@@ -109,7 +114,7 @@ test("if the page's scripts never start, a waiting section still appears after a
 
   await expect(band(page)).toHaveAttribute("data-reveal", "pending");
   expect(await opacityOf(band(page))).toBe("0");
-  await expect.poll(() => opacityOf(band(page)), { timeout: 9000 }).toBe("1");
+  await expect.poll(() => opacityOf(band(page)), { timeout: 20_000 }).toBe("1");
   await context.close();
 });
 
@@ -147,7 +152,7 @@ test("the prices count up from nothing to the API's price when they scroll into 
   // The price already says its final text before it counts, so wait until the count has been seen to finish (it starts when the page
   // has started and the price is in view).
   const lastSeen = () => page.evaluate(() => (window as unknown as { __seen: string[] }).__seen.at(-1));
-  await expect.poll(lastSeen, { timeout: 8000 }).toBe(final);
+  await expect.poll(lastSeen, { timeout: HAPPENS }).toBe(final);
   const seen = await page.evaluate(() => (window as unknown as { __seen: string[] }).__seen);
   const rupees = seen.map((text) => Number(text.replace(/\.\d\d$/, "").replace(/[^\d]/g, "")));
 
