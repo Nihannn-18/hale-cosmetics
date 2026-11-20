@@ -64,21 +64,30 @@ test("the splash goes by itself after four seconds, and a click skips it too", a
 
 test("the hero's own scene waits for the splash to be over", async ({ browser }) => {
   const { context, page } = await visitor(browser);
+  // Watch the page itself, all the time, for the one thing that must never happen: the hero panel holding a scene while the cover is
+  // still on the page. A check made at one moment would pass or fail by how slowly the page loads (a slow runner can have the whole
+  // splash over before the check is made). It also notes that the cover drew its own scene, so the watch is never an empty one.
+  await page.addInitScript(() => {
+    const seen = window as unknown as { __both: boolean; __coverScene: boolean };
+    seen.__both = false;
+    seen.__coverScene = false;
+    new MutationObserver(() => {
+      const cover = document.getElementById("hale-splash");
+      if (!cover) return;
+      if (cover.querySelector("canvas")) seen.__coverScene = true;
+      if (document.querySelector("[data-scene-panel] canvas")) seen.__both = true;
+    }).observe(document, { childList: true, subtree: true });
+  });
 
   await page.goto("/");
   await expect(page.locator(SPLASH)).toBeVisible();
-  // The splash's own scene is the one on screen. Once its canvas is there the 3D library has arrived, and the hero's scene, which
-  // would have used the same library, has had its chance to draw: a negative check made earlier would pass before it could.
-  await expect(page.locator(`${SPLASH} canvas`)).toHaveCount(1);
-  await expect(page.locator("[data-scene-panel]")).toHaveCount(1);
-  await page.waitForTimeout(500);
-  // While the splash is up there is one scene (the splash's) and the hero panel has none.
-  await expect(page.locator("[data-scene-panel] canvas")).toHaveCount(0);
+  await page.waitForFunction(() => (window as unknown as { __coverScene: boolean }).__coverScene, null, { timeout: 30_000 });
 
   await page.keyboard.press("Enter");
   await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: ENDS });
+  expect(await page.evaluate(() => (window as unknown as { __both: boolean }).__both), "a scene in the hero while the cover was up").toBe(false);
   // Then it is the hero's turn.
-  await expect(page.locator("[data-scene-panel] canvas")).toHaveCount(1);
+  await expect(page.locator("[data-scene-panel] canvas")).toHaveCount(1, { timeout: ENDS });
 
   await context.close();
 });
