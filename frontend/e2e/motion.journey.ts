@@ -15,6 +15,21 @@ const HAPPENS = 15_000;
 // The page has started running (a Reveal has mounted and marked the page). A check of what the page's scripts do must not begin
 // before that, or on a slow machine it would be looking at a page that cannot do it yet.
 const running = (page: Page) => expect(page.locator("html")).toHaveAttribute("data-hydrated", "", { timeout: 30_000 });
+// Scrolls (at once, not smoothly) until the top of the element is `gap` px above the bottom edge of the window, and stays there. The
+// sections above it arrive as the page loads and push it down, so one scroll worked out from where it was a moment ago can land short;
+// this looks again until two looks in a row agree.
+const placeFromBottom = (locator: Locator, gap: number) =>
+  locator.evaluate(async (element, gap) => {
+    const off = () => element.getBoundingClientRect().top - (window.innerHeight - gap);
+    for (let attempt = 0, steady = 0; attempt < 60 && steady < 2; attempt += 1) {
+      if (Math.abs(off()) < 2) steady += 1;
+      else {
+        steady = 0;
+        window.scrollBy({ top: off(), behavior: "instant" });
+      }
+      await new Promise((resolve) => setTimeout(resolve, 150));
+    }
+  }, gap);
 const opacityOf = (locator: Locator) => locator.evaluate((element) => getComputedStyle(element).opacity);
 
 async function visitor(browser: Browser, options: { reducedMotion?: "reduce"; javaScriptEnabled?: boolean; seen?: boolean } = {}) {
@@ -30,15 +45,29 @@ const band = (page: import("@playwright/test").Page) => page.locator('[data-reve
 
 test("the hero's text waits under the splash and enters when the splash goes", async ({ browser }) => {
   const { context, page } = await visitor(browser, { seen: false });
+  // Watch the page, all the time, for the text being held back while the cover is on it. The class that holds it back is read, not the
+  // computed opacity: how far a transition has got is only seen when the page happens to be sampled, and a slow machine can miss a
+  // state that lasts a few seconds.
+  await page.addInitScript(() => {
+    const held = window as unknown as { __held: { eyebrow: boolean; line: boolean } };
+    held.__held = { eyebrow: false, line: false };
+    new MutationObserver(() => {
+      if (!document.getElementById("hale-splash")) return;
+      const line = document.querySelector("h1 > span > span");
+      const eyebrow = [...document.querySelectorAll("p")].find((element) => element.textContent === "Cosmetics & aesthetics");
+      if (line?.className.includes("opacity-0")) held.__held.line = true;
+      if (eyebrow?.className.includes("opacity-0")) held.__held.eyebrow = true;
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+  });
 
   await page.goto("/");
   await expect(page.locator(SPLASH)).toBeVisible();
-  // Under the cover the text is held back, ready to enter.
-  await expect.poll(() => opacityOf(firstLine(page)), { timeout: HAPPENS }).toBe("0");
-  await expect.poll(() => opacityOf(page.getByText("Cosmetics & aesthetics").first()), { timeout: HAPPENS }).toBe("0");
+  // The cover's own script has started when it has locked the page's scrolling; its key handler is on from then.
+  await page.waitForFunction(() => document.documentElement.style.overflow === "hidden", null, { timeout: 30_000 });
 
   await page.keyboard.press("Space");
   await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: HAPPENS });
+  expect(await page.evaluate(() => (window as unknown as { __held: unknown }).__held), "held back while the cover was up").toEqual({ eyebrow: true, line: true });
   // And now it enters, one part after another.
   await expect.poll(() => opacityOf(firstLine(page)), { timeout: HAPPENS }).toBe("1");
   await expect.poll(() => opacityOf(page.getByText("Beauty inspired by real life").first()), { timeout: HAPPENS }).toBe("1");
@@ -66,10 +95,10 @@ test("a section far down the page waits until it is scrolled into view, and then
 
   // A section only counts as in view when it is clear of the bottom 8 percent of the screen: with its top 20 px up from the bottom
   // edge it is on screen but still waits, and a little further up it comes in.
-  await band(page).evaluate((element) => window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top - (window.innerHeight - 20)));
+  await placeFromBottom(band(page), 20);
   await page.waitForTimeout(500);
   await expect(band(page)).toHaveAttribute("data-reveal", "pending");
-  await page.evaluate(() => window.scrollBy(0, 200));
+  await page.evaluate(() => window.scrollBy({ top: 200, behavior: "instant" }));
   await expect(band(page)).toHaveAttribute("data-reveal", "shown");
   await expect.poll(() => opacityOf(band(page)), { timeout: HAPPENS }).toBe("1");
 
