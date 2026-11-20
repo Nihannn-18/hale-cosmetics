@@ -6,6 +6,12 @@ import { SITE } from "./support";
 // reduced motion, skipped by a click or any key, and out of the way of the rest of the site. The splash is `#hale-splash`.
 const SPLASH = "#hale-splash";
 
+// These waits are for "it does end", not for how fast: the timings are tested in lib/splash.test.ts. On a machine with no graphics
+// card (the CI runner) the 3D scene is drawn in software and holds the page up for a second or two at a time, so the cover's timers
+// and its key handler can run seconds late.
+const ENDS = 15_000;
+const ENDS_BY_ITSELF = 20_000;
+
 async function visitor(browser: import("@playwright/test").Browser, options: { reducedMotion?: "reduce" | "no-preference" } = {}) {
   const context = await browser.newContext({ baseURL: SITE, viewport: { width: 1280, height: 900 }, ...options });
   return { context, page: await context.newPage() };
@@ -24,7 +30,7 @@ test("the splash covers the page on a first visit, any key skips it, and it is n
 
   // Any key skips it: it splits open and is gone in about a second.
   await page.keyboard.press("Space");
-  await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: 3000 });
+  await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: ENDS });
   expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
 
   // The page was under it all the time.
@@ -45,14 +51,14 @@ test("the splash goes by itself after four seconds, and a click skips it too", a
   const patient = await visitor(browser);
   await patient.page.goto("/");
   await expect(patient.page.locator(SPLASH)).toBeVisible();
-  await expect(patient.page.locator(SPLASH)).toHaveCount(0, { timeout: 7000 });
+  await expect(patient.page.locator(SPLASH)).toHaveCount(0, { timeout: ENDS_BY_ITSELF });
   await patient.context.close();
 
   const clicker = await visitor(browser);
   await clicker.page.goto("/");
   await expect(clicker.page.locator(SPLASH)).toBeVisible();
   await clicker.page.locator(SPLASH).click();
-  await expect(clicker.page.locator(SPLASH)).toHaveCount(0, { timeout: 3000 });
+  await expect(clicker.page.locator(SPLASH)).toHaveCount(0, { timeout: ENDS });
   await clicker.context.close();
 });
 
@@ -70,7 +76,7 @@ test("the hero's own scene waits for the splash to be over", async ({ browser })
   await expect(page.locator("[data-scene-panel] canvas")).toHaveCount(0);
 
   await page.keyboard.press("Enter");
-  await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: 3000 });
+  await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: ENDS });
   // Then it is the hero's turn.
   await expect(page.locator("[data-scene-panel] canvas")).toHaveCount(1);
 
