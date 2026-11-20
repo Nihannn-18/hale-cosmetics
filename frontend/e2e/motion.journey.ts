@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Locator } from "@playwright/test";
+import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 
 import { SITE, skipSplash } from "./support";
 
@@ -12,6 +12,9 @@ const SPLASH = "#hale-splash";
 // (the CI runner) the 3D scene is drawn in software and holds the page up for a second or two at a time, so transitions and timers can
 // run seconds late.
 const HAPPENS = 15_000;
+// The page has started running (a Reveal has mounted and marked the page). A check of what the page's scripts do must not begin
+// before that, or on a slow machine it would be looking at a page that cannot do it yet.
+const running = (page: Page) => expect(page.locator("html")).toHaveAttribute("data-hydrated", "", { timeout: 30_000 });
 const opacityOf = (locator: Locator) => locator.evaluate((element) => getComputedStyle(element).opacity);
 
 async function visitor(browser: Browser, options: { reducedMotion?: "reduce"; javaScriptEnabled?: boolean; seen?: boolean } = {}) {
@@ -31,8 +34,8 @@ test("the hero's text waits under the splash and enters when the splash goes", a
   await page.goto("/");
   await expect(page.locator(SPLASH)).toBeVisible();
   // Under the cover the text is held back, ready to enter.
-  await expect.poll(() => opacityOf(firstLine(page))).toBe("0");
-  await expect.poll(() => opacityOf(page.getByText("Cosmetics & aesthetics").first())).toBe("0");
+  await expect.poll(() => opacityOf(firstLine(page)), { timeout: HAPPENS }).toBe("0");
+  await expect.poll(() => opacityOf(page.getByText("Cosmetics & aesthetics").first()), { timeout: HAPPENS }).toBe("0");
 
   await page.keyboard.press("Space");
   await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: HAPPENS });
@@ -57,6 +60,7 @@ test("a section far down the page waits until it is scrolled into view, and then
   const { context, page } = await visitor(browser);
 
   await page.goto("/");
+  await running(page);
   await expect(band(page)).toHaveAttribute("data-reveal", "pending");
   expect(await opacityOf(band(page))).toBe("0");
 
@@ -76,6 +80,7 @@ test("once the page is running, a section far down keeps waiting even past the f
   const { context, page } = await visitor(browser);
 
   await page.goto("/");
+  await running(page);
   await expect(band(page)).toHaveAttribute("data-reveal", "pending");
   await page.waitForTimeout(6500);
   // The safety is only for a page whose scripts never started; this one did, so the section still waits for its moment.
@@ -122,6 +127,7 @@ test("the prices count up from nothing to the API's price when they scroll into 
   // What the price is, with reduced motion (no counting).
   const calm = await visitor(browser, { reducedMotion: "reduce" });
   await calm.page.goto("/");
+  await running(calm.page);
   const price = calm.page.locator('[aria-labelledby="featured-heading"] li').first().getByText(/^Rs\. /);
   const final = (await price.textContent()) ?? "";
   expect(final).toMatch(/^Rs\. [\d,]+(\.\d\d)?$/);
@@ -139,6 +145,7 @@ test("the prices count up from nothing to the API's price when they scroll into 
   // The same price, counted. A short window keeps the shop row below the fold until it is scrolled to.
   const { context, page } = await visitor(browser);
   await page.goto("/");
+  await running(page);
   const counted = page.locator('[aria-labelledby="featured-heading"] li').first().getByText(/^Rs\. /);
   await counted.evaluate((element) => {
     const seen: string[] = [];
@@ -166,6 +173,7 @@ test("the prices count up from nothing to the API's price when they scroll into 
 test("the hero's dark button leans toward the pointer and comes back, and stays put for reduced motion", async ({ browser }) => {
   const { context, page } = await visitor(browser);
   await page.goto("/");
+  await running(page);
   const button = page.getByRole("link", { name: /shop skincare/i }).first();
   const translation = () => button.evaluate((element) => getComputedStyle(element).translate);
 
@@ -180,6 +188,7 @@ test("the hero's dark button leans toward the pointer and comes back, and stays 
 
   const calm = await visitor(browser, { reducedMotion: "reduce" });
   await calm.page.goto("/");
+  await running(calm.page);
   const still = calm.page.getByRole("link", { name: /shop skincare/i }).first();
   const stillBox = (await still.boundingBox())!;
   await calm.page.mouse.move(stillBox.x + stillBox.width - 1, stillBox.y + stillBox.height / 2);
