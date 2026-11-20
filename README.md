@@ -54,7 +54,7 @@ make e2e     # the four journeys and an accessibility check of every page, in a 
 make deploy-check   # the production setup (Docker, HTTPS, backup and restore) tried on this computer (needs Docker; minutes)
 ```
 
-CI runs four checks on every pull request: **Backend tests**, **Frontend build** (lint, tests, build), **Browser journeys** (the same as `make e2e`) and **Repo rules** (`BASE_REF=development bash .github/scripts/check-repo-rules.sh` runs them locally).
+CI runs four checks on every pull request: **Backend tests**, **Frontend build** (lint, tests, build), **Browser journeys** (the same as `make e2e`) and **Repo rules** (`BASE_REF=development bash .github/scripts/check-repo-rules.sh` runs them locally). The CI machine has no graphics card, so the 3D scene is drawn in software and the page can stall for a second or two at a time; to see what CI sees, run `E2E_BROWSER_ARGS="--disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader" make e2e`.
 
 ## The seven business rules
 
