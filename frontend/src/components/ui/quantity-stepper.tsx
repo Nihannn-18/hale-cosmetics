@@ -1,0 +1,40 @@
+import { MAX_QUANTITY_PER_PRODUCT } from "@/lib/cart";
+
+type QuantityStepperProps = {
+  value: number;
+  onChange: (next: number) => void;
+  // The product's name, so a screen reader hears which product a button changes.
+  label?: string;
+  min?: number;
+  max?: number;
+  // 48 px high by default; 56 px on the product page.
+  size?: "default" | "large";
+};
+
+const SIZES = {
+  default: { box: "h-12", button: "size-12" },
+  large: { box: "h-14", button: "h-14 w-[52px]" },
+} as const;
+
+// The quantity stepper (DS-v2-Components.dc.html): a fully round box with a minus, the number and a plus. It only reports what was
+// asked for; the page decides what to do (and the cart keeps it between the least and the most). In the cart it can go to nothing,
+// which removes the line.
+export function QuantityStepper({ value, onChange, label, min = 1, max = MAX_QUANTITY_PER_PRODUCT, size = "default" }: QuantityStepperProps) {
+  const look = SIZES[size];
+  const of = label ? ` of ${label}` : "";
+  const button = `${look.button} grid place-items-center rounded-pill text-[20px] text-ink focus-visible:focus-ring disabled:cursor-not-allowed disabled:text-ink-faint`;
+
+  return (
+    <div className={`inline-flex items-center rounded-pill border border-line-2 ${look.box}`}>
+      <button type="button" aria-label={`Decrease quantity${of}`} disabled={value <= min} onClick={() => onChange(value - 1)} className={button}>
+        −
+      </button>
+      <span aria-live="polite" aria-atomic="true" className="min-w-11 text-center t-button tabular-nums">
+        {value}
+      </span>
+      <button type="button" aria-label={`Increase quantity${of}`} disabled={value >= max} onClick={() => onChange(value + 1)} className={button}>
+        +
+      </button>
+    </div>
+  );
+}

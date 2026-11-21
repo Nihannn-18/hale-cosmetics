@@ -171,6 +171,7 @@ describe("neutrals the boards use that the Handover table does not list", () => 
     "Public-v2-Booking.dc.html",
     "Public-v2-Landing-1440.dc.html",
     "DS-v2-Foundations.dc.html",
+    "DS-v2-Components.dc.html",
   ]
     .map((file) => designFile(file).toUpperCase())
     .join("\n");
@@ -180,6 +181,8 @@ describe("neutrals the boards use that the Handover table does not list", () => 
     ["menu", "#1A1A1A", "the dashboard's side menu"],
     ["line-soft", "#EFEFEF", "the hairline inside tables and the skeleton fill"],
     ["ink-off", "#9A9A9A", "an inactive control: a closed day, a taken time (exempt from contrast, and always carries a word)"],
+    ["ink-disabled", "#8A8A8A", "the label and text of a disabled button or field (exempt from contrast)"],
+    ["ink-faint", "#C4C4C4", "the arrow of a disabled round arrow button (exempt from contrast)"],
   ])("colour %s is %s, %s", (name, hex) => {
     expect(squash(declared(`--color-${name}`))).toBe(hex);
     expect(boards).toContain(hex);
@@ -315,6 +318,42 @@ describe("utilities for the tokens", () => {
     expect(cssBlock(css, "@utility photo-owner {")).toContain("filter: var(--photo-tone-owner);");
   });
 
+  // The motion of the controls (DS-v2-Components.dc.html): a press squeezes the button a little, a link draws its underline from the
+  // left, a field draws a line from the centre on focus, and an error fades in and rises 4 px. Reduced motion takes the movement away.
+  it("press squeezes a control a little when it is pressed (scaleX 0.97, scaleY 0.985, 180 ms) and not for reduced motion", () => {
+    const block = cssBlock(css, "@utility press {") ?? "";
+
+    expect(block).toContain("transition: transform 180ms var(--ease-hale);");
+    expect(block).toContain("transform: scaleX(0.97) scaleY(0.985);");
+    expect(block).toContain("@media (prefers-reduced-motion: reduce)");
+  });
+
+  it("link-draw draws an underline from the left in 240 ms", () => {
+    const block = cssBlock(css, "@utility link-draw {") ?? "";
+
+    expect(block).toContain("transform: scaleX(0);");
+    expect(block).toContain("transform-origin: left center;");
+    expect(block).toContain("240ms");
+    expect(block).toContain("scaleX(1)");
+  });
+
+  it("field-line grows a 2 px line from the centre on focus in 320 ms", () => {
+    const block = cssBlock(css, "@utility field-line {") ?? "";
+
+    expect(block).toContain("height: 2px;");
+    expect(block).toContain("transform: scaleX(0);");
+    expect(block).toContain(":focus-within::after");
+    expect(block).toContain("var(--t-move)");
+  });
+
+  it("animate-rise fades a message in and lifts it 4 px, and only fades for reduced motion", () => {
+    const block = cssBlock(css, "@utility animate-rise {") ?? "";
+
+    expect(block).toContain("hale-rise");
+    expect(cssBlock(css, "@keyframes hale-rise {")).toContain("translateY(4px)");
+    expect(block).toContain("@media (prefers-reduced-motion: reduce)");
+  });
+
   it("focus-ring draws the one focus ring", () => {
     expect(cssBlock(css, "@utility focus-ring {")).toContain("box-shadow: var(--focus);");
   });
@@ -389,6 +428,12 @@ describe("Tailwind compiles the v2 tokens into classes", () => {
     "h-primary",
     "h-pill",
     "focus-ring",
+    "press",
+    "link-draw",
+    "field-line",
+    "animate-rise",
+    "text-ink-disabled",
+    "text-ink-faint",
     "photo-tone",
     "photo-owner",
     "t-display",

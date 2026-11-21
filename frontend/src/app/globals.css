@@ -70,6 +70,8 @@
   --color-menu: #1A1A1A;
   --color-line-soft: #EFEFEF;
   --color-ink-off: #9A9A9A;
+  --color-ink-disabled: #8A8A8A; /* the label and text of a disabled button or field */
+  --color-ink-faint: #C4C4C4; /* the arrow of a disabled round arrow button */
 
   /* Type scale. Sizes, weights and tracking are the design system's; heading line height is the specimen's 1.15,
      lead and body are 1.7 and 1.75 as specified, and small copy uses 1.7 (the screens use 1.6 to 1.8).
@@ -626,5 +628,124 @@
     background: Canvas;
     color: CanvasText;
     backdrop-filter: none;
+  }
+}
+
+/* ===== v2 control motion (DS-v2-Components.dc.html) ===== */
+
+/* A press squeezes a control a little (scaleX 0.97, scaleY 0.985, 180 ms). No squeeze for reduced motion. */
+@utility press {
+  transition: transform 180ms var(--ease-hale);
+
+  &:active {
+    transform: scaleX(0.97) scaleY(0.985);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+/* A text link draws its underline from the left in 240 ms. With reduced motion the line fades in instead. */
+@utility link-draw {
+  position: relative;
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 240ms var(--ease-hale);
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      transform: scaleX(1);
+      opacity: 0;
+      transition: opacity 200ms linear;
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+      opacity: 1;
+    }
+  }
+}
+
+/* A field draws a 2 px line from the centre of its underline when it has focus (320 ms). With reduced motion the line fades in. Put it
+   on the box around the input, not on the input. */
+@utility field-line {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--color-ink);
+    border-radius: var(--radius-hair);
+    transform: scaleX(0);
+    transition: transform var(--t-move) var(--ease-hale);
+    pointer-events: none;
+  }
+
+  &:focus-within::after {
+    transform: scaleX(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      transform: scaleX(1);
+      opacity: 0;
+      transition: opacity 200ms linear;
+    }
+
+    &:focus-within::after {
+      opacity: 1;
+    }
+  }
+}
+
+/* An error message fades in and rises 4 px; nothing ever shakes. Reduced motion only fades. */
+@keyframes hale-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hale-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@utility animate-rise {
+  animation: hale-rise var(--t-move) var(--ease-hale) both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: hale-fade 200ms linear both;
   }
 }
