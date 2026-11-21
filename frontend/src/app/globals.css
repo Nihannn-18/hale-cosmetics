@@ -41,6 +41,36 @@
   --color-hairline: rgb(42 36 32 / 0.12);
   --color-white: #FFFFFF;
 
+  /* ===== v2 (the redesign): source of truth design/claude-design-v2/ =====
+     Colours are the Handover page's "Final tokens", under the Handover's own names. Two names differ from the Handover because the
+     first round already owns them: --line is --color-line-1 here (the first round's --color-line is a warm border), and --r-* are
+     --radius-*. src/lib/design-tokens-v2.test.ts checks every value against the Handover. The first-round colours above stay until
+     the redesign's last step; a screen built to v2 uses only the colours below. No coloured accent: status colours mean something
+     (green moving or done, amber waiting, clay stopped), and product photographs carry every other colour on the page. */
+  --color-ink: #111111;
+  --color-ink-2: #3B3B3B;
+  --color-ink-3: #6B6B6B;
+  --color-paper: #FFFFFF;
+  --color-paper-2: #FAFAFA;
+  --color-paper-3: #F5F5F5;
+  --color-line-1: #E4E4E4;
+  --color-line-2: #D6D6D6;
+  --color-clay: #9E3B2E;
+  --color-clay-tint: #F6E8E5;
+  --color-clay-soft: #F49A8C;
+  --color-amber: #8A5A12;
+  --color-amber-tint: #F6EEDF;
+  --color-green: #1F6B45;
+  --color-green-tint: #E7F0EA;
+  /* Neutrals the boards use that the Handover table does not list (the test proves each is in the boards): graphite is the dark
+     sections, footer and splash cover (the Foundations page names it), menu is the dashboard's side menu, line-soft is the hairline
+     inside tables and the skeleton fill, and ink-off is an inactive control (a closed day, a taken time), which is exempt from
+     contrast and always carries a word as well. */
+  --color-graphite: #242424;
+  --color-menu: #1A1A1A;
+  --color-line-soft: #EFEFEF;
+  --color-ink-off: #9A9A9A;
+
   /* Type scale. Sizes, weights and tracking are the design system's; heading line height is the specimen's 1.15,
      lead and body are 1.7 and 1.75 as specified, and small copy uses 1.7 (the screens use 1.6 to 1.8).
      Use text-label with the uppercase class. */
@@ -77,10 +107,21 @@
   --radius-md: 4px;
   --radius-lg: 6px;
   --radius-full: 999px;
+  /* v2 radius ladder (the Handover's --r-*): each size has one job. */
+  --radius-pill: 999px; /* buttons, chips, filter pills, the avatar, the navigation */
+  --radius-glass: 16px; /* glass cards and every dialog, measured off the template */
+  --radius-card: 8px; /* cards, tables, the upload field, photograph frames */
+  --radius-panel: 7px; /* a panel inside a card */
+  --radius-thumb: 6px; /* table thumbnails, skeleton blocks, small swatches */
+  --radius-hair: 2px; /* tab underlines, progress bars */
 
   /* Elevation 0 is no shadow. Elevation 1 is only for the drawer, modal and toast. */
   --shadow-*: initial;
   --shadow-overlay: 0 12px 40px rgb(42 36 32 / 0.1);
+  /* v2 elevation (Foundations page): flat surfaces get nothing, floating things get one of three. */
+  --shadow-elev-1: 0 4px 14px rgba(17, 17, 17, 0.10); /* carousel arrows */
+  --shadow-elev-2: 0 8px 24px rgba(17, 17, 17, 0.08), 0 2px 6px rgba(17, 17, 17, 0.05); /* a lifted card, the notice */
+  --shadow-elev-3: 0 16px 48px rgba(17, 17, 17, 0.18); /* drawer, dialog, glass */
 
   --breakpoint-sm: 390px;
   --breakpoint-md: 768px;
@@ -90,7 +131,9 @@
   --container-content: 1240px;
 
   --ease-*: initial;
-  --ease-hale: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-hale: cubic-bezier(0.22, 1, 0.36, 1); /* the Handover's --ease: everything that arrives and stays */
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1); /* only things that slide in and later out: drawer, phone sheet, notice, splash cover */
+  --ease-linear: linear; /* colour and border changes only */
 }
 
 /* The fonts are loaded in layout.tsx and exposed as --font-cormorant, --font-jost and --font-parisienne.
@@ -100,6 +143,15 @@
   --font-sans: var(--font-jost), Helvetica, Arial, sans-serif;
   --font-script: var(--font-parisienne), cursive;
   --font-mono: ui-monospace, Menlo, monospace;
+
+  /* v2 fonts, loaded in layout.tsx: Manrope for everything (font-ui) and IBM Plex Mono only for reference numbers (font-ref), so a
+     zero is never read as an O. No serif and no script in v2. Until the last step the first-round fonts above stay. */
+  --font-ui: var(--font-manrope), system-ui, sans-serif;
+  --font-ref: var(--font-plex-mono), ui-monospace, Menlo, monospace;
+
+  /* v2 photographs: aspect-photo is the 3:4 frame every product photograph is shown in, and shadow-focus is the one focus ring. */
+  --aspect-photo: var(--photo-ratio);
+  --shadow-focus: var(--focus);
 }
 
 /* Motion durations. Use them like duration-(--motion-base) together with ease-hale. */
@@ -110,6 +162,63 @@
   --motion-reveal: 800ms;
   --motion-stagger: 70ms;
   --motion-shimmer: 1900ms;
+  --motion-settle: 1800ms; /* the hero photograph settling from a 1.08 zoom (v2 Motion page) */
+}
+
+/* v2 tokens that are not Tailwind theme namespaces, under the Handover's own names (design-tokens-v2.test.ts checks each against the
+   Handover). Use them like h-primary, shadow-focus, glass-photo (utilities below) or duration-(--t-move). */
+:root {
+  /* Button and control heights: 56 public primary, 48 public secondary, 44 dashboard actions, dialog buttons and inputs, 38
+     dashboard secondary and the public category chip, 34 every filter pill. */
+  --h-primary: 56px;
+  --h-secondary: 48px;
+  --h-action: 44px;
+  --h-quiet: 38px;
+  --h-pill: 34px;
+
+  /* Page gutters, and the vertical rhythm of each half of the site. Tailwind's 4 px spacing already gives every step. */
+  --gutter-public: 24px;
+  --gutter-admin: 20px;
+  --step: 20px 28px 36px 48px;
+  --step-admin: 14px 18px 20px 28px;
+
+  /* The one focus ring, on every focusable thing, never removed: a white halo and then an ink ring, so it reads on white, grey, a
+     photograph and glass. */
+  --focus: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111;
+
+  /* Liquid glass. Each recipe is a fill and a backdrop filter; -off is the nearly opaque fill that replaces it for
+     prefers-reduced-transparency, a browser without backdrop-filter and the .noglass class. Text on every one is proved at 4.5 to 1
+     in the worst case by contrast-v2.test.ts. */
+  --scrim: rgba(10, 9, 6, 0.20); /* over a photograph, under glass, so the measurement holds on a bright frame */
+  --glass-photo: rgba(24, 24, 24, 0.58); /* dark glass over a photograph: the hero caption, the sign-in cards */
+  --glass-photo-filter: blur(18px) saturate(1.1);
+  --glass-photo-off: rgba(24, 24, 24, 0.92);
+  --glass-app: rgba(24, 24, 24, 0.66); /* dark glass over the near-white dashboard: the notice */
+  --glass-app-filter: blur(18px) saturate(1.1);
+  --glass-app-off: rgba(24, 24, 24, 0.92);
+  --glass-dialog: rgba(255, 255, 255, 0.86); /* every dialog */
+  --glass-dialog-filter: blur(20px);
+  --glass-dialog-off: rgba(255, 255, 255, 0.94);
+  --glass-badge: rgba(255, 255, 255, 0.62); /* the badges on the landing photographs */
+  --glass-badge-filter: blur(14px);
+  --glass-badge-off: rgba(255, 255, 255, 0.94);
+  --glass-lens: rgba(255, 255, 255, 0.14); /* the gliding lens on the dark side menu */
+  --glass-lens-filter: blur(10px);
+
+  /* Motion: tap feedback, hover and state colour, panels and dialogs, the card-to-product morph and the report bars. --reduced is
+     what prefers-reduced-motion swaps in (with no transform). The curves are --ease-hale, --ease-inout and --ease-linear above. */
+  --t-tap: 120ms;
+  --t-state: 160ms;
+  --t-move: 320ms;
+  --t-morph: 520ms;
+  --reduced: 0.01ms;
+
+  /* Photographs. Stock photographs share one subtle tone (photo-tone); the owner's product photographs are never graded
+     (photo-owner); every product frame is 3:4; a table thumbnail is 40 px, cropped to the product group. */
+  --photo-tone: saturate(0.90) sepia(0.12) brightness(1.01) contrast(0.98);
+  --photo-tone-owner: none;
+  --photo-ratio: 3 / 4;
+  --photo-thumb: 40px;
 }
 
 /* Section reveals (Hale Landing.dc.html): a section waits 16 px low and clear, and comes into place the first time it is scrolled into
@@ -217,5 +326,305 @@
   :focus-visible {
     outline: 2px solid var(--color-champagne-500);
     outline-offset: 3px;
+  }
+}
+
+/* ===== v2 utilities ===== */
+
+/* Button and control heights (see --h-* in :root). */
+@utility h-primary {
+  height: var(--h-primary);
+}
+
+@utility h-secondary {
+  height: var(--h-secondary);
+}
+
+@utility h-action {
+  height: var(--h-action);
+}
+
+@utility h-quiet {
+  height: var(--h-quiet);
+}
+
+@utility h-pill {
+  height: var(--h-pill);
+}
+
+/* The one focus ring. Use focus-visible:focus-ring. The transparent outline keeps a ring in forced-colours mode, and it replaces the
+   first round's champagne outline on a control that uses this. */
+@utility focus-ring {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  box-shadow: var(--focus);
+}
+
+/* A stock photograph gets the shared tone; the owner's product photographs never do. */
+@utility photo-tone {
+  filter: var(--photo-tone);
+}
+
+@utility photo-owner {
+  filter: var(--photo-tone-owner);
+}
+
+/* The type scale of the Foundations page (design-tokens-v2.test.ts checks every size). The first size is the phone's (390 px), the
+   second the desktop's (1440 px); the change is at 900 px, the width where the boards change layout. Sentence case everywhere: there
+   is no uppercase utility. Use the t- names, because the first round owns the text- names until the last step. */
+@utility t-display {
+  /* the hero headline only */
+  font-size: 44px;
+  line-height: 48px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  @media (min-width: 900px) {
+    font-size: 80px;
+    line-height: 90px;
+  }}
+@utility t-h1 {
+  /* section headings and page titles */
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  @media (min-width: 900px) {
+    font-size: 58px;
+    line-height: 66px;
+  }}
+@utility t-h2 {
+  /* sub-sections, the dashboard's page title */
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  @media (min-width: 900px) {
+    font-size: 40px;
+    line-height: 48px;
+  }}
+@utility t-h3 {
+  /* tile titles, dialog titles */
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  @media (min-width: 900px) {
+    font-size: 24px;
+    line-height: 32px;
+  }}
+@utility t-statement {
+  /* the introduction paragraph */
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  @media (min-width: 900px) {
+    font-size: 38px;
+    line-height: 48px;
+  }}
+@utility t-lead {
+  /* the hero paragraph, section intros */
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 300;
+  letter-spacing: 0;
+  @media (min-width: 900px) {
+    font-size: 20px;
+    line-height: 30px;
+  }}
+@utility t-body {
+  /* running text, form help */
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 400;
+  letter-spacing: 0;}
+@utility t-small {
+  /* table cells, captions, size lines */
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;}
+@utility t-label {
+  /* eyebrows, field labels, chips (sentence case, never capitals) */
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.01em;}
+@utility t-button {
+  /* pill buttons; navigation links are 18 at weight 500 */
+  font-size: 16px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0;
+  @media (min-width: 900px) {
+    font-size: 17px;
+    line-height: 1;
+  }}
+@utility t-numeral {
+  /* the one large count in the mosaic */
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 200;
+  letter-spacing: -0.03em;
+  @media (min-width: 900px) {
+    font-size: 72px;
+    line-height: 76px;
+  }}
+@utility t-mono {
+  /* reference numbers only */
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0.02em;  font-family: var(--font-ref);}
+
+/* Liquid glass (DS-v2-Glass.dc.html, and the Handover for the final fills). A translucent surface that blurs what is behind it, with a
+   thin bright edge and a soft inner highlight. Use it only where docs/04 section 2 allows, never on text areas, tables, form fields or
+   totals, with at most three glass layers on screen and a blur no higher than 28 px. Every recipe has its fallback: an almost opaque
+   fill for prefers-reduced-transparency, for a browser without backdrop-filter and for the .noglass class (which tests and the boards
+   use to force it), and the system colours in forced-colours mode. */
+@utility glass-photo {
+  background: var(--glass-photo);
+  backdrop-filter: var(--glass-photo-filter);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    var(--shadow-elev-3);
+  color: var(--color-paper);
+
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--glass-photo-off);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--glass-photo-off);
+    backdrop-filter: none;
+  }
+
+  :where(.noglass) & {
+    background: var(--glass-photo-off);
+    backdrop-filter: none;
+  }
+
+  @media (forced-colors: active) {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+@utility glass-app {
+  background: var(--glass-app);
+  backdrop-filter: var(--glass-app-filter);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    var(--shadow-elev-3);
+  color: var(--color-paper);
+
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--glass-app-off);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--glass-app-off);
+    backdrop-filter: none;
+  }
+
+  :where(.noglass) & {
+    background: var(--glass-app-off);
+    backdrop-filter: none;
+  }
+
+  @media (forced-colors: active) {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+@utility glass-dialog {
+  background: var(--glass-dialog);
+  backdrop-filter: var(--glass-dialog-filter);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    var(--shadow-elev-3);
+  color: var(--color-ink);
+
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--glass-dialog-off);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--glass-dialog-off);
+    backdrop-filter: none;
+  }
+
+  :where(.noglass) & {
+    background: var(--glass-dialog-off);
+    backdrop-filter: none;
+  }
+
+  @media (forced-colors: active) {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+@utility glass-badge {
+  background: var(--glass-badge);
+  backdrop-filter: var(--glass-badge-filter);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: var(--color-ink);
+
+  @supports not (backdrop-filter: blur(1px)) {
+    background: var(--glass-badge-off);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--glass-badge-off);
+    backdrop-filter: none;
+  }
+
+  :where(.noglass) & {
+    background: var(--glass-badge-off);
+    backdrop-filter: none;
+  }
+
+  @media (forced-colors: active) {
+    background: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+/* The gliding lens: a light pane that slides behind the active item of the dark side menu. It is a fill on a dark ground, so it needs no
+   opaque fallback; reduced transparency and .noglass only take the blur away. */
+@utility glass-lens {
+  background: var(--glass-lens);
+  backdrop-filter: var(--glass-lens-filter);
+
+  @media (prefers-reduced-transparency: reduce) {
+    backdrop-filter: none;
+  }
+
+  :where(.noglass) & {
+    backdrop-filter: none;
+  }
+
+  @media (forced-colors: active) {
+    background: Canvas;
+    color: CanvasText;
+    backdrop-filter: none;
   }
 }

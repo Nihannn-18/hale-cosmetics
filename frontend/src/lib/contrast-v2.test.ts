@@ -1,0 +1,150 @@
+import { readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+import { designFile } from "./design-v2-source";
+
+// WCAG 2.2 AA asks for 4.5 to 1 for text under 24 px and 3 to 1 for the parts of a control that are not text. This works the ratios
+// out from the real v2 values in globals.css, so a token that drifts fails here before axe finds it in the browser. The first
+// round's rule (contrast.test.ts, brown at 68 percent) keeps guarding the screens that are not rebuilt yet.
+const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+
+type Rgb = [number, number, number];
+
+function colour(name: string): Rgb {
+  const match = new RegExp(`--color-${name}:\\s*#([0-9A-Fa-f]{6})`).exec(css);
+  if (!match) throw new Error(`No colour token ${name} in globals.css`);
+  return hex(match[1]);
+}
+
+function hex(value: string): Rgb {
+  return [0, 2, 4].map((index) => parseInt(value.slice(index, index + 2), 16)) as Rgb;
+}
+
+// "rgba(24, 24, 24, 0.58)" as [24, 24, 24, 0.58]
+function rgba(name: string): [number, number, number, number] {
+  const match = new RegExp(`${name}:\\s*rgba\\(([^)]+)\\)`).exec(css);
+  if (!match) throw new Error(`No rgba value ${name} in globals.css`);
+  return match[1].split(",").map(Number) as [number, number, number, number];
+}
+
+function luminance([r, g, b]: Rgb): number {
+  const [lr, lg, lb] = [r, g, b].map((channel) => {
+    const value = channel / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+}
+
+function contrast(a: Rgb, b: Rgb): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+// What a translucent fill looks like over what is behind it.
+function over(fill: [number, number, number, number], behind: Rgb): Rgb {
+  const [r, g, b, alpha] = fill;
+  return [r, g, b].map((channel, index) => channel * alpha + behind[index] * (1 - alpha)) as Rgb;
+}
+
+const WHITE: Rgb = [255, 255, 255];
+
+// The image slots are drawn for the design, so the worst case is known: no pixel under a glass surface is lighter than the first or
+// darker than the second (DS-v2-Glass.dc.html). The test checks that the design still says so.
+const LIGHTEST = hex("EDE9E3");
+const DARKEST = hex("1A1713");
+
+describe("the worst-case photograph slots are the design's", () => {
+  it("are stated on the Glass page", () => {
+    const glassPage = designFile("DS-v2-Glass.dc.html").toUpperCase();
+
+    expect(glassPage).toContain("#EDE9E3");
+    expect(glassPage).toContain("#1A1713");
+  });
+});
+
+describe("text on the light grounds", () => {
+  const grounds = ["paper", "paper-2", "paper-3"];
+
+  it.each(grounds)("ink, ink-2 and ink-3 are at least 4.5 to 1 on %s", (ground) => {
+    for (const ink of ["ink", "ink-2", "ink-3"]) {
+      expect(contrast(colour(ink), colour(ground)), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("ink-3 measures what the Foundations page says: 5.33 on white and 4.89 on light grey", () => {
+    expect(contrast(colour("ink-3"), colour("paper"))).toBeCloseTo(5.33, 1);
+    expect(contrast(colour("ink-3"), colour("paper-3"))).toBeCloseTo(4.89, 1);
+  });
+});
+
+describe("the status colours", () => {
+  const statuses = [
+    ["green", "green-tint"],
+    ["amber", "amber-tint"],
+    ["clay", "clay-tint"],
+  ];
+
+  it.each(statuses)("%s is at least 4.5 to 1 on white, on light grey and on its own tint", (ink, tint) => {
+    for (const ground of [colour("paper"), colour("paper-3"), colour(tint)]) {
+      expect(contrast(colour(ink), ground)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("ink-2, the neutral chip's ink, is at least 4.5 to 1 on light grey", () => {
+    expect(contrast(colour("ink-2"), colour("paper-3"))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("text on glass, in the worst case", () => {
+  it("white on glass-photo over the lightest slot is at least 4.5 to 1 (the Glass page says 4.95)", () => {
+    const ratio = contrast(WHITE, over(rgba("--glass-photo"), LIGHTEST));
+
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+    expect(ratio).toBeCloseTo(4.95, 1);
+  });
+
+  it("white on glass-app over the dashboard's near-white surface is at least 4.5 to 1 (the Handover says 5.84)", () => {
+    const ratio = contrast(WHITE, over(rgba("--glass-app"), colour("paper-2")));
+
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+    expect(ratio).toBeCloseTo(5.84, 1);
+  });
+
+  it("ink on glass-dialog and on glass-badge over the darkest slot is at least 4.5 to 1", () => {
+    expect(contrast(colour("ink"), over(rgba("--glass-dialog"), DARKEST))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colour("ink"), over(rgba("--glass-badge"), DARKEST))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("white on the lens over the dark side menu is at least 4.5 to 1", () => {
+    expect(contrast(WHITE, over(rgba("--glass-lens"), colour("menu")))).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("the opaque fallbacks that replace glass", () => {
+  it("keep white text at 4.5 to 1 or better on the dark ones, over the lightest slot", () => {
+    for (const name of ["--glass-photo-off", "--glass-app-off"]) {
+      expect(contrast(WHITE, over(rgba(name), LIGHTEST)), name).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("keep ink text at 4.5 to 1 or better on the light ones, over the darkest slot", () => {
+    for (const name of ["--glass-dialog-off", "--glass-badge-off"]) {
+      expect(contrast(colour("ink"), over(rgba(name), DARKEST)), name).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe("the focus ring and other parts that are not text", () => {
+  it("is an ink ring inside a white halo, and the two are at least 3 to 1 apart, so one ring reads on any ground", () => {
+    expect(contrast(colour("ink"), WHITE)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("keeps the owner sign-in's field underline (clay-soft) at 3 to 1 on its glass over the darkest slot", () => {
+    expect(contrast(colour("clay-soft"), over(rgba("--glass-photo"), DARKEST))).toBeGreaterThanOrEqual(3);
+  });
+
+  it("allows ink-off only for inactive controls: it is below 4.5 to 1 on purpose, and the design always gives such a control a word", () => {
+    expect(contrast(colour("ink-off"), colour("paper-2"))).toBeLessThan(4.5);
+  });
+});

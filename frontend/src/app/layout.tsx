@@ -1,6 +1,24 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Jost, Parisienne } from "next/font/google";
+import { Cormorant_Garamond, IBM_Plex_Mono, Jost, Manrope, Parisienne } from "next/font/google";
 import "./globals.css";
+
+// The v2 fonts (the redesign, docs/redesign/build-plan.md): Manrope for everything and IBM Plex Mono only for reference numbers. They
+// are named font-ui and font-ref in globals.css. preload is off until the first v2 screen uses them, so the first-round pages do not
+// download them; a font that nothing on the page uses is never fetched. The first-round fonts below go in the last step.
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+});
+
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+  preload: false,
+});
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -34,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${jost.variable} ${parisienne.variable} h-full antialiased`}
+      className={`${cormorant.variable} ${jost.variable} ${parisienne.variable} ${manrope.variable} ${plexMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
