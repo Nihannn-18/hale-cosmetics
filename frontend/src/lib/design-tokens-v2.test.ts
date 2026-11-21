@@ -184,6 +184,8 @@ describe("neutrals the boards use that the Handover table does not list", () => 
     ["ink-disabled", "#8A8A8A", "the label and text of a disabled button or field (exempt from contrast)"],
     ["ink-faint", "#C4C4C4", "the arrow of a disabled round arrow button (exempt from contrast)"],
     ["paper-glint", "#F7F7F7", "the light band that sweeps across a loading skeleton"],
+    ["cream", "#EFE7DA", "the ground of a product frame while its photograph loads"],
+    ["cream-glint", "#F8F3EA", "the light band that sweeps across a product frame's cream skeleton"],
   ])("colour %s is %s, %s", (name, hex) => {
     expect(squash(declared(`--color-${name}`))).toBe(hex);
     expect(boards).toContain(hex);
@@ -397,6 +399,26 @@ describe("utilities for the tokens", () => {
     expect(cssBlock(css, "@keyframes hale-ring {")).toContain("scale(1.5)");
   });
 
+  // The product picture (DS-v2-Components.dc.html, "Product pictures"): its skeleton shimmers in cream, not grey, so it already looks
+  // like the set it is loading; and a card's picture morphs into the product page's picture in 520 ms (only a real photograph has
+  // anything to morph, so only a photograph carries the name).
+  it("skeleton-cream shimmers in cream and holds still for reduced motion", () => {
+    const block = cssBlock(css, "@utility skeleton-cream {") ?? "";
+
+    expect(block).toContain("var(--color-cream)");
+    expect(block).toContain("var(--color-cream-glint)");
+    expect(block).toContain("animation: hale-shimmer var(--motion-shimmer) linear infinite;");
+    expect(block).toContain("animation: none;");
+  });
+
+  it("product-morph names the picture that travels from a card to the product page, over 520 ms", () => {
+    expect(cssBlock(css, "@utility product-morph {")).toContain("view-transition-name: hale-product;");
+
+    const group = cssBlock(css, "::view-transition-group(hale-product) {") ?? "";
+    expect(group).toContain("animation-duration: var(--t-morph);");
+    expect(group).toContain("animation-timing-function: var(--ease-hale);");
+  });
+
   it("focus-ring draws the one focus ring", () => {
     expect(cssBlock(css, "@utility focus-ring {")).toContain("box-shadow: var(--focus);");
   });
@@ -480,6 +502,9 @@ describe("Tailwind compiles the v2 tokens into classes", () => {
     "notice-line",
     "tick-draw",
     "ring-once",
+    "skeleton-cream",
+    "product-morph",
+    "bg-cream",
     "bg-paper-glint",
     "text-ink-disabled",
     "text-ink-faint",
