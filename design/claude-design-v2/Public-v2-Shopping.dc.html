@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale public screens — shopping</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+.focusring:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+.press { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.press:active { transform: scaleX(0.97) scaleY(0.985); }
+
+.pill .badge { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows { position: relative; width: 22px; height: 22px; overflow: hidden; display: block; }
+.pill .arrows svg { position: absolute; inset: 0; transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows .a2 { transform: translate(-120%, 120%); opacity: 0; }
+.pill:hover .badge { transform: rotate(45deg); }
+.pill:hover .arrows .a1 { transform: translate(120%, -120%); opacity: 0; }
+.pill:hover .arrows .a2 { transform: translate(0, 0); opacity: 1; }
+.ulink { position: relative; text-decoration: none; }
+.ulink::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ulink:hover::after, .ulink:focus-visible::after { transform: scaleX(1); }
+
+.pcard { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(17,17,17,0.08), 0 2px 6px rgba(17,17,17,0.05); }
+.pcard .pimg { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pimg { transform: scale(1.03); }
+.pcard .pbar { transform: translateY(110%); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pbar, .pcard:focus-within .pbar { transform: translateY(0); }
+@media (hover: none) { .pcard .pbar { transform: translateY(0); } }
+
+.field { position: relative; }
+.field::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #111111; transform: scaleX(0); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); border-radius: 2px; }
+.field:focus-within::after { transform: scaleX(1); }
+.row:hover { background: #FAFAFA; }
+
+@keyframes shimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+.sk { background: linear-gradient(90deg, #EFEFEF 0%, #F7F7F7 38%, #EFEFEF 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+.sk-cream { background: linear-gradient(90deg, #EFE7DA 0%, #F8F3EA 38%, #EFE7DA 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.tick path { stroke-dasharray: 44; stroke-dashoffset: 44; animation: draw 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes ring { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
+.ring { animation: ring 900ms cubic-bezier(0.22, 1, 0.36, 1) 600ms forwards; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes slidein { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.drawer { animation: slidein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes noticein { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.notice { animation: noticein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes fill { from { transform: scaleX(0); } }
+.fill { transform-origin: left center; animation: fill 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.err { animation: rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.morph { view-transition-name: hale-product; }
+::view-transition-old(hale-product), ::view-transition-new(hale-product) { animation-duration: 450ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.sticky { position: sticky; top: 104px; }
+/* the prototype keeps a switcher bar above the page; the build drops .proto and the 104px above is the real value */
+.proto .sticky { top: 200px; }
+.sum { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+@container page (max-width: 1140px) { .grid4 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+@container page (max-width: 900px) {
+  .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .two, .sum { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .sticky { position: static; }
+  .navlinks { display: none !important; }
+  .navmenu { display: inline-flex !important; }
+}
+@container page (max-width: 560px) {
+  .grid4 { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .drawer-bg { grid-template-columns: minmax(0, 1fr) !important; padding: 20px !important; }
+  .fields2 { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+  .wrapgap { gap: 10px !important; }
+  .cartword { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard:hover, .pcard:hover .pimg { transform: none; }
+  .pcard .pbar { transform: none; }
+  .pill:hover .badge, .press:active { transform: none; }
+  .sk, .sk-cream { animation: none; background: #EFEFEF; }
+  .tick path { stroke-dashoffset: 0; animation: none; }
+  .ring { animation: none; opacity: 0; }
+  .drawer, .notice, .fill, .err { animation: none; transform: none; opacity: 1; }
+  .spin { animation: spin 2400ms linear infinite; }
+}
+</style>
+</helmet>
+
+<div class="proto" style="width: 100%; box-sizing: border-box; container-type: inline-size; container-name: page; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif;">
+
+  <!-- ===================== SWITCHER (prototype chrome, not the site) ===================== -->
+  <div style="position: sticky; top: 0; z-index: 60; background: #111111; color: #FFFFFF; padding: 14px 0 14px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: rgba(255,255,255,0.56); margin-right: 8px;">Public screens · shopping</span>
+        <sc-for list="{{screens}}" as="t" hint-placeholder-count="8">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 180ms cubic-bezier(0.22,1,0.36,1);">{{t.label}}</button>
+        </sc-for>
+      </div>
+      <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.56); margin-right: 8px;">State</span>
+        <sc-for list="{{states}}" as="t" hint-placeholder-count="4">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== HEADER, over a light page ===================== -->
+  <div style="position: sticky; top: 92px; z-index: 50; height: 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="position: relative; height: 72px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E4E4E4; box-shadow: 0 8px 24px rgba(17,17,17,0.06); display: flex; align-items: center; padding: 0 24px; gap: 20px; overflow: hidden;">
+        <a href="Public-v2-Landing-1440.dc.html" class="focusring" style="display: flex; align-items: center; flex: 0 0 auto;" aria-label="Hale Cosmetics, home"><img src="./assets/cb57eac4c4dd5fe2f3d94b22da15edce.png" alt="Hale" style="height: 22px; width: auto; display: block;"></a>
+        <nav class="navlinks" style="flex: 1 1 auto; display: flex; justify-content: center; gap: 32px;" aria-label="Main">
+          <a href="Public-v2-Landing-1440.dc.html" class="ulink focusring" style="font-size: 17px; font-weight: 500; color: #3B3B3B; text-decoration: none; padding: 10px 2px;">Home</a>
+          <a href="#top" class="focusring" style="position: relative; font-size: 17px; font-weight: 500; color: #111111; text-decoration: none; padding: 10px 2px;">Shop<span style="position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: #111111;"></span></a>
+          <a href="#top" class="ulink focusring" style="font-size: 17px; font-weight: 500; color: #3B3B3B; text-decoration: none; padding: 10px 2px;">Treatments</a>
+          <a href="#top" class="ulink focusring" style="font-size: 17px; font-weight: 500; color: #3B3B3B; text-decoration: none; padding: 10px 2px;">Consultation</a>
+          <a href="#top" class="ulink focusring" style="font-size: 17px; font-weight: 500; color: #3B3B3B; text-decoration: none; padding: 10px 2px;">Track order</a>
+        </nav>
+        <span style="flex: 1 1 auto;"></span>
+        <a href="#top" class="focusring" aria-label="Your account" style="flex: 0 0 auto; width: 44px; height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #111111;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"></path><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"></path></svg></a>
+        <button type="button" class="focusring press" onClick="{{openDrawer}}" aria-label="Your cart, 2 items" style="flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px 0 12px; border: none; background: transparent; border-radius: 999px; color: #111111; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer;"><span class="cartword">Cart</span><span style="position: relative; display: inline-flex;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.1 12.1a2 2 0 0 1-2 1.9H8.1a2 2 0 0 1-2-1.9Z"></path><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"></path></svg><span style="position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;">2</span></span></button>
+        <button type="button" class="navmenu focusring press" aria-label="Open the menu" style="flex: 0 0 auto; width: 44px; height: 44px; border-radius: 999px; border: none; background: transparent; color: #111111; display: none; align-items: center; justify-content: center; cursor: pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8.5h16"></path><path d="M4 15.5h16"></path></svg></button>
+      </div>
+    </div>
+  </div>
+  <div id="top" style="height: 112px;"></div>
+
+  <!-- ===================== SHOP ===================== -->
+  <sc-if value="{{isShop}}" hint-placeholder-val="{{true}}">
+  <main style="max-width: 1240px; margin: 0 auto; padding: 8px 24px 96px 24px; box-sizing: border-box;">
+    <h1 style="margin: 0; font-size: clamp(34px, 4.1vw, 58px); line-height: 1.14; font-weight: 500; letter-spacing: -0.02em;">Shop</h1>
+    <p style="margin: 14px 0 0 0; max-width: 520px; font-size: 17px; line-height: 27px; font-weight: 300; color: #3B3B3B;">Skincare for everyday use. Delivery or collection, and payment by cash or bank transfer.</p>
+
+    <div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+      <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;">Search the shop</label>
+      <div class="field" style="flex: 0 1 360px; min-width: 240px; border: 1px solid #D6D6D6; border-radius: 999px; height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 18px; box-sizing: border-box;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M11 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"></path><path d="M15.4 15.4 20 20"></path></svg>
+        <input id="q" type="search" value="{{query}}" placeholder="Serum, soap, sun care" style="flex: 1 1 auto; min-width: 0; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;">
+      </div>
+      <div style="font-size: 15px; color: #6B6B6B;">{{countLine}}</div>
+    </div>
+
+    <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px;">
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+        <button type="button" class="press focusring" onClick="{{c.pick}}" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 180ms cubic-bezier(0.22,1,0.36,1), color 180ms cubic-bezier(0.22,1,0.36,1), border-color 180ms cubic-bezier(0.22,1,0.36,1);">{{c.label}}</button>
+      </sc-for>
+    </div>
+
+    <!-- ready -->
+    <sc-if value="{{shopReady}}" hint-placeholder-val="{{true}}">
+      <div class="grid4" style="margin-top: 40px;">
+        <sc-for list="{{products}}" as="p" hint-placeholder-count="8">
+          <article class="pcard" style="position: relative; background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+            <div style="position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: #EFE7DA;">
+              <sc-if value="{{p.isPhoto}}" hint-placeholder-val="{{false}}">
+                <img class="pimg {{p.morph}}" src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Hale Cosmetics Vitamin C Serum: an amber dropper bottle with a gold collar beside its white and orange printed box, on a pale stone plinth against a cream wall, with orange slices and small flowers at the base." style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block;">
+              </sc-if>
+              <sc-if value="{{p.isPlate}}" hint-placeholder-val="{{true}}">
+                <div class="pimg" style="width: 100%;"><dc-import name="ProductPlate2" type="{{p.type}}" title="{{p.title}}" size="{{p.size}}" tone="{{p.tone}}" bar="{{p.bar}}" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div>
+              </sc-if>
+              <sc-if value="{{p.oos}}" hint-placeholder-val="{{false}}">
+                <span style="position: absolute; top: 12px; left: 12px; height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border: 1px solid rgba(255,255,255,0.22); font-size: 12px; font-weight: 600; color: #FFFFFF;">Out of stock</span>
+              </sc-if>
+              <sc-if value="{{p.inStock}}" hint-placeholder-val="{{true}}">
+                <button type="button" class="pbar focusring" onClick="{{p.add}}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 48px; border: none; background: #3B3B3B; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Add to cart</button>
+              </sc-if>
+            </div>
+            <div style="padding: 16px 18px 20px 18px;">
+              <a href="#top" class="ulink focusring" onClick="{{p.open}}" style="font-size: 19px; line-height: 27px; font-weight: 500; color: #111111; text-decoration: none;">{{p.title}}</a>
+              <div style="margin-top: 3px; font-size: 14px; line-height: 22px; color: #6B6B6B;">{{p.meta}}</div>
+              <div style="margin-top: 8px; font-size: 18px; line-height: 26px; font-weight: 500; color: #111111;">{{p.price}}</div>
+            </div>
+          </article>
+        </sc-for>
+      </div>
+      <div style="margin-top: 48px; display: flex; gap: 12px; align-items: center; justify-content: center;">
+        <button type="button" disabled="disabled" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #EFEFEF; background: #FFFFFF; color: #C4C4C4; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: not-allowed;">Newer</button>
+        <span style="font-size: 15px; color: #6B6B6B;">Page 1 of 2</span>
+        <button type="button" class="press focusring" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Older</button>
+      </div>
+    </sc-if>
+
+    <!-- loading -->
+    <sc-if value="{{shopLoading}}" hint-placeholder-val="{{false}}">
+      <div class="grid4" style="margin-top: 40px;">
+        <sc-for list="{{eight}}" as="n" hint-placeholder-count="8">
+          <article style="background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+            <div class="sk-cream" style="width: 100%; aspect-ratio: 3 / 4;"></div>
+            <div style="padding: 16px 18px 20px 18px;">
+              <div class="sk" style="height: 17px; width: 80%; border-radius: 6px;"></div>
+              <div class="sk" style="margin-top: 10px; height: 13px; width: 52%; border-radius: 6px;"></div>
+              <div class="sk" style="margin-top: 12px; height: 16px; width: 36%; border-radius: 6px;"></div>
+            </div>
+          </article>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <!-- no results -->
+    <sc-if value="{{shopEmpty}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top: 40px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 72px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;">
+        <span style="width: 60px; height: 60px; border-radius: 999px; background: #F5F5F5; color: #6B6B6B; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M11 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"></path><path d="M15.4 15.4 20 20"></path></svg></span>
+        <div style="font-size: 20px; font-weight: 600;">Nothing matches that</div>
+        <div style="font-size: 16px; line-height: 26px; color: #6B6B6B; max-width: 420px;">No products in Soaps match “retinol”. Try another word, or clear the filter to see the whole shop.</div>
+        <button type="button" class="press focusring" onClick="{{clearFilter}}" style="margin-top: 6px; height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Clear the filter</button>
+      </div>
+    </sc-if>
+
+    <!-- error -->
+    <sc-if value="{{shopError}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top: 40px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 72px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;">
+        <span style="width: 60px; height: 60px; border-radius: 999px; background: #F6E8E5; color: #9E3B2E; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6"></path><path d="M12 16.6v.1"></path><path d="M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z"></path></svg></span>
+        <div style="font-size: 20px; font-weight: 600;">We could not load the shop</div>
+        <div style="font-size: 16px; line-height: 26px; color: #6B6B6B; max-width: 420px;">Nothing was lost. Your cart is still here.</div>
+        <button type="button" class="press focusring" onClick="{{retryShop}}" style="margin-top: 6px; height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Try again</button>
+      </div>
+    </sc-if>
+  </main>
+  </sc-if>
+
+  <!-- ===================== PRODUCT ===================== -->
+  <sc-if value="{{isProduct}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 1240px; margin: 0 auto; padding: 8px 24px 96px 24px; box-sizing: border-box;">
+    <sc-if value="{{buyNotFound}}" hint-placeholder-val="{{false}}">
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 96px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;">
+        <div style="font-size: 28px; font-weight: 500; letter-spacing: -0.015em;">We could not find that product</div>
+        <div style="font-size: 16px; line-height: 26px; color: #6B6B6B; max-width: 440px;">It may have been taken off the shop. Everything we sell is on the shop page.</div>
+        <button type="button" class="pill press focusring" onClick="{{goShop}}" style="margin-top: 10px; height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;">Back to the shop<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{buyFound}}" hint-placeholder-val="{{true}}">
+      <a href="#top" class="ulink focusring" onClick="{{goShop}}" style="display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; color: #3B3B3B; text-decoration: none;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg>Shop</a>
+      <div class="two" style="margin-top: 24px;">
+        <div class="sticky">
+          <div style="position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: #EFE7DA;">
+            <img class="morph" src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Hale Cosmetics Vitamin C Serum: an amber dropper bottle with a gold collar beside its white and orange printed box, on a pale stone plinth against a cream wall, with orange slices and small flowers at the base." style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block;">
+            <sc-if value="{{buyOos}}" hint-placeholder-val="{{false}}">
+              <span style="position: absolute; top: 16px; left: 16px; height: 32px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border: 1px solid rgba(255,255,255,0.22); font-size: 13px; font-weight: 600; color: #FFFFFF;">Out of stock</span>
+            </sc-if>
+          </div>
+        </div>
+
+        <div>
+          <h1 style="margin: 0; font-size: clamp(30px, 3vw, 40px); line-height: 1.18; font-weight: 500; letter-spacing: -0.015em;">Vitamin C Serum</h1>
+          <div style="margin-top: 10px; font-size: 16px; line-height: 26px; color: #6B6B6B;">15 ml · Serums</div>
+          <div style="margin-top: 18px; font-size: 28px; line-height: 36px; font-weight: 500;">Rs. 2,400</div>
+          <p style="margin: 24px 0 0 0; font-size: 18px; line-height: 29px; font-weight: 300; color: #3B3B3B;">[BENEFIT LINE — one plain sentence, supplied by the owner. No result or medical claim.]</p>
+
+          <div style="margin-top: 28px; padding-top: 24px; border-top: 1px solid #E4E4E4;">
+            <h2 style="margin: 0; font-size: 19px; line-height: 27px; font-weight: 600;">How to use</h2>
+            <p style="margin: 10px 0 0 0; font-size: 16px; line-height: 26px; color: #3B3B3B;">[HOW TO USE — the owner’s wording, two or three short lines.]</p>
+          </div>
+
+          <div style="margin-top: 32px; padding-top: 28px; border-top: 1px solid #E4E4E4;">
+            <sc-if value="{{buyCanBuy}}" hint-placeholder-val="{{true}}">
+              <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
+                <div style="display: inline-flex; align-items: center; border: 1px solid #D6D6D6; border-radius: 999px; height: 56px;">
+                  <button type="button" class="focusring" aria-label="One fewer" onClick="{{dec}}" style="width: 52px; height: 56px; border: none; background: transparent; border-radius: 999px; color: #111111; cursor: pointer; font-size: 20px;">−</button>
+                  <span style="min-width: 44px; text-align: center; font-size: 18px; font-weight: 500; font-variant-numeric: tabular-nums;">{{qty}}</span>
+                  <button type="button" class="focusring" aria-label="One more" onClick="{{inc}}" style="width: 52px; height: 56px; border: none; background: transparent; border-radius: 999px; color: #111111; cursor: pointer; font-size: 20px;">+</button>
+                </div>
+                <sc-if value="{{buyReady}}" hint-placeholder-val="{{true}}">
+                  <button type="button" class="pill press focusring" onClick="{{addFromProduct}}" style="height: 56px; padding: 0 4px 0 26px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;">Add to cart<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+                </sc-if>
+                <sc-if value="{{buyAdding}}" hint-placeholder-val="{{false}}">
+                  <button type="button" aria-busy="true" style="height: 56px; padding: 0 4px 0 26px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: progress; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;">Adding<span style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;"><svg class="spin" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 4a8 8 0 0 1 8 8"></path></svg></span></button>
+                </sc-if>
+                <sc-if value="{{buyMsg}}" hint-placeholder-val="{{false}}">
+                  <span class="err" style="font-size: 15px; line-height: 23px; color: #8A5A12; max-width: 260px;">{{buyMsgText}}</span>
+                </sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{buyOos}}" hint-placeholder-val="{{false}}">
+              <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
+                <button type="button" disabled="disabled" style="height: 56px; padding: 0 4px 0 26px; border: none; border-radius: 999px; background: #E4E4E4; color: #8A8A8A; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: not-allowed; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;">Out of stock<span style="width: 48px; height: 48px; border-radius: 999px; background: #D6D6D6; color: #8A8A8A; display: inline-flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18"></path><path d="M18 6 6 18"></path></svg></span></button>
+                <span style="font-size: 15px; line-height: 23px; color: #6B6B6B; max-width: 260px;">We are out of this one. Ask on WhatsApp and we will tell you when it is back.</span>
+              </div>
+            </sc-if>
+            <div style="margin-top: 22px;">
+              <a href="#top" class="ulink focusring" style="display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; color: #111111; text-decoration: none;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4 6 15.1A7.6 7.6 0 1 1 8.9 18Z"></path></svg>Ask on WhatsApp — [WHATSAPP NUMBER]</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+  </sc-if>
+
+  <!-- ===================== CART DRAWER ===================== -->
+  <sc-if value="{{isDrawer}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 1240px; margin: 0 auto; padding: 8px 24px 96px 24px; box-sizing: border-box;">
+    <h1 style="margin: 0; font-size: clamp(30px, 3vw, 40px); line-height: 1.18; font-weight: 500; letter-spacing: -0.015em;">Cart drawer</h1>
+    <p style="margin: 12px 0 0 0; max-width: 620px; font-size: 16px; line-height: 26px; color: #6B6B6B;">A glass panel over the page, in from the right in 450 ms. The page behind it dims but does not move. The “Added to cart” notice is shown here too, because the two arrive together.</p>
+
+    <div style="position: relative; margin-top: 32px; border-radius: 8px; overflow: hidden; min-height: 560px; background: #F5F5F5;">
+      <div class="drawer-bg" style="position: absolute; inset: 0; padding: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-content: start;">
+        <sc-for list="{{three}}" as="n" hint-placeholder-count="3">
+          <div style="background: #FFFFFF; border-radius: 8px; height: 320px;"></div>
+        </sc-for>
+      </div>
+      <div style="position: absolute; inset: 0; background: rgba(17,17,17,0.32);"></div>
+
+      <div class="notice" style="position: absolute; top: 20px; left: 20px; width: 300px; max-width: calc(100% - 40px); box-sizing: border-box; border-radius: 999px; padding: 14px 20px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 16px 48px rgba(17,17,17,0.18);">
+        <div style="display: flex; align-items: center; gap: 12px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg><span style="font-size: 15px; font-weight: 500; color: #FFFFFF;">Added to cart</span></div>
+        <div style="margin-top: 10px; height: 1px; background: rgba(255,255,255,0.28);"><div style="height: 1px; width: 42%; background: #FFFFFF;"></div></div>
+      </div>
+
+      <aside class="drawer" style="position: absolute; top: 0; right: 0; bottom: 0; width: 360px; max-width: 88%; box-sizing: border-box; padding: 24px; background: rgba(255,255,255,0.94); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border-left: 1px solid rgba(255,255,255,0.62); box-shadow: 0 16px 48px rgba(17,17,17,0.18); display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">Your cart</h2>
+          <button type="button" class="focusring press" aria-label="Close the cart" style="width: 44px; height: 44px; margin-right: -8px; border: none; background: transparent; border-radius: 999px; cursor: pointer; color: #111111;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18"></path><path d="M18 6 6 18"></path></svg></button>
+        </div>
+
+        <sc-if value="{{drawerEmpty}}" hint-placeholder-val="{{false}}">
+          <div style="flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px;">
+            <span style="width: 60px; height: 60px; border-radius: 999px; background: #F5F5F5; color: #6B6B6B; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.1 12.1a2 2 0 0 1-2 1.9H8.1a2 2 0 0 1-2-1.9Z"></path><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"></path></svg></span>
+            <div style="font-size: 17px; font-weight: 500;">Add a serum to get started.</div>
+            <button type="button" class="press focusring" onClick="{{goShop}}" style="height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Shop skincare</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{drawerHasLines}}" hint-placeholder-val="{{true}}">
+          <div style="flex: 1 1 auto; margin-top: 18px; overflow-y: auto;">
+            <sc-for list="{{cartLines}}" as="l" hint-placeholder-count="2">
+              <div style="display: flex; gap: 14px; align-items: flex-start; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #E4E4E4;">
+                <span style="position: relative; width: 64px; height: 64px; flex: 0 0 64px; border-radius: 7px; overflow: hidden; background: #EFE7DA;">
+                  <sc-if value="{{l.isPhoto}}" hint-placeholder-val="{{true}}"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="Hale Vitamin C Serum" style="width: 100%; height: 100%; object-fit: cover; display: block;"></sc-if>
+                  <sc-if value="{{l.isPlate}}" hint-placeholder-val="{{false}}"><span style="position: absolute; left: 50%; top: 60%; width: 112px; height: 149px; transform: translate(-50%, -60%); display: block;"><dc-import name="ProductPlate2" type="{{l.type}}" title="{{l.title}}" size="{{l.size}}" tone="{{l.tone}}" bar="{{l.bar}}" show-tag="{{no}}" hint-size="112px,149px"></dc-import></span></sc-if>
+                </span>
+                <span style="flex: 1 1 auto; min-width: 0;">
+                  <span style="display: block; font-size: 16px; font-weight: 500; color: #111111;">{{l.title}}</span>
+                  <span style="display: block; font-size: 14px; color: #6B6B6B;">{{l.size}}</span>
+                  <span style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px;">
+                    <span style="display: inline-flex; align-items: center; border: 1px solid #D6D6D6; border-radius: 999px; height: 36px;">
+                      <button type="button" class="focusring" aria-label="One fewer" style="width: 36px; height: 36px; border: none; background: transparent; border-radius: 999px; cursor: pointer; font-size: 17px;">−</button>
+                      <span style="min-width: 24px; text-align: center; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums;">{{l.qty}}</span>
+                      <button type="button" class="focusring" aria-label="One more" style="width: 36px; height: 36px; border: none; background: transparent; border-radius: 999px; cursor: pointer; font-size: 17px;">+</button>
+                    </span>
+                    <span style="font-size: 15px; font-weight: 500;">{{l.total}}</span>
+                  </span>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="padding-top: 6px;">
+            <sc-if value="{{drawerPrices}}" hint-placeholder-val="{{true}}">
+              <div style="display: flex; justify-content: space-between; font-size: 16px;"><span style="color: #6B6B6B;">Subtotal</span><span style="font-weight: 600;">Rs. 3,250</span></div>
+            </sc-if>
+            <sc-if value="{{drawerPriceLoading}}" hint-placeholder-val="{{false}}">
+              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 16px;"><span style="color: #6B6B6B;">Subtotal</span><span class="sk" style="height: 18px; width: 88px; border-radius: 6px;"></span></div>
+            </sc-if>
+            <sc-if value="{{drawerPriceError}}" hint-placeholder-val="{{false}}">
+              <div style="display: flex; justify-content: space-between; font-size: 16px;"><span style="color: #6B6B6B;">Subtotal</span><span style="font-weight: 600; color: #9E3B2E;">—</span></div>
+              <div class="err" style="margin-top: 8px; padding: 12px 14px; border-radius: 7px; background: #F6E8E5; font-size: 14px; line-height: 22px; color: #9E3B2E;">Prices could not load. Your items are safe; try again in a moment.</div>
+            </sc-if>
+            <div style="margin-top: 6px; font-size: 14px; color: #6B6B6B;">Delivery calculated at checkout.</div>
+            <button type="button" class="pill press focusring" onClick="{{goCheckout}}" disabled="{{drawerPriceError}}" style="margin-top: 18px; width: 100%; box-sizing: border-box; height: 52px; padding: 0 4px 0 22px; border: none; border-radius: 999px; background: {{checkoutBtnBg}}; color: {{checkoutBtnFg}}; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: {{checkoutBtnCur}}; display: flex; align-items: center; justify-content: space-between; white-space: nowrap;">Checkout<span class="badge" style="width: 44px; height: 44px; border-radius: 999px; background: {{checkoutBadgeBg}}; color: {{checkoutBadgeFg}}; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+          </div>
+        </sc-if>
+      </aside>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ===================== CART PAGE ===================== -->
+  <sc-if value="{{isCart}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 1240px; margin: 0 auto; padding: 8px 24px 96px 24px; box-sizing: border-box;">
+    <h1 style="margin: 0; font-size: clamp(34px, 4.1vw, 58px); line-height: 1.14; font-weight: 500; letter-spacing: -0.02em;">Your cart</h1>
+
+    <sc-if value="{{cartEmpty}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top: 32px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 96px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px;">
+        <span style="width: 60px; height: 60px; border-radius: 999px; background: #F5F5F5; color: #6B6B6B; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.1 12.1a2 2 0 0 1-2 1.9H8.1a2 2 0 0 1-2-1.9Z"></path><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"></path></svg></span>
+        <div style="font-size: 20px; font-weight: 600;">Add a serum to get started.</div>
+        <button type="button" class="press focusring" onClick="{{goShop}}" style="margin-top: 6px; height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Shop skincare</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{cartHasLines}}" hint-placeholder-val="{{true}}">
+      <div class="sum" style="margin-top: 32px;">
+        <div>
+          <sc-if value="{{cartUnavailable}}" hint-placeholder-val="{{false}}">
+            <div class="err" style="margin-bottom: 20px; padding: 16px 18px; border-radius: 7px; background: #F6EEDF; border: 1px solid #8A5A12; font-size: 15px; line-height: 23px; color: #3B3B3B;"><strong style="color: #111111; font-weight: 600;">One item is no longer available.</strong> Kojic Soap has been taken off the shop. Remove it to carry on to checkout.</div>
+          </sc-if>
+          <sc-if value="{{cartPriceError}}" hint-placeholder-val="{{false}}">
+            <div class="err" style="margin-bottom: 20px; padding: 16px 18px; border-radius: 7px; background: #F6E8E5; border: 1px solid #9E3B2E; font-size: 15px; line-height: 23px; color: #3B3B3B;"><strong style="color: #9E3B2E; font-weight: 600;">Prices could not load.</strong> Nothing has been lost. Try again in a moment; checkout is held until the prices are back.</div>
+          </sc-if>
+          <div style="border-top: 1px solid #E4E4E4;">
+            <sc-for list="{{cartPageLines}}" as="l" hint-placeholder-count="2">
+              <div class="row" style="display: flex; gap: 20px; align-items: flex-start; padding: 24px 8px; border-bottom: 1px solid #E4E4E4;">
+                <span style="position: relative; width: 64px; height: 64px; flex: 0 0 64px; border-radius: 7px; overflow: hidden; background: #EFE7DA; opacity: {{l.op}};">
+                  <sc-if value="{{l.isPhoto}}" hint-placeholder-val="{{true}}"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="Hale Vitamin C Serum" style="width: 100%; height: 100%; object-fit: cover; display: block;"></sc-if>
+                  <sc-if value="{{l.isPlate}}" hint-placeholder-val="{{false}}"><span style="position: absolute; left: 50%; top: 60%; width: 112px; height: 149px; transform: translate(-50%, -60%); display: block;"><dc-import name="ProductPlate2" type="{{l.type}}" title="{{l.title}}" size="{{l.size}}" tone="{{l.tone}}" bar="{{l.bar}}" show-tag="{{no}}" hint-size="112px,149px"></dc-import></span></sc-if>
+                </span>
+                <span style="flex: 1 1 auto; min-width: 0;">
+                  <span style="display: block; font-size: 18px; font-weight: 500;">{{l.title}}</span>
+                  <span style="display: block; margin-top: 2px; font-size: 14px; color: #6B6B6B;">{{l.size}} · {{l.unit}} each</span>
+                  <sc-if value="{{l.gone}}" hint-placeholder-val="{{false}}"><span style="display: inline-flex; margin-top: 8px; height: 26px; align-items: center; padding: 0 12px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 12px; font-weight: 600;">No longer available</span></sc-if>
+                </span>
+                <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 10px;">
+                  <span style="display: inline-flex; align-items: center; border: 1px solid #D6D6D6; border-radius: 999px; height: 44px;">
+                    <button type="button" class="focusring" aria-label="One fewer, or remove" style="width: 44px; height: 44px; border: none; background: transparent; border-radius: 999px; cursor: pointer; font-size: 18px;">−</button>
+                    <span style="min-width: 28px; text-align: center; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums;">{{l.qty}}</span>
+                    <button type="button" class="focusring" aria-label="One more" style="width: 44px; height: 44px; border: none; background: transparent; border-radius: 999px; cursor: pointer; font-size: 18px;">+</button>
+                  </span>
+                  <span style="font-size: 17px; font-weight: 500;">{{l.total}}</span>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <aside style="background: #F5F5F5; border-radius: 8px; padding: 28px;">
+          <h2 style="margin: 0; font-size: 19px; line-height: 27px; font-weight: 600;">Summary</h2>
+          <div style="margin-top: 18px; display: flex; justify-content: space-between; font-size: 17px;"><span style="color: #3B3B3B;">Subtotal</span><span style="font-weight: 600;">{{cartSubtotal}}</span></div>
+          <div style="margin-top: 10px; font-size: 14px; line-height: 22px; color: #6B6B6B;">Delivery calculated at checkout.</div>
+          <button type="button" class="pill press focusring" onClick="{{goCheckout}}" disabled="{{cartBlocked}}" style="margin-top: 22px; width: 100%; box-sizing: border-box; height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: {{checkoutBtnBg}}; color: {{checkoutBtnFg}}; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: {{checkoutBtnCur}}; display: flex; align-items: center; justify-content: space-between; white-space: nowrap;">Checkout<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: {{checkoutBadgeBg}}; color: {{checkoutBadgeFg}}; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+          <a href="#top" class="ulink focusring" onClick="{{goShop}}" style="display: inline-block; margin-top: 18px; font-size: 16px; font-weight: 500;">Keep shopping</a>
+        </aside>
+      </div>
+    </sc-if>
+  </main>
+  </sc-if>
+
+  <!-- ===================== CHECKOUT ===================== -->
+  <sc-if value="{{isCheckout}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 1240px; margin: 0 auto; padding: 8px 24px 96px 24px; box-sizing: border-box;">
+    <h1 style="margin: 0; font-size: clamp(34px, 4.1vw, 58px); line-height: 1.14; font-weight: 500; letter-spacing: -0.02em;">Checkout</h1>
+    <p style="margin: 14px 0 0 0; max-width: 560px; font-size: 17px; line-height: 27px; font-weight: 300; color: #3B3B3B;">No account needed. We call you to confirm the order and, if you are paying by transfer, to give you the bank details.</p>
+
+    <div class="sum" style="margin-top: 36px;">
+      <form onSubmit="{{noop}}">
+        <h2 style="margin: 0; font-size: 19px; line-height: 27px; font-weight: 600;">Who the order is for</h2>
+        <div class="fields2" style="margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px;">
+          <div>
+            <label for="c-name" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: {{errNameC}};">Full name</label>
+            <div class="field" style="margin-top: 6px; border-bottom: {{errNameB}};"><input id="c-name" type="text" value="{{nameVal}}" placeholder="Your name" style="width: 100%; box-sizing: border-box; height: 48px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+            <sc-if value="{{hasErrors}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 8px; font-size: 14px; line-height: 20px; color: #9E3B2E;">Enter the name we should ask for.</div></sc-if>
+          </div>
+          <div>
+            <label for="c-phone" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: {{errPhoneC}};">Phone number</label>
+            <div class="field" style="margin-top: 6px; border-bottom: {{errPhoneB}};"><input id="c-phone" type="tel" value="{{phoneVal}}" placeholder="07XXXXXXXX" style="width: 100%; box-sizing: border-box; height: 48px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+            <sc-if value="{{hasErrors}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 8px; font-size: 14px; line-height: 20px; color: #9E3B2E;">Enter a 10 digit phone number.</div></sc-if>
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <label for="c-email" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Email</label>
+            <div class="field" style="margin-top: 6px; border-bottom: 1px solid #D6D6D6;"><input id="c-email" type="email" placeholder="you@example.com" style="width: 100%; box-sizing: border-box; height: 48px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+          </div>
+        </div>
+
+        <h2 style="margin: 36px 0 0 0; font-size: 19px; line-height: 27px; font-weight: 600;">How you want it</h2>
+        <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px;" role="radiogroup" aria-label="Delivery or collection">
+          <button type="button" role="radio" aria-checked="{{isDeliveryStr}}" class="press focusring" onClick="{{setDelivery}}" style="height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid {{delBd}}; background: {{delBg}}; color: {{delFg}}; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Delivery</button>
+          <button type="button" role="radio" aria-checked="{{isCollectionStr}}" class="press focusring" onClick="{{setCollection}}" style="height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid {{colBd}}; background: {{colBg}}; color: {{colFg}}; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Collection</button>
+        </div>
+        <sc-if value="{{isDelivery}}" hint-placeholder-val="{{true}}">
+          <div style="margin-top: 20px;">
+            <label for="c-addr" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Delivery address</label>
+            <div class="field" style="margin-top: 6px; border: 1px solid #D6D6D6; border-radius: 7px; padding: 10px 14px;"><textarea id="c-addr" rows="3" placeholder="House number, street, town" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; line-height: 26px;"></textarea></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{isCollection}}" hint-placeholder-val="{{false}}">
+          <div style="margin-top: 16px; padding: 14px 18px; border-radius: 7px; background: #E7F0EA; font-size: 15px; line-height: 23px; color: #1F6B45;">No delivery fee. We will call you when it is ready to collect.</div>
+        </sc-if>
+
+        <h2 style="margin: 36px 0 0 0; font-size: 19px; line-height: 27px; font-weight: 600;">How you want to pay</h2>
+        <p style="margin: 8px 0 0 0; font-size: 15px; line-height: 23px; color: #6B6B6B;">There is no card payment on this site.</p>
+        <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px;" role="radiogroup" aria-label="Payment preference">
+          <button type="button" role="radio" aria-checked="{{isCashStr}}" class="press focusring" onClick="{{setCash}}" style="height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid {{cashBd}}; background: {{cashBg}}; color: {{cashFg}}; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Cash</button>
+          <button type="button" role="radio" aria-checked="{{isBankStr}}" class="press focusring" onClick="{{setBank}}" style="height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid {{bankBd}}; background: {{bankBg}}; color: {{bankFg}}; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Bank transfer</button>
+        </div>
+
+        <div style="margin-top: 28px;">
+          <label for="c-notes" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Anything we should know?</label>
+          <div class="field" style="margin-top: 6px; border: 1px solid #D6D6D6; border-radius: 7px; padding: 10px 14px;"><textarea id="c-notes" rows="3" placeholder="Optional" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; line-height: 26px;"></textarea></div>
+        </div>
+      </form>
+
+      <aside class="sticky" style="background: #F5F5F5; border-radius: 8px; padding: 28px;">
+        <h2 style="margin: 0; font-size: 19px; line-height: 27px; font-weight: 600;">Your order</h2>
+        <div style="margin-top: 18px;">
+          <sc-for list="{{cartPageLines}}" as="l" hint-placeholder-count="2">
+            <div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; font-size: 15px; line-height: 23px;"><span style="color: #3B3B3B;">{{l.qty}} × {{l.title}}</span><span style="font-weight: 500; white-space: nowrap;">{{l.total}}</span></div>
+          </sc-for>
+        </div>
+        <div style="margin-top: 14px; padding-top: 16px; border-top: 1px solid #E4E4E4; display: flex; justify-content: space-between; font-size: 15px;"><span style="color: #6B6B6B;">Subtotal</span><span>Rs. 3,250</span></div>
+        <div style="margin-top: 8px; display: flex; justify-content: space-between; font-size: 15px;"><span style="color: #6B6B6B;">Delivery</span><span>{{deliveryLine}}</span></div>
+        <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #E4E4E4; display: flex; justify-content: space-between; font-size: 20px; font-weight: 600;"><span>Total</span><span>{{totalLine}}</span></div>
+        <div style="margin-top: 12px; font-size: 13px; line-height: 20px; color: #6B6B6B;">Every amount here is worked out by the server, never by this page.</div>
+
+        <sc-if value="{{checkoutThrottled}}" hint-placeholder-val="{{false}}">
+          <div class="err" style="margin-top: 18px; padding: 14px 16px; border-radius: 7px; background: #F6EEDF; border: 1px solid #8A5A12; font-size: 14px; line-height: 22px; color: #3B3B3B;">Too many attempts. Wait a minute and try again.</div>
+        </sc-if>
+        <sc-if value="{{checkoutServerError}}" hint-placeholder-val="{{false}}">
+          <div class="err" style="margin-top: 18px; padding: 14px 16px; border-radius: 7px; background: #F6E8E5; border: 1px solid #9E3B2E; font-size: 14px; line-height: 22px; color: #3B3B3B;">We could not place the order. Nothing has been charged and your cart is unchanged. Try again, or call us.</div>
+        </sc-if>
+
+        <sc-if value="{{checkoutSending}}" hint-placeholder-val="{{false}}">
+          <button type="button" aria-busy="true" style="margin-top: 20px; width: 100%; box-sizing: border-box; height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: progress; display: flex; align-items: center; justify-content: space-between;">Placing your order<span style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;"><svg class="spin" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 4a8 8 0 0 1 8 8"></path></svg></span></button>
+        </sc-if>
+        <sc-if value="{{checkoutIdle}}" hint-placeholder-val="{{true}}">
+          <button type="button" class="pill press focusring" onClick="{{placeOrder}}" style="margin-top: 20px; width: 100%; box-sizing: border-box; height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: space-between; white-space: nowrap;">Place order<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+        </sc-if>
+      </aside>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ===================== ORDER CONFIRMED ===================== -->
+  <sc-if value="{{isConfirmed}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 760px; margin: 0 auto; padding: 24px 24px 96px 24px; box-sizing: border-box;">
+    <div style="text-align: center;">
+      <span style="position: relative; width: 84px; height: 84px; display: inline-flex; align-items: center; justify-content: center;">
+        <span class="ring" style="position: absolute; inset: 0; border-radius: 999px; border: 2px solid #1F6B45;"></span>
+        <span style="width: 84px; height: 84px; border-radius: 999px; background: #E7F0EA; display: inline-flex; align-items: center; justify-content: center;"><svg class="tick" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></span>
+      </span>
+      <h1 style="margin: 24px 0 0 0; font-size: clamp(30px, 3vw, 40px); line-height: 1.18; font-weight: 500; letter-spacing: -0.015em;">Order placed</h1>
+      <div style="margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 500; letter-spacing: 0.02em;">ORD-000123</div>
+      <div style="margin-top: 14px;"><span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;">Placed</span></div>
+      <p style="margin: 18px auto 0 auto; max-width: 480px; font-size: 17px; line-height: 27px; font-weight: 300; color: #3B3B3B;">We will call you to confirm it. Keep the reference above — it is how you check where the order is.</p>
+    </div>
+
+    <div style="margin-top: 40px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+      <h2 style="margin: 0; font-size: 17px; line-height: 25px; font-weight: 600;">What you ordered</h2>
+      <div style="margin-top: 16px;">
+        <sc-for list="{{cartPageLines}}" as="l" hint-placeholder-count="2">
+          <div style="display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; font-size: 15px; line-height: 23px; border-bottom: 1px solid #E4E4E4;"><span style="color: #3B3B3B;">{{l.qty}} × {{l.title}}</span><span style="font-weight: 500;">{{l.total}}</span></div>
+        </sc-for>
+      </div>
+      <div style="margin-top: 14px; display: flex; justify-content: space-between; font-size: 15px;"><span style="color: #6B6B6B;">Delivery</span><span>Rs. 400</span></div>
+      <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #E4E4E4; display: flex; justify-content: space-between; font-size: 20px; font-weight: 600;"><span>Total</span><span>Rs. 3,650</span></div>
+    </div>
+
+    <sc-if value="{{confirmBank}}" hint-placeholder-val="{{true}}">
+      <div style="margin-top: 24px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px; background: #F5F5F5;">
+        <h2 style="margin: 0; font-size: 17px; line-height: 25px; font-weight: 600;">Bank transfer details</h2>
+        <table style="margin-top: 16px; font-size: 15px; line-height: 24px;"><tbody>
+          <tr><td style="padding: 6px 0; color: #6B6B6B; width: 40%;">Account name</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px;">[ACCOUNT NAME]</td></tr>
+          <tr><td style="padding: 6px 0; color: #6B6B6B;">Account number</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px;">[ACCOUNT NUMBER]</td></tr>
+          <tr><td style="padding: 6px 0; color: #6B6B6B;">Bank and branch</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px;">[BANK, BRANCH]</td></tr>
+          <tr><td style="padding: 6px 0; color: #6B6B6B;">Reference to use</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px;">ORD-000123</td></tr>
+        </tbody></table>
+        <p style="margin: 16px 0 0 0; font-size: 14px; line-height: 22px; color: #6B6B6B;">Drawn only when bank transfer was chosen and the owner has set the details.</p>
+      </div>
+    </sc-if>
+    <sc-if value="{{confirmNoBank}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top: 24px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px; background: #F5F5F5;">
+        <h2 style="margin: 0; font-size: 17px; line-height: 25px; font-weight: 600;">Paying by bank transfer</h2>
+        <p style="margin: 10px 0 0 0; font-size: 16px; line-height: 26px; color: #3B3B3B;">We will call you with the bank details.</p>
+        <p style="margin: 14px 0 0 0; font-size: 14px; line-height: 22px; color: #6B6B6B;">This is what shows when the owner has not set the bank details.</p>
+      </div>
+    </sc-if>
+
+    <div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;">
+      <button type="button" class="pill press focusring" onClick="{{goTrack}}" style="height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;">Track this order<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+      <button type="button" class="press focusring" onClick="{{goShop}}" style="height: 56px; padding: 0 24px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer;">Continue shopping</button>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ===================== TRACK ===================== -->
+  <sc-if value="{{isTrack}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 860px; margin: 0 auto; padding: 8px 24px 96px 24px; box-sizing: border-box;">
+    <h1 style="margin: 0; font-size: clamp(34px, 4.1vw, 58px); line-height: 1.14; font-weight: 500; letter-spacing: -0.02em;">Track an order</h1>
+    <p style="margin: 14px 0 0 0; max-width: 520px; font-size: 17px; line-height: 27px; font-weight: 300; color: #3B3B3B;">Use the reference we gave you and the phone number on the order. A booking reference works here too.</p>
+
+    <div style="margin-top: 32px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+      <div class="fields2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px;">
+        <div>
+          <label for="t-ref" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Reference</label>
+          <div class="field" style="margin-top: 6px; border-bottom: 1px solid #D6D6D6;"><input id="t-ref" type="text" value="{{trackRef}}" placeholder="ORD-000123" style="width: 100%; box-sizing: border-box; height: 48px; border: none; outline: none; background: transparent; font-family: 'IBM Plex Mono', monospace; font-size: 16px; letter-spacing: 0.02em; color: #111111;"></div>
+        </div>
+        <div>
+          <label for="t-phone" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Phone number</label>
+          <div class="field" style="margin-top: 6px; border-bottom: 1px solid #D6D6D6;"><input id="t-phone" type="tel" placeholder="07XXXXXXXX" style="width: 100%; box-sizing: border-box; height: 48px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+        </div>
+      </div>
+      <button type="button" class="pill press focusring" style="margin-top: 24px; height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;">Find my order<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+    </div>
+
+    <sc-if value="{{trackOrder}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top: 28px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 500; letter-spacing: 0.02em;">ORD-000123</div>
+            <div style="margin-top: 6px; font-size: 15px; color: #6B6B6B;">Placed 08 Nov 2026 · Rs. 13,950</div>
+          </div>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: {{stepChipBg}}; color: {{stepChipFg}}; font-size: 13px; font-weight: 600;">{{stepChip}}</span>
+        </div>
+        <div style="margin-top: 34px; position: relative;">
+          <div style="position: absolute; left: 14px; right: 14px; top: 13px; height: 2px; background: #E4E4E4;"></div>
+          <div class="fill" style="position: absolute; left: 14px; width: {{stepFill}}; top: 13px; height: 2px; background: {{stepLine}};"></div>
+          <div style="position: relative; display: flex; justify-content: space-between;">
+            <sc-for list="{{steps}}" as="st" hint-placeholder-count="4">
+              <div style="text-align: center; width: 25%;">
+                <span style="display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: {{st.bg}}; border: {{st.bd}}; color: #FFFFFF; align-items: center; justify-content: center;">
+                  <sc-if value="{{st.done}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></sc-if>
+                  <sc-if value="{{st.cancel}}" hint-placeholder-val="{{false}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18"></path><path d="M18 6 6 18"></path></svg></sc-if>
+                </span>
+                <div style="margin-top: 10px; font-size: 14px; font-weight: 500; color: {{st.fg}};">{{st.label}}</div>
+                <div style="font-size: 13px; color: #6B6B6B;">{{st.date}}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <p style="margin: 28px 0 0 0; font-size: 15px; line-height: 24px; color: #6B6B6B;">{{trackNote}}</p>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{trackBooking}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top: 28px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 500; letter-spacing: 0.02em;">BKG-000045</div>
+            <div style="margin-top: 6px; font-size: 15px; color: #6B6B6B;">Consultation · requested 14 Nov 2026, 11.00</div>
+          </div>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;">Requested</span>
+        </div>
+        <div style="margin-top: 20px; padding: 16px 18px; border-radius: 7px; background: #F6EEDF; font-size: 15px; line-height: 23px; color: #3B3B3B;">This is not a booking yet. We will confirm it by phone, and the confirmed time appears here once we have.</div>
+        <table style="margin-top: 20px; font-size: 15px; line-height: 24px;"><tbody>
+          <tr><td style="padding: 7px 0; color: #6B6B6B; width: 42%;">Service</td><td style="padding: 7px 0;">Consultation</td></tr>
+          <tr><td style="padding: 7px 0; color: #6B6B6B;">Requested date</td><td style="padding: 7px 0;">14 Nov 2026</td></tr>
+          <tr><td style="padding: 7px 0; color: #6B6B6B;">Requested time</td><td style="padding: 7px 0;">11.00</td></tr>
+          <tr><td style="padding: 7px 0; color: #6B6B6B;">Confirmed time</td><td style="padding: 7px 0; color: #6B6B6B;">Not confirmed yet</td></tr>
+        </tbody></table>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{trackNone}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top: 28px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 48px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+        <span style="width: 56px; height: 56px; border-radius: 999px; background: #F5F5F5; color: #6B6B6B; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M11 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"></path><path d="M15.4 15.4 20 20"></path></svg></span>
+        <div style="font-size: 19px; font-weight: 600;">We could not find that</div>
+        <div style="font-size: 16px; line-height: 26px; color: #6B6B6B; max-width: 440px;">Check the reference and the phone number. They have to be the ones on the order. If it still will not come up, ask us on WhatsApp — [WHATSAPP NUMBER].</div>
+      </div>
+    </sc-if>
+  </main>
+  </sc-if>
+
+  <!-- ===================== 404 ===================== -->
+  <sc-if value="{{is404}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 760px; margin: 0 auto; padding: 72px 24px 120px 24px; box-sizing: border-box; text-align: center;">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; letter-spacing: 0.08em; color: #6B6B6B;">404</div>
+    <h1 style="margin: 18px 0 0 0; font-size: clamp(34px, 4.1vw, 58px); line-height: 1.14; font-weight: 500; letter-spacing: -0.02em;">This page does not exist</h1>
+    <p style="margin: 18px auto 0 auto; max-width: 440px; font-size: 17px; line-height: 27px; font-weight: 300; color: #3B3B3B;">The link may be old, or the page may have been taken down. Everything we sell and every treatment we offer is one click away.</p>
+    <div style="margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;">
+      <button type="button" class="pill press focusring" onClick="{{goShop}}" style="height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;">Shop skincare<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+      <a href="Public-v2-Landing-1440.dc.html" class="press focusring" style="height: 56px; padding: 0 24px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-size: 17px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center;">Home</a>
+      <button type="button" class="press focusring" onClick="{{goTrack}}" style="height: 56px; padding: 0 24px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer;">Track an order</button>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer style="background: #242424; color: #FFFFFF; padding: 72px 0 44px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="display: flex; flex-wrap: wrap; gap: 48px; justify-content: space-between;">
+        <div style="flex: 1 1 280px; min-width: 0;">
+          <img src="./assets/5646a8b714d755b5ed5ed7f2a9479cb7.png" alt="Hale Cosmetics" style="height: 28px; width: auto; display: block;">
+          <p style="margin: 18px 0 0 0; max-width: 300px; font-size: 16px; line-height: 26px; color: rgba(255,255,255,0.78);">Skincare for everyday use, and aesthetic treatments by appointment.</p>
+        </div>
+        <div style="flex: 0 1 180px;">
+          <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Shop</div>
+          <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <sc-for list="{{footCats}}" as="c" hint-placeholder-count="7"><a href="#top" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">{{c}}</a></sc-for>
+          </div>
+        </div>
+        <div style="flex: 0 1 180px;">
+          <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Hale</div>
+          <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <a href="#top" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">Treatments</a>
+            <a href="#top" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">Consultation</a>
+            <a href="#top" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">Track an order</a>
+          </div>
+        </div>
+        <div style="flex: 0 1 220px;">
+          <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Talk to us</div>
+          <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <span style="font-size: 19px; line-height: 27px; font-weight: 300;">[PHONE NUMBER]</span>
+            <a href="#top" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">Message on WhatsApp</a>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top: 48px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.16); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+        <span style="font-size: 14px; color: rgba(255,255,255,0.64);">Hale Cosmetics and Aesthetics</span>
+        <a href="#top" class="ulink focusring" style="font-size: 14px; color: rgba(255,255,255,0.64); text-decoration: none;">Owner sign in</a>
+      </div>
+    </div>
+  </footer>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2600}}'>
+class Component extends DCLogic {
+  state = { screen: 'shop', shop: 'ready', buy: 'ready', drawer: 'lines', cart: 'lines',
+            ship: 'delivery', pay: 'bank', checkout: 'idle', confirm: 'bank', track: 'form', cat: 0, qty: 1 };
+
+  go = (patch) => () => this.setState(patch);
+
+  openProduct = () => {
+    const run = () => new Promise((r) => this.setState({ screen: 'product', buy: 'ready' }, r));
+    if (typeof document !== 'undefined' && document.startViewTransition) document.startViewTransition(run);
+    else run();
+  };
+
+  renderVals() {
+    const S = this.state;
+    const chip = (on) => ({ bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', fg: on ? '#111111' : '#FFFFFF', bd: on ? '#FFFFFF' : 'rgba(255,255,255,0.26)' });
+
+    const screenDefs = [
+      ['shop', 'Shop'], ['product', 'Product'], ['drawer', 'Cart drawer'], ['cart', 'Cart'],
+      ['checkout', 'Checkout'], ['confirmed', 'Order confirmed'], ['track', 'Track an order'], ['404', '404']
+    ];
+    const screens = screenDefs.map(([id, label]) => Object.assign({ label, pick: this.go({ screen: id }) }, chip(S.screen === id)));
+
+    const stateDefs = {
+      shop: [['ready', 'Ready'], ['loading', 'Loading'], ['empty', 'No results'], ['error', 'Error']],
+      product: [['ready', 'Ready'], ['adding', 'Adding'], ['oos', 'Out of stock'], ['max', 'Most you can order'], ['cartfull', 'Your cart is full'], ['notfound', 'Not found']],
+      drawer: [['lines', 'With lines'], ['empty', 'Empty'], ['loading', 'Loading prices'], ['error', 'Prices could not load']],
+      cart: [['lines', 'With lines'], ['empty', 'Empty'], ['unavailable', 'A line is no longer available'], ['error', 'Prices could not load']],
+      checkout: [['delivery', 'Delivery'], ['collection', 'Collection'], ['errors', 'Field errors'], ['sending', 'Sending'], ['throttled', 'Too many attempts'], ['server', 'Server error']],
+      confirmed: [['bank', 'Bank details set'], ['nobank', 'Bank details not set']],
+      track: [['form', 'Form'], ['delivery', 'Order, delivery'], ['collection', 'Order, collection'], ['cancelled', 'Order, cancelled'], ['booking', 'A booking'], ['none', 'Not found']],
+      '404': [['404', 'The page']]
+    };
+    const key = S.screen;
+    const current = { shop: S.shop, product: S.buy, drawer: S.drawer, cart: S.cart,
+                      checkout: (S.checkout === 'idle' ? S.ship : S.checkout), confirmed: S.confirm, track: S.track, '404': '404' }[key];
+    const setState = (id) => {
+      if (key === 'shop') return this.go({ shop: id });
+      if (key === 'product') return this.go({ buy: id });
+      if (key === 'drawer') return this.go({ drawer: id });
+      if (key === 'cart') return this.go({ cart: id });
+      if (key === 'checkout') {
+        if (id === 'delivery' || id === 'collection') return this.go({ ship: id, checkout: 'idle' });
+        return this.go({ checkout: id });
+      }
+      if (key === 'confirmed') return this.go({ confirm: id });
+      if (key === 'track') return this.go({ track: id });
+      return this.go({});
+    };
+    const states = (stateDefs[key] || []).map(([id, label]) => Object.assign({ label, pick: setState(id) }, chip(current === id)));
+
+    // ---- catalogue. Names are the seeded catalogue; every price and size is a placeholder. ----
+    const raw = [
+      { title: 'Vitamin C Serum',      size: '15 ml',  cat: 'Serums',    price: 'Rs. 2,400', photo: true },
+      { title: 'Alpha Arbutin Serum',  size: '15 ml',  cat: 'Serums',    price: 'Rs. 2,000', type: 'dropper', tone: '#2F5BA8' },
+      { title: 'Pimple Care Serum',    size: '15 ml',  cat: 'Serums',    price: 'Rs. 2,200', type: 'dropper', tone: '#3F7D62' },
+      { title: 'Rejuvenating Serum',   size: '15 ml',  cat: 'Serums',    price: 'Rs. 2,600', type: 'dropper', tone: '#6E6AA8' },
+      { title: 'SPF Cream',            size: '50 g',   cat: 'Sun care',  price: 'Rs. 1,900', type: 'tube',    tone: '#C9762A' },
+      { title: 'Whitening Face Cream', size: '50 g',   cat: 'Whitening', price: 'Rs. 3,200', type: 'jar',     tone: '#6E6AA8' },
+      { title: 'Kojic Soap',           size: '100 g',  cat: 'Soaps',     price: 'Rs. 850',   type: 'soap',    tone: '#B8873A', bar: 'linear-gradient(112deg, #F2E2B4 0%, #D6BA72 100%)' },
+      { title: 'Coconut Body Butter',  size: '200 g',  cat: 'Whitening', price: 'Rs. 2,750', type: 'jar',     tone: '#B8873A', oos: true }
+    ];
+    const products = raw.map((p) => ({
+      title: p.title, size: p.size, price: p.price,
+      meta: p.size + ' · ' + p.cat,
+      type: p.type || 'dropper', tone: p.tone || '#C9762A', bar: p.bar || '#3B3B3B',
+      isPhoto: !!p.photo, isPlate: !p.photo,
+      morph: p.photo ? 'morph' : '',
+      oos: !!p.oos, inStock: !p.oos,
+      open: p.photo ? this.openProduct : this.go({ screen: 'product', buy: 'ready' }),
+      add: this.go({ screen: 'drawer', drawer: 'lines' })
+    }));
+
+    const catLabels = ['All', 'Serums', 'Sun care', 'Whitening', 'Blemish care', 'Soaps', 'Hair', 'Body'];
+    const cats = catLabels.map((label, n) => ({
+      label, pick: this.go({ cat: n }),
+      bg: S.cat === n ? '#111111' : '#FFFFFF', fg: S.cat === n ? '#FFFFFF' : '#3B3B3B', bd: S.cat === n ? '#111111' : '#D6D6D6'
+    }));
+
+    const lines = [
+      { title: 'Vitamin C Serum', size: '15 ml', unit: 'Rs. 2,400', qty: '1', total: 'Rs. 2,400', isPhoto: true,  isPlate: false, type: 'dropper', tone: '#C9762A', bar: '#3B3B3B', gone: false, op: '1' },
+      { title: 'Kojic Soap',      size: '100 g', unit: 'Rs. 850',   qty: '1', total: 'Rs. 850',   isPhoto: false, isPlate: true,  type: 'soap',    tone: '#B8873A', bar: 'linear-gradient(112deg, #F2E2B4 0%, #D6BA72 100%)', gone: S.cart === 'unavailable', op: S.cart === 'unavailable' ? '0.5' : '1' }
+    ];
+
+    const trackSets = {
+      delivery:  { chip: 'Dispatched', chipBg: '#E7F0EA', chipFg: '#1F6B45', fill: '66.7%', line: '#111111',
+                   note: 'A delivery order shows Dispatched here. A collection order shows Ready instead, never both.',
+                   steps: [['Placed','08 Nov 2026',1],['Confirmed','09 Nov 2026',1],['Dispatched','11 Nov 2026',1],['Completed','—',0]] },
+      collection:{ chip: 'Ready', chipBg: '#E7F0EA', chipFg: '#1F6B45', fill: '66.7%', line: '#111111',
+                   note: 'The same order, for collection. We will call you when it is ready.',
+                   steps: [['Placed','08 Nov 2026',1],['Confirmed','09 Nov 2026',1],['Ready','11 Nov 2026',1],['Completed','—',0]] },
+      cancelled: { chip: 'Cancelled', chipBg: '#F6E8E5', chipFg: '#9E3B2E', fill: '100%', line: '#111111',
+                   note: 'A cancelled order ends here. Nothing was charged.',
+                   steps: [['Placed','08 Nov 2026',1],['Confirmed','09 Nov 2026',1],['Cancelled','10 Nov 2026',2]] }
+    };
+    const T = trackSets[S.track] || trackSets.delivery;
+    const stepW = (100 / T.steps.length).toFixed(2) + '%';
+    const steps = T.steps.map(([label, date, kind]) => ({
+      label, date, w: stepW,
+      done: kind === 1, cancel: kind === 2,
+      bg: kind === 1 ? '#111111' : (kind === 2 ? '#9E3B2E' : '#FFFFFF'),
+      bd: kind === 0 ? '2px solid #E4E4E4' : 'none',
+      fg: kind === 0 ? '#6B6B6B' : '#111111'
+    }));
+
+    const blocked = (S.screen === 'cart' && (S.cart === 'error' || S.cart === 'unavailable')) || (S.screen === 'drawer' && S.drawer === 'error');
+
+    return {
+      screens, states, products, cats, no: false,
+      eight: [1,2,3,4,5,6,7,8], three: [1,2,3],
+      footCats: ['Serums', 'Sun care', 'Whitening', 'Blemish care', 'Soaps', 'Hair', 'Body'],
+
+      isShop: S.screen === 'shop', isProduct: S.screen === 'product', isDrawer: S.screen === 'drawer',
+      isCart: S.screen === 'cart', isCheckout: S.screen === 'checkout', isConfirmed: S.screen === 'confirmed',
+      isTrack: S.screen === 'track', is404: S.screen === '404',
+
+      shopReady: S.shop === 'ready', shopLoading: S.shop === 'loading', shopEmpty: S.shop === 'empty', shopError: S.shop === 'error',
+      query: S.shop === 'empty' ? 'retinol' : '',
+      countLine: S.shop === 'ready' ? '16 products' : '',
+      clearFilter: this.go({ shop: 'ready', cat: 0 }), retryShop: this.go({ shop: 'ready' }),
+
+      buyFound: S.buy !== 'notfound', buyNotFound: S.buy === 'notfound',
+      buyCanBuy: S.buy !== 'oos' && S.buy !== 'notfound',
+      buyReady: S.buy === 'ready' || S.buy === 'max' || S.buy === 'cartfull',
+      buyAdding: S.buy === 'adding', buyOos: S.buy === 'oos',
+      buyMsg: S.buy === 'max' || S.buy === 'cartfull',
+      buyMsgText: S.buy === 'max' ? 'That is the most you can order of this one.' : 'Your cart is full. Remove something to add this.',
+      qty: String(S.qty),
+      inc: () => this.setState({ qty: Math.min(9, S.qty + 1) }),
+      dec: () => this.setState({ qty: Math.max(1, S.qty - 1) }),
+      addFromProduct: this.go({ screen: 'drawer', drawer: 'lines' }),
+
+      drawerHasLines: S.drawer !== 'empty', drawerEmpty: S.drawer === 'empty',
+      drawerPrices: S.drawer === 'lines', drawerPriceLoading: S.drawer === 'loading', drawerPriceError: S.drawer === 'error',
+      cartLines: lines,
+
+      cartHasLines: S.cart !== 'empty', cartEmpty: S.cart === 'empty',
+      cartUnavailable: S.cart === 'unavailable', cartPriceError: S.cart === 'error',
+      cartPageLines: lines,
+      cartSubtotal: S.cart === 'error' ? '—' : 'Rs. 3,250',
+      cartBlocked: blocked,
+      checkoutBtnBg: blocked ? '#E4E4E4' : '#111111',
+      checkoutBtnFg: blocked ? '#8A8A8A' : '#FFFFFF',
+      checkoutBtnCur: blocked ? 'not-allowed' : 'pointer',
+      checkoutBadgeBg: blocked ? '#D6D6D6' : '#FFFFFF',
+      checkoutBadgeFg: blocked ? '#8A8A8A' : '#111111',
+
+      isDelivery: S.ship === 'delivery', isCollection: S.ship === 'collection',
+      isDeliveryStr: S.ship === 'delivery' ? 'true' : 'false', isCollectionStr: S.ship === 'collection' ? 'true' : 'false',
+      delBg: S.ship === 'delivery' ? '#111111' : '#FFFFFF', delFg: S.ship === 'delivery' ? '#FFFFFF' : '#3B3B3B', delBd: S.ship === 'delivery' ? '#111111' : '#D6D6D6',
+      colBg: S.ship === 'collection' ? '#111111' : '#FFFFFF', colFg: S.ship === 'collection' ? '#FFFFFF' : '#3B3B3B', colBd: S.ship === 'collection' ? '#111111' : '#D6D6D6',
+      isCashStr: S.pay === 'cash' ? 'true' : 'false', isBankStr: S.pay === 'bank' ? 'true' : 'false',
+      cashBg: S.pay === 'cash' ? '#111111' : '#FFFFFF', cashFg: S.pay === 'cash' ? '#FFFFFF' : '#3B3B3B', cashBd: S.pay === 'cash' ? '#111111' : '#D6D6D6',
+      bankBg: S.pay === 'bank' ? '#111111' : '#FFFFFF', bankFg: S.pay === 'bank' ? '#FFFFFF' : '#3B3B3B', bankBd: S.pay === 'bank' ? '#111111' : '#D6D6D6',
+      setDelivery: this.go({ ship: 'delivery' }), setCollection: this.go({ ship: 'collection' }),
+      setCash: this.go({ pay: 'cash' }), setBank: this.go({ pay: 'bank' }),
+      deliveryLine: S.ship === 'delivery' ? 'Rs. 400' : 'No delivery fee',
+      totalLine: S.ship === 'delivery' ? 'Rs. 3,650' : 'Rs. 3,250',
+      hasErrors: S.checkout === 'errors',
+      errNameC: S.checkout === 'errors' ? '#9E3B2E' : '#3B3B3B',
+      errPhoneC: S.checkout === 'errors' ? '#9E3B2E' : '#3B3B3B',
+      errNameB: S.checkout === 'errors' ? '2px solid #9E3B2E' : '1px solid #D6D6D6',
+      errPhoneB: S.checkout === 'errors' ? '2px solid #9E3B2E' : '1px solid #D6D6D6',
+      nameVal: S.checkout === 'errors' ? '' : '',
+      phoneVal: S.checkout === 'errors' ? '07712' : '',
+      checkoutSending: S.checkout === 'sending', checkoutIdle: S.checkout !== 'sending',
+      checkoutThrottled: S.checkout === 'throttled', checkoutServerError: S.checkout === 'server',
+      placeOrder: this.go({ screen: 'confirmed' }),
+      noop: (e) => { if (e && e.preventDefault) e.preventDefault(); },
+
+      confirmBank: S.confirm === 'bank', confirmNoBank: S.confirm === 'nobank',
+
+      trackRef: S.track === 'booking' ? 'BKG-000045' : (S.track === 'form' ? '' : 'ORD-000123'),
+      trackOrder: S.track === 'delivery' || S.track === 'collection' || S.track === 'cancelled',
+      trackBooking: S.track === 'booking', trackNone: S.track === 'none',
+      steps, stepFill: T.fill, stepLine: T.line, stepChip: T.chip, stepChipBg: T.chipBg, stepChipFg: T.chipFg, trackNote: T.note,
+
+      openDrawer: this.go({ screen: 'drawer', drawer: 'lines' }),
+      goShop: this.go({ screen: 'shop', shop: 'ready' }),
+      goCheckout: this.go({ screen: 'checkout', checkout: 'idle' }),
+      goTrack: this.go({ screen: 'track', track: 'delivery' })
+    };
+  }
+}
+</script>
+</body>
+</html>

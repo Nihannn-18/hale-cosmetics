@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale Design System v2 — Components</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+
+.hale-focus:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+.hale-press { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hale-press:active { transform: scaleX(0.97) scaleY(0.985); }
+
+/* pill button: the arrow badge turns 45deg, one arrow leaves top-right, another enters bottom-left */
+.hale-pill .hale-badge { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), background-color 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hale-pill .hale-arrows { position: relative; width: 22px; height: 22px; overflow: hidden; display: block; }
+.hale-pill .hale-arrows svg { position: absolute; inset: 0; transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hale-pill .hale-arrows .a2 { transform: translate(-120%, 120%); opacity: 0; }
+.hale-pill:hover .hale-badge { transform: rotate(45deg); }
+.hale-pill:hover .hale-arrows .a1 { transform: translate(120%, -120%); opacity: 0; }
+.hale-pill:hover .hale-arrows .a2 { transform: translate(0, 0); opacity: 1; }
+
+.hale-link { position: relative; text-decoration: none; }
+.hale-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hale-link:hover::after, .hale-link:focus-visible::after { transform: scaleX(1); }
+
+/* field: a line grows from the centre on focus */
+.hale-field { position: relative; }
+.hale-field::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #111111; transform: scaleX(0); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); border-radius: 2px; }
+.hale-field:focus-within::after { transform: scaleX(1); }
+
+.hale-row:hover { background: #FAFAFA; }
+.hale-lens { transition: left 450ms cubic-bezier(0.22, 1, 0.36, 1), width 450ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes hale-shimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+.hale-skeleton { background: linear-gradient(90deg, #EFEFEF 0%, #F7F7F7 38%, #EFEFEF 76%); background-size: 220% 100%; animation: hale-shimmer 1900ms linear infinite; }
+.cream-skeleton { background: linear-gradient(90deg, #EFE7DA 0%, #F8F3EA 38%, #EFE7DA 76%); background-size: 220% 100%; animation: hale-shimmer 1900ms linear infinite; }
+.pcard .pimg { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pimg { transform: scale(1.03); }
+.pcard .pbar { transform: translateY(110%); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pbar, .pcard:focus-within .pbar { transform: translateY(0); }
+@media (hover: none) { .pcard .pbar { transform: translateY(0); } }
+
+@keyframes hale-draw { to { stroke-dashoffset: 0; } }
+.hale-tick path { stroke-dasharray: 44; stroke-dashoffset: 44; animation: hale-draw 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes hale-ring { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
+.hale-ring { animation: hale-ring 900ms cubic-bezier(0.22, 1, 0.36, 1) 600ms forwards; }
+
+@keyframes hale-spin { to { transform: rotate(360deg); } }
+.hale-spinner { animation: hale-spin 900ms linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hale-pill:hover .hale-badge, .hale-press:active { transform: none; }
+  .hale-pill .hale-arrows svg, .hale-link::after, .hale-field::after, .hale-lens { transition: opacity 200ms linear; }
+  .hale-skeleton { animation: none; background: #EFEFEF; }
+  .cream-skeleton { animation: none; background: #EFE7DA; }
+  .pcard:hover .pimg { transform: none; } .pcard .pbar { transform: none; }
+  .hale-tick path { stroke-dashoffset: 0; animation: none; }
+  .hale-ring { animation: none; opacity: 0; }
+  .hale-spinner { animation: hale-spin 2400ms linear infinite; }
+}
+</style>
+</helmet>
+
+<div style="width: 100%; box-sizing: border-box; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif; padding: 0 0 120px 0;">
+
+  <div style="width: 100%; box-sizing: border-box; background: #111111; color: #FFFFFF; padding: 72px 0 64px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: rgba(255,255,255,0.64);">Design System v2 · page 3 of 4</div>
+      <h1 style="margin: 16px 0 0 0; font-size: 58px; line-height: 66px; font-weight: 500; letter-spacing: -0.02em;">Components</h1>
+      <p style="margin: 20px 0 0 0; max-width: 700px; font-size: 20px; line-height: 30px; font-weight: 300; color: rgba(255,255,255,0.78);">Every component in every state. Hover, focus and press are live — put a pointer on them, or tab through. Disabled, loading and error are drawn so they can be read without being triggered.</p>
+      <div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px;">
+        <a href="DS-v2-Foundations.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Foundations</a>
+        <a href="DS-v2-Glass.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Liquid glass</a>
+        <a href="DS-v2-Motion.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Motion</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 88px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Buttons and links</h2>
+    <p style="margin: 18px 0 0 0; max-width: 860px; font-size: 16px; line-height: 26px; color: #6B6B6B;">Height 56 on desktop and 48 on a phone, both above the 44 px touch floor. The circular arrow badge is 48 and sits 4 px inside the pill. On hover the badge turns 45° while one arrow slides out at the top right and a second slides in from the bottom left, 400 ms.</p>
+
+    <div style="margin-top: 32px; border: 1px solid #E4E4E4; border-radius: 8px; overflow: hidden;">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));">
+        <div style="padding: 32px; border-right: 1px solid #E4E4E4;">
+          <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Primary — dark on light</div>
+          <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start;">
+            <button type="button" class="hale-pill hale-press hale-focus" style="height: 56px; padding: 0 4px 0 28px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 18px;">Request a consultation<span class="hale-badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="hale-arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">rest — #111111 / #FFFFFF<br>hover — #242424, badge rotates 45°<br>active — scaleX(0.97)</div>
+          </div>
+        </div>
+        <div style="padding: 32px; border-right: 1px solid #E4E4E4; background: #242424;">
+          <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Primary — white on dark</div>
+          <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start;">
+            <button type="button" class="hale-pill hale-press hale-focus" style="height: 56px; padding: 0 4px 0 28px; border: none; border-radius: 999px; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 18px;">Shop skincare<span class="hale-badge" style="width: 48px; height: 48px; border-radius: 999px; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;"><span class="hale-arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: rgba(255,255,255,0.70);">On the hero it also leans up to 3.5 px toward the pointer.</div>
+          </div>
+        </div>
+        <div style="padding: 32px; background: linear-gradient(135deg, #3A332C, #1A1713);">
+          <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Secondary — glass pill</div>
+          <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start;">
+            <button type="button" class="hale-press hale-focus" style="height: 56px; padding: 0 28px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25); color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer;">View treatments</button>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: rgba(255,255,255,0.70);">hover — border to rgba(255,255,255,0.30)<br>no arrow badge: one arrow per view</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="border-top: 1px solid #E4E4E4; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));">
+        <div style="padding: 28px 32px; border-right: 1px solid #E4E4E4;">
+          <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Disabled</div>
+          <button type="button" disabled="disabled" style="margin-top: 14px; height: 56px; padding: 0 4px 0 28px; border: none; border-radius: 999px; background: #E4E4E4; color: #8A8A8A; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: not-allowed; display: inline-flex; align-items: center; gap: 18px;">Out of stock<span style="width: 48px; height: 48px; border-radius: 999px; background: #D6D6D6; color: #8A8A8A; display: inline-flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6 18 18"></path><path d="M18 6 6 18"></path></svg></span></button>
+        </div>
+        <div style="padding: 28px 32px; border-right: 1px solid #E4E4E4;">
+          <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Loading — the button holds</div>
+          <button type="button" style="margin-top: 14px; height: 56px; padding: 0 4px 0 28px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: progress; display: inline-flex; align-items: center; gap: 18px;" aria-busy="true">Sending<span style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;"><svg class="hale-spinner" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 4a8 8 0 0 1 8 8"></path></svg></span></button>
+        </div>
+        <div style="padding: 28px 32px; border-right: 1px solid #E4E4E4;">
+          <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Round arrow button</div>
+          <div style="margin-top: 14px; display: flex; gap: 12px; align-items: center;">
+            <button type="button" class="hale-press hale-focus" aria-label="Previous product" style="width: 48px; height: 48px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; box-shadow: 0 4px 14px rgba(17,17,17,0.10); color: #111111; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></button>
+            <button type="button" class="hale-press hale-focus" aria-label="Next product" style="width: 48px; height: 48px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; box-shadow: 0 4px 14px rgba(17,17,17,0.10); color: #111111; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></button>
+            <button type="button" disabled="disabled" aria-label="Next product, at the end" style="width: 48px; height: 48px; border-radius: 999px; border: 1px solid #EFEFEF; background: #FFFFFF; color: #C4C4C4; display: inline-flex; align-items: center; justify-content: center; cursor: not-allowed;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></button>
+          </div>
+          <div style="margin-top: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">48 visual, 44 min hit area</div>
+        </div>
+        <div style="padding: 28px 32px;">
+          <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Text link — underline draws</div>
+          <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start;">
+            <a class="hale-link hale-focus" href="#link" style="font-size: 17px; font-weight: 500; color: #111111;">Track an order</a>
+            <a class="hale-link hale-focus" href="#link" style="font-size: 17px; font-weight: 500; color: #6B6B6B;">Owner sign in</a>
+          </div>
+          <div style="margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">scaleX 0 → 1 from the left, 240 ms</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHIPS AND TABS -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Chips, filters and pill tabs</h2>
+    <div style="margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Filter chips — the shop categories. Click them.</div>
+        <div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px;">
+          <sc-for list="{{cats}}" as="c" hint-placeholder-count="8">
+            <button type="button" class="hale-press hale-focus" onClick="{{c.pick}}" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; transition: background-color 180ms cubic-bezier(0.22,1,0.36,1), color 180ms cubic-bezier(0.22,1,0.36,1), border-color 180ms cubic-bezier(0.22,1,0.36,1);">{{c.label}}</button>
+          </sc-for>
+        </div>
+        <div style="margin-top: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">rest — #FFFFFF, 1px #E4E4E4, #3B3B3B<br>hover — border #111111<br>selected — #111111 fill, #FFFFFF text</div>
+      </div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Pill tabs with the gliding lens — dashboard and account</div>
+        <div style="position: relative; margin-top: 18px; height: 56px; border-radius: 999px; background: #F5F5F5; padding: 6px; box-sizing: border-box; display: flex;">
+          <span class="hale-lens" style="position: absolute; top: 6px; bottom: 6px; left: {{lensLeft}}; width: {{lensWidth}}; border-radius: 999px; background: #FFFFFF; box-shadow: 0 2px 8px rgba(17,17,17,0.10);"></span>
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+            <button type="button" class="hale-focus" onClick="{{t.pick}}" style="position: relative; flex: 1 1 0; min-width: 0; height: 44px; border: none; background: transparent; border-radius: 999px; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; color: #111111; cursor: pointer;">{{t.label}}</button>
+          </sc-for>
+        </div>
+        <div style="margin-top: 22px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Eyebrow chip</div>
+        <div style="margin-top: 12px; display: flex; gap: 12px; align-items: center;">
+          <span style="height: 36px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: #F5F5F5; font-size: 13px; font-weight: 600; color: #3B3B3B;">Shop our favourites</span>
+          <span style="height: 36px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: rgba(24,24,24,0.58); border: 1px solid rgba(255,255,255,0.18); font-size: 13px; font-weight: 600; color: #FFFFFF;">Over a photograph</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORM CONTROLS -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Form controls</h2>
+    <p style="margin: 18px 0 0 0; max-width: 860px; font-size: 16px; line-height: 26px; color: #6B6B6B;">Every field has a visible label. Fields are never glass. On focus a 2 px line grows from the centre of the underline, 320 ms. Errors fade in and rise 4 px; nothing ever shakes.</p>
+    <div style="margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px;">
+
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 24px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 16px;">Text field</div>
+        <label for="f-name" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Full name</label>
+        <div class="hale-field" style="margin-top: 6px; border-bottom: 1px solid #D6D6D6;"><input id="f-name" type="text" placeholder="Your name" style="width: 100%; box-sizing: border-box; height: 48px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+        <div style="margin-top: 22px; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Filled</div>
+        <div class="hale-field" style="margin-top: 6px; border-bottom: 1px solid #111111;"><div style="height: 48px; display: flex; align-items: center; font-size: 16px; color: #111111;">0771234567</div></div>
+        <div style="margin-top: 22px; font-size: 13px; line-height: 18px; font-weight: 600; color: #9E3B2E;">Phone number</div>
+        <div style="margin-top: 6px; border-bottom: 2px solid #9E3B2E;"><div style="height: 48px; display: flex; align-items: center; font-size: 16px; color: #111111;">07712</div></div>
+        <div style="margin-top: 8px; font-size: 14px; line-height: 20px; color: #9E3B2E;">Enter a 10 digit phone number.</div>
+        <div style="margin-top: 22px; font-size: 13px; line-height: 18px; font-weight: 600; color: #8A8A8A;">Disabled</div>
+        <div style="margin-top: 6px; border-bottom: 1px solid #E4E4E4; background: #FAFAFA;"><div style="height: 48px; display: flex; align-items: center; padding: 0 10px; font-size: 16px; color: #8A8A8A;">Assigned on confirmation</div></div>
+      </div>
+
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 24px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 16px;">Textarea and counter</div>
+        <label for="f-help" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">What would you like help with?</label>
+        <div class="hale-field" style="margin-top: 6px; border: 1px solid #D6D6D6; border-radius: 8px; padding: 12px 14px;"><textarea id="f-help" rows="5" placeholder="Optional" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; line-height: 26px; color: #111111;"></textarea></div>
+        <div style="margin-top: 8px; display: flex; justify-content: space-between; font-size: 14px; color: #6B6B6B;"><span>Optional</span><span>0 / 1000</span></div>
+        <div style="margin-top: 20px; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Select</div>
+        <div class="hale-field" style="margin-top: 6px; border: 1px solid #D6D6D6; border-radius: 8px; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px;"><span style="font-size: 16px; color: #111111;">Serums</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5 12 15.5 18 9.5"></path></svg></div>
+      </div>
+
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 24px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 16px;">Search field</div>
+        <label for="f-search" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Search the shop</label>
+        <div class="hale-field" style="margin-top: 6px; border: 1px solid #D6D6D6; border-radius: 999px; height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 18px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M11 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"></path><path d="M15.4 15.4 20 20"></path></svg><input id="f-search" type="search" placeholder="Serum, soap, sun care" style="flex: 1 1 auto; min-width: 0; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+        <div style="margin-top: 24px; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Quantity stepper</div>
+        <div style="margin-top: 10px; display: inline-flex; align-items: center; border: 1px solid #D6D6D6; border-radius: 999px; height: 48px;">
+          <button type="button" class="hale-focus" aria-label="One fewer" onClick="{{dec}}" style="width: 48px; height: 48px; border: none; background: transparent; border-radius: 999px; color: #111111; cursor: pointer; font-size: 20px;">−</button>
+          <span style="min-width: 44px; text-align: center; font-size: 17px; font-weight: 500; font-variant-numeric: tabular-nums;">{{qty}}</span>
+          <button type="button" class="hale-focus" aria-label="One more" onClick="{{inc}}" style="width: 48px; height: 48px; border: none; background: transparent; border-radius: 999px; color: #111111; cursor: pointer; font-size: 20px;">+</button>
+        </div>
+        <div style="margin-top: 8px; font-size: 14px; line-height: 20px; color: #6B6B6B;">In the cart it can go to nothing, which removes the line.</div>
+        <div style="margin-top: 24px; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Switch</div>
+        <div style="margin-top: 10px; display: flex; align-items: center; gap: 14px;">
+          <button type="button" role="switch" aria-checked="{{onStr}}" class="hale-focus" onClick="{{toggle}}" aria-label="Active" style="width: 56px; height: 32px; border-radius: 999px; border: none; padding: 3px; background: {{swBg}}; cursor: pointer; display: inline-flex; align-items: center; transition: background-color 320ms cubic-bezier(0.22,1,0.36,1);"><span style="width: 26px; height: 26px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(17,17,17,0.25); transform: translateX({{swX}}); transition: transform 320ms cubic-bezier(0.22,1,0.36,1);"></span></button>
+          <span style="font-size: 16px; color: #111111;">Active</span>
+        </div>
+      </div>
+
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 24px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 16px;">Date grid and time buttons</div>
+        <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Preferred date</div>
+        <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;">
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="28">
+            <button type="button" class="hale-focus" onClick="{{d.pick}}" disabled="{{d.off}}" style="position: relative; height: 40px; border-radius: 7px; border: none; background: {{d.bg}}; color: {{d.fg}}; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: {{d.cur}};">{{d.n}}</button>
+          </sc-for>
+        </div>
+        <div style="margin-top: 8px; font-size: 13px; line-height: 19px; color: #6B6B6B;">Nov and Dec 2026. Days before today are closed.</div>
+        <div style="margin-top: 18px; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Preferred time</div>
+        <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;">
+          <sc-for list="{{times}}" as="t" hint-placeholder-count="6">
+            <button type="button" class="hale-focus" onClick="{{t.pick}}" disabled="{{t.off}}" style="height: 44px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: {{t.cur}};">{{t.label}}</button>
+          </sc-for>
+        </div>
+        <div style="margin-top: 8px; font-size: 13px; line-height: 19px; color: #6B6B6B;">No time is ever marked taken. On today, a time that has passed is closed.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT PICTURES -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Product pictures</h2>
+    <p style="margin: 18px 0 0 0; max-width: 900px; font-size: 16px; line-height: 26px; color: #6B6B6B;">Every product is photographed on the same set: a cream wall, soft window light, a pale stone plinth, the bottle on the left and its box on the right, portrait 3:4. <strong style="color: #111111; font-weight: 600;">The frame is the photograph</strong> — filled edge to edge, clipped by the card’s 8 px radius, with no white mat, no padding and no hairline. The crop rules, the safe box, the five plates and the upload field are all on the <a class="hale-link" href="DS-v2-Pictures.dc.html" style="font-weight: 600; color: #111111;">product picture sheet</a>.</p>
+
+    <div style="margin-top: 32px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px;">
+
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 12px;">Card — real photograph, hover</div>
+        <div style="background: #F5F5F5; border-radius: 8px; padding: 24px;">
+          <article class="pcard" style="background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+            <div style="position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: #EFE7DA;">
+              <img class="pimg" src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Hale Cosmetics Vitamin C Serum: an amber dropper bottle with a gold collar beside its white and orange printed box, on a pale stone plinth against a cream wall, with orange slices and small flowers at the base." style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block;">
+              <button type="button" class="hale-focus pbar" style="position: absolute; left: 0; right: 0; bottom: 0; height: 11%; min-height: 44px; border: none; background: #3B3B3B; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Add to cart</button>
+            </div>
+            <div style="padding: 18px 20px 22px 20px;">
+              <div style="font-size: 20px; line-height: 28px; font-weight: 500; color: #111111;">Vitamin C Serum</div>
+              <div style="margin-top: 2px; font-size: 14px; line-height: 22px; color: #6B6B6B;">15 ml · Serums</div>
+              <div style="margin-top: 8px; font-size: 18px; line-height: 26px; font-weight: 500; color: #111111;">Rs. 2,400</div>
+            </div>
+          </article>
+        </div>
+        <div style="margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">picture 1.03 / 600 ms · bar up 320 ms over the bottom 11 %<br>card lifts 4 px · bar always visible on touch</div>
+      </div>
+
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 12px;">Card — plate, no photograph yet</div>
+        <div style="background: #F5F5F5; border-radius: 8px; padding: 24px;">
+          <article style="background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+            <div style="position: relative; width: 100%; overflow: hidden;"><dc-import name="ProductPlate2" type="jar" title="Whitening Face Cream" size="50 g" tone="#6E6AA8" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div>
+            <div style="padding: 18px 20px 22px 20px;">
+              <div style="font-size: 20px; line-height: 28px; font-weight: 500; color: #111111;">Whitening Face Cream</div>
+              <div style="margin-top: 2px; font-size: 14px; line-height: 22px; color: #6B6B6B;">50 g · Whitening</div>
+              <div style="margin-top: 8px; font-size: 18px; line-height: 26px; font-weight: 500; color: #111111;">Rs. 3,200</div>
+            </div>
+          </article>
+        </div>
+        <div style="margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">same set, same plinth, same 3:4 frame<br>so a plate and a photograph are one family</div>
+      </div>
+
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 12px;">Card — loading</div>
+        <div style="background: #F5F5F5; border-radius: 8px; padding: 24px;">
+          <article style="background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+            <div class="cream-skeleton" style="width: 100%; aspect-ratio: 3 / 4;"></div>
+            <div style="padding: 18px 20px 22px 20px;">
+              <div class="hale-skeleton" style="height: 18px; width: 82%; border-radius: 7px;"></div>
+              <div class="hale-skeleton" style="margin-top: 10px; height: 13px; width: 52%; border-radius: 7px;"></div>
+              <div class="hale-skeleton" style="margin-top: 12px; height: 16px; width: 38%; border-radius: 7px;"></div>
+            </div>
+          </article>
+        </div>
+        <div style="margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">the picture shimmers in cream, not grey, so the<br>skeleton already looks like the set it is loading</div>
+      </div>
+
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 12px;">Out of stock, and broken image</div>
+        <div style="background: #F5F5F5; border-radius: 8px; padding: 24px;">
+          <article style="background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+            <div style="position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: #EFE7DA;">
+              <img src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Hale Cosmetics Vitamin C Serum on the cream set." style="width: 100%; height: 100%; object-fit: cover; display: block;">
+              <span style="position: absolute; top: 12px; left: 12px; height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border: 1px solid rgba(255,255,255,0.22); font-size: 12px; font-weight: 600; color: #FFFFFF;">Out of stock</span>
+            </div>
+            <div style="padding: 16px 20px 20px 20px;"><div style="font-size: 18px; line-height: 26px; font-weight: 500; color: #111111;">Vitamin C Serum</div></div>
+          </article>
+          <article style="margin-top: 16px; background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+            <div style="position: relative; overflow: hidden;">
+              <dc-import name="ProductPlate2" type="soap" title="Charcoal Soap" size="100 g" tone="#4A4540" bar="linear-gradient(112deg, #4A4540 0%, #241F1B 100%)" show-tag="{{no}}" hint-size="100%,133%"></dc-import>
+              <span style="position: absolute; left: 12px; bottom: 12px; height: 28px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border: 1px solid rgba(255,255,255,0.22); font-size: 12px; font-weight: 600; color: #FFFFFF;">Picture could not load</span>
+            </div>
+            <div style="padding: 16px 20px 20px 20px;"><div style="font-size: 18px; line-height: 26px; font-weight: 500; color: #111111;">Charcoal Soap</div></div>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 36px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px; display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-end;">
+      <div style="flex: 1 1 260px; min-width: 0;"><div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">The same photograph at every size it has to survive</div><div style="margin-top: 8px; font-size: 15px; line-height: 24px; color: #6B6B6B;">Below 64 px the 3:4 scene stops reading, so the small crop zooms about 1.75× to the product group, centred at 50&nbsp;% across and 60&nbsp;% down. Wide frames never hold a product photograph.</div></div>
+      <div style="text-align: center;"><div style="width: 64px; height: 64px; border-radius: 7px; overflow: hidden; background: #EFE7DA;"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="Vitamin C Serum" style="width: 100%; height: 100%; object-fit: cover;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">64 — cart</div></div>
+      <div style="text-align: center;"><div style="width: 48px; height: 48px; border-radius: 999px; overflow: hidden; background: #EFE7DA;"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="Vitamin C Serum" style="width: 100%; height: 100%; object-fit: cover;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">48 — round</div></div>
+      <div style="text-align: center;"><div style="width: 40px; height: 40px; border-radius: 7px; overflow: hidden; background: #EFE7DA;"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="Vitamin C Serum" style="width: 100%; height: 100%; object-fit: cover;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">40 — table</div></div>
+      <div style="text-align: center;"><div style="width: 160px; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; background: #EFE7DA;"><img src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Vitamin C Serum" style="width: 100%; height: 100%; object-fit: cover;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">3:4 — the shop frame</div></div>
+    </div>
+  </div>
+
+  <!-- TILES, SERVICE ROWS, STATUS -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Tiles, rows and status</h2>
+    <div style="margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px;">
+      <div style="background: #F5F5F5; border-radius: 8px; padding: 28px; min-height: 240px; display: flex; flex-direction: column; justify-content: space-between;">
+        <span style="width: 48px; height: 48px; border-radius: 999px; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19.5C5 11.5 10 6.5 19.2 5.3c1 9.4-3.8 14.4-12 14.4Z"></path></svg></span>
+        <div><div style="font-size: 24px; line-height: 32px; font-weight: 600;">Light tile</div><div style="margin-top: 8px; font-size: 15px; line-height: 24px; color: #6B6B6B;">#F5F5F5, radius 10, padding 28.</div></div>
+      </div>
+      <div style="background: #3B3B3B; border-radius: 8px; padding: 28px; min-height: 240px; display: flex; flex-direction: column; justify-content: space-between;">
+        <span style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></span>
+        <div><div style="font-size: 24px; line-height: 32px; font-weight: 600; color: #FFFFFF;">Dark tile</div><div style="margin-top: 8px; font-size: 15px; line-height: 24px; color: rgba(255,255,255,0.78);">#3B3B3B. White text measures 11.20:1.</div></div>
+      </div>
+      <div style="position: relative; border-radius: 8px; overflow: hidden; min-height: 240px; background: linear-gradient(135deg, #CFC6B8 0%, #B9AD9C 45%, #9E9184 100%);">
+        <div style="position: absolute; inset: 0; background: repeating-linear-gradient(118deg, rgba(255,255,255,0.10) 0 30px, rgba(255,255,255,0) 30px 80px);"></div>
+        <span style="position: absolute; top: 12px; left: 12px; height: 26px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: rgba(24,24,24,0.58); font-size: 11px; font-weight: 600; color: #FFFFFF;">Photograph, supplied by the owner</span>
+        <div style="position: absolute; left: 20px; right: 20px; bottom: 20px; border-radius: 7px; padding: 16px 18px; background: rgba(255,255,255,0.58); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.62); box-shadow: inset 0 1px 0 rgba(255,255,255,0.80);">
+          <div style="font-size: 15px; line-height: 24px; color: #111111;">Photo tile with a glass caption panel.</div>
+        </div>
+      </div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px; min-height: 240px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Service row</div>
+        <a href="#svc" class="hale-row" style="margin-top: 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 10px; border-top: 1px solid #E4E4E4; text-decoration: none; border-radius: 6px;">
+          <span><span style="display: block; font-size: 17px; font-weight: 500; color: #111111;">Hydra Facial</span><span style="display: block; margin-top: 2px; font-size: 14px; color: #6B6B6B;">[DURATION]</span></span>
+          <span style="font-size: 16px; font-weight: 500; color: #111111; white-space: nowrap;">[Rs. PRICE]</span>
+        </a>
+        <a href="#svc" class="hale-row" style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 10px; border-top: 1px solid #E4E4E4; text-decoration: none; border-radius: 6px;">
+          <span><span style="display: block; font-size: 17px; font-weight: 500; color: #111111;">Lip Blushing</span><span style="display: block; margin-top: 2px; font-size: 14px; color: #6B6B6B;">[DURATION]</span></span>
+          <span style="font-size: 16px; font-weight: 500; color: #111111; white-space: nowrap;">[Rs. PRICE]</span>
+        </a>
+        <a href="#svc" class="hale-row" style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 10px; border-top: 1px solid #E4E4E4; border-bottom: 1px solid #E4E4E4; text-decoration: none; border-radius: 6px;">
+          <span><span style="display: block; font-size: 17px; font-weight: 500; color: #111111;">Consultation</span><span style="display: block; margin-top: 2px; font-size: 14px; color: #6B6B6B;">Comes before any treatment</span></span>
+          <span style="font-size: 16px; font-weight: 500; color: #111111; white-space: nowrap;">[Rs. PRICE]</span>
+        </a>
+      </div>
+    </div>
+
+    <div style="margin-top: 32px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+      <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Status badges — the exact words, in sentence case, never anything else</div>
+      <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 14px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;"><span style="width: 110px; font-size: 14px; color: #6B6B6B;">Orders</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;">Placed</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #E7F0EA; color: #1F6B45; font-size: 13px; font-weight: 600;">Confirmed</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #E7F0EA; color: #1F6B45; font-size: 13px; font-weight: 600;">Ready</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #E7F0EA; color: #1F6B45; font-size: 13px; font-weight: 600;">Dispatched</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #E7F0EA; color: #1F6B45; font-size: 13px; font-weight: 600;">Completed</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6E8E5; color: #9E3B2E; font-size: 13px; font-weight: 600;">Cancelled</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;"><span style="width: 110px; font-size: 14px; color: #6B6B6B;">Appointments</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;">Requested</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #E7F0EA; color: #1F6B45; font-size: 13px; font-weight: 600;">Confirmed</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #E7F0EA; color: #1F6B45; font-size: 13px; font-weight: 600;">Completed</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6E8E5; color: #9E3B2E; font-size: 13px; font-weight: 600;">Rejected</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6E8E5; color: #9E3B2E; font-size: 13px; font-weight: 600;">Cancelled</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;"><span style="width: 110px; font-size: 14px; color: #6B6B6B;">Invoices</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;">Unpaid</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;">Partially paid</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #E7F0EA; color: #1F6B45; font-size: 13px; font-weight: 600;">Paid</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6E8E5; color: #9E3B2E; font-size: 13px; font-weight: 600;">Void</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;"><span style="width: 110px; font-size: 14px; color: #6B6B6B;">Consultation</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #E7F0EA; color: #1F6B45; font-size: 13px; font-weight: 600;">Suitable</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6E8E5; color: #9E3B2E; font-size: 13px; font-weight: 600;">Not suitable</span>
+          <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;">Follow-up needed</span>
+          </div>
+      </div>
+      <p style="margin: 20px 0 0 0; font-size: 15px; line-height: 24px; color: #6B6B6B;">Colour is never the only signal: every badge carries its word, and the three semantic colours differ in lightness as well as hue, so they separate when colour does not.</p>
+    </div>
+  </div>
+
+  <!-- STEPPER, TABLE, PAGER -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Stepper, table, pager</h2>
+    <div style="margin-top: 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px;">
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Order stepper — a delivery order, at Dispatched</div>
+        <div style="margin-top: 26px; position: relative;">
+          <div style="position: absolute; left: 14px; right: 14px; top: 13px; height: 2px; background: #E4E4E4;"></div>
+          <div style="position: absolute; left: 14px; width: calc((100% - 28px) * 0.6667); top: 13px; height: 2px; background: #111111;"></div>
+          <div style="position: relative; display: flex; justify-content: space-between;">
+            <div style="text-align: center; width: 25%;"><span style="display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: #111111; color: #FFFFFF; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></span><div style="margin-top: 10px; font-size: 14px; font-weight: 500;">Placed</div><div style="font-size: 13px; color: #6B6B6B;">08 Nov 2026</div></div>
+            <div style="text-align: center; width: 25%;"><span style="display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: #111111; color: #FFFFFF; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></span><div style="margin-top: 10px; font-size: 14px; font-weight: 500;">Confirmed</div><div style="font-size: 13px; color: #6B6B6B;">09 Nov 2026</div></div>
+            <div style="text-align: center; width: 25%;"><span style="display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: #111111; color: #FFFFFF; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></span><div style="margin-top: 10px; font-size: 14px; font-weight: 500;">Dispatched</div><div style="font-size: 13px; color: #6B6B6B;">11 Nov 2026</div></div>
+            <div style="text-align: center; width: 25%;"><span style="display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: #FFFFFF; border: 2px solid #E4E4E4;"></span><div style="margin-top: 10px; font-size: 14px; font-weight: 500; color: #6B6B6B;">Completed</div><div style="font-size: 13px; color: #6B6B6B;">—</div></div>
+          </div>
+        </div>
+        <p style="margin: 22px 0 0 0; font-size: 15px; line-height: 24px; color: #6B6B6B;">A collection order shows <strong style="color: #111111; font-weight: 600;">Ready</strong> in that third place instead. Never both.</p>
+        <div style="margin-top: 22px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Cancelled</div>
+        <div style="margin-top: 16px; display: flex; align-items: center; gap: 14px;">
+          <span style="display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: #9E3B2E; color: #FFFFFF; align-items: center; justify-content: center;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18"></path><path d="M18 6 6 18"></path></svg></span>
+          <span style="font-size: 15px; font-weight: 500; color: #9E3B2E;">Cancelled · 10 Nov 2026</span>
+        </div>
+      </div>
+
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; overflow: hidden;">
+        <div style="padding: 24px 28px 16px 28px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Table — dashboard density, 40 px thumbnails, a waiting row tinted</div>
+        <div style="overflow-x: auto;">
+          <table style="font-size: 15px; min-width: 520px;">
+            <thead><tr style="background: #F5F5F5;">
+              <th style="padding: 12px 28px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Reference</th>
+              <th style="padding: 12px 16px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Customer</th>
+              <th style="padding: 12px 16px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Total</th>
+              <th style="padding: 12px 28px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Status</th>
+            </tr></thead>
+            <tbody>
+              <tr class="hale-row" style="border-top: 1px solid #E4E4E4; background: #F6EEDF;"><td style="padding: 12px 28px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500;">ORD-000123</span></td><td style="padding: 12px 16px;">[CUSTOMER]</td><td style="padding: 12px 16px;">Rs. 13,950</td><td style="padding: 12px 28px;"><span style="height: 26px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; background: #FFFFFF; color: #8A5A12; font-size: 12px; font-weight: 600;">Placed</span></td></tr>
+              <tr class="hale-row" style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 28px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500;">ORD-000122</span></td><td style="padding: 12px 16px;">[CUSTOMER]</td><td style="padding: 12px 16px;">Rs. 4,000</td><td style="padding: 12px 28px;"><span style="height: 26px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; background: #E7F0EA; color: #1F6B45; font-size: 12px; font-weight: 600;">Completed</span></td></tr>
+              <tr class="hale-row" style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 28px;"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500;">ORD-000121</span></td><td style="padding: 12px 16px;">[CUSTOMER]</td><td style="padding: 12px 16px;">Rs. 2,000</td><td style="padding: 12px 28px;"><span style="height: 26px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; background: #F6E8E5; color: #9E3B2E; font-size: 12px; font-weight: 600;">Cancelled</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding: 18px 28px 24px 28px; display: flex; gap: 12px; align-items: center; border-top: 1px solid #E4E4E4;">
+          <button type="button" disabled="disabled" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #EFEFEF; background: #FFFFFF; color: #C4C4C4; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: not-allowed;">Newer</button>
+          <button type="button" class="hale-press hale-focus" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Older</button>
+          <span style="font-size: 14px; color: #6B6B6B;">Page 1</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAYS -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Overlays</h2>
+    <div style="margin-top: 28px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 32px;">
+
+      <div style="position: relative; border-radius: 8px; overflow: hidden; min-height: 460px; background: linear-gradient(135deg, #EDE9E3 0%, #E2DCD3 100%);">
+        <div style="position: absolute; inset: 0; background: rgba(17,17,17,0.38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);"></div>
+        <div style="position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 460px; max-width: calc(100% - 48px); box-sizing: border-box; border-radius: 12px; padding: 28px; background: rgba(255,255,255,0.94); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.62); box-shadow: 0 16px 48px rgba(17,17,17,0.18);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+            <h3 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600;">Cancel this order?</h3>
+            <button type="button" class="hale-focus" aria-label="Close" style="width: 44px; height: 44px; margin: -8px -8px 0 0; border: none; background: transparent; border-radius: 999px; color: #111111; cursor: pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18"></path><path d="M18 6 6 18"></path></svg></button>
+          </div>
+          <p style="margin: 10px 0 0 0; font-size: 16px; line-height: 26px; color: #3B3B3B;">This cannot be undone. The order ends at Cancelled with today’s date.</p>
+          <label for="d-reason" style="display: block; margin-top: 20px; font-size: 13px; font-weight: 600; color: #3B3B3B;">Reason</label>
+          <div class="hale-field" style="margin-top: 6px; border: 1px solid #D6D6D6; border-radius: 8px; padding: 10px 14px; background: #FFFFFF;"><textarea id="d-reason" rows="2" placeholder="Required" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; line-height: 26px;"></textarea></div>
+          <div style="margin-top: 22px; display: flex; gap: 12px; justify-content: flex-end;">
+            <button type="button" class="hale-press hale-focus" style="height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #D6D6D6; background: transparent; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Keep the order</button>
+            <button type="button" class="hale-press hale-focus" style="height: 48px; padding: 0 22px; border-radius: 999px; border: none; background: #9E3B2E; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Cancel order</button>
+          </div>
+        </div>
+        <div style="position: absolute; left: 20px; bottom: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #FFFFFF;">dialog: scale 0.96 → 1 + fade, 320 ms; backdrop blur 6px; close reverses</div>
+      </div>
+
+      <div style="position: relative; border-radius: 8px; overflow: hidden; min-height: 460px; background: #F5F5F5;">
+        <div style="position: absolute; inset: 0; background: rgba(17,17,17,0.32);"></div>
+        <div style="position: absolute; top: 0; right: 0; bottom: 0; width: 320px; max-width: 86%; box-sizing: border-box; padding: 24px; background: rgba(255,255,255,0.94); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border-left: 1px solid rgba(255,255,255,0.62); box-shadow: 0 16px 48px rgba(17,17,17,0.18);">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">Your cart</h3>
+            <button type="button" class="hale-focus" aria-label="Close the cart" style="width: 44px; height: 44px; margin-right: -8px; border: none; background: transparent; border-radius: 999px; cursor: pointer; color: #111111;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18"></path><path d="M18 6 6 18"></path></svg></button>
+          </div>
+          <div style="margin-top: 20px; display: flex; gap: 14px; align-items: flex-start; padding-bottom: 18px; border-bottom: 1px solid #E4E4E4;">
+            <span style="width: 64px; height: 64px; flex: 0 0 64px; border-radius: 7px; overflow: hidden; background: #EFE7DA;"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="Vitamin C Serum" style="width: 100%; height: 100%; object-fit: cover; display: block;"></span>
+            <span style="flex: 1 1 auto; min-width: 0;"><span style="display: block; font-size: 16px; font-weight: 500; color: #111111;">Vitamin C Serum</span><span style="display: block; font-size: 14px; color: #6B6B6B;">15 ml</span><span style="display: block; margin-top: 4px; font-size: 15px; font-weight: 500;">Rs. 2,400</span></span>
+          </div>
+          <div style="margin-top: 18px; display: flex; justify-content: space-between; font-size: 16px;"><span style="color: #6B6B6B;">Subtotal</span><span style="font-weight: 600;">Rs. 2,400</span></div>
+          <div style="margin-top: 6px; font-size: 14px; color: #6B6B6B;">Delivery calculated at checkout.</div>
+          <button type="button" class="hale-pill hale-press hale-focus" style="margin-top: 20px; width: 100%; height: 52px; padding: 0 4px 0 22px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: space-between;">Checkout<span class="hale-badge" style="width: 44px; height: 44px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="hale-arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+        </div>
+        <div style="position: absolute; left: 20px; top: 20px; width: 300px; border-radius: 999px; padding: 14px 20px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 16px 48px rgba(17,17,17,0.18);">
+          <div style="display: flex; align-items: center; gap: 12px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg><span style="font-size: 15px; font-weight: 500; color: #FFFFFF;">Added to cart</span></div>
+          <div style="margin-top: 10px; height: 1px; background: rgba(255,255,255,0.28);"><div style="height: 1px; width: 42%; background: #FFFFFF;"></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">drawer: translateX(100%) → 0, 450 ms cubic-bezier(0.65, 0, 0.35, 1); lines stagger 70 ms; quantity rolls 200 ms; a removed line collapses its height over 300 ms; subtotal tweens<br>notice: in from the top right, 450 ms, hairline shrinks over 3 s, then out on the same curve</div>
+  </div>
+
+  <!-- FEEDBACK STATES -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Empty, error, loading, confirmed</h2>
+    <div style="margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px;">
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 32px; text-align: center; min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;">
+        <span style="width: 60px; height: 60px; border-radius: 999px; background: #F5F5F5; color: #6B6B6B; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.1 12.1a2 2 0 0 1-2 1.9H8.1a2 2 0 0 1-2-1.9Z"></path><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"></path></svg></span>
+        <div style="font-size: 18px; font-weight: 600;">No orders yet</div>
+        <a class="hale-link" href="#shop" style="font-size: 16px; font-weight: 500;">Shop skincare</a>
+      </div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 32px; text-align: center; min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;">
+        <span style="width: 60px; height: 60px; border-radius: 999px; background: #F6E8E5; color: #9E3B2E; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6"></path><path d="M12 16.6v.1"></path><path d="M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z"></path></svg></span>
+        <div style="font-size: 18px; font-weight: 600;">We could not load this</div>
+        <div style="font-size: 14px; line-height: 22px; color: #6B6B6B;">Nothing was lost.</div>
+        <button type="button" class="hale-press hale-focus" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Try again</button>
+      </div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 24px; min-height: 260px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 16px;">Skeleton — 1900 ms, the one allowed loop</div>
+        <div class="hale-skeleton" style="height: 16px; width: 70%; border-radius: 6px;"></div>
+        <div class="hale-skeleton" style="margin-top: 12px; height: 16px; width: 92%; border-radius: 6px;"></div>
+        <div class="hale-skeleton" style="margin-top: 12px; height: 16px; width: 84%; border-radius: 6px;"></div>
+        <div class="hale-skeleton" style="margin-top: 20px; height: 70px; border-radius: 8px;"></div>
+      </div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 32px; text-align: center; min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;">
+        <span style="position: relative; width: 72px; height: 72px; display: inline-flex; align-items: center; justify-content: center;">
+          <span class="hale-ring" style="position: absolute; inset: 0; border-radius: 999px; border: 2px solid #1F6B45;"></span>
+          <span style="width: 72px; height: 72px; border-radius: 999px; background: #E7F0EA; display: inline-flex; align-items: center; justify-content: center;">
+            <svg class="hale-tick" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg>
+          </span>
+        </span>
+        <div style="font-size: 18px; font-weight: 600;">Order placed</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; letter-spacing: 0.02em;">ORD-000123</div>
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 18px; color: #6B6B6B;">tick draws 700 ms, one ring spreads once</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6600}}'>
+class Component extends DCLogic {
+  state = { cat: 0, tab: 0, qty: 1, on: true, day: 17, time: 1 };
+  renderVals() {
+    const catLabels = ['All', 'Serums', 'Sun care', 'Whitening', 'Blemish care', 'Soaps', 'Hair', 'Body'];
+    const cats = catLabels.map((label, n) => ({
+      label,
+      pick: () => this.setState({ cat: n }),
+      bg: this.state.cat === n ? '#111111' : '#FFFFFF',
+      fg: this.state.cat === n ? '#FFFFFF' : '#3B3B3B',
+      bd: this.state.cat === n ? '#111111' : '#E4E4E4'
+    }));
+
+    const tabLabels = ['Orders', 'Bookings', 'Details'];
+    const tabs = tabLabels.map((label, n) => ({ label, pick: () => this.setState({ tab: n }) }));
+    const pct = 100 / tabLabels.length;
+
+    // 28 days from Monday 16 Nov 2026; today is 21 Nov 2026
+    const days = [];
+    for (let i = 0; i < 28; i += 1) {
+      const date = 16 + i;
+      const n = date <= 30 ? date : date - 30;
+      const past = date < 21;
+      const sel = date === this.state.day;
+      days.push({
+        n: String(n),
+        off: past,
+        cur: past ? 'not-allowed' : 'pointer',
+        bg: sel ? '#111111' : (past ? '#FFFFFF' : '#F5F5F5'),
+        fg: sel ? '#FFFFFF' : (past ? '#C4C4C4' : '#111111'),
+        pick: past ? null : (() => this.setState({ day: date }))
+      });
+    }
+
+    const timeLabels = ['9.30', '11.00', '12.30', '14.00', '15.30', '16.30'];
+    const times = timeLabels.map((label, n) => {
+      const off = n === 0;
+      const sel = n === this.state.time;
+      return {
+        label, off,
+        cur: off ? 'not-allowed' : 'pointer',
+        bg: sel ? '#111111' : '#FFFFFF',
+        fg: sel ? '#FFFFFF' : (off ? '#C4C4C4' : '#111111'),
+        bd: sel ? '#111111' : (off ? '#EFEFEF' : '#D6D6D6'),
+        pick: off ? null : (() => this.setState({ time: n }))
+      };
+    });
+
+    const unusedPacks = [
+      { name: 'Sun care [PLACEHOLDER]', col: 'linear-gradient(118deg, #F3D9A6, #D8A94F)' },
+      { name: 'Whitening [PLACEHOLDER]', col: 'linear-gradient(118deg, #EFE7F3, #BFA9CF)' },
+      { name: 'Blemish care [PLACEHOLDER]', col: 'linear-gradient(118deg, #D9E7E2, #8FB3A7)' },
+      { name: 'Body [PLACEHOLDER]', col: 'linear-gradient(118deg, #F0DFD6, #C89A84)' }
+    ];
+
+    return {
+      cats, tabs, days, times, no: false,
+      qty: String(this.state.qty),
+      inc: () => this.setState({ qty: Math.min(9, this.state.qty + 1) }),
+      dec: () => this.setState({ qty: Math.max(0, this.state.qty - 1) }),
+      toggle: () => this.setState({ on: !this.state.on }),
+      onStr: this.state.on ? 'true' : 'false',
+      swBg: this.state.on ? '#1F6B45' : '#D6D6D6',
+      swX: this.state.on ? '24px' : '0px',
+      lensLeft: 'calc(6px + ' + (this.state.tab * pct) + '% - ' + (this.state.tab * 12 / tabLabels.length) + 'px)',
+      lensWidth: 'calc(' + pct + '% - ' + (12 / tabLabels.length) + 'px)'
+    };
+  }
+}
+</script>
+</body>
+</html>

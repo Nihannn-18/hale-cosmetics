@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale Cosmetics — landing page, 1440</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+.focusring:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+.press { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.press:active { transform: scaleX(0.97) scaleY(0.985); }
+
+@keyframes k-pill   { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes k-settle { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes k-up     { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes k-mask   { from { transform: translateY(104%); } to { transform: translateY(0); } }
+.s-pill { animation: k-pill 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.s-img  { animation: k-settle 1800ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.s-chip { animation: k-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
+.s-l1   { animation: k-mask 900ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both; }
+.s-l2   { animation: k-mask 900ms cubic-bezier(0.22, 1, 0.36, 1) 530ms both; }
+.s-l3   { animation: k-mask 900ms cubic-bezier(0.22, 1, 0.36, 1) 640ms both; }
+.s-bot  { animation: k-up 900ms cubic-bezier(0.22, 1, 0.36, 1) 700ms both; }
+.s-para { animation: k-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 900ms both; }
+.s-btns { animation: k-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 1020ms both; }
+.s-cap2 { animation: k-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 1140ms both; }
+
+@keyframes k-logo  { to { clip-path: inset(0 0 0 0); } }
+@keyframes k-left  { to { transform: translateX(-101%); } }
+@keyframes k-right { to { transform: translateX(101%); } }
+@keyframes k-gone  { to { visibility: hidden; } }
+@keyframes k-bottle { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes k-fadeout { to { opacity: 0; } }
+.splash            { animation: k-gone 0s linear 4000ms both; }
+.splash .sp-bottle { animation: k-bottle 900ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
+.splash .sp-logo   { clip-path: inset(0 100% 0 0); animation: k-logo 900ms cubic-bezier(0.22, 1, 0.36, 1) 2100ms both; }
+.splash .sp-mid    { animation: k-fadeout 320ms cubic-bezier(0.65, 0, 0.35, 1) 3100ms both; }
+.splash .sp-l      { animation: k-left 900ms cubic-bezier(0.65, 0, 0.35, 1) 3100ms both; }
+.splash .sp-r      { animation: k-right 900ms cubic-bezier(0.65, 0, 0.35, 1) 3100ms both; }
+
+/* the hero waits for the cover and arrives as it opens */
+.with-splash .s-img  { animation-delay: 3100ms; }
+.with-splash .s-l1   { animation-delay: 3200ms; }
+.with-splash .s-l2   { animation-delay: 3310ms; }
+.with-splash .s-l3   { animation-delay: 3420ms; }
+.with-splash .s-chip { animation-delay: 3160ms; }
+.with-splash .s-pill { animation-delay: 3560ms; }
+.with-splash .s-para { animation-delay: 3700ms; }
+.with-splash .s-btns { animation-delay: 3820ms; }
+.with-splash .s-cap2 { animation-delay: 3940ms; }
+
+@keyframes k-reveal { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes k-wipe   { from { clip-path: inset(0 0 100% 0); transform: scale(1.06); } to { clip-path: inset(0 0 0 0); transform: scale(1); } }
+@keyframes k-word   { from { opacity: 0.3; } to { opacity: 1; } }
+@keyframes k-par    { from { transform: translateY(-6%); } to { transform: translateY(6%); } }
+@keyframes k-line   { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes k-heroout{ to { transform: scale(0.94); opacity: 0.55; } }
+@keyframes k-appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.reveal  { animation: k-reveal 800ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-timeline: view(); animation-range: entry 8% cover 32%; }
+.stag > * { animation: k-reveal 800ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-timeline: view(); animation-range: entry 6% cover 30%; }
+.stag > *:nth-child(2) { animation-range: entry 10% cover 34%; }
+.stag > *:nth-child(3) { animation-range: entry 14% cover 38%; }
+.stag > *:nth-child(4) { animation-range: entry 18% cover 42%; }
+.wipe    { animation: k-wipe 900ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-timeline: view(); animation-range: entry 4% cover 38%; }
+.word    { opacity: 0.3; animation: k-word linear both; animation-timeline: view(); }
+.par     { animation: k-par linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+.heroout { animation: k-heroout linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+.progress{ transform-origin: left center; animation: k-line linear both; animation-timeline: scroll(nearest); }
+.backtop { opacity: 0; animation: k-appear 320ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-timeline: scroll(nearest); animation-range: 1500px 1700px; }
+@supports not (animation-timeline: view()) {
+  .reveal, .stag > *, .wipe { animation: none; opacity: 1; transform: none; clip-path: none; }
+  .word { opacity: 1; animation: none; }
+  .par, .heroout, .progress { animation: none; transform: none; }
+  .backtop { animation: none; opacity: 1; }
+}
+
+.rail { display: flex; gap: 32px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 8px; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.rail > * { scroll-snap-align: start; flex: 0 0 328px; }
+.pcard { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(17,17,17,0.08), 0 2px 6px rgba(17,17,17,0.05); }
+.pcard .pimg { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pimg { transform: scale(1.03); }
+.pcard .pbar { transform: translateY(110%); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pbar, .pcard:focus-within .pbar { transform: translateY(0); }
+@media (hover: none) { .pcard .pbar { transform: translateY(0); } }
+
+.pill .badge { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows { position: relative; width: 22px; height: 22px; overflow: hidden; display: block; }
+.pill .arrows svg { position: absolute; inset: 0; transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows .a2 { transform: translate(-120%, 120%); opacity: 0; }
+.pill:hover .badge { transform: rotate(45deg); }
+.pill:hover .arrows .a1 { transform: translate(120%, -120%); opacity: 0; }
+.pill:hover .arrows .a2 { transform: translate(0, 0); opacity: 1; }
+.ulink { position: relative; text-decoration: none; }
+.ulink::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ulink:hover::after, .ulink:focus-visible::after { transform: scaleX(1); }
+.sheen::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(220px circle at var(--px, 50%) var(--py, 50%), rgba(255,255,255,0.16), rgba(255,255,255,0) 70%); opacity: 0; transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.sheen:hover::after { opacity: 1; }
+.nav-menu { display: none; }
+@media (max-width: 900px) {
+  .nav-links { display: none !important; }
+  .nav-menu { display: inline-flex !important; }
+  .nav-cart-label { display: none; }
+  .nav-account { display: none; }
+}
+.photo-tone { filter: saturate(0.90) sepia(0.12) brightness(1.01) contrast(0.98); }
+.slot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.navpill { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), height 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+.hero-display { font-size: clamp(40px, 5.6vw, 80px); line-height: 1.125; font-weight: 500; letter-spacing: -0.03em; color: #FFFFFF; display: block; }
+.sect-h2 { font-size: clamp(32px, 4.1vw, 58px); line-height: 1.14; font-weight: 500; letter-spacing: -0.02em; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .s-pill, .s-img, .s-chip, .s-l1, .s-l2, .s-l3, .s-bot, .s-para, .s-btns, .s-cap2 { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .splash { display: none !important; }
+  .reveal, .stag > *, .wipe, .word, .par, .heroout, .progress { animation: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .backtop { animation: none !important; opacity: 1 !important; }
+  .pcard:hover { transform: none; } .pcard:hover .pimg { transform: none; } .pcard .pbar { transform: none; }
+  .pill:hover .badge, .press:active { transform: none; }
+  .sheen::after { display: none; }
+  .nav-menu { display: none; }
+@media (max-width: 900px) {
+  .nav-links { display: none !important; }
+  .nav-menu { display: inline-flex !important; }
+  .nav-cart-label { display: none; }
+  .nav-account { display: none; }
+}
+.photo-tone { filter: saturate(0.90) sepia(0.12) brightness(1.01) contrast(0.98); }
+.slot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.navpill { transition: none; }
+}
+</style>
+</helmet>
+
+<div id="top" class="{{pageClass}}" style="width: 100%; box-sizing: border-box; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif; overflow-x: hidden;">
+
+  <sc-if value="{{splashOn}}" hint-placeholder-val="{{false}}">
+    <div class="splash" style="position: fixed; inset: 0; z-index: 90;" onClick="{{skipSplash}}">
+      <div class="sp-l" style="position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: #242424;"></div>
+      <div class="sp-r" style="position: absolute; right: 0; top: 0; bottom: 0; width: 50%; background: #242424;"></div>
+      <div class="sp-mid" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 44px; pointer-events: none;">
+        <div class="sp-bottle" style="width: 150px; container-type: inline-size;">
+          <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
+            <div style="width: 12cqw; height: 11cqw; border-radius: 46% 46% 44% 44% / 60% 60% 40% 40%; background: linear-gradient(118deg, #FFFFFF 0%, #F2F0EC 46%, #D8D4CC 100%);"></div>
+            <div style="width: 16cqw; height: 6.4cqw; border-radius: 0.8cqw; background: linear-gradient(118deg, #F6E4B4 0%, #C79F4A 46%, #8A6A28 100%); margin-top: -0.6cqw;"></div>
+            <div style="width: 13.5cqw; height: 2.4cqw; background: linear-gradient(118deg, #E7CE8E 0%, #A07E35 100%);"></div>
+            <div style="position: relative; width: 27cqw; height: 64cqw; border-radius: 1.8cqw 1.8cqw 2.8cqw 2.8cqw; background: linear-gradient(112deg, #D89E52 0%, #A35D1B 34%, #70390C 74%, #8F5018 100%); box-shadow: inset -2.6cqw 0 5cqw rgba(52,24,2,0.55), inset 2.2cqw 0 4cqw rgba(255,214,152,0.42);">
+              <div style="position: absolute; left: 13%; top: 5%; bottom: 8%; width: 7%; border-radius: 1cqw; background: linear-gradient(180deg, rgba(255,246,228,0.85), rgba(255,246,228,0.05));"></div>
+            </div>
+          </div>
+        </div>
+        <img class="sp-logo" src="./assets/5646a8b714d755b5ed5ed7f2a9479cb7.png" alt="Hale" style="width: 260px; height: auto; display: block;">
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- NAVIGATION PILL -->
+  <div style="position: sticky; top: 22px; z-index: 50; height: 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div class="navpill s-pill sheen" style="position: relative; height: {{navH}}; border-radius: 999px; background: {{navBg}}; -webkit-backdrop-filter: blur({{navBlur}}) saturate(160%); backdrop-filter: blur({{navBlur}}) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 16px 48px rgba(17,17,17,0.18); display: flex; align-items: center; padding: 0 28px; gap: 24px; overflow: hidden; transform: {{navT}};">
+        <a href="#top" class="focusring" style="display: flex; align-items: center; flex: 0 0 auto;" aria-label="Hale Cosmetics, home"><img src="./assets/5646a8b714d755b5ed5ed7f2a9479cb7.png" alt="Hale" style="height: 24px; width: auto; display: block;"></a>
+        <nav class="nav-links" style="flex: 1 1 auto; display: flex; justify-content: center; gap: 36px;" aria-label="Main">
+          <a href="#top" class="focusring" style="position: relative; font-size: 18px; font-weight: 500; color: #FFFFFF; text-decoration: none; padding: 10px 2px;">Home<span style="position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: #FFFFFF;"></span></a>
+          <a href="#shop" class="ulink focusring" style="font-size: 18px; font-weight: 500; color: rgba(255,255,255,0.82); text-decoration: none; padding: 10px 2px;">Shop</a>
+          <a href="#aesthetic" class="ulink focusring" style="font-size: 18px; font-weight: 500; color: rgba(255,255,255,0.82); text-decoration: none; padding: 10px 2px;">Treatments</a>
+          <a href="#cta" class="ulink focusring" style="font-size: 18px; font-weight: 500; color: rgba(255,255,255,0.82); text-decoration: none; padding: 10px 2px;">Consultation</a>
+          <a href="#footer" class="ulink focusring" style="font-size: 18px; font-weight: 500; color: rgba(255,255,255,0.82); text-decoration: none; padding: 10px 2px;">Track order</a>
+        </nav>
+        <span style="flex: 1 1 auto;"></span><a href="#top" class="focusring nav-account" aria-label="Your account" style="flex: 0 0 auto; width: 44px; height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"></path><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"></path></svg></a>
+        <a href="#top" class="focusring" style="flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 6px 0 12px; border-radius: 999px; color: #FFFFFF; text-decoration: none; font-size: 18px; font-weight: 500;"><span class="nav-cart-label">Cart</span><span style="position: relative; display: inline-flex;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.1 12.1a2 2 0 0 1-2 1.9H8.1a2 2 0 0 1-2-1.9Z"></path><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"></path></svg><span style="position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #FFFFFF; color: #111111; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;">0</span></span></a>
+        <button type="button" class="nav-menu focusring press" aria-label="Open the menu" style="flex: 0 0 auto; width: 44px; height: 44px; border-radius: 999px; border: none; background: transparent; color: #FFFFFF; align-items: center; justify-content: center; cursor: pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8.5h16"></path><path d="M4 15.5h16"></path></svg></button>
+        <span class="progress" style="position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255,255,255,0.9);"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section style="position: relative; min-height: 880px; display: flex; flex-direction: column; overflow: hidden; background: #1A1713;" aria-label="Hale Cosmetics">
+    <div class="heroout s-img" style="position: absolute; inset: 0; overflow: hidden; background: #19160F;">
+      <img class="photo-tone slot" src="./assets/dfe6a8fa8f284f6d6ba93253816d0696.jpg" alt="Daylight falling through leaves onto a cream plaster wall." style="object-position: 50% 45%;">
+      <div style="position: absolute; inset: 0; background: rgba(10,9,6,0.50);"></div>
+      <div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,9,6,0.30) 0%, rgba(10,9,6,0) 58%);"></div>
+      <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,9,6,0) 48%, rgba(10,9,6,0.42) 100%);"></div>
+    </div>
+
+    <div style="position: relative; z-index: 2; flex: 1 1 auto; width: 100%; max-width: 1240px; margin: 0 auto; padding: 156px 24px 64px 24px; box-sizing: border-box; display: flex; flex-direction: column;">
+
+      <div style="flex: 1 1 auto; display: flex; align-items: center;">
+        <div style="max-width: 900px; min-width: 0;">
+          <span class="s-chip" style="display: inline-flex; height: 36px; align-items: center; padding: 0 20px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25); font-size: 13px; font-weight: 600; color: #FFFFFF;">Skincare and treatments</span>
+          <h1 style="margin: 28px 0 0 0; font-weight: 500;">
+            <span style="display: block; overflow: hidden;"><span class="hero-display s-l1">Elevating your</span></span>
+            <span style="display: block; overflow: hidden;"><span class="hero-display s-l2">natural beauty</span></span>
+            <span style="display: block; overflow: hidden;"><span class="hero-display s-l3">with expert care</span></span>
+          </h1>
+        </div>
+
+      </div>
+
+      <div style="margin-top: 64px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; align-items: flex-end;">
+        <div class="s-cap2" style="display: flex; align-items: center; gap: 16px;">
+          <span style="display: flex;">
+            <span style="width: 48px; height: 48px; border-radius: 999px; overflow: hidden; border: 2px solid #FFFFFF; background: #EFE7DA; box-sizing: border-box;"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="Hale Vitamin C Serum" style="width: 100%; height: 100%; object-fit: cover; display: block;"></span>
+            <span style="width: 48px; height: 48px; margin-left: -16px; border-radius: 999px; border: 2px solid #FFFFFF; box-sizing: border-box; background: linear-gradient(150deg, #F3ECE1, #D9CEBB); display: inline-flex; align-items: flex-end; justify-content: center; overflow: hidden;"><span style="width: 42%; height: 54%; margin-bottom: 16%; border-radius: 2px; background: linear-gradient(118deg, #FFFFFF, #CDC3DE);"></span></span>
+            <span style="width: 48px; height: 48px; margin-left: -16px; border-radius: 999px; border: 2px solid #FFFFFF; box-sizing: border-box; background: linear-gradient(150deg, #F3ECE1, #D9CEBB); display: inline-flex; align-items: flex-end; justify-content: center; overflow: hidden;"><span style="width: 52%; height: 38%; margin-bottom: 22%; border-radius: 3px; background: linear-gradient(118deg, #F2E2B4, #D6BA72);"></span></span>
+            <span style="width: 48px; height: 48px; margin-left: -16px; border-radius: 999px; border: 2px solid #FFFFFF; box-sizing: border-box; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 17px;">+</span>
+          </span>
+          <span style="font-size: 16px; line-height: 23px; color: #FFFFFF;">{{productCount}} products<br><span style="color: rgba(255,255,255,0.78);">in the shop now</span></span>
+        </div>
+
+        <div style="flex: 0 1 380px; min-width: 280px;">
+          <p class="s-para" style="margin: 0; font-size: 20px; line-height: 30px; font-weight: 300; color: rgba(255,255,255,0.88);">Advanced, personalised aesthetic treatments and expert skincare, made for your skin. Every treatment begins with a consultation, so the plan fits you.</p>
+          <div class="s-btns" style="margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <a href="#shop" class="pill press focusring" style="height: 56px; padding: 0 4px 0 28px; border-radius: 999px; background: #FFFFFF; color: #111111; font-size: 17px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 18px;">Shop skincare<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></a>
+            <a href="#aesthetic" class="press focusring sheen" style="position: relative; height: 56px; padding: 0 28px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25); color: #FFFFFF; font-size: 17px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center;">View treatments</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div style="position: sticky; bottom: 24px; height: 0; z-index: 45; display: flex; justify-content: flex-end;">
+    <a href="#top" class="backtop press focusring" aria-label="Back to the top" style="margin-right: 24px; margin-top: -72px; width: 48px; height: 48px; border-radius: 999px; background: rgba(255,255,255,0.58); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.62); box-shadow: 0 16px 48px rgba(17,17,17,0.18); color: #111111; display: inline-flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6"></path><path d="M6 11.5 12 5.5l6 6"></path></svg></a>
+  </div>
+
+  <!-- INTRODUCTION -->
+  <section style="background: #FFFFFF; padding: 120px 0;" aria-label="About Hale">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: grid; grid-template-columns: minmax(280px, 400px) minmax(0, 1fr); gap: 96px; align-items: start;">
+      <div class="wipe" style="position: relative; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: #EFE7DA;">
+        <img class="photo-tone slot par" src="./assets/533197114bbbdda0428f5fc4eded3a7d.jpg" alt="A clay mask being brushed on during a facial, in warm light." style="object-position: 50% 38%;">
+      </div>
+
+      <div>
+        <p style="margin: 0; font-size: 38px; line-height: 48px; font-weight: 500; letter-spacing: -0.01em; color: #111111; text-indent: 72px;">
+          <sc-for list="{{words}}" as="w" hint-placeholder-count="24"><span class="word" style="animation-range: {{w.range}};">{{w.t}} </span></sc-for>
+        </p>
+
+        <div style="margin-top: 72px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+          <div class="reveal" style="background: #F5F5F5; border-radius: 8px; padding: 36px; min-height: 350px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              <h2 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; color: #111111;">A consultation comes first.</h2>
+              <p style="margin: 14px 0 0 0; font-size: 16px; line-height: 26px; color: #3B3B3B;">We talk through your skin and what you would like help with, then confirm the time by phone. Nothing is reserved until we confirm it.</p>
+            </div>
+            <a href="#cta" class="pill press focusring" style="align-self: flex-start; height: 56px; padding: 0 4px 0 22px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 16px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 14px; white-space: nowrap;">Request a consultation<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></a>
+          </div>
+          <div class="reveal" style="position: relative; border-radius: 8px; overflow: hidden; min-height: 350px; background: #EFE7DA;">
+            <img class="photo-tone slot" src="./assets/56538097cc1eefdfc4a55b2fa13c3300.jpg" alt="An amber dropper bottle resting on a pale surface beside cut glass, in sunlight." style="object-position: 56% 52%;">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FROM THE SHOP -->
+  <section id="shop" style="background: #F5F5F5; padding: 120px 0;" aria-label="From the shop">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div class="reveal" style="text-align: center;">
+        <div style="font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0.01em; color: #6B6B6B;">Shop our favourites</div>
+        <h2 class="sect-h2" style="margin-top: 16px; color: #111111;">Skincare for every day</h2>
+      </div>
+
+      <div style="position: relative; margin-top: 56px;">
+        <button type="button" class="press focusring" onClick="{{railPrev}}" aria-label="Previous products" style="position: absolute; left: 0; top: 50%; translate: 0 -50%; z-index: 4; width: 48px; height: 48px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.62); background: rgba(255,255,255,0.58); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 4px 14px rgba(17,17,17,0.10); color: #111111; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"></path></svg></button>
+        <button type="button" class="press focusring" onClick="{{railNext}}" aria-label="More products" style="position: absolute; right: 0; top: 50%; translate: 0 -50%; z-index: 4; width: 48px; height: 48px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.62); background: rgba(255,255,255,0.58); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 4px 14px rgba(17,17,17,0.10); color: #111111; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></button>
+
+        <div style="margin: 0 96px;">
+          <div class="rail stag" ref="{{rail}}">
+
+            <article class="pcard" style="background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+              <a href="#shop" class="focusring" style="display: block; text-decoration: none;">
+                <div style="position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: #EFE7DA;">
+                  <img class="pimg" src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Hale Cosmetics Vitamin C Serum: an amber dropper bottle with a gold collar beside its white and orange printed box, standing on a pale stone plinth against a cream wall, with orange slices and small flowers at the base." style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block;">
+                  <span class="pbar" style="position: absolute; left: 0; right: 0; bottom: 0; height: 11%; min-height: 48px; background: #3B3B3B; color: #FFFFFF; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center;">Add to cart</span>
+                </div>
+                <div style="padding: 20px 22px 24px 22px;">
+                  <div style="font-size: 22px; line-height: 30px; font-weight: 500; color: #111111;">Vitamin C Serum</div>
+                  <div style="margin-top: 2px; font-size: 14px; line-height: 22px; color: #6B6B6B;">15 ml · Serums</div>
+                  <div style="margin-top: 8px; font-size: 18px; line-height: 26px; font-weight: 500; color: #111111;">Rs. {{p1}}</div>
+                </div>
+              </a>
+            </article>
+
+            <sc-for list="{{plates}}" as="p" hint-placeholder-count="3">
+              <article class="pcard" style="background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+                <a href="#shop" class="focusring" style="display: block; text-decoration: none;">
+                  <div style="position: relative; width: 100%; overflow: hidden;">
+                    <div class="pimg"><dc-import name="ProductPlate2" type="{{p.type}}" title="{{p.title}}" size="{{p.size}}" tone="{{p.tone}}" bar="{{p.bar}}" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div>
+                    <span class="pbar" style="position: absolute; left: 0; right: 0; bottom: 0; height: 48px; background: #3B3B3B; color: #FFFFFF; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center;">Add to cart</span>
+                  </div>
+                  <div style="padding: 20px 22px 24px 22px;">
+                    <div style="font-size: 22px; line-height: 30px; font-weight: 500; color: #111111;">{{p.title}}</div>
+                    <div style="margin-top: 2px; font-size: 14px; line-height: 22px; color: #6B6B6B;">{{p.meta}}</div>
+                    <div style="margin-top: 8px; font-size: 18px; line-height: 26px; font-weight: 500; color: #111111;">{{p.price}}</div>
+                  </div>
+                </a>
+              </article>
+            </sc-for>
+
+          </div>
+          <div style="margin-top: 28px; height: 2px; background: #E4E4E4; border-radius: 2px;"><div style="height: 2px; width: 46%; background: #111111; border-radius: 2px;"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HALE AESTHETIC -->
+  <section id="aesthetic" style="background: #FFFFFF; padding: 120px 0;" aria-label="Hale Aesthetic">
+    <div class="heroout" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div class="reveal" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; flex-wrap: wrap;">
+        <div>
+          <div style="font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0.01em; color: #6B6B6B;">Hale Aesthetic</div>
+          <h2 class="sect-h2" style="margin-top: 16px; color: #111111;">Treatments, by appointment</h2>
+        </div>
+        <p style="margin: 0; max-width: 420px; font-size: 20px; line-height: 30px; font-weight: 300; color: #3B3B3B;">You ask for a time. We check the diary and confirm it by phone. Nothing is reserved until we do.</p>
+      </div>
+
+      <div class="stag" style="margin-top: 56px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 302px 302px; gap: 32px;">
+
+        <div class="wipe" style="grid-column: 1 / span 2; grid-row: 1 / span 2; position: relative; border-radius: 8px; overflow: hidden; background: #EFE7DA;">
+          <img class="photo-tone slot par" src="./assets/bc439ea784eedc0c66d9a406922e6699.jpg" alt="A facial massage in a treatment room." style="object-position: 50% 34%;">
+          <span style="position: absolute; left: 50%; bottom: 164px; translate: -50% 0; z-index: 3; width: 60px; height: 60px; border-radius: 999px; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19.5C5 11.5 10 6.5 19.2 5.3c1 9.4-3.8 14.4-12 14.4Z"></path><path d="M5.4 19.3c2-5 5-8.2 9.1-10.4"></path></svg></span>
+          <div style="position: absolute; left: 32px; right: 32px; bottom: 32px; height: 132px; box-sizing: border-box; border-radius: 7px; padding: 24px 28px; background: rgba(255,255,255,0.58); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.62); box-shadow: inset 0 1px 0 rgba(255,255,255,0.80); display: flex; flex-direction: column; justify-content: center;">
+            <div style="font-size: 20px; line-height: 28px; font-weight: 600; color: #111111;">Hale Aesthetic</div>
+            <div style="margin-top: 6px; font-size: 16px; line-height: 24px; color: #3B3B3B;">Treatments carried out by appointment, after a consultation.</div>
+          </div>
+        </div>
+
+        <div style="grid-column: 3; grid-row: 1; background: #3B3B3B; border-radius: 8px; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between;">
+          <span style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></span>
+          <div>
+            <h3 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; color: #FFFFFF;">Nothing is booked until we confirm it</h3>
+            <p style="margin: 10px 0 0 0; font-size: 15px; line-height: 24px; color: rgba(255,255,255,0.82);">You ask for a date and a time. We check the diary and confirm it by phone.</p>
+            <a href="#cta" class="pill press focusring" style="margin-top: 18px; width: 100%; box-sizing: border-box; height: 52px; padding: 0 4px 0 16px; border-radius: 999px; background: #FFFFFF; color: #111111; font-size: 15px; font-weight: 500; text-decoration: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; white-space: nowrap;">Request a consultation<span class="badge" style="width: 44px; height: 44px; border-radius: 999px; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></a>
+          </div>
+        </div>
+
+        <div class="wipe" style="grid-column: 3; grid-row: 2; position: relative; border-radius: 8px; overflow: hidden; background: #EFE7DA;">
+          <img class="photo-tone slot" src="./assets/235889832d4a3aa7560dbf774bbf442e.jpg" alt="A close view of a face in soft light." style="object-position: 50% 46%;">
+        </div>
+
+        <div style="grid-column: 4; grid-row: 1 / span 2; background: #F5F5F5; border-radius: 8px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column;">
+          <span style="width: 48px; height: 48px; border-radius: 999px; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5.5h12a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V8A2.5 2.5 0 0 1 6 5.5Z"></path><path d="M8 3.5v4M16 3.5v4"></path><path d="M3.5 10.5h17"></path></svg></span>
+          <div style="margin-top: 24px; font-size: 72px; line-height: 76px; font-weight: 200; letter-spacing: -0.03em; color: #111111;">{{svcCount}}</div>
+          <p style="margin: 6px 0 0 0; font-size: 15px; line-height: 24px; color: #3B3B3B;">things you can ask for, including the consultation. Each one is confirmed by us before it is booked.</p>
+          <div style="margin-top: 20px; border-top: 1px solid #E4E4E4;">
+            <sc-for list="{{services}}" as="s" hint-placeholder-count="4">
+              <a href="#cta" class="focusring" style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid #E4E4E4; text-decoration: none;">
+                <span style="min-width: 0;"><span style="display: block; font-size: 16px; font-weight: 500; color: #111111;">{{s.name}}</span><span style="display: block; font-size: 13px; color: #6B6B6B;">{{s.dur}}</span></span>
+                <span style="font-size: 14px; font-weight: 500; color: #111111; white-space: nowrap;">{{s.price}}</span>
+              </a>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALL TO ACTION BAND -->
+  <section id="cta" style="position: relative; z-index: 3; margin-top: -40px; border-radius: 0; overflow: hidden; background: #19160F; box-shadow: 0 -24px 64px rgba(17,17,17,0.28);" aria-label="Before you book">
+    <div class="par" style="position: absolute; inset: -8% 0; overflow: hidden;">
+      <img class="photo-tone slot" src="./assets/c931cad3c2e4a24de11e31891de166f7.jpg" alt="Dark green fern fronds in low light." style="object-position: 50% 50%;">
+    </div>
+    <div style="position: absolute; inset: 0; background: rgba(10,9,6,0.62);"></div>
+    <div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,9,6,0.22) 0%, rgba(10,9,6,0) 54%);"></div>
+
+    <div style="position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: 140px 24px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 470px); gap: 80px; align-items: center;">
+      <div class="reveal">
+        <div style="font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0.01em; color: rgba(255,255,255,0.70);">Before you book</div>
+        <h2 class="sect-h2" style="margin-top: 18px; color: #FFFFFF;">Every treatment starts<br>with a consultation</h2>
+        <a href="#cta" class="pill press focusring" style="margin-top: 40px; height: 56px; padding: 0 4px 0 28px; border-radius: 999px; background: #FFFFFF; color: #111111; font-size: 17px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 18px;">Request a consultation<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></a>
+      </div>
+
+      <div class="stag" style="display: flex; flex-direction: column; gap: 34px;">
+        <sc-for list="{{facts}}" as="f" hint-placeholder-count="3">
+          <div style="display: flex; gap: 20px; align-items: flex-start;">
+            <span style="flex: 0 0 auto; width: 70px; height: 70px; border-radius: 999px; background: rgba(255,255,255,0.62); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.62); box-shadow: inset 0 1px 0 rgba(255,255,255,0.80); color: #111111; display: inline-flex; align-items: center; justify-content: center;">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{f.d1}}"></path><path d="{{f.d2}}"></path><path d="{{f.d3}}"></path></svg>
+            </span>
+            <span style="padding-top: 8px;">
+              <span style="display: block; font-size: 20px; line-height: 28px; font-weight: 600; color: #FFFFFF;">{{f.title}}</span>
+              <span style="display: block; margin-top: 4px; font-size: 16px; line-height: 24px; color: rgba(255,255,255,0.84);">{{f.body}}</span>
+            </span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHATSAPP -->
+  <section style="background: #F5F5F5; padding: 88px 0;" aria-label="Ask on WhatsApp">
+    <div class="reveal" style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 40px; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; gap: 24px;">
+        <span style="width: 60px; height: 60px; border-radius: 999px; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 19.4 6 15.1A7.6 7.6 0 1 1 8.9 18Z"></path><path d="M9.6 9.6c.4 2.4 2.4 4.4 4.8 4.8l.9-1.3 1.9.8v1.4c-3 .6-6.6-2.4-7.9-5.3l1.1-.8Z"></path></svg></span>
+        <div>
+          <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em; color: #111111;">Ask on WhatsApp</h2>
+          <p style="margin: 8px 0 0 0; font-size: 16px; line-height: 26px; color: #3B3B3B;">A question about a product or a treatment? Send us a message.</p>
+        </div>
+      </div>
+      <a href="#footer" class="pill press focusring" style="height: 56px; padding: 0 4px 0 28px; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 17px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 18px;">[WHATSAPP NUMBER]<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></a>
+    </div>
+  </section>
+
+  <!-- VISIT US -->
+  <sc-if value="{{showVisit}}" hint-placeholder-val="{{true}}">
+    <section style="background: #FFFFFF; padding: 112px 0;" aria-label="Visit us">
+      <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+        <div class="reveal">
+          <div style="font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0.01em; color: #6B6B6B;">Visit us</div>
+          <h2 style="margin: 16px 0 0 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em; color: #111111;">Where to find Hale</h2>
+        </div>
+        <div class="stag" style="margin-top: 44px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px;">
+          <div style="border-top: 1px solid #E4E4E4; padding-top: 24px;">
+            <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Address</div>
+            <div style="margin-top: 10px; font-size: 20px; line-height: 30px; font-weight: 300; color: #111111;">[ADDRESS — drawn only when the owner has set it]</div>
+          </div>
+          <div style="border-top: 1px solid #E4E4E4; padding-top: 24px;">
+            <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Opening hours</div>
+            <div style="margin-top: 10px; font-size: 20px; line-height: 30px; font-weight: 300; color: #111111;">[OPENING HOURS — Sri Lanka time, written like 11.00]</div>
+          </div>
+          <div style="border-top: 1px solid #E4E4E4; padding-top: 24px;">
+            <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Email</div>
+            <div style="margin-top: 10px; font-size: 20px; line-height: 30px; font-weight: 300; color: #111111;">[EMAIL — drawn only when set]</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </sc-if>
+
+  <!-- FOOTER -->
+  <footer id="footer" style="background: #242424; color: #FFFFFF; padding: 88px 0 48px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; gap: 48px;">
+        <div>
+          <img src="./assets/5646a8b714d755b5ed5ed7f2a9479cb7.png" alt="Hale Cosmetics" style="height: 30px; width: auto; display: block;">
+          <p style="margin: 20px 0 0 0; max-width: 300px; font-size: 16px; line-height: 26px; color: rgba(255,255,255,0.78);">Skincare for everyday use, and aesthetic treatments by appointment.</p>
+        </div>
+        <div>
+          <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Shop</div>
+          <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;">
+            <sc-for list="{{cats}}" as="c" hint-placeholder-count="7"><a href="#shop" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">{{c}}</a></sc-for>
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Hale</div>
+          <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;">
+            <a href="#aesthetic" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">Treatments</a>
+            <a href="#cta" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">Consultation</a>
+            <a href="#footer" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">Track an order</a>
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Talk to us</div>
+          <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px;">
+            <span style="font-size: 20px; line-height: 28px; font-weight: 300; color: #FFFFFF;">[PHONE NUMBER]</span>
+            <a href="#footer" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">Message on WhatsApp</a>
+            <span style="font-size: 16px; color: rgba(255,255,255,0.64);">[EMAIL and ADDRESS appear here only when set]</span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top: 56px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.16); display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;">
+        <span style="font-size: 14px; color: rgba(255,255,255,0.64);">Hale Cosmetics and Aesthetics</span>
+        <a href="#footer" class="ulink focusring" style="font-size: 14px; color: rgba(255,255,255,0.64); text-decoration: none;">Owner sign in</a>
+      </div>
+    </div>
+  </footer>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":8200},"showVisit":{"editor":"boolean","default":true,"tsType":"boolean","section":"Owner details"}}'>
+class Component extends DCLogic {
+  state = { scrolled: false, hidden: false, price: 0, splashDismissed: false };
+
+  constructor(p) { super(p); this.rail = React.createRef(); this.lastY = 0; }
+
+  componentDidMount() {
+    this.onScroll = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      const down = y > this.lastY + 4;
+      const up = y < this.lastY - 4;
+      const next = { scrolled: y > 80 };
+      if (down && y > 220) next.hidden = true;
+      if (up) next.hidden = false;
+      this.lastY = y;
+      this.setState(next);
+    };
+    window.addEventListener('scroll', this.onScroll, { passive: true });
+
+    const el = this.rail.current;
+    if (el && typeof IntersectionObserver !== 'undefined') {
+      this.io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting || this.counted) return;
+          this.counted = true;
+          const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduce) { this.setState({ price: 2400 }); return; }
+          const start = performance.now();
+          const step = (now) => {
+            const t = Math.min(1, (now - start) / 900);
+            const k = 1 - Math.pow(1 - t, 3);
+            this.setState({ price: Math.round(2400 * k) });
+            if (t < 1) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+      }, { threshold: 0.25 });
+      this.io.observe(el);
+    }
+  }
+
+  componentWillUnmount() {
+    if (this.onScroll) window.removeEventListener('scroll', this.onScroll);
+    if (this.io) this.io.disconnect();
+  }
+
+  railBy = (dx) => { const el = this.rail.current; if (el) el.scrollBy({ left: dx, behavior: 'smooth' }); };
+
+  renderVals() {
+    const sentence = 'Hale makes skincare for everyday use and offers aesthetic treatments by appointment. Every treatment begins with a consultation, so what we suggest suits your skin.';
+    const parts = sentence.split(' ');
+    const words = parts.map((t, i) => {
+      const a = 14 + (i * 40) / parts.length;
+      return { t, range: 'entry ' + a.toFixed(0) + '% cover ' + (a + 12).toFixed(0) + '%' };
+    });
+
+    // Catalogue data. In the running site every field below arrives from the API.
+    const plates = [
+      { type: 'jar',  title: 'Whitening Face Cream', size: '50 g',   tone: '#6E6AA8', bar: '#3B3B3B', meta: '50 g · Whitening',  price: 'Rs. 3,200' },
+      { type: 'soap', title: 'Kojic Soap',           size: '100 g',  tone: '#B8873A', bar: 'linear-gradient(112deg, #F2E2B4 0%, #D6BA72 100%)', meta: '100 g · Soaps', price: 'Rs. 850' },
+      { type: 'oil',  title: 'Herbal Hair Oil',      size: '100 ml', tone: '#3F7D62', bar: '#3B3B3B', meta: '100 ml · Hair',     price: 'Rs. 1,750.50' }
+    ];
+
+    const services = [
+      { name: 'Consultation',  dur: '30 min', price: 'Rs. 2,500' },
+      { name: 'Hydra Facial',  dur: '60 min', price: 'Rs. 15,000' },
+      { name: 'Facials',       dur: '45 min', price: 'Rs. 7,500' },
+      { name: 'Lip Blushing',  dur: '90 min', price: 'Rs. 10,000' }
+    ];
+
+    const facts = [
+      { title: 'You get a reference to follow it', body: 'Every request carries a reference you can use to check where it is.', d1: 'M7 4.5h7.5L19 9v10.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 6 19.5v-13A1.5 1.5 0 0 1 7.5 4.5Z', d2: 'M14 4.6V9.2h4.6', d3: 'M9.2 13.4h6M9.2 16.6h4' },
+      { title: 'Cash or bank transfer', body: 'There is no card payment on this site.', d1: 'M12 3.6 20 7.7v8.6L12 20.4 4 16.3V7.7Z', d2: 'M4 7.7 12 11.9l8-4.2', d3: 'M12 11.9v8.5' },
+      { title: 'Delivery or collection', body: 'Choose either one when you check out.', d1: 'M3.5 7h9.8v9.5H3.5Z', d2: 'M13.3 10.6h3.3l2.9 3.1v2.8h-6.2Z', d3: 'M7.2 16.3a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8Zm9.5 0a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8Z' }
+    ];
+
+    return {
+      words, plates, services, facts, no: false,
+      cats: ['Serums', 'Sun care', 'Whitening', 'Blemish care', 'Soaps', 'Hair', 'Body'],
+      svcCount: String(services.length),
+      productCount: '16',
+      showVisit: this.props.showVisit !== false,
+      p1: this.state.price.toLocaleString('en-US'),
+      rail: this.rail,
+      railPrev: () => this.railBy(-360),
+      railNext: () => this.railBy(360),
+      splashOn: this.props.playSplash === true && !this.state.splashDismissed,
+      pageClass: (this.props.playSplash === true && !this.state.splashDismissed) ? 'with-splash' : '',
+      skipSplash: () => this.setState({ splashDismissed: true }),
+      navH: this.state.scrolled ? '60px' : '72px',
+      navBg: this.state.scrolled ? 'rgba(24,24,24,0.72)' : 'rgba(24,24,24,0.58)',
+      navBlur: this.state.scrolled ? '28px' : '24px',
+      navT: this.state.hidden ? 'translateY(-140px)' : 'translateY(0)'
+    };
+  }
+}
+</script>
+</body>
+</html>

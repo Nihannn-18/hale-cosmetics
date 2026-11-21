@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale Design System v2 — Liquid glass</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+
+/* --- liquid behaviour --- */
+.hale-sheen::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(180px circle at var(--px, 50%) var(--py, 50%), rgba(255,255,255,0.22), rgba(255,255,255,0) 70%);
+  opacity: 0; transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hale-sheen:hover::after { opacity: 1; }
+.hale-press { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hale-press:active { transform: scaleX(0.97) scaleY(0.985); }
+.hale-lens { transition: left 450ms cubic-bezier(0.22, 1, 0.36, 1), width 450ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* --- focus ring that works on any ground --- */
+.hale-focus:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+
+/* --- designed fallbacks --- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hale-glass-dark  { background: rgba(24,24,24,0.92) !important; }
+  .hale-glass-light { background: rgba(255,255,255,0.94) !important; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .hale-glass-dark  { background: rgba(24,24,24,0.92) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .hale-glass-light { background: rgba(255,255,255,0.94) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+}
+@media (forced-colors: active) {
+  .hale-glass-dark, .hale-glass-light { background: Canvas !important; color: CanvasText !important; border: 1px solid CanvasText !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; forced-color-adjust: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hale-sheen::after { display: none; }
+  .hale-press:active { transform: none; }
+  .hale-lens { transition: opacity 200ms linear; }
+}
+</style>
+</helmet>
+
+<div style="width: 100%; box-sizing: border-box; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif; padding: 0 0 120px 0;">
+
+  <div style="width: 100%; box-sizing: border-box; background: #111111; color: #FFFFFF; padding: 72px 0 64px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: rgba(255,255,255,0.64);">Design System v2 · page 2 of 4</div>
+      <h1 style="margin: 16px 0 0 0; font-size: 58px; line-height: 66px; font-weight: 500; letter-spacing: -0.02em;">Liquid glass</h1>
+      <p style="margin: 20px 0 0 0; max-width: 700px; font-size: 20px; line-height: 30px; font-weight: 300; color: rgba(255,255,255,0.78);">A translucent surface that blurs and brightens what is behind it, with a thin bright specular edge and a soft inner highlight, that reacts to the pointer and changes shape instead of snapping.</p>
+      <div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px;">
+        <a href="DS-v2-Foundations.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Foundations</a>
+        <a href="DS-v2-Components.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Components</a>
+        <a href="DS-v2-Motion.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Motion</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECIPES -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 88px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">The two recipes</h2>
+    <p style="margin: 18px 0 0 0; max-width: 860px; font-size: 16px; line-height: 26px; color: #6B6B6B;">The tints below are <strong style="color: #9E3B2E; font-weight: 600;">not the ones in section 6 of the brief</strong>. <span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px;">rgba(40,40,40,0.38)</span> composites to #A2A09C over a light slot, where white text measures <strong style="color: #9E3B2E; font-weight: 600;">2.61:1</strong> and fails AA badly. Rule 6.1 says to raise the tint until both the light and the dark case pass, so I did: the proof is underneath.</p>
+
+    <div style="margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px;">
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; overflow: hidden;">
+        <div style="padding: 20px 24px; background: #F5F5F5; font-size: 15px; font-weight: 600;">glass-dark — white text, over dark or photographic grounds</div>
+        <table style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px;">
+          <tbody>
+            <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 10px 24px; color: #6B6B6B; width: 40%;">background</td><td style="padding: 10px 24px;">rgba(24, 24, 24, 0.58)</td></tr>
+            <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 10px 24px; color: #6B6B6B;">backdrop-filter</td><td style="padding: 10px 24px;">blur(24px) saturate(160%)</td></tr>
+            <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 10px 24px; color: #6B6B6B;">border</td><td style="padding: 10px 24px;">1px solid rgba(255,255,255,0.18)</td></tr>
+            <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 10px 24px; color: #6B6B6B;">inset highlight</td><td style="padding: 10px 24px;">inset 0 1px 0 rgba(255,255,255,0.25)</td></tr>
+            <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 10px 24px; color: #6B6B6B;">outer shadow</td><td style="padding: 10px 24px;">0 16px 48px rgba(17,17,17,0.18)</td></tr>
+            <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 10px 24px; color: #6B6B6B;">text</td><td style="padding: 10px 24px;">#FFFFFF</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; overflow: hidden;">
+        <div style="padding: 20px 24px; background: #F5F5F5; font-size: 15px; font-weight: 600;">glass-light — ink text, over light grounds and photographs</div>
+        <table style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px;">
+          <tbody>
+            <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 10px 24px; color: #6B6B6B; width: 40%;">background</td><td style="padding: 10px 24px;">rgba(255, 255, 255, 0.58)</td></tr>
+            <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 10px 24px; color: #6B6B6B;">backdrop-filter</td><td style="padding: 10px 24px;">blur(24px) saturate(180%)</td></tr>
+            <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 10px 24px; color: #6B6B6B;">border</td><td style="padding: 10px 24px;">1px solid rgba(255,255,255,0.62)</td></tr>
+            <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 10px 24px; color: #6B6B6B;">inset highlight</td><td style="padding: 10px 24px;">inset 0 1px 0 rgba(255,255,255,0.80)</td></tr>
+            <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 10px 24px; color: #6B6B6B;">outer shadow</td><td style="padding: 10px 24px;">0 16px 48px rgba(17,17,17,0.18)</td></tr>
+            <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 10px 24px; color: #6B6B6B;">text</td><td style="padding: 10px 24px;">#111111</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROOF -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Proof, over the lightest and the darkest slot</h2>
+    <p style="margin: 18px 0 0 0; max-width: 860px; font-size: 16px; line-height: 26px; color: #6B6B6B;">The image slots are ours to draw, so the worst case is enforceable: no pixel under a glass surface is lighter than <span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px;">#EDE9E3</span> or darker than <span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px;">#1A1713</span>. Ratios below are the composited values at those two extremes.</p>
+
+    <div style="margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px;">
+
+      <!-- DARK SLOT -->
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 12px;">Darkest slot — #1A1713 to #3A332C</div>
+        <div style="position: relative; border-radius: 8px; overflow: hidden; padding: 28px 24px 32px 24px; background: linear-gradient(135deg, #3A332C 0%, #241F1A 45%, #1A1713 100%);">
+          <div style="position: absolute; inset: 0; background: repeating-linear-gradient(118deg, rgba(255,255,255,0.05) 0 36px, rgba(255,255,255,0) 36px 96px);"></div>
+          <div style="position: relative; display: flex; flex-direction: column; gap: 20px;">
+            <div class="hale-glass-dark hale-sheen hale-press" ref="{{sheenA}}" onMouseMove="{{onMove}}" style="position: relative; height: 72px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 16px 48px rgba(17,17,17,0.18); display: flex; align-items: center; justify-content: space-between; padding: 0 28px;">
+              <span style="font-size: 18px; font-weight: 500; color: #FFFFFF;">Navigation pill</span>
+              <span style="font-size: 14px; color: rgba(255,255,255,0.78);">17.74:1</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center;">
+              <span class="hale-glass-dark" style="height: 36px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25); font-size: 13px; font-weight: 600; color: #FFFFFF;">Eyebrow chip</span>
+              <button type="button" class="hale-glass-dark hale-press hale-focus" style="height: 56px; padding: 0 28px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25); font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; color: #FFFFFF; cursor: pointer;">Secondary glass pill</button>
+              <span class="hale-glass-dark" style="width: 48px; height: 48px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25); display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"></path></svg></span>
+            </div>
+            <div class="hale-glass-dark" style="border-radius: 7px; padding: 18px 22px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25);">
+              <div style="font-size: 16px; line-height: 26px; color: #FFFFFF;">Caption panel. White on the composited surface #191816 measures 17.74:1.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIGHT SLOT -->
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 12px;">Lightest slot — #EDE9E3 to #E2DCD3</div>
+        <div style="position: relative; border-radius: 8px; overflow: hidden; padding: 28px 24px 32px 24px; background: linear-gradient(135deg, #EDE9E3 0%, #E8E2DA 50%, #E2DCD3 100%);">
+          <div style="position: absolute; inset: 0; background: repeating-linear-gradient(118deg, rgba(0,0,0,0.035) 0 36px, rgba(0,0,0,0) 36px 96px);"></div>
+          <div style="position: relative; display: flex; flex-direction: column; gap: 20px;">
+            <div class="hale-glass-dark hale-sheen hale-press" ref="{{sheenB}}" onMouseMove="{{onMove}}" style="position: relative; height: 72px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 16px 48px rgba(17,17,17,0.18); display: flex; align-items: center; justify-content: space-between; padding: 0 28px;">
+              <span style="font-size: 18px; font-weight: 500; color: #FFFFFF;">Navigation pill</span>
+              <span style="font-size: 14px; color: rgba(255,255,255,0.86);">4.95:1</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center;">
+              <span class="hale-glass-light" style="height: 36px; display: inline-flex; align-items: center; padding: 0 20px; border-radius: 999px; background: rgba(255,255,255,0.58); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.62); box-shadow: inset 0 1px 0 rgba(255,255,255,0.80); font-size: 13px; font-weight: 600; color: #111111;">Eyebrow chip — 17.47:1</span>
+              <span class="hale-glass-light" style="width: 48px; height: 48px; border-radius: 999px; background: rgba(255,255,255,0.58); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.62); box-shadow: inset 0 1px 0 rgba(255,255,255,0.80); display: inline-flex; align-items: center; justify-content: center; color: #111111;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19.5C5 11.5 10 6.5 19.2 5.3c1 9.4-3.8 14.4-12 14.4Z"></path></svg></span>
+            </div>
+            <div class="hale-glass-light" style="border-radius: 7px; padding: 18px 22px; background: rgba(255,255,255,0.58); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.62); box-shadow: inset 0 1px 0 rgba(255,255,255,0.80);">
+              <div style="font-size: 16px; line-height: 26px; color: #111111;">Caption panel. Ink on the composited surface #F7F6F3 measures 17.47:1; over the darkest slot the same panel measures 7.05:1.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;">
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 20px;"><div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">glass-dark over lightest</div><div style="margin-top: 6px; font-size: 24px; font-weight: 600; color: #1F6B45;">4.95:1</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">composites to #716F6D</div></div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 20px;"><div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">glass-dark over darkest</div><div style="margin-top: 6px; font-size: 24px; font-weight: 600; color: #1F6B45;">17.74:1</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">composites to #191816</div></div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 20px;"><div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">glass-light over darkest</div><div style="margin-top: 6px; font-size: 24px; font-weight: 600; color: #1F6B45;">7.05:1</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">composites to #9F9E9C</div></div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 20px;"><div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">glass-light over lightest</div><div style="margin-top: 6px; font-size: 24px; font-weight: 600; color: #1F6B45;">17.47:1</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">composites to #F7F6F3</div></div>
+    </div>
+  </div>
+
+  <!-- SPECULAR + BEHAVIOUR -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Specular edge and liquid behaviour</h2>
+    <div style="margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px;">
+
+      <div style="border-radius: 8px; overflow: hidden; background: linear-gradient(135deg, #3A332C 0%, #241F1A 45%, #1A1713 100%); padding: 32px;">
+        <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Specular edge — brightest at the top left</div>
+        <div class="hale-glass-dark hale-sheen" ref="{{sheenC}}" onMouseMove="{{onMove}}" style="position: relative; margin-top: 16px; height: 120px; border-radius: 12px; border: 1px solid transparent; background-image: linear-gradient(rgba(24,24,24,0.58), rgba(24,24,24,0.58)), linear-gradient(135deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.16) 42%, rgba(255,255,255,0.04) 100%); background-origin: border-box; background-clip: padding-box, border-box; -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 16px 48px rgba(17,17,17,0.18); display: flex; align-items: center; padding: 0 26px;">
+          <span style="font-size: 16px; line-height: 26px; color: #FFFFFF;">Hover me. A slow sheen follows the pointer across the surface, 400 ms, no bounce.</span>
+        </div>
+        <div style="margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: rgba(255,255,255,0.64);">border: 1px solid transparent + linear-gradient(135deg, rgba(255,255,255,0.65), rgba(255,255,255,0.16) 42%, rgba(255,255,255,0.04)) with background-clip: padding-box, border-box</div>
+      </div>
+
+      <div style="border-radius: 8px; overflow: hidden; background: linear-gradient(135deg, #3A332C 0%, #241F1A 45%, #1A1713 100%); padding: 32px;">
+        <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">The gliding lens — click a link</div>
+        <div class="hale-glass-dark" style="position: relative; margin-top: 16px; height: 64px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25); padding: 8px; box-sizing: border-box; display: flex;">
+          <span class="hale-lens" style="position: absolute; top: 8px; bottom: 8px; left: {{lensLeft}}; width: {{lensWidth}}; border-radius: 999px; background: rgba(255,255,255,0.20); border: 1px solid rgba(255,255,255,0.34); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);"></span>
+          <sc-for list="{{tabs}}" as="tab" hint-placeholder-count="4">
+            <button type="button" class="hale-focus" onClick="{{tab.pick}}" style="position: relative; flex: 1 1 0; min-width: 0; height: 48px; border: none; background: transparent; border-radius: 999px; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; color: #FFFFFF; cursor: pointer;">{{tab.label}}</button>
+          </sc-for>
+        </div>
+        <div style="margin-top: 14px; font-size: 14px; line-height: 22px; color: rgba(255,255,255,0.72);">The lens glides 450 ms on <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px;">cubic-bezier(0.22, 1, 0.36, 1)</span>. It never jumps. With reduced motion it cross-fades in 200 ms instead.</div>
+        <div style="margin-top: 24px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Press squeeze</div>
+        <button type="button" class="hale-press hale-focus" style="margin-top: 12px; height: 56px; padding: 0 6px 0 28px; border-radius: 999px; border: none; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 18px;">Hold me down<span style="width: 48px; height: 48px; border-radius: 999px; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></button>
+        <div style="margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: rgba(255,255,255,0.64);">transform: scaleX(0.97) scaleY(0.985); 180 ms; no bounce</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FALLBACKS -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Fallbacks, designed and drawn</h2>
+    <p style="margin: 18px 0 0 0; max-width: 860px; font-size: 16px; line-height: 26px; color: #6B6B6B;">The panels below are drawn at their fallback values so you can see them without changing a browser setting. In the running site each is reached by the media query or support query printed under it.</p>
+    <div style="margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;">
+      <div style="border-radius: 8px; overflow: hidden; background: linear-gradient(135deg, #3A332C 0%, #1A1713 100%); padding: 28px;">
+        <div style="height: 72px; border-radius: 999px; background: rgba(24,24,24,0.92); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25); display: flex; align-items: center; padding: 0 26px; font-size: 17px; font-weight: 500; color: #FFFFFF;">No backdrop-filter</div>
+        <div style="margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: rgba(255,255,255,0.70);">@supports not (backdrop-filter: blur(1px)) → background rgba(24,24,24,0.92), 14.56:1</div>
+      </div>
+      <div style="border-radius: 8px; overflow: hidden; background: linear-gradient(135deg, #EDE9E3 0%, #E2DCD3 100%); padding: 28px;">
+        <div style="height: 72px; border-radius: 999px; background: rgba(255,255,255,0.94); border: 1px solid #E4E4E4; display: flex; align-items: center; padding: 0 26px; font-size: 17px; font-weight: 500; color: #111111;">Reduced transparency</div>
+        <div style="margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">@media (prefers-reduced-transparency: reduce) → rgba(255,255,255,0.94), blur off, 16.72:1</div>
+      </div>
+      <div style="border-radius: 8px; overflow: hidden; background: #FFFFFF; border: 1px solid #E4E4E4; padding: 28px;">
+        <div style="height: 72px; border-radius: 999px; background: #FFFFFF; border: 1px solid #000000; display: flex; align-items: center; padding: 0 26px; font-size: 17px; font-weight: 500; color: #000000;">Forced colours</div>
+        <div style="margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">@media (forced-colors: active) → background Canvas, colour CanvasText, 1px solid CanvasText, no blur</div>
+      </div>
+    </div>
+
+    <h3 style="margin: 48px 0 0 0; font-size: 24px; line-height: 32px; font-weight: 600;">The focus ring, on any ground</h3>
+    <p style="margin: 10px 0 20px 0; font-size: 16px; line-height: 26px; color: #6B6B6B;">2 px white, then 4 px ink outside it, so one ring reads on white, on grey, on a photograph and on glass. Tab through these.</p>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;">
+      <div style="background: #FFFFFF; border: 1px solid #E4E4E4; border-radius: 8px; padding: 24px; display: flex; justify-content: center;"><button type="button" class="hale-focus" style="height: 48px; padding: 0 24px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">On white</button></div>
+      <div style="background: #F5F5F5; border: 1px solid #E4E4E4; border-radius: 8px; padding: 24px; display: flex; justify-content: center;"><button type="button" class="hale-focus" style="height: 48px; padding: 0 24px; border-radius: 999px; border: none; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">On grey</button></div>
+      <div style="background: linear-gradient(135deg, #3A332C, #1A1713); border-radius: 8px; padding: 24px; display: flex; justify-content: center;"><button type="button" class="hale-focus" style="height: 48px; padding: 0 24px; border-radius: 999px; border: none; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">On a photo</button></div>
+      <div style="background: linear-gradient(135deg, #EDE9E3, #E2DCD3); border-radius: 8px; padding: 24px; display: flex; justify-content: center;"><button type="button" class="hale-glass-dark hale-focus" style="height: 48px; padding: 0 24px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">On glass</button></div>
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;">
+      <div style="background: #F5F5F5; border-radius: 8px; padding: 28px;">
+        <h3 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600;">Where glass is used</h3>
+        <ul style="margin: 14px 0 0 0; padding-left: 20px; font-size: 15px; line-height: 26px; color: #3B3B3B;">
+          <li>The navigation pill</li><li>The hero eyebrow chip</li><li>The secondary hero button</li><li>Carousel arrow buttons</li><li>Caption panels on photographs</li><li>Icon badges on the call-to-action band</li><li>The cart drawer panel</li><li>Dialogs and popovers</li><li>The “Added to cart” notice</li><li>The phone menu sheet</li><li>In the dashboard: only the top bar once the page has scrolled under it, dialogs, popovers and the notice</li>
+        </ul>
+      </div>
+      <div style="background: #F6E8E5; border-radius: 8px; padding: 28px;">
+        <h3 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600;">Where it never is</h3>
+        <ul style="margin: 14px 0 0 0; padding-left: 20px; font-size: 15px; line-height: 26px; color: #3B3B3B;">
+          <li>Body text areas</li><li>Tables</li><li>Form fields</li><li>Invoice and order totals</li><li>Anything on a flat white ground, where it would be invisible</li>
+        </ul>
+        <p style="margin: 16px 0 0 0; font-size: 15px; line-height: 24px; color: #3B3B3B;">The dashboard is dense and quiet. It takes the same pill buttons, radii and type, and flat surfaces.</p>
+      </div>
+      <div style="background: #F5F5F5; border-radius: 8px; padding: 28px;">
+        <h3 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600;">Performance budget</h3>
+        <ul style="margin: 14px 0 0 0; padding-left: 20px; font-size: 15px; line-height: 26px; color: #3B3B3B;">
+          <li>At most three glass layers on screen at once</li><li>Blur never above 28 px</li><li>Never inside a long scrolling list or a table</li><li>Every glass surface carries <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px;">will-change: backdrop-filter</span> only while it animates, never at rest</li>
+        </ul>
+        <p style="margin: 16px 0 0 0; font-size: 15px; line-height: 24px; color: #3B3B3B;">On the landing page the three are: the navigation pill, one caption panel, and whichever overlay is open.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3600}}'>
+class Component extends DCLogic {
+  state = { tab: 0 };
+  constructor(p) {
+    super(p);
+    this.sheenA = React.createRef();
+    this.sheenB = React.createRef();
+    this.sheenC = React.createRef();
+  }
+  onMove = (e) => {
+    const el = e.currentTarget;
+    if (!el || !el.getBoundingClientRect) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--px', (e.clientX - r.left) + 'px');
+    el.style.setProperty('--py', (e.clientY - r.top) + 'px');
+  };
+  renderVals() {
+    const labels = ['Home', 'Shop', 'Treatments', 'Consultation'];
+    const i = this.state.tab;
+    const tabs = labels.map((label, n) => ({ label, pick: () => this.setState({ tab: n }) }));
+    const pct = 100 / labels.length;
+    return {
+      tabs,
+      sheenA: this.sheenA, sheenB: this.sheenB, sheenC: this.sheenC,
+      onMove: this.onMove,
+      lensLeft: 'calc(8px + ' + (i * pct) + '% - ' + (i * 16 / labels.length) + 'px)',
+      lensWidth: 'calc(' + pct + '% - ' + (16 / labels.length) + 'px)'
+    };
+  }
+}
+</script>
+</body>
+</html>

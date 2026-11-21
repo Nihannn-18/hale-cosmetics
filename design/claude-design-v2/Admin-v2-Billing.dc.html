@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale dashboard — invoices and customers</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+.focusring:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+.press { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.press:active { transform: scaleX(0.97) scaleY(0.985); }
+
+.pill .badge { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows { position: relative; width: 22px; height: 22px; overflow: hidden; display: block; }
+.pill .arrows svg { position: absolute; inset: 0; transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows .a2 { transform: translate(-120%, 120%); opacity: 0; }
+.pill:hover .badge { transform: rotate(45deg); }
+.pill:hover .arrows .a1 { transform: translate(120%, -120%); opacity: 0; }
+.pill:hover .arrows .a2 { transform: translate(0, 0); opacity: 1; }
+.ulink { position: relative; text-decoration: none; }
+.ulink::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ulink:hover::after, .ulink:focus-visible::after { transform: scaleX(1); }
+
+.pcard { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(17,17,17,0.08), 0 2px 6px rgba(17,17,17,0.05); }
+.pcard .pimg { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pimg { transform: scale(1.03); }
+.pcard .pbar { transform: translateY(110%); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pbar, .pcard:focus-within .pbar { transform: translateY(0); }
+@media (hover: none) { .pcard .pbar { transform: translateY(0); } }
+
+.field { position: relative; }
+.field::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #111111; transform: scaleX(0); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); border-radius: 2px; }
+.field:focus-within::after { transform: scaleX(1); }
+.row:hover { background: #FAFAFA; }
+
+@keyframes shimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+.sk { background: linear-gradient(90deg, #EFEFEF 0%, #F7F7F7 38%, #EFEFEF 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+.sk-cream { background: linear-gradient(90deg, #EFE7DA 0%, #F8F3EA 38%, #EFE7DA 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.tick path { stroke-dasharray: 44; stroke-dashoffset: 44; animation: draw 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes ring { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
+.ring { animation: ring 900ms cubic-bezier(0.22, 1, 0.36, 1) 600ms forwards; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes slidein { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.drawer { animation: slidein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes noticein { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.notice { animation: noticein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes fill { from { transform: scaleX(0); } }
+.fill { transform-origin: left center; animation: fill 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.err { animation: rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.morph { view-transition-name: hale-product; }
+::view-transition-old(hale-product), ::view-transition-new(hale-product) { animation-duration: 450ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.sticky { position: sticky; top: 104px; }
+.sum { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+@container page (max-width: 1140px) { .grid4 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+@container page (max-width: 900px) {
+  .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .two, .sum { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .sticky { position: static; }
+  .navlinks { display: none !important; }
+  .navmenu { display: inline-flex !important; }
+}
+@container page (max-width: 560px) {
+  .grid4 { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .drawer-bg { grid-template-columns: minmax(0, 1fr) !important; padding: 20px !important; }
+  .fields2 { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+  .wrapgap { gap: 10px !important; }
+  .cartword { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard:hover, .pcard:hover .pimg { transform: none; }
+  .pcard .pbar { transform: none; }
+  .pill:hover .badge, .press:active { transform: none; }
+  .sk, .sk-cream { animation: none; background: #EFEFEF; }
+  .tick path { stroke-dashoffset: 0; animation: none; }
+  .ring { animation: none; opacity: 0; }
+  .drawer, .notice, .fill, .err { animation: none; transform: none; opacity: 1; }
+  .spin { animation: spin 2400ms linear infinite; }
+}
+
+/* ===== dashboard shell ===== */
+.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 700px; min-height: 100dvh; background: #FAFAFA; }
+.side { background: #1A1A1A; padding: 22px 14px; position: relative; }
+.sidelist { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.lens { position: absolute; left: 0; right: 0; height: 42px; border-radius: 8px;
+        background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
+        -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.20);
+        transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.noglass .lens { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,255,255,0.22); }
+.mitem { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; height: 42px; padding: 0 12px;
+         border: none; background: transparent; border-radius: 8px; width: 100%; text-align: left;
+         font-family: 'Manrope', sans-serif; font-size: 15px; cursor: pointer;
+         transition: color 180ms cubic-bezier(0.22,1,0.36,1); }
+.mitem:hover { color: #FFFFFF; }
+.topbar { height: 64px; background: #FFFFFF; border-bottom: 1px solid #E4E4E4; display: flex; align-items: center;
+          gap: 16px; padding: 0 28px; position: sticky; top: 0; z-index: 30; }
+.dpage { padding: 28px; box-sizing: border-box; }
+.card { background: #FFFFFF; border: 1px solid #E4E4E4; border-radius: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.cols2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.dtable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dtable th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+             color: #6B6B6B; padding: 10px 14px; background: #F5F5F5; border-bottom: 1px solid #E4E4E4; white-space: nowrap; }
+.dtable td { padding: 12px 14px; border-bottom: 1px solid #EFEFEF; vertical-align: middle; }
+.dtable tbody tr { transition: background-color 140ms linear; cursor: pointer; }
+.dtable tbody tr:hover { background: #FAFAFA; }
+.scrollx { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.overlay { position: absolute; inset: 0; background: rgba(17,17,17,0.34); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; z-index: 40; }
+.dialog { width: 100%; max-width: 460px; box-sizing: border-box; border-radius: 16px; padding: 26px 26px 22px 26px;
+          background: rgba(255,255,255,0.86); border: 1px solid rgba(255,255,255,0.70);
+          -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,0.80), 0 28px 72px rgba(17,17,17,0.22);
+          animation: dialogin 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes dialogin { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+.noglass .dialog { -webkit-backdrop-filter: none; backdrop-filter: none; background: #FFFFFF; }
+.dnotice { position: absolute; left: 50%; translate: -50% 0; top: 18px; z-index: 50; border-radius: 999px; padding: 12px 20px;
+           background: rgba(24,24,24,0.66); border: 1px solid rgba(255,255,255,0.20);
+           -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+           box-shadow: 0 14px 40px rgba(17,17,17,0.22); animation: rise 320ms cubic-bezier(0.22,1,0.36,1) both; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.segb { height: 34px; padding: 0 14px; border-radius: 999px; font-family: 'Manrope', sans-serif; font-size: 13px;
+        cursor: pointer; transition: border-color 160ms linear, background-color 160ms linear, color 160ms linear; }
+.segb[aria-pressed="false"]:hover { border-color: #111111; }
+@container page (max-width: 1240px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container page (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { padding: 10px 12px; }
+  .sidelist { flex-direction: row; gap: 2px; overflow-x: auto; }
+  /* a row cannot glide to items of different widths, so the lens settles on the active item itself */
+  .lens { display: none; }
+  .mitem[aria-current="page"] { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
+    -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20); }
+  .mitem { height: 38px; white-space: nowrap; width: auto; flex: 0 0 auto; }
+  .signout { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; position: absolute; right: 12px; top: 10px; }
+  .signout .mitem { padding: 0 10px; }
+  .cols2 { grid-template-columns: minmax(0, 1fr); }
+  .dpage { padding: 20px; }
+  .topbar { padding: 0 20px; }
+}
+@container page (max-width: 560px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dpage { padding: 14px; }
+}
+
+@container page (max-width: 560px) {
+  .topbar { height: auto; min-height: 54px; padding: 9px 14px; }
+  .topsub, .topwait, .topowner { display: none !important; }
+}
+
+/* ===== materials and billing ===== */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid #E4E4E4; overflow-x: auto; }
+.tab { height: 42px; padding: 0 16px; border: none; background: transparent; position: relative;
+       font-family: 'Manrope', sans-serif; font-size: 14px; cursor: pointer; white-space: nowrap;
+       transition: color 160ms linear; }
+.tab::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px;
+              background: #111111; transform: scaleX(0); transform-origin: 50% 50%;
+              transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.tab[aria-selected="true"]::after { transform: scaleX(1); }
+.bar { height: 8px; border-radius: 999px; background: #EFEFEF; overflow: hidden; }
+.barfill { height: 100%; border-radius: 999px; transition: width 520ms cubic-bezier(0.22,1,0.36,1); }
+.rep { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.repbar { display: grid; grid-template-columns: 150px minmax(0, 1fr) 96px; gap: 12px; align-items: center; font-size: 13px; }
+@container page (max-width: 560px) { .repbar { grid-template-columns: 110px minmax(0, 1fr) 80px; gap: 8px; font-size: 12px; } }
+
+@container page (max-width: 900px) {
+  .dtable { display: block; }
+  .dtable thead { display: none; }
+  .dtable tbody { display: block; }
+  .dtable tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px;
+                     padding: 12px 14px; border-bottom: 1px solid #EFEFEF; }
+  .dtable tbody td { display: block; padding: 0; border: none; text-align: left !important; }
+  .dtable tbody td:first-child { flex: 1 0 100%; }
+}
+</style>
+</helmet>
+
+
+<div style="width: 100%; box-sizing: border-box; container-type: inline-size; container-name: page; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif;">
+
+  <!-- ===================== SWITCHER (prototype chrome, not the site) ===================== -->
+  <div style="position: sticky; top: 0; z-index: 60; background: #111111; color: #FFFFFF; padding: 14px 0 14px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: rgba(255,255,255,0.56); margin-right: 8px;">Dashboard · invoices and customers</span>
+        <sc-for list="{{screens}}" as="t" hint-placeholder-count="8">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 180ms cubic-bezier(0.22,1,0.36,1);">{{t.label}}</button>
+        </sc-for>
+      </div>
+      <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.56); margin-right: 8px;">State</span>
+        <sc-for list="{{states}}" as="t" hint-placeholder-count="4">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+    <div class="{{noglassCls}}" style="position: relative;">
+  <div class="shell">
+
+    <!-- ===================== SIDE MENU ===================== -->
+    <nav class="side" aria-label="Dashboard">
+      <div style="padding: 6px 12px 20px 12px;"><img src="./assets/5646a8b714d755b5ed5ed7f2a9479cb7.png" alt="Hale Cosmetics" style="height: 22px; width: auto; display: block;"></div>
+      <div class="sidelist">
+        <div class="lens" style="transform: {{lensT}};" aria-hidden="true"></div>
+        <button type="button" class="mitem focusring" onClick="{{m0.pick}}" aria-current="{{m0.cur}}" style="color: {{m0.fg}}; font-weight: {{m0.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m0.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11 12 5l7.5 6v8h-15z"></path></svg></span>Overview</button>
+        <button type="button" class="mitem focusring" onClick="{{m1.pick}}" aria-current="{{m1.cur}}" style="color: {{m1.fg}}; font-weight: {{m1.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m1.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.5h13v12h-13z"></path><path d="M5.5 11h13"></path><path d="M9 5.5V8"></path><path d="M15 5.5V8"></path></svg></span>Appointments</button>
+        <button type="button" class="mitem focusring" onClick="{{m2.pick}}" aria-current="{{m2.cur}}" style="color: {{m2.fg}}; font-weight: {{m2.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m2.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15v13h-15z"></path><path d="M4.5 10.5h15"></path><path d="M9.5 14h2v2h-2z"></path></svg></span>Calendar</button>
+        <button type="button" class="mitem focusring" onClick="{{m3.pick}}" aria-current="{{m3.cur}}" style="color: {{m3.fg}}; font-weight: {{m3.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m3.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 11H6z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg></span>Orders</button>
+        <button type="button" class="mitem focusring" onClick="{{m4.pick}}" aria-current="{{m4.cur}}" style="color: {{m4.fg}}; font-weight: {{m4.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m4.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5 12 5l7 3.5v7L12 19l-7-3.5z"></path><path d="M5 8.5 12 12l7-3.5"></path><path d="M12 12v7"></path></svg></span>Products</button>
+        <button type="button" class="mitem focusring" onClick="{{m5.pick}}" aria-current="{{m5.cur}}" style="color: {{m5.fg}}; font-weight: {{m5.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m5.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z"></path><path d="M12 9v3.2l2.2 1.5"></path></svg></span>Services</button>
+        <button type="button" class="mitem focusring" onClick="{{m6.pick}}" aria-current="{{m6.cur}}" style="color: {{m6.fg}}; font-weight: {{m6.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m6.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5h10v13H7z"></path><path d="M7 10h10"></path><path d="M7 14.5h10"></path></svg></span>Raw materials</button>
+        <button type="button" class="mitem focusring" onClick="{{m7.pick}}" aria-current="{{m7.cur}}" style="color: {{m7.fg}}; font-weight: {{m7.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m7.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5h7l4 4v11H7z"></path><path d="M13.5 4.5v4.5H18"></path><path d="M9.5 14h5"></path></svg></span>Invoices</button>
+        <button type="button" class="mitem focusring" onClick="{{m8.pick}}" aria-current="{{m8.cur}}" style="color: {{m8.fg}}; font-weight: {{m8.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m8.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 5Z"></path><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"></path></svg></span>Customers</button>
+      </div>
+      <div class="signout" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12);">
+        <button type="button" class="mitem focusring" onClick="{{noop}}" style="color: rgba(255,255,255,0.64); font-weight: 500;">
+          <span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: 0.7;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 19.5H6.5v-15H14"></path><path d="M11 12h8.5"></path><path d="m16.5 8.5 3.5 3.5-3.5 3.5"></path></svg></span>
+          Sign out
+        </button>
+      </div>
+    </nav>
+
+    <!-- ===================== PAGE ===================== -->
+    <div style="min-width: 0; position: relative;">
+      <div class="topbar">
+        <div style="min-width: 0; flex: 1 1 auto;">
+          <div style="font-size: 18px; font-weight: 600; letter-spacing: -0.01em;">{{pageTitle}}</div>
+          <div class="topsub" style="font-size: 13px; color: #6B6B6B;">{{pageSub}}</div>
+        </div>
+        <sc-if value="{{hasInbox}}" hint-placeholder-val="{{true}}">
+          <span class="topwait" style="flex: 0 0 auto; height: 28px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;"><span style="width: 6px; height: 6px; border-radius: 999px; background: #8A5A12;"></span>4 waiting</span>
+        </sc-if>
+        <span class="topowner" style="flex: 0 0 auto; font-size: 14px; color: #6B6B6B;">[OWNER NAME]</span>
+      </div>
+
+      <sc-if value="{{dNotice}}" hint-placeholder-val="{{false}}">
+        <div class="dnotice"><span style="font-size: 14px; font-weight: 500; color: #FFFFFF;">{{noticeText}}</span></div>
+      </sc-if>
+
+
+      <!-- ========== INVOICES LIST ========== -->
+      <sc-if value="{{isInvoices}}" hint-placeholder-val="{{true}}">
+        <div class="dpage">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+            <div class="seg">
+              <sc-for list="{{iFilters}}" as="f" hint-placeholder-count="5">
+                <button type="button" class="segb focusring" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="background: {{f.bg}}; color: {{f.fg}}; font-weight: {{f.w}}; border: {{f.bd}};">{{f.label}}<span style="margin-left: 6px; opacity: 0.6;">{{f.n}}</span></button>
+              </sc-for>
+            </div>
+            <div style="font-size: 14px; color: #6B6B6B;">Outstanding <strong style="color: #8A5A12; font-weight: 600;">Rs. 48,200</strong></div>
+          </div>
+          <div class="card scrollx" style="margin-top: 16px;">
+            <table class="dtable">
+              <thead><tr><th>Invoice</th><th>For</th><th>Customer</th><th>Raised</th><th style="text-align: right;">Amount</th><th style="text-align: right;">Paid</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <sc-for list="{{invoices}}" as="v" hint-placeholder-count="6">
+                  <tr onClick="{{goInvoice}}">
+                    <td style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; white-space: nowrap;">{{v.ref}}</td>
+                    <td style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; white-space: nowrap; color: #6B6B6B;">{{v.order}}</td>
+                    <td style="white-space: nowrap;">{{v.who}}</td>
+                    <td style="white-space: nowrap; color: #6B6B6B;">{{v.when}}</td>
+                    <td style="text-align: right; white-space: nowrap; font-weight: 500;">{{v.amount}}</td>
+                    <td style="text-align: right; white-space: nowrap; color: {{v.paidFg}};">{{v.paid}}</td>
+                    <td><span style="height: 26px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 999px; background: {{v.bg}}; color: {{v.fg}}; font-size: 12px; font-weight: 600; white-space: nowrap;">{{v.status}}</span></td>
+                    <td style="text-align: right;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"></path></svg></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ========== INVOICE DETAIL ========== -->
+      <sc-if value="{{isInvoice}}" hint-placeholder-val="{{false}}">
+        <div class="dpage">
+          <button type="button" class="ulink focusring" onClick="{{goInvoices}}" style="border: none; background: transparent; padding: 0; display: inline-flex; align-items: center; gap: 7px; font-family: 'Manrope', sans-serif; font-size: 14px; color: #3B3B3B; cursor: pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 8 12l6 6"></path></svg>Invoices</button>
+          <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between;">
+            <div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 500; letter-spacing: 0.02em;">INV-000212</div>
+              <div style="margin-top: 5px; font-size: 14px; color: #6B6B6B;">Raised 09 Nov 2026 for ORD-000123</div>
+            </div>
+            <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: {{ivBg}}; color: {{ivFg}}; font-size: 13px; font-weight: 600;">{{ivStatus}}</span>
+          </div>
+
+          <div class="cols2" style="margin-top: 20px;">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card scrollx">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">What it covers</div>
+                <table class="dtable">
+                  <thead><tr><th>Line</th><th style="text-align: right;">Unit</th><th style="text-align: right;">Qty</th><th style="text-align: right;">Total</th></tr></thead>
+                  <tbody>
+                    <sc-for list="{{ivLines}}" as="l" hint-placeholder-count="3">
+                      <tr style="cursor: default;"><td>{{l.title}}</td><td style="text-align: right;">{{l.unit}}</td><td style="text-align: right;">{{l.qty}}</td><td style="text-align: right; font-weight: 500;">{{l.total}}</td></tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+                <div style="padding: 14px 18px; border-top: 1px solid #E4E4E4; display: flex; flex-direction: column; gap: 6px; font-size: 14px;">
+                  <div style="display: flex; justify-content: space-between;"><span style="color: #6B6B6B;">Invoiced</span><span>Rs. 3,650</span></div>
+                  <div style="display: flex; justify-content: space-between;"><span style="color: #6B6B6B;">Received</span><span style="color: {{ivPaidFg}};">{{ivPaid}}</span></div>
+                  <div style="margin-top: 6px; padding-top: 10px; border-top: 1px solid #EFEFEF; display: flex; justify-content: space-between; font-size: 17px; font-weight: 600;"><span>{{ivDueLabel}}</span><span style="color: {{ivDueFg}};">{{ivDue}}</span></div>
+                </div>
+              </div>
+              <div class="card">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">Payments received</div>
+                <sc-if value="{{ivHasPayments}}" hint-placeholder-val="{{false}}">
+                  <table class="dtable">
+                    <thead><tr><th>Date</th><th>How</th><th>Reference</th><th style="text-align: right;">Amount</th></tr></thead>
+                    <tbody>
+                      <sc-for list="{{ivPayments}}" as="r" hint-placeholder-count="1">
+                        <tr style="cursor: default;"><td style="white-space: nowrap; color: #6B6B6B;">{{r.when}}</td><td>{{r.how}}</td><td style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">{{r.ref}}</td><td style="text-align: right; font-weight: 500;">{{r.amount}}</td></tr>
+                      </sc-for>
+                    </tbody>
+                  </table>
+                </sc-if>
+                <sc-if value="{{ivNoPayments}}" hint-placeholder-val="{{true}}">
+                  <div style="padding: 32px 18px; text-align: center; font-size: 14px; color: #6B6B6B;">Nothing received against this invoice yet.</div>
+                </sc-if>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">Customer</div>
+                <div style="padding: 16px 18px;">
+                  <div style="font-size: 17px; font-weight: 500;">Nihan Kuruppu</div>
+                  <div style="margin-top: 6px; font-size: 14px; line-height: 22px; color: #3B3B3B;">077 123 4567<br>nihan@example.com</div>
+                  <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #EFEFEF; font-size: 13px; font-weight: 600; color: #6B6B6B;">Bill to</div>
+                  <div style="margin-top: 5px; font-size: 14px; line-height: 22px; color: #3B3B3B;">[BILLING ADDRESS, as the customer typed it]</div>
+                </div>
+              </div>
+              <div class="card">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">What you can do</div>
+                <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;">
+                  <sc-for list="{{ivActions}}" as="a" hint-placeholder-count="3">
+                    <button type="button" class="press focusring" onClick="{{a.pick}}" style="width: 100%; height: 44px; padding: 0 18px; border-radius: 999px; border: {{a.bd}}; background: {{a.bg}}; color: {{a.fg}}; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; text-align: left;">{{a.label}}</button>
+                  </sc-for>
+                  <sc-if value="{{ivVoided}}" hint-placeholder-val="{{false}}">
+                    <div style="padding: 14px 16px; border-radius: 8px; background: #F6E8E5; font-size: 14px; line-height: 22px; color: #3B3B3B;">This invoice is void. It stays in the list so the numbering has no gaps, and nothing can be recorded against it.</div>
+                  </sc-if>
+                  <p style="margin: 6px 0 0 0; font-size: 13px; line-height: 20px; color: #6B6B6B;">The printed A4 invoice is the PDF you already approved. Nothing here changes how it looks.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ========== CUSTOMERS LIST ========== -->
+      <sc-if value="{{isCustomers}}" hint-placeholder-val="{{false}}">
+        <div class="dpage">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+            <div style="font-size: 14px; color: #6B6B6B;">312 people have ordered or asked for an appointment.</div>
+            <div class="field" style="min-width: 240px; border: 1px solid #D6D6D6; border-radius: 999px; height: 38px; display: flex; align-items: center; gap: 9px; padding: 0 14px; background: #FFFFFF;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M11 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"></path><path d="M15.4 15.4 20 20"></path></svg>
+              <input type="search" placeholder="Name, phone or email" style="flex: 1 1 auto; min-width: 0; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 14px; color: #111111;">
+            </div>
+          </div>
+          <div class="card scrollx" style="margin-top: 16px;">
+            <table class="dtable">
+              <thead><tr><th>Customer</th><th>Phone</th><th style="text-align: right;">Orders</th><th style="text-align: right;">Appointments</th><th>Consultation</th><th style="text-align: right;">Last seen</th><th></th></tr></thead>
+              <tbody>
+                <sc-for list="{{customers}}" as="c" hint-placeholder-count="6">
+                  <tr onClick="{{goCustomer}}">
+                    <td><div style="font-weight: 500;">{{c.name}}</div><div style="font-size: 12px; color: #6B6B6B;">{{c.email}}</div></td>
+                    <td style="white-space: nowrap; color: #3B3B3B;">{{c.phone}}</td>
+                    <td style="text-align: right;">{{c.orders}}</td>
+                    <td style="text-align: right;">{{c.appts}}</td>
+                    <td><span style="height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{c.cBg}}; color: {{c.cFg}}; font-size: 12px; font-weight: 600; white-space: nowrap;">{{c.consult}}</span></td>
+                    <td style="text-align: right; white-space: nowrap; color: #6B6B6B;">{{c.last}}</td>
+                    <td style="text-align: right;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"></path></svg></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ========== CUSTOMER DETAIL ========== -->
+      <sc-if value="{{isCustomer}}" hint-placeholder-val="{{false}}">
+        <div class="dpage">
+          <button type="button" class="ulink focusring" onClick="{{goCustomers}}" style="border: none; background: transparent; padding: 0; display: inline-flex; align-items: center; gap: 7px; font-family: 'Manrope', sans-serif; font-size: 14px; color: #3B3B3B; cursor: pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 8 12l6 6"></path></svg>Customers</button>
+          <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between;">
+            <div>
+              <h2 style="margin: 0; font-size: 26px; line-height: 34px; font-weight: 600; letter-spacing: -0.01em;">Nihan Kuruppu</h2>
+              <div style="margin-top: 5px; font-size: 14px; color: #6B6B6B;">077 123 4567 · nihan@example.com · first order 12 Mar 2026</div>
+            </div>
+            <a href="#top" class="press focusring" style="height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-size: 14px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 9px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18.5V7.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9Z"></path></svg>Message on WhatsApp</a>
+          </div>
+
+          <div class="tiles" style="margin-top: 20px; grid-template-columns: repeat(4, minmax(0, 1fr));">
+            <sc-for list="{{cTiles}}" as="t" hint-placeholder-count="4">
+              <div class="card" style="padding: 16px 18px;">
+                <div style="font-size: 12px; font-weight: 600; color: #6B6B6B;">{{t.label}}</div>
+                <div style="margin-top: 8px; font-size: 28px; line-height: 32px; font-weight: 300; letter-spacing: -0.02em; color: {{t.fg}};">{{t.n}}</div>
+                <div style="margin-top: 4px; font-size: 13px; color: #6B6B6B;">{{t.note}}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div class="cols2" style="margin-top: 20px;">
+            <div class="card scrollx">
+              <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">Orders</div>
+              <table class="dtable">
+                <thead><tr><th>Reference</th><th>Placed</th><th style="text-align: right;">Total</th><th>Status</th></tr></thead>
+                <tbody>
+                  <sc-for list="{{cOrders}}" as="o" hint-placeholder-count="4">
+                    <tr style="cursor: default;">
+                      <td style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; white-space: nowrap;">{{o.ref}}</td>
+                      <td style="white-space: nowrap; color: #6B6B6B;">{{o.when}}</td>
+                      <td style="text-align: right; white-space: nowrap;">{{o.total}}</td>
+                      <td><span style="height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{o.bg}}; color: {{o.fg}}; font-size: 12px; font-weight: 600;">{{o.status}}</span></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">Appointments</div>
+                <div style="padding: 6px 0;">
+                  <sc-for list="{{cAppts}}" as="a" hint-placeholder-count="3">
+                    <div style="display: flex; gap: 12px; align-items: center; padding: 11px 18px;">
+                      <span style="flex: 0 0 auto; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">{{a.ref}}</span>
+                      <span style="flex: 1 1 auto; min-width: 0; font-size: 14px;">{{a.svc}} <span style="color: #6B6B6B;">· {{a.when}}</span></span>
+                      <span style="flex: 0 0 auto; height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{a.bg}}; color: {{a.fg}}; font-size: 12px; font-weight: 600;">{{a.status}}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div class="card">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">Consultation on record</div>
+                <div style="padding: 16px 18px;">
+                  <div style="display: flex; gap: 10px; align-items: center;">
+                    <span style="height: 26px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 999px; background: #E7F0EA; color: #1F6B45; font-size: 12px; font-weight: 600;">Suitable</span>
+                    <span style="font-size: 13px; color: #6B6B6B;">BKG-000031 · 14 Nov 2026</span>
+                  </div>
+                  <div style="margin-top: 12px; font-size: 14px; line-height: 22px; color: #3B3B3B;">Open to them: <strong style="font-weight: 600;">Hydra Facial, Facials</strong>. Not Lip Blushing.</div>
+                  <div style="margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: #F5F5F5; font-size: 13px; line-height: 20px; color: #3B3B3B;">[THE OWNER’S NOTE from the consultation. Never shown to the customer.]</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </div>
+
+  <!-- ========== DIALOGS ========== -->
+  <sc-if value="{{dlgOpen}}" hint-placeholder-val="{{false}}">
+  <div class="overlay">
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="{{dlgTitle}}">
+      <div style="display: flex; gap: 13px; align-items: flex-start;">
+        <span style="flex: 0 0 auto; width: 38px; height: 38px; border-radius: 999px; background: {{dlgIconBg}}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;">
+          <sc-if value="{{dlgPay}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8h15v9h-15z"></path><path d="M4.5 11h15"></path></svg></sc-if>
+          <sc-if value="{{dlgVoid}}" hint-placeholder-val="{{false}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18"></path><path d="M18 6 6 18"></path></svg></sc-if>
+        </span>
+        <div style="min-width: 0;">
+          <div style="font-size: 19px; line-height: 27px; font-weight: 600;">{{dlgTitle}}</div>
+          <p style="margin: 7px 0 0 0; font-size: 15px; line-height: 23px; color: #3B3B3B;">{{dlgBody}}</p>
+        </div>
+      </div>
+
+      <sc-if value="{{dlgPay}}" hint-placeholder-val="{{true}}">
+        <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+          <div><label class="flab" for="v-amt">Amount received</label><input id="v-amt" class="fin" type="text" value="Rs. 3,650" style="background: rgba(255,255,255,0.72);"><div class="fhint">Less than the full amount makes it Partially paid.</div></div>
+          <div><label class="flab" for="v-date">Date</label><input id="v-date" class="fin" type="text" value="09 Nov 2026" style="background: rgba(255,255,255,0.72);"></div>
+          <div><label class="flab" for="v-how">How</label><input id="v-how" class="fin" type="text" value="Bank transfer" style="background: rgba(255,255,255,0.72);"></div>
+          <div><label class="flab" for="v-ref">Reference</label><input id="v-ref" class="fin" type="text" value="" placeholder="Their transfer reference" style="background: rgba(255,255,255,0.72);"></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{dlgVoid}}" hint-placeholder-val="{{false}}">
+        <div style="margin-top: 20px;">
+          <label class="flab" for="v-why">Why, for your own records</label>
+          <div style="border: 1px solid #D6D6D6; border-radius: 8px; padding: 10px 12px; background: rgba(255,255,255,0.72);"><textarea id="v-why" rows="3" placeholder="Optional" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 15px; line-height: 23px; color: #111111;"></textarea></div>
+        </div>
+        <div style="margin-top: 18px; padding: 13px 15px; border-radius: 8px; background: #F6E8E5; font-size: 14px; line-height: 21px; color: #9E3B2E;">Voiding cannot be undone. The invoice stays in the list with a Void chip so the numbering has no gaps, and no payment can be recorded against it afterwards.</div>
+      </sc-if>
+
+      <div style="margin-top: 24px; display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="press focusring" onClick="{{closeDlg}}" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #D6D6D6; background: rgba(255,255,255,0.70); color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Leave it</button>
+        <button type="button" class="press focusring" onClick="{{closeDlg}}" style="height: 44px; padding: 0 22px; border-radius: 999px; border: none; background: {{dlgGoBg}}; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">{{dlgGo}}</button>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  </div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  state = { screen: 'invoices', inf: 'All', iv: 'Unpaid', dlg: '' };
+  go = (p) => () => this.setState(p);
+
+  renderVals() {
+    const S = this.state;
+    const chip = (on) => ({ bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', fg: on ? '#111111' : '#FFFFFF', bd: on ? '#FFFFFF' : 'rgba(255,255,255,0.26)' });
+    const pill = (on) => ({ bg: on ? '#111111' : '#FFFFFF', fg: on ? '#FFFFFF' : '#3B3B3B',
+                            bd: on ? '1px solid #111111' : '1px solid #D6D6D6', w: on ? '600' : '500', on: on ? 'true' : 'false' });
+    const green = { bg: '#E7F0EA', fg: '#1F6B45' }, amber = { bg: '#F6EEDF', fg: '#8A5A12' }, clay = { bg: '#F6E8E5', fg: '#9E3B2E' }, grey = { bg: '#F5F5F5', fg: '#3B3B3B' };
+    const tone = (w) => ({ Unpaid: amber, 'Partially paid': amber, Paid: green, Void: clay,
+                           Placed: amber, Confirmed: green, Ready: green, Dispatched: green, Completed: green,
+                           Cancelled: clay, Requested: amber, Rejected: clay, Suitable: green,
+                           'Not suitable': clay, 'Follow-up needed': amber }[w] || grey);
+
+    const screenDefs = [['invoices','Invoices'],['invoice','Invoice detail'],['customers','Customers'],['customer','Customer detail']];
+    const screens = screenDefs.map(([id,label]) => Object.assign({ label, pick: this.go({ screen: id, dlg: '' }) }, chip(S.screen === id)));
+    const stateDefs = {
+      invoices: [['All','All'],['Unpaid','Unpaid'],['Partially paid','Partially paid'],['Paid','Paid'],['Void','Void']],
+      invoice: [['Unpaid','Unpaid'],['Partially paid','Partially paid'],['Paid','Paid'],['Void','Void'],['dlg:pay','Dialog: record a payment'],['dlg:void','Dialog: void this invoice']],
+      customers: [['one','The list']],
+      customer: [['one','The page']]
+    };
+    const cur = { invoices: S.inf, invoice: (S.dlg ? 'dlg:' + S.dlg : S.iv), customers: 'one', customer: 'one' }[S.screen];
+    const pickState = (id) => {
+      if (S.screen === 'invoices') return this.go({ inf: id });
+      if (S.screen === 'invoice') {
+        if (id.indexOf('dlg:') === 0) return this.go({ dlg: id.slice(4) });
+        return this.go({ iv: id, dlg: '' });
+      }
+      return this.go({});
+    };
+    const states = (stateDefs[S.screen] || []).map(([id,label]) => Object.assign({ label, pick: pickState(id) }, chip(cur === id)));
+
+    const inv = [
+      ['INV-000212','ORD-000123','Nihan Kuruppu','09 Nov 2026','Rs. 3,650','—','Unpaid'],
+      ['INV-000211','ORD-000122','[CUSTOMER NAME]','08 Nov 2026','Rs. 1,900','Rs. 1,900','Paid'],
+      ['INV-000210','ORD-000120','[CUSTOMER NAME]','06 Nov 2026','Rs. 12,400','Rs. 6,000','Partially paid'],
+      ['INV-000206','ORD-000119','Nihan Kuruppu','02 Nov 2026','Rs. 5,400','Rs. 5,400','Paid'],
+      ['INV-000198','ORD-000112','[CUSTOMER NAME]','18 Oct 2026','Rs. 32,300','—','Unpaid'],
+      ['INV-000191','ORD-000104','[CUSTOMER NAME]','03 Oct 2026','Rs. 7,050','—','Void']
+    ];
+    let shown = inv;
+    if (S.inf !== 'All') shown = inv.filter((r) => r[6] === S.inf);
+    const invoices = shown.map(([ref,order,who,when,amount,paid,status]) =>
+      Object.assign({ ref, order, who, when, amount, paid, status,
+                      paidFg: paid === '—' ? '#9A9A9A' : '#111111',
+                      goInvoice: this.go({ screen: 'invoice', iv: status, dlg: '' }) }, tone(status)));
+    const iCounts = { All: 212, Unpaid: 5, 'Partially paid': 2, Paid: 203, Void: 2 };
+    const iFilters = ['All','Unpaid','Partially paid','Paid','Void'].map((label) =>
+      Object.assign({ label, n: String(iCounts[label]), pick: this.go({ inf: label }) }, pill(S.inf === label)));
+
+    const paidMap = { Unpaid: '—', 'Partially paid': 'Rs. 2,000', Paid: 'Rs. 3,650', Void: '—' };
+    const dueMap  = { Unpaid: 'Rs. 3,650', 'Partially paid': 'Rs. 1,650', Paid: 'Rs. 0', Void: 'Rs. 0' };
+    const ivTone = tone(S.iv);
+    const voided = S.iv === 'Void', paidFull = S.iv === 'Paid';
+    const ivActions = voided ? [] : (paidFull
+      ? [['Record another payment','pay','line']]
+      : [['Record a payment','pay','dark'],['Void this invoice','void','line']]);
+
+    const customers = [
+      ['Nihan Kuruppu','nihan@example.com','077 123 4567','12','3','Suitable','08 Nov 2026'],
+      ['[CUSTOMER NAME]','[EMAIL]','[PHONE]','4','1','Follow-up needed','08 Nov 2026'],
+      ['[CUSTOMER NAME]','[EMAIL]','[PHONE]','7','0','None on record','07 Nov 2026'],
+      ['[CUSTOMER NAME]','[EMAIL]','[PHONE]','1','2','Not suitable','06 Nov 2026'],
+      ['[CUSTOMER NAME]','[EMAIL]','[PHONE]','9','4','Suitable','02 Nov 2026'],
+      ['[CUSTOMER NAME]','[EMAIL]','[PHONE]','2','0','None on record','01 Nov 2026']
+    ].map(([name,email,phone,orders,appts,consult,last]) => ({
+      name, email, phone, orders, appts, consult, last,
+      cBg: tone(consult).bg, cFg: tone(consult).fg,
+      goCustomer: this.go({ screen: 'customer' })
+    }));
+
+    const menuDefs = [['Overview','overview'],['Appointments','appts'],['Calendar','cal'],['Orders','orders'],
+                      ['Products','prod'],['Services','svc'],['Raw materials','mat'],['Invoices','inv'],['Customers','cust']];
+    const activeKey = (S.screen === 'customers' || S.screen === 'customer') ? 'cust' : 'inv';
+    let activeIndex = 0;
+    const menu = menuDefs.map(([label, key], i) => {
+      const on = key === activeKey; if (on) activeIndex = i;
+      return { label, pick: key === 'inv' ? this.go({ screen: 'invoices', dlg: '' }) : (key === 'cust' ? this.go({ screen: 'customers', dlg: '' }) : this.go({})),
+               fg: on ? '#FFFFFF' : 'rgba(255,255,255,0.68)', w: on ? '600' : '500', op: on ? '1' : '0.72', cur: on ? 'page' : 'false' };
+    });
+    const titles = { invoices: ['Invoices','212 raised, 5 unpaid'], invoice: ['Invoice','INV-000212'],
+                     customers: ['Customers','Everyone who has ordered or asked for an appointment'],
+                     customer: ['Customer','Nihan Kuruppu'] }[S.screen];
+
+    const D = { pay:  { title: 'Record a payment', go: 'Record it', goBg: '#111111', pay: true,
+                        body: 'This is money you have already received. Recording it moves the invoice to Partially paid or Paid.' },
+                void: { title: 'Void this invoice', go: 'Void it', goBg: '#9E3B2E', vd: true,
+                        body: 'Use this for an invoice raised in error, or for an order that was cancelled.' } }[S.dlg] || null;
+
+    return {
+      screens, states,
+      m0: menu[0], m1: menu[1], m2: menu[2], m3: menu[3], m4: menu[4], m5: menu[5], m6: menu[6], m7: menu[7], m8: menu[8],
+      lensT: 'translateY(' + (activeIndex * 44) + 'px)',
+      noglassCls: '', pageTitle: titles[0], pageSub: titles[1], hasInbox: true, dNotice: false, noticeText: '',
+
+      isInvoices: S.screen === 'invoices', isInvoice: S.screen === 'invoice',
+      isCustomers: S.screen === 'customers', isCustomer: S.screen === 'customer',
+      invoices, iFilters, customers,
+      goInvoices: this.go({ screen: 'invoices', dlg: '' }), goInvoice: this.go({ screen: 'invoice', dlg: '' }),
+      goCustomers: this.go({ screen: 'customers' }), goCustomer: this.go({ screen: 'customer' }),
+
+      ivStatus: S.iv, ivBg: ivTone.bg, ivFg: ivTone.fg,
+      ivLines: [{ title: 'Vitamin C Serum, 15 ml', unit: 'Rs. 2,400', qty: '1', total: 'Rs. 2,400' },
+                { title: 'Kojic Soap, 100 g', unit: 'Rs. 850', qty: '1', total: 'Rs. 850' },
+                { title: 'Delivery', unit: 'Rs. 400', qty: '1', total: 'Rs. 400' }],
+      ivPaid: paidMap[S.iv], ivPaidFg: paidMap[S.iv] === '—' ? '#9A9A9A' : '#1F6B45',
+      ivDue: dueMap[S.iv], ivDueLabel: paidFull || voided ? 'Nothing outstanding' : 'Outstanding',
+      ivDueFg: paidFull || voided ? '#1F6B45' : '#8A5A12',
+      ivHasPayments: S.iv === 'Partially paid' || paidFull, ivNoPayments: !(S.iv === 'Partially paid' || paidFull),
+      ivPayments: [{ when: '09 Nov 2026', how: 'Bank transfer', ref: '[THEIR REFERENCE]', amount: paidMap[S.iv] }],
+      ivVoided: voided,
+      ivActions: ivActions.map(([label,id,kind]) => ({ label, pick: this.go({ dlg: id }),
+        bg: kind === 'dark' ? '#111111' : '#FFFFFF', fg: kind === 'dark' ? '#FFFFFF' : '#111111',
+        bd: kind === 'dark' ? 'none' : '1px solid #E4E4E4' })),
+
+      cTiles: [{ label: 'Orders', n: '12', note: 'Rs. 48,700 in all', fg: '#111111' },
+               { label: 'Appointments', n: '3', note: '1 awaiting confirmation', fg: '#111111' },
+               { label: 'Unpaid', n: 'Rs. 3,650', note: 'INV-000212', fg: '#8A5A12' },
+               { label: 'Last seen', n: '08 Nov', note: 'ORD-000123', fg: '#111111' }],
+      cOrders: [['ORD-000123','08 Nov 2026','Rs. 3,650','Dispatched'],['ORD-000119','02 Nov 2026','Rs. 5,400','Completed'],
+                ['ORD-000112','21 Oct 2026','Rs. 2,400','Completed'],['ORD-000104','03 Oct 2026','Rs. 7,050','Cancelled']]
+        .map(([ref,when,total,status]) => Object.assign({ ref, when, total, status }, tone(status))),
+      cAppts: [['BKG-000045','Consultation','Tue 8 Dec 2026, 10.30','Requested'],
+               ['BKG-000038','Hydra Facial','Fri 20 Nov 2026, 14.00','Confirmed'],
+               ['BKG-000031','Consultation','Sat 14 Nov 2026, 11.00','Completed']]
+        .map(([ref,svc,when,status]) => Object.assign({ ref, svc, when, status }, tone(status))),
+
+      dlgOpen: !!D, dlgTitle: D ? D.title : '', dlgBody: D ? D.body : '',
+      dlgPay: !!(D && D.pay), dlgVoid: !!(D && D.vd),
+      dlgIconBg: D && D.vd ? '#9E3B2E' : '#111111',
+      dlgGo: D ? D.go : '', dlgGoBg: D ? D.goBg : '#111111',
+      closeDlg: this.go({ dlg: '' }),
+      noop: (e) => { if (e && e.preventDefault) e.preventDefault(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

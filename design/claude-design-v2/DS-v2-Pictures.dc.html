@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale product picture sheet v2</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+.focusring:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+.pcard { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(17,17,17,0.08), 0 2px 6px rgba(17,17,17,0.05); }
+.pcard .pimg { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pimg { transform: scale(1.03); }
+.pcard .pbar { transform: translateY(110%); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pbar, .pcard:focus-within .pbar { transform: translateY(0); }
+@media (hover: none) { .pcard .pbar { transform: translateY(0); } }
+@keyframes hale-shimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+.cream-skeleton { background: linear-gradient(90deg, #EFE7DA 0%, #F8F3EA 38%, #EFE7DA 76%); background-size: 220% 100%; animation: hale-shimmer 1900ms linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cream-skeleton { animation: none; background: #EFE7DA; }
+  .pcard:hover { transform: none; } .pcard:hover .pimg { transform: none; } .pcard .pbar { transform: none; }
+}
+</style>
+</helmet>
+
+<div style="width: 100%; box-sizing: border-box; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif; padding: 0 0 120px 0;">
+
+  <div style="width: 100%; box-sizing: border-box; background: #111111; color: #FFFFFF; padding: 72px 0 64px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: rgba(255,255,255,0.64);">Design System v2 · imagery</div>
+      <h1 style="margin: 16px 0 0 0; font-size: 58px; line-height: 66px; font-weight: 500; letter-spacing: -0.02em;">Product picture sheet, and ProductPlate v2</h1>
+      <p style="margin: 20px 0 0 0; max-width: 760px; font-size: 20px; line-height: 30px; font-weight: 300; color: rgba(255,255,255,0.78);">The owner photographs every product on the same set: cream wall, soft window light, stone plinth, bottle left and box right, portrait 3:4. The design is built for that set, not for a cut-out packshot. The first white-background sample is withdrawn and appears nowhere.</p>
+      <div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px;">
+        <a href="DS-v2-Foundations.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Foundations</a>
+        <a href="DS-v2-Components.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Components</a>
+        <a href="ProductPlate2.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: #FFFFFF; color: #111111; font-size: 15px; font-weight: 500; text-decoration: none;">The plate on its own</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- CROP RULES -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 88px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Crop rules and the safe box</h2>
+    <p style="margin: 18px 0 0 0; max-width: 880px; font-size: 16px; line-height: 26px; color: #6B6B6B;">The frame <em>is</em> the photograph: filled edge to edge, clipped by the card’s radius, no white mat, no padding, no hairline. The safe box is x 25–75&nbsp;% and y 35–85&nbsp;% — no frame may ever cut into it. The product group itself sits at x 29–72&nbsp;%, y 38–82&nbsp;%, centred near 50&nbsp;% across and 60&nbsp;% down.</p>
+
+    <div style="margin-top: 32px; display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 48px; align-items: start;">
+      <div>
+        <div style="position: relative; width: 100%; border-radius: 8px; overflow: hidden;">
+          <img src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Hale Cosmetics Vitamin C Serum: an amber dropper bottle with a gold collar beside its white and orange printed box, standing on a pale stone plinth against a cream wall, with orange slices and small flowers at the base." style="display: block; width: 100%; height: auto;">
+          <div style="position: absolute; left: 25%; right: 25%; top: 35%; bottom: 15%; border: 2px dashed #9E3B2E; border-radius: 4px;"></div>
+          <div style="position: absolute; left: 29%; right: 28%; top: 38%; bottom: 18%; border: 2px solid rgba(31,107,69,0.9); border-radius: 4px;"></div>
+          <span style="position: absolute; left: 25%; top: calc(35% - 26px); height: 22px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 4px; background: #9E3B2E; color: #FFFFFF; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">safe box 25–75 / 35–85</span>
+          <span style="position: absolute; left: 29%; bottom: calc(18% - 26px); height: 22px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 4px; background: #1F6B45; color: #FFFFFF; font-family: 'IBM Plex Mono', monospace; font-size: 11px;">product group 29–72 / 38–82</span>
+          <span style="position: absolute; left: 12px; top: 12px; height: 26px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border: 1px solid rgba(255,255,255,0.22); font-size: 11px; font-weight: 600; color: #FFFFFF;">The owner’s photograph — 896 × 1200</span>
+        </div>
+        <div style="margin-top: 14px; padding: 18px 20px; border-radius: 12px; background: #F6EEDF; font-size: 14px; line-height: 22px; color: #3B3B3B;"><strong style="font-weight: 600; color: #111111;">The packaging text is not reliable.</strong> In this photograph the bottle reads 15 ml and the box reads 18 ml. The size and price on every screen come from the product record, never from the picture.</div>
+      </div>
+
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">The three frames the shop uses, all inside the safe box</div>
+        <div style="margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start;">
+          <div>
+            <div style="position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: #EFE7DA;"><img src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Vitamin C Serum, the whole photograph" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block;"></div>
+            <div style="margin-top: 10px; font-size: 15px; font-weight: 600;">3:4 — everything</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 18px; color: #6B6B6B;">cards, shop grid, product page, upload preview. Nothing is cut.</div>
+          </div>
+          <div>
+            <div style="position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 8px; overflow: hidden; background: #EFE7DA;"><img src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Vitamin C Serum, trimmed at the top" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block;"></div>
+            <div style="margin-top: 10px; font-size: 15px; font-weight: 600;">4:5 — trims the top only</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 18px; color: #6B6B6B;">object-position: 50% 100%</div>
+          </div>
+          <div>
+            <div style="position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: #EFE7DA;"><img src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Vitamin C Serum, square crop" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block;"></div>
+            <div style="margin-top: 10px; font-size: 15px; font-weight: 600;">1:1 — trims top and bottom</div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 18px; color: #6B6B6B;">object-position: 50% 62%</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 32px; padding: 24px 28px; border-radius: 8px; border: 1px solid #9E3B2E; background: #F6E8E5;">
+          <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+            <div style="position: relative; width: 240px; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #EFE7DA; opacity: 0.55;"><img src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="A 16:9 crop, which cuts the product in half" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; display: block;"></div>
+            <div style="flex: 1 1 320px; min-width: 0;">
+              <div style="font-size: 18px; font-weight: 600; color: #9E3B2E;">Wide frames never hold these photographs</div>
+              <div style="margin-top: 6px; font-size: 15px; line-height: 24px; color: #3B3B3B;">16:9 and 4:3 cut straight through the safe box, as above. Where a wide picture is needed — the hero slot, the call-to-action band, the mosaic’s large tiles — it is a lifestyle photo slot, never a product photograph.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 32px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Small sizes — cropped to the product group, about 1.75× zoom centred at 50&nbsp;% across and 60&nbsp;% down</div>
+        <div style="margin-top: 16px; display: flex; gap: 40px; align-items: flex-end; flex-wrap: wrap;">
+          <div style="text-align: center;"><div style="width: 64px; height: 64px; border-radius: 7px; overflow: hidden; background: #EFE7DA;"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="Vitamin C Serum" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">64 — cart</div></div>
+          <div style="text-align: center;"><div style="width: 48px; height: 48px; border-radius: 999px; overflow: hidden; background: #EFE7DA;"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="Vitamin C Serum" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">48 — round</div></div>
+          <div style="text-align: center;"><div style="width: 40px; height: 40px; border-radius: 7px; overflow: hidden; background: #EFE7DA;"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="Vitamin C Serum" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">40 — table</div></div>
+          <div style="flex: 1 1 280px; min-width: 0; font-size: 15px; line-height: 24px; color: #6B6B6B;">At these sizes the whole 3:4 scene turns to mush, so the small crop zooms to the bottle and the box. The cream ground still carries through, so a 40 px row thumbnail and a 420 px card plainly belong to the same shop.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GROUNDS -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">The card, and the cream against our grounds</h2>
+    <p style="margin: 18px 0 0 0; max-width: 880px; font-size: 16px; line-height: 26px; color: #6B6B6B;">The photograph fills the top of a white card and the caption sits below it on white. The cream of the set is warmer than #F5F5F5 and lighter than any of our greys, so it reads as a picture rather than as a panel on both grounds. Hover zooms the photograph 1.03 inside the clip; the Add to cart bar covers the bottom 11&nbsp;% of the frame, which stays clear of the plinth.</p>
+
+    <div style="margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px;">
+      <div style="background: #FFFFFF; border: 1px solid #E4E4E4; border-radius: 8px; padding: 32px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 20px;">On white #FFFFFF</div>
+        <div style="display: flex; gap: 24px;">
+          <article class="pcard" style="flex: 0 0 240px; background: #FFFFFF; border: 1px solid #E4E4E4; border-radius: 8px; overflow: hidden;">
+            <div style="position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: #EFE7DA;">
+              <img class="pimg" src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Hale Cosmetics Vitamin C Serum: an amber dropper bottle beside its printed box on a stone plinth against a cream wall." style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block;">
+              <span class="pbar" style="position: absolute; left: 0; right: 0; bottom: 0; height: 11%; min-height: 44px; background: #3B3B3B; color: #FFFFFF; font-size: 16px; font-weight: 500; display: flex; align-items: center; justify-content: center;">Add to cart</span>
+            </div>
+            <div style="padding: 18px 20px 22px 20px;">
+              <div style="font-size: 20px; line-height: 28px; font-weight: 500;">Vitamin C Serum</div>
+              <div style="margin-top: 2px; font-size: 14px; line-height: 22px; color: #6B6B6B;">15 ml · Serums</div>
+              <div style="margin-top: 8px; font-size: 18px; line-height: 26px; font-weight: 500;">Rs. 2,400</div>
+            </div>
+          </article>
+          <div style="flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 24px; color: #6B6B6B;">The card itself is the only frame. No mat, no padding, no hairline between the picture and its edge — the photograph is clipped by the card’s 8 px radius at the top two corners.</div>
+        </div>
+      </div>
+      <div style="background: #F5F5F5; border-radius: 8px; padding: 32px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 20px;">On light grey #F5F5F5</div>
+        <div style="display: flex; gap: 24px;">
+          <article class="pcard" style="flex: 0 0 240px; background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+            <div style="position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: #EFE7DA;">
+              <img class="pimg" src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Hale Cosmetics Vitamin C Serum photographed on a cream set." style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block;">
+              <span style="position: absolute; top: 12px; left: 12px; height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border: 1px solid rgba(255,255,255,0.22); font-size: 12px; font-weight: 600; color: #FFFFFF;">Out of stock</span>
+            </div>
+            <div style="padding: 18px 20px 22px 20px;">
+              <div style="font-size: 20px; line-height: 28px; font-weight: 500;">Vitamin C Serum</div>
+              <div style="margin-top: 2px; font-size: 14px; line-height: 22px; color: #6B6B6B;">15 ml · Serums</div>
+              <div style="margin-top: 8px; font-size: 18px; line-height: 26px; font-weight: 500;">Rs. 2,400</div>
+            </div>
+          </article>
+          <div style="flex: 1 1 auto; min-width: 0; font-size: 15px; line-height: 24px; color: #6B6B6B;">Out of stock is a glass chip in the picture’s corner. The photograph stays in full colour underneath — nothing is greyed out, because a grey product reads as a broken image.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THE FIVE PLATES -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">ProductPlate v2 — the five packaging types</h2>
+    <p style="margin: 18px 0 0 0; max-width: 880px; font-size: 16px; line-height: 26px; color: #6B6B6B;">The plate is the stand-in until a photograph arrives. It is drawn on the same set: the same cream wall, the same window dapple, the same stone plinth, the same 3:4 frame, and the bottle and its box in the same places at the same scale. The only difference is that a plate has no ingredient props. Every plate carries the real product name as text on the box and on the label.</p>
+    <div style="margin-top: 32px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px;">
+      <div>
+        <div style="border-radius: 8px; overflow: hidden;"><dc-import name="ProductPlate2" type="dropper" title="Alpha Arbutin Serum" size="15 ml" tone="#2F5BA8" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div>
+        <div style="margin-top: 10px; font-size: 15px; font-weight: 600;">Dropper bottle + box</div>
+      </div>
+      <div>
+        <div style="border-radius: 8px; overflow: hidden;"><dc-import name="ProductPlate2" type="jar" title="Whitening Face Cream" size="50 g" tone="#6E6AA8" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div>
+        <div style="margin-top: 10px; font-size: 15px; font-weight: 600;">Jar + box</div>
+      </div>
+      <div>
+        <div style="border-radius: 8px; overflow: hidden;"><dc-import name="ProductPlate2" type="tube" title="Pimple Care Cream" size="30 g" tone="#3F7D62" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div>
+        <div style="margin-top: 10px; font-size: 15px; font-weight: 600;">Tube + box</div>
+      </div>
+      <div>
+        <div style="border-radius: 8px; overflow: hidden;"><dc-import name="ProductPlate2" type="soap" title="Kojic Soap" size="100 g" tone="#B8873A" bar="linear-gradient(112deg, #F2E2B4 0%, #D6BA72 100%)" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div>
+        <div style="margin-top: 10px; font-size: 15px; font-weight: 600;">Soap bar + box</div>
+      </div>
+      <div>
+        <div style="border-radius: 8px; overflow: hidden;"><dc-import name="ProductPlate2" type="oil" title="Herbal Hair Oil" size="100 ml" tone="#3F7D62" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div>
+        <div style="margin-top: 10px; font-size: 15px; font-weight: 600;">Oil bottle + box</div>
+      </div>
+    </div>
+    <p style="margin: 22px 0 0 0; max-width: 880px; font-size: 15px; line-height: 24px; color: #6B6B6B;">The dropper plate is drawn to the real amber bottle in the photograph: gold collar, white bulb, pale lavender label. The box carries a colour band that changes per product — this is the one place a product colour appears, and it never reaches the interface.</p>
+  </div>
+
+  <!-- PLATE BESIDE PHOTOGRAPH -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Mixed grids</h2>
+    <p style="margin: 18px 0 0 0; max-width: 880px; font-size: 16px; line-height: 26px; color: #6B6B6B;">This is the shop for the next few weeks: one real photograph beside plates. They have to read as one family, which is the whole reason the plate is drawn on the set rather than cut out on white.</p>
+    <div style="margin-top: 28px; background: #F5F5F5; border-radius: 8px; padding: 32px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px;">
+      <article class="pcard" style="background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+        <div style="position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: #EFE7DA;"><img class="pimg" src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Hale Cosmetics Vitamin C Serum on the cream set." style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+        <div style="padding: 18px 20px 22px 20px;"><div style="font-size: 20px; line-height: 28px; font-weight: 500;">Vitamin C Serum</div><div style="margin-top: 2px; font-size: 14px; color: #6B6B6B;">15 ml · Serums · photograph</div><div style="margin-top: 8px; font-size: 18px; font-weight: 500;">Rs. 2,400</div></div>
+      </article>
+      <sc-for list="{{mixed}}" as="m" hint-placeholder-count="3">
+        <article class="pcard" style="background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+          <div style="position: relative; width: 100%; overflow: hidden;"><dc-import name="ProductPlate2" type="{{m.type}}" title="{{m.title}}" size="{{m.size}}" tone="{{m.tone}}" bar="{{m.bar}}" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div>
+          <div style="padding: 18px 20px 22px 20px;"><div style="font-size: 20px; line-height: 28px; font-weight: 500;">{{m.title}}</div><div style="margin-top: 2px; font-size: 14px; color: #6B6B6B;">{{m.meta}}</div><div style="margin-top: 8px; font-size: 18px; font-weight: 500;">{{m.price}}</div></div>
+        </article>
+      </sc-for>
+    </div>
+
+    <div style="margin-top: 32px; padding: 20px 24px; border-radius: 12px; background: #F6EEDF; font-size: 15px; line-height: 24px; color: #3B3B3B;"><strong style="font-weight: 600; color: #111111;">Prototype note:</strong> below is the “photographs everywhere” state. There is only one real photograph so far, so it is <strong style="font-weight: 600;">the same picture repeated under four different product names</strong>. In the shop each will be its own photograph of its own product on the same set.</div>
+    <div style="margin-top: 20px; background: #F5F5F5; border-radius: 8px; padding: 32px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px;">
+      <sc-for list="{{everywhere}}" as="e" hint-placeholder-count="4">
+        <article class="pcard" style="background: #FFFFFF; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(17,17,17,0.06);">
+          <div style="position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; background: #EFE7DA;"><img class="pimg" src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="A Hale Cosmetics product photographed on the cream set: a dropper bottle beside its printed box on a stone plinth." style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div style="padding: 18px 20px 22px 20px;"><div style="font-size: 20px; line-height: 28px; font-weight: 500;">{{e.title}}</div><div style="margin-top: 2px; font-size: 14px; color: #6B6B6B;">{{e.meta}}</div><div style="margin-top: 8px; font-size: 18px; font-weight: 500;">{{e.price}}</div></div>
+        </article>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- STATES -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">One product, every picture state</h2>
+    <div style="margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px;">
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 12px;">Photograph</div>
+        <div style="border-radius: 8px; overflow: hidden; aspect-ratio: 3 / 4; background: #EFE7DA;"><img src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Vitamin C Serum on the cream set" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+      </div>
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 12px;">No photograph yet — the plate</div>
+        <div style="border-radius: 8px; overflow: hidden;"><dc-import name="ProductPlate2" type="dropper" title="Vitamin C Serum" size="15 ml" tone="#C9762A" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div>
+      </div>
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 12px;">Loading — cream shimmer</div>
+        <div class="cream-skeleton" style="border-radius: 8px; aspect-ratio: 3 / 4;"></div>
+      </div>
+      <div>
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B; margin-bottom: 12px;">Broken image — falls back to the plate</div>
+        <div style="position: relative; border-radius: 8px; overflow: hidden;">
+          <dc-import name="ProductPlate2" type="dropper" title="Vitamin C Serum" size="15 ml" tone="#C9762A" show-tag="{{no}}" hint-size="100%,133%"></dc-import>
+          <span style="position: absolute; left: 12px; bottom: 12px; height: 28px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); border: 1px solid rgba(255,255,255,0.22); font-size: 12px; font-weight: 600; color: #FFFFFF;">Picture could not load</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD FIELD -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">The dashboard’s photo upload</h2>
+    <p style="margin: 18px 0 0 0; max-width: 880px; font-size: 16px; line-height: 26px; color: #6B6B6B;">The field teaches the set, because the consistency of the shop depends on every photograph being shot the same way. The preview shows the 3:4 frame the shop uses, with the round and square crops it makes from it beside it, so the owner can see what the shop will do before she saves.</p>
+    <div style="margin-top: 28px; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; align-items: start;">
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 32px;">
+        <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Product photograph</div>
+        <div style="margin-top: 14px; display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap;">
+          <div style="flex: 0 0 210px;">
+            <div style="border-radius: 12px; overflow: hidden; aspect-ratio: 3 / 4; background: #EFE7DA;"><img src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="Preview of the uploaded photograph in the 3:4 frame the shop uses" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+            <div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">3:4 — the shop frame</div>
+          </div>
+          <div style="flex: 0 0 auto; display: flex; flex-direction: column; gap: 18px;">
+            <div style="text-align: center;"><div style="width: 72px; height: 72px; border-radius: 999px; overflow: hidden; background: #EFE7DA;"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="The round crop the shop makes" style="width: 100%; height: 100%; object-fit: cover;"></div><div style="margin-top: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6B6B6B;">round</div></div>
+            <div style="text-align: center;"><div style="width: 72px; height: 72px; border-radius: 7px; overflow: hidden; background: #EFE7DA;"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="The square crop the shop makes" style="width: 100%; height: 100%; object-fit: cover;"></div><div style="margin-top: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6B6B6B;">square</div></div>
+          </div>
+          <div style="flex: 1 1 260px; min-width: 0;">
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="focusring" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Replace photograph</button>
+              <button type="button" class="focusring" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #9E3B2E; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Remove</button>
+            </div>
+            <label for="u-desc" style="display: block; margin-top: 22px; font-size: 13px; font-weight: 600; color: #3B3B3B;">Photo description <span style="color: #9E3B2E;">(required)</span></label>
+            <div style="margin-top: 6px; border: 1px solid #D6D6D6; border-radius: 12px; padding: 10px 14px;"><textarea id="u-desc" rows="3" placeholder="Describe the picture for someone who cannot see it" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; line-height: 26px;"></textarea></div>
+            <div style="margin-top: 18px; padding: 16px 18px; border-radius: 12px; background: #F6EEDF; border: 1px solid #8A5A12;">
+              <div style="font-size: 14px; font-weight: 600; color: #8A5A12;">This photograph is not 3:4</div>
+              <div style="margin-top: 4px; font-size: 14px; line-height: 22px; color: #3B3B3B;">The shop will cut its edges. Crop it to 3:4 before uploading.</div>
+              <div style="margin-top: 6px; font-size: 13px; line-height: 20px; color: #6B6B6B;">Advisory only — the owner can still save.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background: #F5F5F5; border-radius: 8px; padding: 28px;">
+        <h3 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">How to photograph a product</h3>
+        <ul style="margin: 14px 0 0 0; padding-left: 20px; font-size: 15px; line-height: 26px; color: #3B3B3B;">
+          <li>Portrait, 3:4, at least 1500 × 2000</li>
+          <li>The same cream wall, light and stone plinth every time</li>
+          <li>The bottle on the left, the box on the right, side by side</li>
+          <li>Centred, with space above the products</li>
+          <li>Ingredient props at the base, never across the label</li>
+          <li>JPG, PNG or WebP</li>
+          <li>Nothing added over the picture — no text, no frames, no stickers</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      no: false,
+      mixed: [
+        { type: 'jar',  title: 'Whitening Face Cream', size: '50 g',   tone: '#6E6AA8', bar: '#3B3B3B', meta: '50 g · Whitening · plate',  price: 'Rs. 3,200' },
+        { type: 'soap', title: 'Kojic Soap',           size: '100 g',  tone: '#B8873A', bar: 'linear-gradient(112deg, #F2E2B4 0%, #D6BA72 100%)', meta: '100 g · Soaps · plate', price: 'Rs. 850' },
+        { type: 'oil',  title: 'Herbal Hair Oil',      size: '100 ml', tone: '#3F7D62', bar: '#3B3B3B', meta: '100 ml · Hair · plate',    price: 'Rs. 1,750.50' }
+      ],
+      everywhere: [
+        { title: 'Vitamin C Serum',       meta: '15 ml · Serums',    price: 'Rs. 2,400' },
+        { title: 'Alpha Arbutin Serum',   meta: '15 ml · Serums',    price: 'Rs. 2,000' },
+        { title: 'Rejuvenating Serum',    meta: '15 ml · Serums',    price: 'Rs. 2,600' },
+        { title: 'Stretch Mark Serum',    meta: '30 ml · Body',      price: 'Rs. 2,900' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

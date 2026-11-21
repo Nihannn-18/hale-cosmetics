@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale public screens — booking and account</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+.focusring:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+.press { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.press:active { transform: scaleX(0.97) scaleY(0.985); }
+
+.pill .badge { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows { position: relative; width: 22px; height: 22px; overflow: hidden; display: block; }
+.pill .arrows svg { position: absolute; inset: 0; transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows .a2 { transform: translate(-120%, 120%); opacity: 0; }
+.pill:hover .badge { transform: rotate(45deg); }
+.pill:hover .arrows .a1 { transform: translate(120%, -120%); opacity: 0; }
+.pill:hover .arrows .a2 { transform: translate(0, 0); opacity: 1; }
+.ulink { position: relative; text-decoration: none; }
+.ulink::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ulink:hover::after, .ulink:focus-visible::after { transform: scaleX(1); }
+
+.pcard { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(17,17,17,0.08), 0 2px 6px rgba(17,17,17,0.05); }
+.pcard .pimg { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pimg { transform: scale(1.03); }
+.pcard .pbar { transform: translateY(110%); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pbar, .pcard:focus-within .pbar { transform: translateY(0); }
+@media (hover: none) { .pcard .pbar { transform: translateY(0); } }
+
+.field { position: relative; }
+.field::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #111111; transform: scaleX(0); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); border-radius: 2px; }
+.field:focus-within::after { transform: scaleX(1); }
+.row:hover { background: #FAFAFA; }
+
+@keyframes shimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+.sk { background: linear-gradient(90deg, #EFEFEF 0%, #F7F7F7 38%, #EFEFEF 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+.sk-cream { background: linear-gradient(90deg, #EFE7DA 0%, #F8F3EA 38%, #EFE7DA 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.tick path { stroke-dasharray: 44; stroke-dashoffset: 44; animation: draw 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes ring { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
+.ring { animation: ring 900ms cubic-bezier(0.22, 1, 0.36, 1) 600ms forwards; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes slidein { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.drawer { animation: slidein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes noticein { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.notice { animation: noticein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes fill { from { transform: scaleX(0); } }
+.fill { transform-origin: left center; animation: fill 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.err { animation: rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.morph { view-transition-name: hale-product; }
+::view-transition-old(hale-product), ::view-transition-new(hale-product) { animation-duration: 450ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.sticky { position: sticky; top: 104px; }
+/* the prototype keeps a switcher bar above the page; the build drops .proto and the 104px above is the real value */
+.proto .sticky { top: 200px; }
+.sum { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+@container page (max-width: 1140px) { .grid4 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+@container page (max-width: 900px) {
+  .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .two, .sum { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .sticky { position: static; }
+  .navlinks { display: none !important; }
+  .navmenu { display: inline-flex !important; }
+}
+@container page (max-width: 560px) {
+  .grid4 { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .drawer-bg { grid-template-columns: minmax(0, 1fr) !important; padding: 20px !important; }
+  .fields2 { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+  .wrapgap { gap: 10px !important; }
+  .cartword { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard:hover, .pcard:hover .pimg { transform: none; }
+  .pcard .pbar { transform: none; }
+  .pill:hover .badge, .press:active { transform: none; }
+  .sk, .sk-cream { animation: none; background: #EFEFEF; }
+  .tick path { stroke-dashoffset: 0; animation: none; }
+  .ring { animation: none; opacity: 0; }
+  .drawer, .notice, .fill, .err { animation: none; transform: none; opacity: 1; }
+  .spin { animation: spin 2400ms linear infinite; }
+}
+
+/* --- added for booking and account --- */
+.daygrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.timegrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.detail { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+.day { aspect-ratio: 1 / 1; border-radius: 8px; border: 1px solid #E4E4E4; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-family: 'Manrope', sans-serif; cursor: pointer; transition: border-color 160ms cubic-bezier(0.22,1,0.36,1), background-color 160ms cubic-bezier(0.22,1,0.36,1); }
+.day:hover { border-color: #111111; }
+.day[aria-disabled="true"] { cursor: not-allowed; }
+.day[aria-disabled="true"]:hover { border-color: #EFEFEF; }
+.tabline { position: relative; }
+.tabline::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #111111; }
+@container page (max-width: 900px) {
+  .tcards, .detail { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}
+@container page (max-width: 560px) {
+  .timegrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .daygrid { gap: 4px; }
+}
+</style>
+</helmet>
+
+
+<div class="proto" style="width: 100%; box-sizing: border-box; container-type: inline-size; container-name: page; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif;">
+
+  <!-- ===================== SWITCHER (prototype chrome, not the site) ===================== -->
+  <div style="position: sticky; top: 0; z-index: 60; background: #111111; color: #FFFFFF; padding: 14px 0 14px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: rgba(255,255,255,0.56); margin-right: 8px;">Public screens · booking and account</span>
+        <sc-for list="{{screens}}" as="t" hint-placeholder-count="8">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 180ms cubic-bezier(0.22,1,0.36,1);">{{t.label}}</button>
+        </sc-for>
+      </div>
+      <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.56); margin-right: 8px;">State</span>
+        <sc-for list="{{states}}" as="t" hint-placeholder-count="4">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  
+<!-- ===================== HEADER, over a light page ===================== -->
+  <div style="position: sticky; top: 92px; z-index: 50; height: 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="position: relative; height: 72px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E4E4E4; box-shadow: 0 8px 24px rgba(17,17,17,0.06); display: flex; align-items: center; padding: 0 24px; gap: 20px; overflow: hidden;">
+        <a href="Public-v2-Landing-1440.dc.html" class="focusring" style="display: flex; align-items: center; flex: 0 0 auto;" aria-label="Hale Cosmetics, home"><img src="./assets/cb57eac4c4dd5fe2f3d94b22da15edce.png" alt="Hale" style="height: 22px; width: auto; display: block;"></a>
+        <nav class="navlinks" style="flex: 1 1 auto; display: flex; justify-content: center; gap: 32px;" aria-label="Main">
+          <a href="Public-v2-Landing-1440.dc.html" class="ulink focusring" style="font-size: 17px; font-weight: 500; color: #3B3B3B; text-decoration: none; padding: 10px 2px;">Home</a>
+          <a href="#top" class="focusring" style="position: relative; font-size: 17px; font-weight: 500; color: #111111; text-decoration: none; padding: 10px 2px;">Shop<span style="position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: #111111;"></span></a>
+          <a href="#top" class="ulink focusring" style="font-size: 17px; font-weight: 500; color: #3B3B3B; text-decoration: none; padding: 10px 2px;">Treatments</a>
+          <a href="#top" class="ulink focusring" style="font-size: 17px; font-weight: 500; color: #3B3B3B; text-decoration: none; padding: 10px 2px;">Consultation</a>
+          <a href="#top" class="ulink focusring" style="font-size: 17px; font-weight: 500; color: #3B3B3B; text-decoration: none; padding: 10px 2px;">Track order</a>
+        </nav>
+        <span style="flex: 1 1 auto;"></span>
+        <a href="#top" class="focusring" aria-label="Your account" style="flex: 0 0 auto; width: 44px; height: 44px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #111111;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"></path><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"></path></svg></a>
+        <button type="button" class="focusring press" onClick="{{openDrawer}}" aria-label="Your cart, 2 items" style="flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px 0 12px; border: none; background: transparent; border-radius: 999px; color: #111111; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer;"><span class="cartword">Cart</span><span style="position: relative; display: inline-flex;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.1 12.1a2 2 0 0 1-2 1.9H8.1a2 2 0 0 1-2-1.9Z"></path><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"></path></svg><span style="position: absolute; top: -6px; right: -8px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #111111; color: #FFFFFF; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;">2</span></span></button>
+        <button type="button" class="navmenu focusring press" aria-label="Open the menu" style="flex: 0 0 auto; width: 44px; height: 44px; border-radius: 999px; border: none; background: transparent; color: #111111; display: none; align-items: center; justify-content: center; cursor: pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 8.5h16"></path><path d="M4 15.5h16"></path></svg></button>
+      </div>
+    </div>
+  </div>
+  <div id="top" style="height: 112px;"></div>
+
+  
+  <!-- ===================== TREATMENTS ===================== -->
+  <sc-if value="{{isList}}" hint-placeholder-val="{{true}}">
+  <main style="max-width: 1240px; margin: 0 auto; padding: 8px 24px 96px 24px; box-sizing: border-box;">
+    <div class="detail" style="gap: 56px; align-items: start;">
+      <div>
+        <h1 style="margin: 0; font-size: clamp(34px, 4.1vw, 58px); line-height: 1.14; font-weight: 500; letter-spacing: -0.02em;">Treatments</h1>
+        <p style="margin: 18px 0 0 0; max-width: 520px; font-size: 20px; line-height: 30px; font-weight: 300; color: #3B3B3B;">Four treatments, by appointment. Every one of them starts the same way: a consultation comes first, so we can see your skin before we book anything.</p>
+        <p style="margin: 18px 0 0 0; max-width: 520px; font-size: 16px; line-height: 26px; color: #6B6B6B;">Nothing here is bookable on the spot. You send a request, we call you back, and the time is yours only once we have confirmed it.</p>
+      </div>
+      <figure style="margin: 0;">
+        <div style="position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden; background: #EFE7DA;">
+          <img class="photo-tone" src="./assets/f2195b9a34550bb1371a45b9a5e3aa6d.jpg" alt="A treatment room in daylight: a practitioner in white, wearing gloves, holding a hand mirror while looking at a client’s skin." style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 54% 44%; display: block;">
+        </div>
+        <figcaption style="margin-top: 12px; font-size: 14px; line-height: 22px; color: #6B6B6B;">The consultation room. No text sits on this photograph — it is a bright, high-key room, and the scrim that white type would need over it would turn it grey.</figcaption>
+      </figure>
+    </div>
+
+    <sc-if value="{{listLoading}}" hint-placeholder-val="{{false}}">
+      <div class="tcards" style="margin-top: 48px;">
+        <sc-for list="{{four}}" as="n" hint-placeholder-count="4">
+          <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+            <div class="sk" style="height: 28px; width: 56%; border-radius: 6px;"></div>
+            <div class="sk" style="margin-top: 14px; height: 16px; width: 34%; border-radius: 6px;"></div>
+            <div class="sk" style="margin-top: 22px; height: 16px; width: 86%; border-radius: 6px;"></div>
+            <div class="sk" style="margin-top: 8px; height: 16px; width: 72%; border-radius: 6px;"></div>
+            <div class="sk" style="margin-top: 26px; height: 48px; width: 180px; border-radius: 999px;"></div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{listError}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top: 48px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 56px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+        <span style="width: 56px; height: 56px; border-radius: 999px; background: #F6E8E5; color: #9E3B2E; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7.5v5.5"></path><path d="M12 16.4h.01"></path><path d="M12 4.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6Z"></path></svg></span>
+        <div style="font-size: 19px; font-weight: 600;">We could not load the treatments</div>
+        <div style="font-size: 16px; line-height: 26px; color: #6B6B6B; max-width: 420px;">This is on us, not on you. Try again, and if it keeps happening call us on [PHONE NUMBER].</div>
+        <button type="button" class="press focusring" onClick="{{retryList}}" style="margin-top: 8px; height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Try again</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{listReady}}" hint-placeholder-val="{{true}}">
+      <div class="tcards" style="margin-top: 48px;">
+        <sc-for list="{{treatments}}" as="t" hint-placeholder-count="4">
+          <article style="position: relative; border: 1px solid #E4E4E4; border-radius: 8px; padding: 30px; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+              <h2 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 500;">{{t.name}}</h2>
+              <sc-if value="{{t.gateOpen}}" hint-placeholder-val="{{false}}"><span style="flex: 0 0 auto; height: 28px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; background: #E7F0EA; color: #1F6B45; font-size: 12px; font-weight: 600;">Open to you</span></sc-if>
+              <sc-if value="{{t.gateShut}}" hint-placeholder-val="{{true}}"><span style="flex: 0 0 auto; height: 28px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; background: #F5F5F5; color: #3B3B3B; font-size: 12px; font-weight: 600;">Consultation first</span></sc-if>
+            </div>
+            <div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; line-height: 20px; color: #6B6B6B;">{{t.dur}} · {{t.price}}</div>
+            <p style="margin: 18px 0 0 0; font-size: 16px; line-height: 26px; color: #3B3B3B;">{{t.blurb}}</p>
+            <div style="margin-top: 26px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+              <button type="button" class="press focusring" onClick="{{goDetail}}" style="height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer; white-space: nowrap;">See this treatment</button>
+              <sc-if value="{{t.isConsult}}" hint-placeholder-val="{{false}}"><span style="font-size: 14px; line-height: 20px; color: #6B6B6B;">This is the one you can book without anything else.</span></sc-if>
+            </div>
+          </article>
+        </sc-for>
+      </div>
+      <p style="margin: 36px 0 0 0; max-width: 700px; font-size: 15px; line-height: 24px; color: #6B6B6B;">Prices are shown so you can plan. The final figure is confirmed at the consultation, because it depends on what your skin needs.</p>
+    </sc-if>
+  </main>
+  </sc-if>
+
+  <!-- ===================== TREATMENT DETAIL ===================== -->
+  <sc-if value="{{isDetail}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 1240px; margin: 0 auto; padding: 8px 24px 96px 24px; box-sizing: border-box;">
+    <a href="#top" class="ulink focusring" onClick="{{goList}}" style="display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: #3B3B3B; text-decoration: none;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 8 12l6 6"></path></svg>Treatments</a>
+
+    <div class="detail" style="margin-top: 28px;">
+      <div>
+        <div style="position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 8px; overflow: hidden; background: #EFE7DA;">
+          <img class="photo-tone" src="./assets/533197114bbbdda0428f5fc4eded3a7d.jpg" alt="A clay mask being brushed on during a facial, in warm light." style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; display: block;">
+        </div>
+        <h1 style="margin: 32px 0 0 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.16; font-weight: 500; letter-spacing: -0.02em;">Hydra Facial</h1>
+        <div style="margin-top: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 15px; line-height: 22px; color: #6B6B6B;">60 min · Rs. 15,000</div>
+        <p style="margin: 22px 0 0 0; max-width: 560px; font-size: 17px; line-height: 28px; font-weight: 300; color: #3B3B3B;">[WHAT THIS TREATMENT IS — two or three plain sentences in the owner’s wording. No result, no promise, no medical claim.]</p>
+        <h2 style="margin: 34px 0 0 0; font-size: 20px; line-height: 28px; font-weight: 600;">What happens on the day</h2>
+        <p style="margin: 10px 0 0 0; max-width: 560px; font-size: 16px; line-height: 26px; color: #3B3B3B;">[WHAT HAPPENS — the owner’s own description of the appointment, step by step.]</p>
+        <h2 style="margin: 28px 0 0 0; font-size: 20px; line-height: 28px; font-weight: 600;">Afterwards</h2>
+        <p style="margin: 10px 0 0 0; max-width: 560px; font-size: 16px; line-height: 26px; color: #3B3B3B;">[AFTERCARE — what to do and what to avoid, in the owner’s wording.]</p>
+      </div>
+
+      <!-- THE GATE BOX -->
+      <div class="sticky">
+        <div style="border: 1px solid {{gateBd}}; border-radius: 8px; overflow: hidden;">
+          <div style="padding: 26px 26px 24px 26px; background: {{gateBg}};">
+            <div style="display: flex; gap: 14px; align-items: flex-start;">
+              <span style="flex: 0 0 auto; width: 36px; height: 36px; border-radius: 999px; background: {{gateIconBg}}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;">
+                <sc-if value="{{gateTick}}" hint-placeholder-val="{{false}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></sc-if>
+                <sc-if value="{{gateLock}}" hint-placeholder-val="{{true}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 10.5h11v9h-11z"></path><path d="M9 10.5V8a3 3 0 0 1 6 0v2.5"></path></svg></sc-if>
+                <sc-if value="{{gateBang}}" hint-placeholder-val="{{false}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6"></path><path d="M12 16.5h.01"></path></svg></sc-if>
+                <sc-if value="{{gateCross}}" hint-placeholder-val="{{false}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18"></path><path d="M18 6 6 18"></path></svg></sc-if>
+                <sc-if value="{{gatePerson}}" hint-placeholder-val="{{false}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"></path><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"></path></svg></sc-if>
+              </span>
+              <div style="min-width: 0;">
+                <div style="font-size: 19px; line-height: 27px; font-weight: 600; color: {{gateFg}};">{{gateTitle}}</div>
+                <p style="margin: 8px 0 0 0; font-size: 15px; line-height: 24px; color: #3B3B3B;">{{gateBody}}</p>
+                <sc-if value="{{gateHasDate}}" hint-placeholder-val="{{false}}">
+                  <div style="margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 20px; color: #6B6B6B;">Consultation {{gateRef}} · {{gateDate}}</div>
+                </sc-if>
+              </div>
+            </div>
+          </div>
+          <div style="padding: 22px 26px 26px 26px; background: #FFFFFF; border-top: 1px solid {{gateBd}};">
+            <sc-if value="{{gateCanRequest}}" hint-placeholder-val="{{false}}">
+              <button type="button" class="pill press focusring" onClick="{{goRequest}}" style="width: 100%; height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: space-between; white-space: nowrap;">Request this treatment<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+            </sc-if>
+            <sc-if value="{{gateBlocked}}" hint-placeholder-val="{{true}}">
+              <button type="button" disabled="disabled" aria-disabled="true" style="width: 100%; height: 56px; padding: 0 24px; border: none; border-radius: 999px; background: #E4E4E4; color: #8A8A8A; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: not-allowed;">Request this treatment</button>
+            </sc-if>
+            <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px;">
+              <sc-if value="{{gateWantsConsult}}" hint-placeholder-val="{{true}}">
+                <button type="button" class="press focusring" onClick="{{goConsult}}" style="flex: 1 1 auto; height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Request a consultation</button>
+              </sc-if>
+              <sc-if value="{{gateWantsLogin}}" hint-placeholder-val="{{false}}">
+                <button type="button" class="press focusring" onClick="{{goLogin}}" style="flex: 1 1 auto; height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Log in</button>
+                <button type="button" class="press focusring" onClick="{{goRegister}}" style="flex: 1 1 auto; height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Create an account</button>
+              </sc-if>
+              <sc-if value="{{gateWantsRetry}}" hint-placeholder-val="{{false}}">
+                <button type="button" class="press focusring" onClick="{{retryGate}}" style="flex: 1 1 auto; height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Try again</button>
+              </sc-if>
+              <sc-if value="{{gateWantsOthers}}" hint-placeholder-val="{{false}}">
+                <button type="button" class="press focusring" onClick="{{goList}}" style="flex: 1 1 auto; height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">See the other treatments</button>
+              </sc-if>
+              <sc-if value="{{gateWantsAsk}}" hint-placeholder-val="{{false}}">
+                <a href="#top" class="press focusring" style="flex: 1 1 auto; height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-size: 16px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18.5V7.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9Z"></path></svg>Ask on WhatsApp</a>
+              </sc-if>
+            </div>
+            <p style="margin: 16px 0 0 0; font-size: 14px; line-height: 22px; color: #6B6B6B;">{{gateFoot}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ===================== TREATMENT REQUEST ===================== -->
+  <sc-if value="{{isTReq}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 1240px; margin: 0 auto; padding: 8px 24px 96px 24px; box-sizing: border-box;">
+    <a href="#top" class="ulink focusring" onClick="{{goDetail}}" style="display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: #3B3B3B; text-decoration: none;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 8 12l6 6"></path></svg>Hydra Facial</a>
+    <h1 style="margin: 22px 0 0 0; font-size: clamp(32px, 3.8vw, 52px); line-height: 1.14; font-weight: 500; letter-spacing: -0.02em;">Request this treatment</h1>
+    <p style="margin: 16px 0 0 0; max-width: 560px; font-size: 17px; line-height: 27px; font-weight: 300; color: #3B3B3B;">Tell us when suits you. We call you back to confirm, and the appointment is yours only once we have.</p>
+
+    <div class="detail" style="margin-top: 40px;">
+      <form onSubmit="{{noop}}">
+        <div style="padding: 16px 18px; border-radius: 8px; background: #E7F0EA; display: flex; gap: 12px; align-items: flex-start;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; margin-top: 2px;" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg>
+          <div style="font-size: 15px; line-height: 23px; color: #1F6B45;"><strong style="font-weight: 600;">Your consultation is on record.</strong> <span style="color: #3B3B3B;">Seen 14 Nov 2026, marked suitable for this treatment. That is what lets you be on this page.</span></div>
+        </div>
+
+        <h2 style="margin: 34px 0 0 0; font-size: 20px; line-height: 28px; font-weight: 600;">When would suit you?</h2>
+        <div class="fields2" style="margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px;">
+          <div>
+            <label for="tr-date" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: {{errDateC}};">Preferred date</label>
+            <div class="field" style="margin-top: 6px; border-bottom: {{errDateB}};"><input id="tr-date" type="text" value="{{trDate}}" placeholder="Pick a date" style="width: 100%; box-sizing: border-box; height: 48px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+            <sc-if value="{{trErrors}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 8px; font-size: 14px; line-height: 20px; color: #9E3B2E;">Choose a date.</div></sc-if>
+          </div>
+          <div>
+            <label for="tr-time" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: #3B3B3B;">Preferred time</label>
+            <div class="field" style="margin-top: 6px; border-bottom: 1px solid #D6D6D6;"><input id="tr-time" type="text" value="10.30" style="width: 100%; box-sizing: border-box; height: 48px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+          </div>
+        </div>
+
+        <h2 style="margin: 34px 0 0 0; font-size: 20px; line-height: 28px; font-weight: 600;">Anything we should know?</h2>
+        <div class="field" style="margin-top: 12px; border: 1px solid #D6D6D6; border-radius: 8px; padding: 12px 14px;"><textarea rows="5" placeholder="Optional" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; line-height: 26px; color: #111111;"></textarea></div>
+        <div style="margin-top: 8px; display: flex; justify-content: space-between; font-size: 14px; color: #6B6B6B;"><span>Optional</span><span style="font-family: 'IBM Plex Mono', monospace;">0 / 1000</span></div>
+
+        <sc-if value="{{trThrottled}}" hint-placeholder-val="{{false}}">
+          <div class="err" style="margin-top: 26px; padding: 16px 18px; border-radius: 8px; background: #F6EEDF; font-size: 15px; line-height: 23px; color: #8A5A12;">Too many attempts. Please wait 2 minutes and try again.</div>
+        </sc-if>
+        <sc-if value="{{trServer}}" hint-placeholder-val="{{false}}">
+          <div class="err" style="margin-top: 26px; padding: 16px 18px; border-radius: 8px; background: #F6E8E5; font-size: 15px; line-height: 23px; color: #9E3B2E;">Something went wrong at our end and the request was not sent. Nothing was booked. Try again, or call us on [PHONE NUMBER].</div>
+        </sc-if>
+
+        <div style="margin-top: 32px;">
+          <sc-if value="{{trIdle}}" hint-placeholder-val="{{true}}">
+            <button type="button" class="pill press focusring" onClick="{{sendTReq}}" style="height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;">Send the request<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+          </sc-if>
+          <sc-if value="{{trSending}}" hint-placeholder-val="{{false}}">
+            <button type="button" disabled="disabled" aria-disabled="true" style="height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #3B3B3B; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: wait; display: inline-flex; align-items: center; gap: 16px;">Sending<span style="width: 48px; height: 48px; border-radius: 999px; background: rgba(255,255,255,0.18); display: inline-flex; align-items: center; justify-content: center;"><span class="spin" style="width: 20px; height: 20px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #FFFFFF; display: block;"></span></span></button>
+          </sc-if>
+          <p style="margin: 16px 0 0 0; max-width: 520px; font-size: 14px; line-height: 22px; color: #6B6B6B;">Sending this does not book anything. It reaches the owner as a request, and we call you back.</p>
+        </div>
+      </form>
+
+      <aside class="sticky">
+        <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 26px;">
+          <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">What you are requesting</div>
+          <div style="margin-top: 12px; font-size: 24px; line-height: 32px; font-weight: 500;">Hydra Facial</div>
+          <div style="margin-top: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: #6B6B6B;">60 min · Rs. 15,000</div>
+          <div style="margin-top: 20px; height: 1px; background: #E4E4E4;"></div>
+          <p style="margin: 20px 0 0 0; font-size: 15px; line-height: 24px; color: #3B3B3B;">The price is the one shown on the treatment page. If what your skin needs changes it, we tell you before the appointment, never after.</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ===================== CONSULTATION REQUEST ===================== -->
+  <sc-if value="{{isCReq}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 1240px; margin: 0 auto; padding: 8px 24px 96px 24px; box-sizing: border-box;">
+    <h1 style="margin: 0; font-size: clamp(34px, 4.1vw, 58px); line-height: 1.14; font-weight: 500; letter-spacing: -0.02em;">Request a consultation</h1>
+    <p style="margin: 16px 0 0 0; max-width: 580px; font-size: 20px; line-height: 30px; font-weight: 300; color: #3B3B3B;">Thirty minutes, Rs. 2,500. We look at your skin, talk about what you want, and tell you which treatments suit you and which do not.</p>
+    <p style="margin: 14px 0 0 0; max-width: 580px; font-size: 16px; line-height: 26px; color: #6B6B6B;">You do not need an account for this one.</p>
+
+    <div class="detail" style="margin-top: 44px;">
+      <form onSubmit="{{noop}}">
+        <sc-if value="{{cOpenAlready}}" hint-placeholder-val="{{false}}">
+          <div class="err" style="margin-bottom: 30px; padding: 18px 20px; border-radius: 8px; background: #F6EEDF; display: flex; gap: 12px; align-items: flex-start;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A5A12" stroke-width="1.8" stroke-linecap="round" style="flex: 0 0 auto; margin-top: 2px;" aria-hidden="true"><path d="M12 7v6"></path><path d="M12 16.5h.01"></path></svg>
+            <div style="font-size: 15px; line-height: 23px; color: #3B3B3B;"><strong style="color: #8A5A12; font-weight: 600;">You already have a request waiting.</strong> BKG-000045, sent 14 Nov 2026. We will call you about that one. Sending another will not make it faster.</div>
+          </div>
+        </sc-if>
+
+        <h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">Who the consultation is for</h2>
+        <div class="fields2" style="margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px;">
+          <div>
+            <label for="c-name" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: {{errNameC}};">Full name</label>
+            <div class="field" style="margin-top: 6px; border-bottom: {{errNameB}};"><input id="c-name" type="text" value="{{cName}}" placeholder="Your name" style="width: 100%; box-sizing: border-box; height: 48px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+            <sc-if value="{{cErrors}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 8px; font-size: 14px; line-height: 20px; color: #9E3B2E;">Enter your name.</div></sc-if>
+          </div>
+          <div>
+            <label for="c-phone" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: {{errPhoneC}};">Phone number</label>
+            <div class="field" style="margin-top: 6px; border-bottom: {{errPhoneB}};"><input id="c-phone" type="tel" value="{{cPhone}}" placeholder="07x xxx xxxx" style="width: 100%; box-sizing: border-box; height: 48px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+            <sc-if value="{{cErrors}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 8px; font-size: 14px; line-height: 20px; color: #9E3B2E;">Enter a 10 digit phone number.</div></sc-if>
+          </div>
+        </div>
+
+        <h2 style="margin: 36px 0 0 0; font-size: 20px; line-height: 28px; font-weight: 600;">Pick a day</h2>
+        <div style="margin-top: 6px; font-size: 15px; line-height: 23px; color: {{errDayC}};">{{dayHint}}</div>
+        <div style="margin-top: 16px; border: {{errDayB}}; border-radius: 8px; padding: 20px;">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <button type="button" class="press focusring" onClick="{{noop}}" aria-label="Previous month" style="width: 40px; height: 40px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 8 12l6 6"></path></svg></button>
+            <div style="font-size: 17px; font-weight: 600;">December 2026</div>
+            <button type="button" class="press focusring" onClick="{{noop}}" aria-label="Next month" style="width: 40px; height: 40px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"></path></svg></button>
+          </div>
+          <div class="daygrid" style="margin-top: 18px;">
+            <sc-for list="{{dayNames}}" as="d" hint-placeholder-count="7">
+              <div style="text-align: center; font-size: 12px; font-weight: 600; color: #6B6B6B; padding-bottom: 6px;">{{d}}</div>
+            </sc-for>
+          </div>
+          <div class="daygrid" style="margin-top: 2px;">
+            <sc-for list="{{days}}" as="d" hint-placeholder-count="35">
+              <sc-if value="{{d.blank}}" hint-placeholder-val="{{false}}"><div></div></sc-if>
+              <sc-if value="{{d.real}}" hint-placeholder-val="{{true}}">
+                <button type="button" class="day focusring" onClick="{{d.pick}}" aria-disabled="{{d.offStr}}" aria-pressed="{{d.onStr}}" style="border-color: {{d.bd}}; background: {{d.bg}}; color: {{d.fg}};">
+                  <span style="font-size: 15px; font-weight: {{d.w}};">{{d.n}}</span>
+                  <sc-if value="{{d.closed}}" hint-placeholder-val="{{false}}"><span style="font-size: 10px; line-height: 12px; color: #9A9A9A;">closed</span></sc-if>
+                </button>
+              </sc-if>
+            </sc-for>
+          </div>
+          <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px; color: #6B6B6B;">
+            <span style="display: inline-flex; align-items: center; gap: 7px;"><span style="width: 14px; height: 14px; border-radius: 4px; background: #111111;"></span>Chosen</span>
+            <span style="display: inline-flex; align-items: center; gap: 7px;"><span style="width: 14px; height: 14px; border-radius: 4px; border: 1px solid #E4E4E4; background: #FFFFFF;"></span>Open</span>
+            <span style="display: inline-flex; align-items: center; gap: 7px;"><span style="width: 14px; height: 14px; border-radius: 4px; border: 1px solid #EFEFEF; background: #FAFAFA;"></span>Closed or past</span>
+          </div>
+        </div>
+        <sc-if value="{{cNoDay}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 10px; font-size: 14px; line-height: 20px; color: #9E3B2E;">Pick a day before you send the request.</div></sc-if>
+
+        <h2 style="margin: 36px 0 0 0; font-size: 20px; line-height: 28px; font-weight: 600;">Pick a time</h2>
+        <div style="margin-top: 6px; font-size: 15px; line-height: 23px; color: #6B6B6B;">Six slots a day. The one you pick is a preference, not a booking.</div>
+        <div class="timegrid" style="margin-top: 16px;">
+          <sc-for list="{{times}}" as="t" hint-placeholder-count="6">
+            <button type="button" class="press focusring" onClick="{{t.pick}}" aria-disabled="{{t.offStr}}" aria-pressed="{{t.onStr}}" style="height: 54px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: {{t.cur}}; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">{{t.label}}<sc-if value="{{t.taken}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 500; color: #9A9A9A;">taken</span></sc-if></button>
+          </sc-for>
+        </div>
+        <sc-if value="{{cNoTime}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 10px; font-size: 14px; line-height: 20px; color: #9E3B2E;">Pick a time before you send the request.</div></sc-if>
+
+        <h2 style="margin: 36px 0 0 0; font-size: 20px; line-height: 28px; font-weight: 600;">What would you like help with?</h2>
+        <sc-if value="{{cOverLong}}" hint-placeholder-val="{{false}}">
+          <div class="field" style="margin-top: 12px; border: 1px solid #9E3B2E; border-radius: 8px; padding: 12px 14px;"><textarea rows="5" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; line-height: 26px; color: #111111;">[A note of 1,060 characters — 60 over the limit. The field keeps what was typed; it does not truncate it, because silently cutting someone’s words is worse than asking them to.]</textarea></div>
+        </sc-if>
+        <sc-if value="{{cNoteEmpty}}" hint-placeholder-val="{{true}}">
+          <div class="field" style="margin-top: 12px; border: 1px solid #D6D6D6; border-radius: 8px; padding: 12px 14px;"><textarea rows="5" placeholder="Optional" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; line-height: 26px; color: #111111;"></textarea></div>
+        </sc-if>
+        <div style="margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 14px;">
+          <span style="color: {{countFg}};">{{countHint}}</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; color: {{countFg}}; font-weight: {{countW}};">{{countNow}} / 1000</span>
+        </div>
+        <sc-if value="{{cOverLong}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 8px; font-size: 14px; line-height: 20px; color: #9E3B2E;">That is 1,060 characters. Take out 60 and it will send.</div></sc-if>
+
+        <sc-if value="{{cThrottled}}" hint-placeholder-val="{{false}}">
+          <div class="err" style="margin-top: 28px; padding: 16px 18px; border-radius: 8px; background: #F6EEDF; font-size: 15px; line-height: 23px; color: #8A5A12;">Too many attempts. Please wait 2 minutes and try again.</div>
+        </sc-if>
+        <sc-if value="{{cServer}}" hint-placeholder-val="{{false}}">
+          <div class="err" style="margin-top: 28px; padding: 16px 18px; border-radius: 8px; background: #F6E8E5; font-size: 15px; line-height: 23px; color: #9E3B2E;">Something went wrong at our end and the request was not sent. Nothing was booked. Try again, or call us on [PHONE NUMBER].</div>
+        </sc-if>
+
+        <div style="margin-top: 34px;">
+          <sc-if value="{{cIdle}}" hint-placeholder-val="{{true}}">
+            <button type="button" class="pill press focusring" onClick="{{sendCReq}}" style="height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;">Send the request<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+          </sc-if>
+          <sc-if value="{{cSending}}" hint-placeholder-val="{{false}}">
+            <button type="button" disabled="disabled" aria-disabled="true" style="height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #3B3B3B; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: wait; display: inline-flex; align-items: center; gap: 16px;">Sending<span style="width: 48px; height: 48px; border-radius: 999px; background: rgba(255,255,255,0.18); display: inline-flex; align-items: center; justify-content: center;"><span class="spin" style="width: 20px; height: 20px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #FFFFFF; display: block;"></span></span></button>
+          </sc-if>
+        </div>
+      </form>
+
+      <aside>
+        <figure style="margin: 0;">
+          <div style="position: relative; width: 100%; aspect-ratio: 4 / 5; border-radius: 8px; overflow: hidden; background: #EFE7DA;">
+            <img class="photo-tone" src="./assets/f2195b9a34550bb1371a45b9a5e3aa6d.jpg" alt="A treatment room in daylight: a practitioner in white, wearing gloves, holding a hand mirror while looking at a client’s skin." style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 54% 42%; display: block;">
+          </div>
+          <figcaption style="margin-top: 12px; font-size: 14px; line-height: 22px; color: #6B6B6B;">Thirty minutes in this room, in daylight, with a mirror.</figcaption>
+        </figure>
+        <div style="margin-top: 28px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 24px;">
+          <div style="font-size: 17px; font-weight: 600;">What happens after you send it</div>
+          <ol style="margin: 14px 0 0 0; padding-left: 20px; font-size: 15px; line-height: 25px; color: #3B3B3B;">
+            <li>The request reaches the owner. Nothing is booked yet.</li>
+            <li>We call you on the number above to agree a time.</li>
+            <li>The confirmed time appears against your reference.</li>
+          </ol>
+        </div>
+      </aside>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ===================== REQUEST RECEIVED ===================== -->
+  <sc-if value="{{isSent}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 760px; margin: 0 auto; padding: 48px 24px 110px 24px; box-sizing: border-box; text-align: center;">
+    <span style="position: relative; width: 84px; height: 84px; display: inline-flex; align-items: center; justify-content: center;">
+      <span class="ring" style="position: absolute; inset: 0; border-radius: 999px; border: 2px solid #1F6B45;"></span>
+      <span style="width: 84px; height: 84px; border-radius: 999px; background: #E7F0EA; display: inline-flex; align-items: center; justify-content: center;"><svg class="tick" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></span>
+    </span>
+    <h1 style="margin: 26px 0 0 0; font-size: clamp(32px, 3.8vw, 52px); line-height: 1.14; font-weight: 500; letter-spacing: -0.02em;">{{sentTitle}}</h1>
+    <div style="margin-top: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 22px; letter-spacing: 0.04em; font-weight: 500;">{{sentRef}}</div>
+    <div style="margin-top: 14px;"><span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;">Requested</span></div>
+    <p style="margin: 22px auto 0 auto; max-width: 480px; font-size: 17px; line-height: 27px; font-weight: 300; color: #3B3B3B;">This is not a booking yet. We call you on the number you gave us to agree a time, and the confirmed time appears against this reference.</p>
+
+    <div style="margin-top: 40px; text-align: left; border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+      <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">What you asked for</div>
+      <table style="margin-top: 14px; font-size: 16px; line-height: 26px;"><tbody>
+        <tr><td style="padding: 8px 0; color: #6B6B6B; width: 46%;">Service</td><td style="padding: 8px 0;">{{sentService}}</td></tr>
+        <tr><td style="padding: 8px 0; color: #6B6B6B;">Requested day</td><td style="padding: 8px 0;">Tuesday 8 December 2026</td></tr>
+        <tr><td style="padding: 8px 0; color: #6B6B6B;">Requested time</td><td style="padding: 8px 0;">10.30</td></tr>
+        <tr><td style="padding: 8px 0; color: #6B6B6B;">Confirmed time</td><td style="padding: 8px 0; color: #6B6B6B;">Not confirmed yet</td></tr>
+        <tr><td style="padding: 8px 0; color: #6B6B6B;">We will call</td><td style="padding: 8px 0;">077 123 4567</td></tr>
+      </tbody></table>
+    </div>
+
+    <div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center;">
+      <button type="button" class="pill press focusring" onClick="{{goTrack}}" style="height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;">Check this reference<span class="badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+      <button type="button" class="press focusring" onClick="{{goList}}" style="height: 56px; padding: 0 24px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer;">Back to treatments</button>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- ===================== ACCOUNT ===================== -->
+  <sc-if value="{{isAcct}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 1240px; margin: 0 auto; padding: 8px 24px 96px 24px; box-sizing: border-box;">
+    <h1 style="margin: 0; font-size: clamp(34px, 4.1vw, 58px); line-height: 1.14; font-weight: 500; letter-spacing: -0.02em;">Your account</h1>
+    <p style="margin: 14px 0 0 0; font-size: 17px; line-height: 27px; font-weight: 300; color: #3B3B3B;">Signed in as nihan@example.com · <a href="#top" class="ulink focusring" style="color: #111111;">Sign out</a></p>
+
+    <div style="margin-top: 38px; border-bottom: 1px solid #E4E4E4; display: flex; gap: 28px;">
+      <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2">
+        <button type="button" class="{{t.cls}} focusring" onClick="{{t.pick}}" style="position: relative; padding: 0 2px 14px 2px; border: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: {{t.w}}; color: {{t.fg}}; cursor: pointer;">{{t.label}}<span style="margin-left: 8px; font-size: 14px; color: #6B6B6B;">{{t.count}}</span></button>
+      </sc-for>
+    </div>
+
+    <!-- ORDERS -->
+    <sc-if value="{{tabOrders}}" hint-placeholder-val="{{true}}">
+      <sc-if value="{{acctEmpty}}" hint-placeholder-val="{{false}}">
+        <div style="margin-top: 40px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 64px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+          <span style="width: 56px; height: 56px; border-radius: 999px; background: #F5F5F5; color: #6B6B6B; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.1 12.1a2 2 0 0 1-2 1.9H8.1a2 2 0 0 1-2-1.9Z"></path><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"></path></svg></span>
+          <div style="font-size: 19px; font-weight: 600;">No orders yet</div>
+          <div style="font-size: 16px; line-height: 26px; color: #6B6B6B; max-width: 380px;">When you order something it appears here, with where it has got to.</div>
+          <button type="button" class="press focusring" onClick="{{goShop}}" style="margin-top: 8px; height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Shop skincare</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{acctFull}}" hint-placeholder-val="{{true}}">
+        <div style="margin-top: 32px; display: flex; flex-direction: column; gap: 14px;">
+          <sc-for list="{{orders}}" as="o" hint-placeholder-count="4">
+            <button type="button" class="press focusring" onClick="{{goOrder}}" style="width: 100%; text-align: left; border: 1px solid #E4E4E4; border-radius: 8px; padding: 22px 24px; background: #FFFFFF; font-family: 'Manrope', sans-serif; cursor: pointer; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+              <div style="min-width: 0;">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 500; letter-spacing: 0.02em; color: #111111;">{{o.ref}}</div>
+                <div style="margin-top: 5px; font-size: 15px; color: #6B6B6B;">{{o.when}} · {{o.items}}</div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 18px;">
+                <span style="font-size: 17px; font-weight: 500;">{{o.total}}</span>
+                <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: {{o.bg}}; color: {{o.fg}}; font-size: 13px; font-weight: 600;">{{o.status}}</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"></path></svg>
+              </div>
+            </button>
+          </sc-for>
+        </div>
+        <div style="margin-top: 36px; display: flex; gap: 12px; align-items: center; justify-content: center;">
+          <button type="button" disabled="disabled" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #EFEFEF; background: #FFFFFF; color: #C4C4C4; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: not-allowed;">Newer</button>
+          <span style="font-size: 15px; color: #6B6B6B;">Page 1 of 3</span>
+          <button type="button" class="press focusring" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Older</button>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <!-- BOOKINGS -->
+    <sc-if value="{{tabBookings}}" hint-placeholder-val="{{false}}">
+      <sc-if value="{{acctEmpty}}" hint-placeholder-val="{{false}}">
+        <div style="margin-top: 40px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 64px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+          <span style="width: 56px; height: 56px; border-radius: 999px; background: #F5F5F5; color: #6B6B6B; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.5h13v12h-13z"></path><path d="M5.5 11h13"></path><path d="M9 5.5V8"></path><path d="M15 5.5V8"></path></svg></span>
+          <div style="font-size: 19px; font-weight: 600;">No bookings yet</div>
+          <div style="font-size: 16px; line-height: 26px; color: #6B6B6B; max-width: 400px;">Consultations and treatments you have asked for appear here, with the time once we have confirmed it.</div>
+          <button type="button" class="press focusring" onClick="{{goConsult}}" style="margin-top: 8px; height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Request a consultation</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{acctFull}}" hint-placeholder-val="{{true}}">
+        <div style="margin-top: 32px; display: flex; flex-direction: column; gap: 14px;">
+          <sc-for list="{{bookings}}" as="b" hint-placeholder-count="3">
+            <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+              <div style="min-width: 0;">
+                <div style="font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 500; letter-spacing: 0.02em;">{{b.ref}}</div>
+                <div style="margin-top: 5px; font-size: 16px; font-weight: 500;">{{b.service}}</div>
+                <div style="margin-top: 3px; font-size: 15px; color: #6B6B6B;">{{b.when}}</div>
+              </div>
+              <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: {{b.bg}}; color: {{b.fg}}; font-size: 13px; font-weight: 600;">{{b.status}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <p style="margin: 28px 0 0 0; font-size: 15px; line-height: 24px; color: #6B6B6B;">A request is not a booking. Until the status reads Confirmed, the time beside it is the one you asked for, not one we have agreed.</p>
+      </sc-if>
+    </sc-if>
+  </main>
+  </sc-if>
+
+  <!-- ===================== ORDER DETAIL ===================== -->
+  <sc-if value="{{isOrder}}" hint-placeholder-val="{{false}}">
+  <main style="max-width: 1240px; margin: 0 auto; padding: 8px 24px 96px 24px; box-sizing: border-box;">
+    <a href="#top" class="ulink focusring" onClick="{{goAcct}}" style="display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: #3B3B3B; text-decoration: none;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 8 12l6 6"></path></svg>Your account</a>
+
+    <div style="margin-top: 22px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between;">
+      <div>
+        <h1 style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: clamp(28px, 3vw, 40px); line-height: 1.16; font-weight: 500; letter-spacing: 0.02em;">ORD-000119</h1>
+        <div style="margin-top: 8px; font-size: 16px; color: #6B6B6B;">Placed 02 Nov 2026 · Delivery · Bank transfer</div>
+      </div>
+      <span style="height: 32px; display: inline-flex; align-items: center; padding: 0 15px; border-radius: 999px; background: #E7F0EA; color: #1F6B45; font-size: 13px; font-weight: 600;">Completed</span>
+    </div>
+
+    <div style="margin-top: 34px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+      <div style="position: relative;">
+        <div style="position: absolute; left: 14px; right: 14px; top: 13px; height: 2px; background: #E4E4E4;"></div>
+        <div class="fill" style="position: absolute; left: 14px; width: 100%; top: 13px; height: 2px; background: #111111;"></div>
+        <div style="position: relative; display: flex; justify-content: space-between;">
+          <sc-for list="{{osteps}}" as="st" hint-placeholder-count="4">
+            <div style="text-align: center; width: 25%;">
+              <span style="display: inline-flex; width: 28px; height: 28px; border-radius: 999px; background: #111111; color: #FFFFFF; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></span>
+              <div style="margin-top: 10px; font-size: 14px; font-weight: 500;">{{st.label}}</div>
+              <div style="font-size: 13px; color: #6B6B6B;">{{st.date}}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div class="sum" style="margin-top: 34px;">
+      <div>
+        <h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">What you ordered</h2>
+        <div style="margin-top: 18px; display: flex; flex-direction: column;">
+          <sc-for list="{{olines}}" as="l" hint-placeholder-count="2">
+            <div style="display: flex; gap: 18px; align-items: center; padding: 18px 0; border-top: 1px solid #E4E4E4;">
+              <div style="flex: 0 0 auto; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; background: #EFE7DA; position: relative;">
+                <sc-if value="{{l.isPhoto}}" hint-placeholder-val="{{true}}"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;"></sc-if>
+                <sc-if value="{{l.isPlate}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; width: 100%; transform: scale(1.75); transform-origin: 50% 60%;"><dc-import name="ProductPlate2" type="{{l.type}}" title="{{l.title}}" size="{{l.size}}" tone="{{l.tone}}" bar="{{l.bar}}" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div></sc-if>
+              </div>
+              <div style="flex: 1 1 auto; min-width: 0;">
+                <div style="font-size: 17px; font-weight: 500;">{{l.title}}</div>
+                <div style="margin-top: 3px; font-size: 14px; color: #6B6B6B;">{{l.size}} · {{l.qty}} × {{l.unit}}</div>
+              </div>
+              <div style="flex: 0 0 auto; font-size: 17px; font-weight: 500;">{{l.total}}</div>
+            </div>
+          </sc-for>
+        </div>
+
+        <h2 style="margin: 38px 0 0 0; font-size: 20px; line-height: 28px; font-weight: 600;">Where it went</h2>
+        <p style="margin: 12px 0 0 0; font-size: 16px; line-height: 26px; color: #3B3B3B;">Nihan Kuruppu<br>077 123 4567<br>[DELIVERY ADDRESS, as the customer typed it]</p>
+      </div>
+
+      <aside>
+        <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 26px;">
+          <div style="font-size: 17px; font-weight: 600;">Totals</div>
+          <table style="margin-top: 16px; font-size: 16px; line-height: 26px;"><tbody>
+            <tr><td style="padding: 6px 0; color: #6B6B6B;">Subtotal</td><td style="padding: 6px 0; text-align: right;">Rs. 5,000</td></tr>
+            <tr><td style="padding: 6px 0; color: #6B6B6B;">Delivery</td><td style="padding: 6px 0; text-align: right;">Rs. 400</td></tr>
+          </tbody></table>
+          <div style="margin-top: 14px; padding-top: 16px; border-top: 1px solid #E4E4E4; display: flex; justify-content: space-between; align-items: baseline;">
+            <span style="font-size: 19px; font-weight: 600;">Total</span>
+            <span style="font-size: 22px; font-weight: 600;">Rs. 5,400</span>
+          </div>
+          <div style="margin-top: 20px; padding: 16px 18px; border-radius: 7px; background: #E7F0EA; font-size: 15px; line-height: 23px; color: #3B3B3B;"><strong style="color: #1F6B45; font-weight: 600;">Paid by bank transfer.</strong> Received 03 Nov 2026.</div>
+          <a href="#top" class="press focusring" onClick="{{goTrack}}" style="margin-top: 20px; height: 50px; width: 100%; box-sizing: border-box; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-size: 16px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">Track this order</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  </sc-if>
+<!-- ===================== FOOTER ===================== -->
+  <footer style="background: #242424; color: #FFFFFF; padding: 72px 0 44px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="display: flex; flex-wrap: wrap; gap: 48px; justify-content: space-between;">
+        <div style="flex: 1 1 280px; min-width: 0;">
+          <img src="./assets/5646a8b714d755b5ed5ed7f2a9479cb7.png" alt="Hale Cosmetics" style="height: 28px; width: auto; display: block;">
+          <p style="margin: 18px 0 0 0; max-width: 300px; font-size: 16px; line-height: 26px; color: rgba(255,255,255,0.78);">Skincare for everyday use, and aesthetic treatments by appointment.</p>
+        </div>
+        <div style="flex: 0 1 180px;">
+          <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Shop</div>
+          <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <sc-for list="{{footCats}}" as="c" hint-placeholder-count="7"><a href="#top" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">{{c}}</a></sc-for>
+          </div>
+        </div>
+        <div style="flex: 0 1 180px;">
+          <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Hale</div>
+          <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <a href="#top" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">Treatments</a>
+            <a href="#top" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">Consultation</a>
+            <a href="#top" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">Track an order</a>
+          </div>
+        </div>
+        <div style="flex: 0 1 220px;">
+          <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">Talk to us</div>
+          <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <span style="font-size: 19px; line-height: 27px; font-weight: 300;">[PHONE NUMBER]</span>
+            <a href="#top" class="ulink focusring" style="font-size: 16px; color: #FFFFFF; text-decoration: none;">Message on WhatsApp</a>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top: 48px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.16); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+        <span style="font-size: 14px; color: rgba(255,255,255,0.64);">Hale Cosmetics and Aesthetics</span>
+        <a href="#top" class="ulink focusring" style="font-size: 14px; color: rgba(255,255,255,0.64); text-decoration: none;">Owner sign in</a>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2400}}'>
+class Component extends DCLogic {
+  state = { screen: 'list', list: 'ready', gate: 'locked', treq: 'idle', creq: 'idle',
+            sent: 'consultation', acct: 'full', tab: 'orders', day: 8, time: '10.30' };
+
+  go = (p) => () => this.setState(p);
+
+  renderVals() {
+    const S = this.state;
+    const chip = (on) => ({ bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', fg: on ? '#111111' : '#FFFFFF', bd: on ? '#FFFFFF' : 'rgba(255,255,255,0.26)' });
+
+    const screenDefs = [['list','Treatments'],['detail','Treatment detail'],['treq','Treatment request'],
+                        ['creq','Consultation request'],['sent','Request received'],['acct','Account'],['order','Order detail']];
+    const screens = screenDefs.map(([id,label]) => Object.assign({ label, pick: this.go({ screen: id }) }, chip(S.screen === id)));
+
+    const stateDefs = {
+      list:   [['ready','Ready'],['loading','Loading'],['error','Error']],
+      detail: [['open','Open'],['locked','Locked'],['followup','Follow-up needed'],['withdrawn','Withdrawn'],['unsuitable','Not suitable'],['visitor','Not logged in'],['error','Could not check']],
+      treq:   [['idle','Ready'],['errors','Field errors'],['sending','Sending'],['throttled','Too many attempts'],['server','Server error']],
+      creq:   [['idle','Ready'],['noday','No day chosen'],['notime','No time chosen'],['errors','Field errors'],['long','Note too long'],['already','A request is open'],['sending','Sending'],['throttled','Too many attempts'],['server','Server error']],
+      sent:   [['consultation','A consultation'],['treatment','A treatment']],
+      acct:   [['full','With history'],['empty','Empty']],
+      order:  [['one','The order']]
+    };
+    const cur = { list: S.list, detail: S.gate, treq: S.treq, creq: S.creq, sent: S.sent, acct: S.acct, order: 'one' }[S.screen];
+    const key = { list: 'list', detail: 'gate', treq: 'treq', creq: 'creq', sent: 'sent', acct: 'acct', order: 'order' }[S.screen];
+    const states = (stateDefs[S.screen] || []).map(([id,label]) =>
+      Object.assign({ label, pick: this.go({ [key]: id }) }, chip(cur === id)));
+
+    // ---------- treatments. Names and durations are the owner's; the prices and the blurbs are not. ----------
+    const treatments = [
+      { name: 'Consultation', dur: '30 min', price: 'Rs. 2,500',  open: true,  blurb: '[WHAT THIS IS — the owner’s wording.] Thirty minutes to look at your skin and agree what, if anything, to do next.' },
+      { name: 'Hydra Facial', dur: '60 min', price: 'Rs. 15,000', open: false, blurb: '[WHAT THIS IS — the owner’s wording. No result, no promise, no medical claim.]' },
+      { name: 'Facials',      dur: '45 min', price: 'Rs. 7,500',  open: false, blurb: '[WHAT THIS IS — the owner’s wording. No result, no promise, no medical claim.]' },
+      { name: 'Lip Blushing', dur: '90 min', price: 'Rs. 10,000', open: false, blurb: '[WHAT THIS IS — the owner’s wording. No result, no promise, no medical claim.]' }
+    ].map((t) => ({ name: t.name, dur: t.dur, price: t.price, blurb: t.blurb,
+                    gateOpen: t.open, gateShut: !t.open, isConsult: t.open }));
+
+    // ---------- the gate ----------
+    const G = {
+      open:      { title: 'Your consultation is done', fg: '#1F6B45', bg: '#E7F0EA', bd: '#CBE0D4', iconBg: '#1F6B45', icon: 'tick', date: true,
+                   body: 'We saw you on 14 November 2026 and marked this treatment suitable for your skin. You can request it whenever you like.',
+                   can: true, consult: false, foot: 'Requesting it is not booking it. We still call you back to agree a time.' },
+      locked:    { title: 'A consultation comes first', fg: '#111111', bg: '#F5F5F5', bd: '#E4E4E4', iconBg: '#111111', icon: 'lock', date: false,
+                   body: 'We have no consultation on record for you. Thirty minutes with us and we can tell you whether this treatment suits your skin.',
+                   can: false, consult: true, foot: 'The button above turns on once a consultation has been done and this treatment marked suitable.' },
+      followup:  { title: 'We need to see you again', fg: '#8A5A12', bg: '#F6EEDF', bd: '#E4D9BE', iconBg: '#8A5A12', icon: 'bang', date: true,
+                   body: 'Your consultation ended with a follow-up. Book that, and if all is well this treatment opens up.',
+                   can: false, consult: true, foot: 'Nothing is wrong. It only means we wanted another look before going ahead.' },
+      withdrawn: { title: 'This treatment is not being offered', fg: '#3B3B3B', bg: '#F5F5F5', bd: '#E4E4E4', iconBg: '#6B6B6B', icon: 'bang', date: false,
+                   body: 'It has been taken off the list for the time being. This has nothing to do with you or your consultation.',
+                   can: false, consult: false, others: true, foot: 'If it comes back, it appears on the treatments page again.' },
+      unsuitable:{ title: 'This one is not for your skin', fg: '#9E3B2E', bg: '#F6E8E5', bd: '#EBD2CC', iconBg: '#9E3B2E', icon: 'cross', date: true,
+                   body: 'At your consultation we marked this treatment as not suitable for you. There are others that are, and we would rather say so than take the booking.',
+                   can: false, consult: false, ask: true, others: true, foot: 'If something has changed since then, tell us and we will look again.' },
+      visitor:   { title: 'Log in to see where you stand', fg: '#111111', bg: '#F5F5F5', bd: '#E4E4E4', iconBg: '#111111', icon: 'person', date: false,
+                   body: 'Whether this treatment is open to you depends on your own consultation, so we cannot tell you anything until you are signed in.',
+                   can: false, consult: false, login: true, foot: 'A consultation does not need an account. A treatment request does.' },
+      error:     { title: 'We could not check your consultation', fg: '#9E3B2E', bg: '#F6E8E5', bd: '#EBD2CC', iconBg: '#9E3B2E', icon: 'bang', date: false,
+                   body: 'The button stays off while we cannot read your record. Better that than letting you request something we may have to undo.',
+                   can: false, consult: false, retry: true, foot: 'Nothing on your record has changed. This one is our end, not yours.' }
+    }[S.gate];
+
+    // ---------- the day grid: December 2026, Monday first. Dec 1 is a Tuesday. ----------
+    const sundays = [6, 13, 20, 27];
+    const days = [{ blank: true, real: false }];
+    for (let n = 1; n <= 31; n++) {
+      const closed = sundays.indexOf(n) >= 0 || n === 25;
+      const on = S.day === n && !closed;
+      days.push({ blank: false, real: true, n: String(n), closed, off: closed, onStr: on ? 'true' : 'false',
+                  bg: on ? '#111111' : (closed ? '#FAFAFA' : '#FFFFFF'),
+                  fg: on ? '#FFFFFF' : (closed ? '#9A9A9A' : '#111111'),
+                  bd: on ? '#111111' : (closed ? '#EFEFEF' : '#E4E4E4'),
+                  w: on ? '600' : '500', offStr: closed ? 'true' : 'false',
+                  pick: closed ? (() => {}) : this.go({ day: n, creq: S.creq === 'noday' ? 'idle' : S.creq }) });
+    }
+
+    const slots = ['9.00', '10.30', '12.00', '14.00', '15.30', '17.00'];
+    const times = slots.map((label) => {
+      const taken = label === '12.00';
+      const on = S.time === label && !taken;
+      return { label, taken, off: taken, onStr: on ? 'true' : 'false',
+               bg: on ? '#111111' : (taken ? '#FAFAFA' : '#FFFFFF'),
+               fg: on ? '#FFFFFF' : (taken ? '#9A9A9A' : '#111111'),
+               bd: on ? '#111111' : (taken ? '#EFEFEF' : '#D6D6D6'),
+               cur: taken ? 'not-allowed' : 'pointer', offStr: taken ? 'true' : 'false',
+               pick: taken ? (() => {}) : this.go({ time: label, creq: S.creq === 'notime' ? 'idle' : S.creq }) };
+    });
+
+    const cLong = S.creq === 'long';
+    const cFieldErr = S.creq === 'errors';
+    const tFieldErr = S.treq === 'errors';
+
+    const tabs = [
+      { label: 'Orders',   count: '12', pick: this.go({ tab: 'orders' }),   cls: S.tab === 'orders'   ? 'tabline' : '', w: S.tab === 'orders'   ? '600' : '500', fg: S.tab === 'orders'   ? '#111111' : '#6B6B6B' },
+      { label: 'Bookings', count: '3',  pick: this.go({ tab: 'bookings' }), cls: S.tab === 'bookings' ? 'tabline' : '', w: S.tab === 'bookings' ? '600' : '500', fg: S.tab === 'bookings' ? '#111111' : '#6B6B6B' }
+    ];
+    const green = { bg: '#E7F0EA', fg: '#1F6B45' }, amber = { bg: '#F6EEDF', fg: '#8A5A12' }, clay = { bg: '#F6E8E5', fg: '#9E3B2E' };
+    const orders = [
+      Object.assign({ ref: 'ORD-000123', when: '08 Nov 2026', items: '2 items', total: 'Rs. 3,650', status: 'Dispatched' }, green),
+      Object.assign({ ref: 'ORD-000119', when: '02 Nov 2026', items: '2 items', total: 'Rs. 5,400', status: 'Completed' }, green),
+      Object.assign({ ref: 'ORD-000112', when: '21 Oct 2026', items: '1 item',  total: 'Rs. 2,400', status: 'Completed' }, green),
+      Object.assign({ ref: 'ORD-000104', when: '03 Oct 2026', items: '3 items', total: 'Rs. 7,050', status: 'Cancelled' }, clay)
+    ].map((o) => Object.assign({ goOrder: this.go({ screen: 'order' }) }, o));
+    const bookings = [
+      Object.assign({ ref: 'BKG-000045', service: 'Consultation', when: 'Asked for Tue 8 Dec 2026, 10.30', status: 'Requested' }, amber),
+      Object.assign({ ref: 'BKG-000038', service: 'Hydra Facial', when: 'Confirmed Fri 20 Nov 2026, 14.00', status: 'Confirmed' }, green),
+      Object.assign({ ref: 'BKG-000031', service: 'Consultation', when: 'Sat 14 Nov 2026, 11.00',          status: 'Completed' }, green)
+    ];
+
+    const olines = [
+      { title: 'Vitamin C Serum',    size: '15 ml', qty: '1', unit: 'Rs. 2,400', total: 'Rs. 2,400', isPhoto: true,  isPlate: false, type: 'dropper', tone: '#C9762A', bar: '#3B3B3B' },
+      { title: 'Rejuvenating Serum', size: '15 ml', qty: '1', unit: 'Rs. 2,600', total: 'Rs. 2,600', isPhoto: false, isPlate: true,  type: 'dropper', tone: '#6E6AA8', bar: '#3B3B3B' }
+    ];
+
+    return {
+      screens, states, four: [1,2,3,4], no: false, treatments,
+      dayNames: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], days, times,
+
+      isList: S.screen === 'list', isDetail: S.screen === 'detail', isTReq: S.screen === 'treq',
+      isCReq: S.screen === 'creq', isSent: S.screen === 'sent', isAcct: S.screen === 'acct', isOrder: S.screen === 'order',
+
+      listReady: S.list === 'ready', listLoading: S.list === 'loading', listError: S.list === 'error',
+      retryList: this.go({ list: 'ready' }),
+
+      gateTitle: G.title, gateBody: G.body, gateFg: G.fg, gateBg: G.bg, gateBd: G.bd, gateIconBg: G.iconBg, gateFoot: G.foot,
+      gateTick: G.icon === 'tick', gateLock: G.icon === 'lock', gateBang: G.icon === 'bang', gateCross: G.icon === 'cross', gatePerson: G.icon === 'person',
+      gateHasDate: !!G.date, gateRef: 'BKG-000031', gateDate: '14 Nov 2026',
+      gateCanRequest: !!G.can, gateBlocked: !G.can,
+      gateWantsConsult: !!G.consult, gateWantsLogin: !!G.login, gateWantsRetry: !!G.retry,
+      gateWantsOthers: !!G.others, gateWantsAsk: !!G.ask,
+      retryGate: this.go({ gate: 'open' }),
+
+      trIdle: S.treq !== 'sending', trSending: S.treq === 'sending',
+      trThrottled: S.treq === 'throttled', trServer: S.treq === 'server',
+      trErrors: tFieldErr, trDate: tFieldErr ? '' : 'Tue 8 Dec 2026',
+      errDateC: tFieldErr ? '#9E3B2E' : '#3B3B3B',
+      errDateB: tFieldErr ? '2px solid #9E3B2E' : '1px solid #D6D6D6',
+      sendTReq: this.go({ screen: 'sent', sent: 'treatment' }),
+
+      cIdle: S.creq !== 'sending', cSending: S.creq === 'sending',
+      cThrottled: S.creq === 'throttled', cServer: S.creq === 'server',
+      cOpenAlready: S.creq === 'already', cOverLong: cLong, cNoteEmpty: !cLong,
+      cErrors: cFieldErr, cNoDay: S.creq === 'noday', cNoTime: S.creq === 'notime',
+      cName: cFieldErr ? '' : 'Nihan Kuruppu', cPhone: cFieldErr ? '0771' : '077 123 4567',
+      cNote: cLong ? '[A note of 1,060 characters — 60 over the limit. The field keeps what was typed; it does not truncate it, because silently cutting someone’s words is worse than asking them to.]' : '',
+      errNameC: cFieldErr ? '#9E3B2E' : '#3B3B3B', errPhoneC: cFieldErr ? '#9E3B2E' : '#3B3B3B',
+      errNameB: cFieldErr ? '2px solid #9E3B2E' : '1px solid #D6D6D6',
+      errPhoneB: cFieldErr ? '2px solid #9E3B2E' : '1px solid #D6D6D6',
+      errDayC: S.creq === 'noday' ? '#9E3B2E' : '#6B6B6B',
+      errDayB: S.creq === 'noday' ? '2px solid #9E3B2E' : '1px solid #E4E4E4',
+      dayHint: S.creq === 'noday' ? 'Nothing is chosen yet.' : 'Sundays and public holidays are closed. The day you pick is a preference, not a booking.',
+      countNow: cLong ? '1,060' : '0', countFg: cLong ? '#9E3B2E' : '#6B6B6B',
+      countW: cLong ? '600' : '400', countHint: cLong ? 'Over the limit' : 'Optional',
+      sendCReq: this.go({ screen: 'sent', sent: 'consultation' }),
+
+      sentTitle: S.sent === 'consultation' ? 'Your consultation request is in' : 'Your treatment request is in',
+      sentRef: S.sent === 'consultation' ? 'BKG-000045' : 'BKG-000046',
+      sentService: S.sent === 'consultation' ? 'Consultation · 30 min' : 'Hydra Facial · 60 min',
+
+      tabs, tabOrders: S.tab === 'orders', tabBookings: S.tab === 'bookings',
+      acctFull: S.acct === 'full', acctEmpty: S.acct === 'empty', orders, bookings,
+
+      osteps: [{ label: 'Placed', date: '02 Nov 2026' }, { label: 'Confirmed', date: '03 Nov 2026' },
+               { label: 'Dispatched', date: '04 Nov 2026' }, { label: 'Completed', date: '06 Nov 2026' }],
+      olines,
+
+      footCats: ['Serums', 'Sun care', 'Whitening', 'Blemish care', 'Soaps', 'Hair', 'Body'],
+      goList: this.go({ screen: 'list', list: 'ready' }),
+      goDetail: this.go({ screen: 'detail' }),
+      goRequest: this.go({ screen: 'treq', treq: 'idle' }),
+      goConsult: this.go({ screen: 'creq', creq: 'idle' }),
+      goAcct: this.go({ screen: 'acct' }),
+      goOrder: this.go({ screen: 'order' }),
+      goLogin: this.go({}), goRegister: this.go({}), goShop: this.go({}), goTrack: this.go({}),
+      openDrawer: this.go({}),
+      noop: (e) => { if (e && e.preventDefault) e.preventDefault(); }
+    };
+  }
+}
+</script>
+</body>
+</html>
