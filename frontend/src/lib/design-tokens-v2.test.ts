@@ -1,0 +1,418 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+import { describe, expect, it } from "vitest";
+
+import { cssBlock, designFile, finalTokens, visibleLines } from "./design-v2-source";
+
+// The v2 designs are the source of truth (design/claude-design-v2/). The Handover page's "Final tokens" tables hold every value as
+// the boards use it, the Foundations page holds the type scale, spacing and elevation, and the Motion page holds the durations.
+// These tests read those files and check that globals.css declares the same values. The first-round tokens stay in globals.css
+// until the last step of the redesign (docs/redesign/build-plan.md), and design-tokens.test.ts keeps guarding them.
+const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+
+function declared(name: string): string | undefined {
+  const match = css.match(new RegExp(`(?:^|[\\s{;])${name}:\\s*([^;]+);`));
+  return match?.[1].trim().replace(/\s+/g, " ");
+}
+
+// Compare values without caring about spaces or the case of a hex colour.
+const squash = (value: string | undefined) => (value ?? "").replace(/\s+/g, "").toUpperCase();
+const numbers = (value: string | undefined) => (value ?? "").match(/-?\d+(\.\d+)?/g)?.map(Number);
+
+const tokens = finalTokens();
+const handover = new Map(tokens.map((token) => [token.name, token.value]));
+const handled = new Set<string>();
+
+function value(name: string): string {
+  const found = handover.get(name);
+  if (found === undefined) throw new Error(`The Handover has no token ${name}`);
+  handled.add(name);
+  return found;
+}
+
+describe("the Handover's final tokens", () => {
+  it("lists 49 tokens, each once", () => {
+    expect(tokens).toHaveLength(49);
+    expect(new Set(tokens.map((token) => token.name)).size).toBe(49);
+  });
+
+  // The Handover's own names are kept where they can be. Two names change because the first round already owns them in
+  // Tailwind's namespaces: --line is --color-line-1 (the first round's --color-line is a warm border) and --r-* are --radius-*.
+  describe("colour", () => {
+    const names: Record<string, string> = {
+      "--ink": "--color-ink",
+      "--ink-2": "--color-ink-2",
+      "--ink-3": "--color-ink-3",
+      "--paper": "--color-paper",
+      "--paper-2": "--color-paper-2",
+      "--paper-3": "--color-paper-3",
+      "--line": "--color-line-1",
+      "--line-2": "--color-line-2",
+      "--clay": "--color-clay",
+      "--clay-tint": "--color-clay-tint",
+      "--clay-soft": "--color-clay-soft",
+      "--amber": "--color-amber",
+      "--amber-tint": "--color-amber-tint",
+      "--green": "--color-green",
+      "--green-tint": "--color-green-tint",
+    };
+
+    it.each(Object.entries(names))("%s is declared as %s with the same value", (handoverName, cssName) => {
+      expect(squash(declared(cssName))).toBe(squash(value(handoverName)));
+    });
+  });
+
+  describe("shape, size and spacing", () => {
+    const radii: Record<string, string> = {
+      "--r-pill": "--radius-pill",
+      "--r-glass": "--radius-glass",
+      "--r-card": "--radius-card",
+      "--r-panel": "--radius-panel",
+      "--r-thumb": "--radius-thumb",
+      "--r-hair": "--radius-hair",
+    };
+
+    it.each(Object.entries(radii))("%s is declared as %s with the same value", (handoverName, cssName) => {
+      expect(declared(cssName)).toBe(value(handoverName));
+    });
+
+    it.each(["--h-primary", "--h-secondary", "--h-action", "--h-quiet", "--h-pill", "--gutter-public", "--gutter-admin"])(
+      "%s is declared with the same value",
+      (name) => {
+        expect(declared(name)).toBe(value(name));
+      },
+    );
+
+    // The two rhythms are lists ("20 / 28 / 36 / 48px"). Tailwind's 4 px spacing already gives every step (p-5, p-7, p-9, p-12 and
+    // p-3.5, p-4.5), so the tokens are kept as written, for reference, and the numbers are what is compared.
+    it.each(["--step", "--step-admin"])("%s lists the same steps", (name) => {
+      expect(numbers(declared(name))).toEqual(numbers(value(name)));
+    });
+
+    it("--focus is the one focus ring", () => {
+      expect(squash(declared("--focus"))).toBe(squash(value("--focus")));
+    });
+  });
+
+  describe("glass", () => {
+    // The Handover writes each recipe as "fill + blur" (rgba(24,24,24,0.58) + blur(18px) saturate(1.1)). globals.css holds the two
+    // halves apart: --glass-photo is the fill and --glass-photo-filter is the backdrop filter.
+    it.each(["--glass-photo", "--glass-app", "--glass-dialog", "--glass-badge", "--glass-lens"])(
+      "%s is the Handover's fill plus its filter",
+      (name) => {
+        const written = squash(value(name)).replace("+", "");
+        expect(squash(declared(name)) + squash(declared(`${name}-filter`))).toBe(written);
+      },
+    );
+
+    it("--scrim is declared with the same value", () => {
+      expect(squash(declared("--scrim"))).toBe(squash(value("--scrim")));
+    });
+
+    // "--glass-off: opaque equivalents". Each glass surface that blurs has a nearly opaque fill (the brief asks for about 92 percent
+    // and the Glass page's own fallbacks are 0.92 and 0.94) for reduced transparency, no backdrop-filter and the .noglass class.
+    it.each(["--glass-photo-off", "--glass-app-off", "--glass-dialog-off", "--glass-badge-off"])(
+      "%s is at least 90 percent opaque",
+      (name) => {
+        handled.add("--glass-off");
+        const alpha = numbers(declared(name))?.[3];
+        expect(alpha).toBeGreaterThanOrEqual(0.9);
+      },
+    );
+  });
+
+  describe("motion", () => {
+    it("--ease is the curve the first round already calls ease-hale", () => {
+      expect(declared("--ease-hale")).toBe(value("--ease"));
+    });
+
+    it("--ease-linear is declared", () => {
+      expect(declared("--ease-linear")).toBe(value("--ease-linear"));
+    });
+
+    it.each(["--t-tap", "--t-state", "--t-move", "--t-morph"])("%s is declared with the same value", (name) => {
+      expect(declared(name)).toBe(value(name));
+    });
+
+    // "0.01ms, no transform": the duration a reduced-motion visitor gets; "no transform" is for the components to honour.
+    it("--reduced is the duration the Handover gives", () => {
+      expect(value("--reduced").startsWith(declared("--reduced") ?? "no such token")).toBe(true);
+    });
+  });
+
+  describe("photographs", () => {
+    it.each(["--photo-tone", "--photo-tone-owner"])("%s is declared with the same value", (name) => {
+      expect(declared(name)).toBe(value(name));
+    });
+
+    it("--photo-ratio is 3 / 4", () => {
+      expect(squash(declared("--photo-ratio"))).toBe(squash(value("--photo-ratio")));
+    });
+
+    it("--photo-thumb starts with the Handover's 40px", () => {
+      expect(value("--photo-thumb").startsWith(declared("--photo-thumb") ?? "no such token")).toBe(true);
+    });
+  });
+
+  it("covers every token in the Handover, so a token added to the design cannot be missed", () => {
+    expect([...handled].sort()).toEqual(tokens.map((token) => token.name).sort());
+  });
+});
+
+// Neutrals that the boards use and the Handover table does not list. Each one is proved to be in the boards, so none is invented.
+describe("neutrals the boards use that the Handover table does not list", () => {
+  const boards = [
+    "Admin-v2-Core.dc.html",
+    "Admin-v2-Billing.dc.html",
+    "Admin-v2-Catalogue.dc.html",
+    "Admin-v2-Materials.dc.html",
+    "Public-v2-Shopping.dc.html",
+    "Public-v2-Booking.dc.html",
+    "Public-v2-Landing-1440.dc.html",
+    "DS-v2-Foundations.dc.html",
+  ]
+    .map((file) => designFile(file).toUpperCase())
+    .join("\n");
+
+  it.each([
+    ["graphite", "#242424", "dark sections, the footer, the splash cover (Foundations lists it)"],
+    ["menu", "#1A1A1A", "the dashboard's side menu"],
+    ["line-soft", "#EFEFEF", "the hairline inside tables and the skeleton fill"],
+    ["ink-off", "#9A9A9A", "an inactive control: a closed day, a taken time (exempt from contrast, and always carries a word)"],
+  ])("colour %s is %s, %s", (name, hex) => {
+    expect(squash(declared(`--color-${name}`))).toBe(hex);
+    expect(boards).toContain(hex);
+  });
+
+  it("takes the name graphite from the Foundations page", () => {
+    expect(designFile("DS-v2-Foundations.dc.html")).toMatch(/graphite/);
+  });
+});
+
+describe("the type scale on the Foundations page", () => {
+  const rows = visibleLines(designFile("DS-v2-Foundations.dc.html"))
+    .map((line) =>
+      line.match(
+        /^(display|h1|h2|h3|statement|lead|body|small|label|button|numeral|mono) \| (\d+) \/ (\d+) \| (\d+) \/ (\d+) \| (\d+) \| (-?[\d.]+(?:em)?) \|/,
+      ),
+    )
+    .filter((match): match is RegExpMatchArray => match !== null)
+    .map((m) => ({
+      name: m[1],
+      wide: { size: Number(m[2]), line: Number(m[3]) },
+      narrow: { size: Number(m[4]), line: Number(m[5]) },
+      weight: m[6],
+      tracking: m[7],
+    }));
+
+  // A line height of 1 or 2 is unitless (the button's "17 / 1").
+  const lineHeight = (line: number) => (line <= 3 ? `${line}` : `${line}px`);
+
+  it("has 12 sizes", () => {
+    expect(rows.map((row) => row.name)).toEqual([
+      "display",
+      "h1",
+      "h2",
+      "h3",
+      "statement",
+      "lead",
+      "body",
+      "small",
+      "label",
+      "button",
+      "numeral",
+      "mono",
+    ]);
+  });
+
+  it.each(rows.map((row) => [row.name, row] as const))("t-%s has the sizes, weight and tracking of the design", (name, row) => {
+    const block = cssBlock(css, `@utility t-${name} {`);
+    expect(block, `no @utility t-${name} in globals.css`).toBeDefined();
+
+    const narrow = (block ?? "").split("@media")[0];
+    expect(narrow).toContain(`font-size: ${row.narrow.size}px;`);
+    expect(narrow).toContain(`line-height: ${lineHeight(row.narrow.line)};`);
+    expect(narrow).toContain(`font-weight: ${row.weight};`);
+    expect(narrow).toContain(`letter-spacing: ${row.tracking};`);
+
+    if (row.wide.size !== row.narrow.size || row.wide.line !== row.narrow.line) {
+      const wide = (block ?? "").slice((block ?? "").indexOf("@media"));
+      expect(wide, `t-${name} has no wide size`).toContain(`font-size: ${row.wide.size}px;`);
+      expect(wide).toContain(`line-height: ${lineHeight(row.wide.line)};`);
+    }
+  });
+
+  it("sets the monospaced face only on t-mono (reference numbers)", () => {
+    expect(cssBlock(css, "@utility t-mono {")).toContain("var(--font-ref)");
+    expect(cssBlock(css, "@utility t-body {")).not.toContain("font-family");
+  });
+});
+
+describe("spacing, elevation and layout on the Foundations page", () => {
+  const lines = visibleLines(designFile("DS-v2-Foundations.dc.html"));
+
+  it("keeps Tailwind's 4 px spacing, which is the design's scale (s-1 is 4, s-30 is 120)", () => {
+    const steps = lines.map((line) => line.match(/^s-(\d+) (\d+)$/)).filter((m): m is RegExpMatchArray => m !== null);
+
+    expect(steps).toHaveLength(15);
+    for (const [, step, px] of steps) expect(Number(px)).toBe(Number(step) * 4);
+    expect(declared("--spacing")).toBeUndefined();
+  });
+
+  it.each(["1", "2", "3"])("--shadow-elev-%s is the design's elevation", (level) => {
+    const at = lines.indexOf(`elev-${level}`);
+    expect(at).toBeGreaterThan(-1);
+
+    const written = lines[at + 1].split(" — ")[0];
+    expect(squash(declared(`--shadow-elev-${level}`))).toBe(squash(written));
+  });
+
+  it("has a 1240 px content column and a 24 px page gutter", () => {
+    expect(lines).toContain("Content column | 1240 max, centred |");
+    expect(lines).toContain("Page gutter | 24 (phone and desktop) |");
+    expect(declared("--container-content")).toBe("1240px");
+    expect(declared("--gutter-public")).toBe("24px");
+  });
+});
+
+describe("the Motion page", () => {
+  const lines = visibleLines(designFile("DS-v2-Motion.dc.html"));
+
+  it("gives the symmetrical curve for things that slide in and out", () => {
+    expect(lines).toContain("ease-inout | cubic-bezier(0.65, 0, 0.35, 1) |");
+    expect(declared("--ease-inout")).toBe("cubic-bezier(0.65, 0, 0.35, 1)");
+  });
+
+  it.each([
+    ["micro", "--motion-micro"],
+    ["drawer, dialog", "--motion-slow"],
+    ["section reveal", "--motion-reveal"],
+    ["hero image settle", "--motion-settle"],
+    ["skeleton loop", "--motion-shimmer"],
+  ])("the %s duration is %s", (label, name) => {
+    const row = lines.find((line) => line.startsWith(`${label} | `));
+    const ms = row?.match(/(\d+) ms/)?.[1];
+
+    expect(ms, `no "${label}" row on the Motion page`).toBeDefined();
+    expect(declared(name)).toBe(`${ms}ms`);
+  });
+});
+
+describe("utilities for the tokens", () => {
+  it.each([
+    ["h-primary", "--h-primary"],
+    ["h-secondary", "--h-secondary"],
+    ["h-action", "--h-action"],
+    ["h-quiet", "--h-quiet"],
+    ["h-pill", "--h-pill"],
+  ])("%s is the button height %s", (utility, token) => {
+    expect(cssBlock(css, `@utility ${utility} {`)).toContain(`height: var(${token});`);
+  });
+
+  it("photo-tone grades a stock photograph and photo-owner never grades the owner's", () => {
+    expect(cssBlock(css, "@utility photo-tone {")).toContain("filter: var(--photo-tone);");
+    expect(cssBlock(css, "@utility photo-owner {")).toContain("filter: var(--photo-tone-owner);");
+  });
+
+  it("focus-ring draws the one focus ring", () => {
+    expect(cssBlock(css, "@utility focus-ring {")).toContain("box-shadow: var(--focus);");
+  });
+
+  it.each(["photo", "app", "dialog", "badge", "lens"])("glass-%s has its fill, its filter and its fallbacks", (name) => {
+    const block = cssBlock(css, `@utility glass-${name} {`) ?? "";
+
+    expect(block, `no @utility glass-${name}`).not.toBe("");
+    expect(block).toContain(`background: var(--glass-${name});`);
+    expect(block).toContain(`backdrop-filter: var(--glass-${name}-filter);`);
+    expect(block).toContain("@media (prefers-reduced-transparency: reduce)");
+    expect(block).toContain("@media (forced-colors: active)");
+    expect(block).toContain(":where(.noglass) &");
+  });
+
+  it.each(["photo", "app", "dialog", "badge"])("glass-%s swaps in its opaque fill without backdrop-filter", (name) => {
+    const block = cssBlock(css, `@utility glass-${name} {`) ?? "";
+
+    expect(block).toContain("@supports not (backdrop-filter: blur(1px))");
+    expect(block).toContain(`var(--glass-${name}-off)`);
+  });
+});
+
+describe("the fonts", () => {
+  const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
+
+  it("loads Manrope and IBM Plex Mono, and keeps the first round's fonts until the last step", () => {
+    expect(layout).toContain("Manrope");
+    expect(layout).toContain("IBM_Plex_Mono");
+    expect(layout).toContain('variable: "--font-manrope"');
+    expect(layout).toContain('variable: "--font-plex-mono"');
+    expect(layout).toContain("Cormorant_Garamond");
+  });
+
+  it("names them font-ui and font-ref", () => {
+    expect(declared("--font-ui")).toMatch(/^var\(--font-manrope\)/);
+    expect(declared("--font-ref")).toMatch(/^var\(--font-plex-mono\)/);
+  });
+});
+
+// The tests above read globals.css as text. This one runs Tailwind's own compiler over it, so a typo, a bad nesting or a token in the
+// wrong namespace shows up here and not when the first v2 screen is built: every v2 token and utility must turn into a class.
+describe("Tailwind compiles the v2 tokens into classes", () => {
+  const classes = [
+    "bg-ink",
+    "text-ink-2",
+    "text-ink-3",
+    "bg-paper",
+    "bg-paper-2",
+    "bg-paper-3",
+    "border-line-1",
+    "border-line-2",
+    "bg-green-tint",
+    "text-amber",
+    "text-clay",
+    "bg-menu",
+    "bg-graphite",
+    "rounded-pill",
+    "rounded-glass",
+    "rounded-card",
+    "rounded-panel",
+    "rounded-thumb",
+    "rounded-hair",
+    "shadow-elev-1",
+    "shadow-elev-2",
+    "shadow-elev-3",
+    "shadow-focus",
+    "aspect-photo",
+    "font-ui",
+    "font-ref",
+    "ease-inout",
+    "h-primary",
+    "h-pill",
+    "focus-ring",
+    "photo-tone",
+    "photo-owner",
+    "t-display",
+    "t-mono",
+    "glass-photo",
+    "glass-app",
+    "glass-dialog",
+    "glass-badge",
+    "glass-lens",
+  ];
+
+  it("makes a class for each of them, and keeps the glass fallbacks", async () => {
+    const { compile } = await import("@tailwindcss/node");
+    const compiler = await compile(readFileSync(new URL("../app/globals.css", import.meta.url), "utf8"), {
+      base: fileURLToPath(new URL("../..", import.meta.url)),
+      onDependency: () => {},
+    });
+    const built = compiler.build(classes);
+
+    for (const name of classes) expect(built, `no .${name} came out`).toContain(`.${name} {`);
+
+    const glass = built.slice(built.indexOf(".glass-photo {"));
+    expect(glass).toContain("@media (prefers-reduced-transparency: reduce)");
+    expect(glass).toContain(":where(.noglass) &");
+    expect(glass).toContain("@media (forced-colors: active)");
+  });
+});
