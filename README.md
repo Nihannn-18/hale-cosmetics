@@ -77,7 +77,7 @@ Enforced in the backend (not just the screens) and tested before the code was wr
 | `frontend/` | The Next.js site and dashboard (`src/app` routes, `src/components`, `src/lib`), and the Playwright journeys (`e2e/`) |
 | `backend/` | The Spring Boot API, by feature: `auth`, `catalog`, `orders`, `booking`, `inventory`, `billing`, `customers`, `reports`, `common`; database migrations in `src/main/resources/db/migration` |
 | `docs/` | The specification, API and database design, design and brand, decisions, and the demo script |
-| `design/claude-design/` | The approved screen designs the frontend is built to match |
+| `design/claude-design-v2/` | The v2 screen designs the frontend is being rebuilt to match (`design/claude-design/` is the superseded first round) |
 | `deploy/` | The production setup: Docker Compose, Caddy, the backup and restore scripts |
 | `scripts/` | Local setup, the throwaway system for the browser journeys, and the restore and deployment tests |
 

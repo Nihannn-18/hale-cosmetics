@@ -712,6 +712,21 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | Magnet | The design's code (7 and 5 px ranges, so at most 3.5 and 2.5 px) rather than the Design System's "3px"; off for reduced motion | Matches the screen the design shows |
 | Accessibility checks | The axe run keeps reduced motion (final state); the motion journey reads computed opacity because Playwright treats opacity 0 as visible | Both the moving and the still page are checked |
 
+### Decision log, frontend redesign (v2), step 1 (the rules and the plan), 2026-11-22
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Why | The team wanted a modern, neutral, liquid-glass look close to a chosen template. Claude Design (project "Hale Cosmetics v2") produced Design System v2, 18 boards covering all 36 routes, and a Handover page | `design/claude-design-v2/` is the source of truth; the first round in `design/claude-design/` is superseded |
+| Build order | 21 steps, each a pull request into `development`: tokens, controls, surfaces, pictures, site chrome, landing, splash handover, shop, checkout, booking, account, dashboard shell, appointments, calendar, orders, invoices and customers, catalogue, materials, the sweep, then `development` into `main` (`docs/redesign/build-plan.md`) | `main` keeps the first-round look until the last step |
+| Old and new side by side | The first-round tokens, fonts and tests stay until step 20; a screen built to v2 uses only v2 tokens | Between steps `development` is a mix; the sweep fails the build on any first-round token left |
+| Palette and type | Neutral ink, grey and white with no coloured accent; Manrope, and IBM Plex Mono only for reference numbers; no serif and no script | Replaces ivory, espresso and champagne, and the Cormorant, Jost and Parisienne fonts |
+| Photographs | The Vitamin C Serum standard: portrait 3:4 on a cream set, the frame is the photograph, plates redrawn on the same set, stock photographs as stand-ins under one shared tone, the owner's photographs never graded, people allowed in stock photographs | Replaces the white packshot frame and the "no faces" rule; the Alpha Arbutin sample on white is withdrawn |
+| Hero | A photograph only, no 3D bottle; only the splash keeps its bottle and opens onto the photograph | The hero's scene, its loop code and tests are removed in step 7 |
+| Status word | Requested on every screen; "Awaiting confirmation" stays only as the Overview tile's heading | The Booking sent page and its test change |
+| Where the designs lose | The Cancel appointment dialog's "the customer is told it is off" is not built (v1 sends no notifications); the invented calendar hours, consultation times, tab counts and shop pager give way to what the app does | CLAUDE.md: the rules and the v1 scope win over the designs |
+| Backend | No change: `image_alt` already exists and the upload endpoint already rejects a blank description | No migration |
+| Not redesigned | The printed A4 invoice (a PDF made by the backend) | The first-round invoice design stays its reference |
+
 ## 3. Development workflow
 
 | Topic | Decision |
@@ -739,6 +754,7 @@ Each phase ends with something demonstrable. No calendar dates are fixed because
 | 5 | Inventory and reports: materials, purchases, adjustments, movements, low-stock, monthly report and comparison | Entering a purchase raises stock and appears in the right month's report |
 | 6 | Billing, customers and overview: invoices, payments, PDF, the customers directory, dashboard overview (A17, built last) | R4 passes its test and the owner can create, pay and print an invoice |
 | 7 | Landing and finish: the designed landing page with the 3D splash, motion polish, accessibility pass, browser tests of the four key journeys (a fourth CI check), OpenAPI and a fuller README, deployment with HTTPS, nightly backups, a restore test and the handover guide | The owner can complete every workflow in the demo script without help, on a deployed site that has survived a restore test |
+| 8 | Frontend redesign (v2): the whole interface rebuilt to `design/claude-design-v2/` in 21 steps (`docs/redesign/build-plan.md`) | Every one of the 36 routes matches its board at 1440, 1024, 768 and 390 px; the first-round tokens, fonts and tests are gone; axe is clean; `development` is merged into `main` |
 
 ## 5. Testing and acceptance
 
@@ -778,6 +794,9 @@ Operations requirements regardless of provider: environment variables for secret
 | Personal data and consultation notes leak | Owner-only access, hashed passwords, HTTPS, no unnecessary fields |
 | Product photos look inconsistent | Product plate system, photo guide for the owner |
 | Product claims (whitening, hair growth) create compliance issues | Neutral wording; confirm every claim with the owner |
+| The redesign leaves the site half old and half new for weeks | Built on `development` only; `main` is merged once, at the last step; a screen built to v2 uses only v2 tokens, and the sweep fails the build on any first-round token left |
+| The owner has not seen the neutral v2 look (her own look was warm cream) | Show her the landing board before the last step; her own photographs keep the warmth |
+| Glass is unreadable or slow on some phones | Every glass surface has a tested opaque fallback; at most three layers on screen; blur at most 28 px; text measured against the worst pixel |
 
 ## 8. Open questions for the owner
 
