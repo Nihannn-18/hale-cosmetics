@@ -110,6 +110,13 @@ describe("FeaturedProducts", () => {
     expect(html).toMatch(/<a [^>]*href="\/shop\/2"/);
   });
 
+  it("gives each card the design's Add to cart bar", () => {
+    const html = renderToStaticMarkup(<FeaturedProducts products={[product(1), product(2)]} />);
+
+    expect(html.match(/>Add to cart<\/button>/g)).toHaveLength(2);
+    expect(html).toContain('aria-label="Add to cart: Product 1"');
+  });
+
   it("shows each product's own price, as the API sent it (rule R7)", () => {
     const html = renderToStaticMarkup(<FeaturedProducts products={[product(1)]} />);
 

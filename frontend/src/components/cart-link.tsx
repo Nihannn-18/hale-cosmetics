@@ -1,12 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { MouseEvent } from "react";
 
 import { countItems } from "@/lib/cart";
+import { browserCartUi, opensDrawer } from "@/lib/cart-ui";
 import { useCart } from "@/lib/use-cart";
 
-// The bag in the header, with the number of items on it. count is null until the page has read the cart.
-export function CartIcon({ count }: { count: number | null }) {
+// The bag in the header, with the number of items on it. count is null until the page has read the cart. It is a link to the cart page
+// (for a browser that does not run the page's scripts, and to open in a new tab); a plain click opens the cart drawer instead, when
+// there is one on this page (drawer) and onOpen is given.
+export function CartIcon({ count, drawer = false, onOpen }: { count: number | null; drawer?: boolean; onOpen?: (event: MouseEvent<HTMLAnchorElement>) => void }) {
   const items = count ?? 0;
   const label = items > 0 ? `Cart, ${items} ${items === 1 ? "item" : "items"}` : "Cart";
 
@@ -14,6 +19,8 @@ export function CartIcon({ count }: { count: number | null }) {
     <Link
       href="/cart"
       aria-label={label}
+      aria-haspopup={drawer ? "dialog" : undefined}
+      onClick={onOpen}
       className="relative grid size-11 place-items-center transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
@@ -34,5 +41,20 @@ export function CartIcon({ count }: { count: number | null }) {
 
 export function CartLink() {
   const cart = useCart();
-  return <CartIcon count={cart ? countItems(cart) : null} />;
+  const pathname = usePathname();
+  // The cart and checkout pages are the cart already, so there the bag just goes to the page.
+  const drawer = !/^\/(cart|checkout)(\/|$)/.test(pathname);
+
+  return (
+    <CartIcon
+      count={cart ? countItems(cart) : null}
+      drawer={drawer}
+      onOpen={(event) => {
+        if (opensDrawer(event, pathname)) {
+          event.preventDefault();
+          browserCartUi().openDrawer();
+        }
+      }}
+    />
+  );
 }

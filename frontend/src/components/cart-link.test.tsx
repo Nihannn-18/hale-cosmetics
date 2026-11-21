@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CartIcon } from "@/components/cart-link";
 
-// The bag in the header, with the count on it. It is a link to the cart page.
+// The bag in the header, with the count on it. It is a link to the cart page; a plain click opens the cart drawer.
 describe("CartIcon", () => {
   it("links to the cart page", () => {
     expect(renderToStaticMarkup(<CartIcon count={0} />)).toContain('href="/cart"');
@@ -33,6 +33,19 @@ describe("CartIcon", () => {
 
     expect(html).toContain('aria-label="Cart"');
     expect(html).toMatch(/opacity-0/);
+  });
+
+  it("tells a screen reader that it opens a dialog, when there is a drawer on the page", () => {
+    expect(renderToStaticMarkup(<CartIcon count={1} drawer />)).toContain('aria-haspopup="dialog"');
+    expect(renderToStaticMarkup(<CartIcon count={1} />)).not.toContain("aria-haspopup");
+  });
+
+  it("passes a click to the handler it is given, and keeps its address for a browser without scripts", () => {
+    const onOpen = () => {};
+    const link = CartIcon({ count: 1, drawer: true, onOpen });
+
+    expect(link.props.onClick).toBe(onOpen);
+    expect(link.props.href).toBe("/cart");
   });
 
   it("keeps a big count short", () => {

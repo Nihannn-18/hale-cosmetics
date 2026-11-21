@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 
 import { primaryButton, textLink } from "@/components/button-styles";
-import { ProductCard } from "@/components/product-card";
+import { FeaturedProductCard } from "@/components/featured-product-card";
 import { ScenePanel } from "@/components/scene-panel";
 import { business } from "@/lib/business";
 import type { BusinessDetails } from "@/lib/business-details";
@@ -66,8 +66,8 @@ export function HomeHero() {
 }
 
 // Real products with real prices from the API (R7). If there are none to show, or the API is down, the whole
-// section is left out: the front door never shows an error for something it does not depend on. The design's
-// "Add to cart" on the card arrives with the cart drawer; until then a card opens the product.
+// section is left out: the front door never shows an error for something it does not depend on. A card has the design's
+// "Add to cart" bar, which puts one in the cart and shows the notice.
 export function FeaturedProducts({ products }: { products: Product[] }) {
   if (products.length === 0) return null;
 
@@ -85,7 +85,7 @@ export function FeaturedProducts({ products }: { products: Product[] }) {
         <ul className="mt-[clamp(26px,3vw,44px)] grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-[clamp(18px,2.2vw,34px)]">
           {products.map((product) => (
             <li key={product.id} className="min-w-0">
-              <ProductCard product={product} />
+              <FeaturedProductCard product={product} />
             </li>
           ))}
         </ul>

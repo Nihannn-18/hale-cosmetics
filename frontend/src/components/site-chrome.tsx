@@ -1,5 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 
+import { CartDrawer } from "@/components/cart-drawer";
+import { CartToast } from "@/components/cart-toast";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { loadCategories } from "@/lib/shop";
@@ -33,6 +35,9 @@ export function SiteChrome({ children, bare = false }: { children: ReactNode; ba
       <Suspense fallback={<SiteFooter categories={[]} year={year} />}>
         <FooterWithCategories year={year} />
       </Suspense>
+      {/* The cart drawer and the "Added to cart" notice are drawn once for every public page. */}
+      <CartDrawer />
+      <CartToast />
     </div>
   );
 }

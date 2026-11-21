@@ -136,6 +136,18 @@ for (const viewport of VIEWPORTS) {
       ["a page that does not exist", "/no-such-page", () => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],
     ];
 
+    // The cart drawer, open over the landing page (the cart has a product in it, from beforeAll).
+    test("the open cart drawer", async () => {
+      await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await page.getByRole("link", { name: /^Cart, 1 item$/ }).click();
+      await expect(page.getByRole("dialog", { name: "Your cart" })).toBeVisible();
+      await expect(page.getByRole("dialog").getByText("Rs. ").first()).toBeVisible();
+      await settled(page);
+      expect(await violations(page), `accessibility problems in the open cart drawer at ${viewport.width} px`).toEqual([]);
+      if (viewport.width < 768) expect(await smallTargets(page), "the open cart drawer has controls smaller than 44 px on a touch screen").toEqual([]);
+    });
+
     for (const [name, path, ready] of pages) {
       test(`${name} (${path})`, async () => {
         // The product and treatment ids are known only after beforeAll, so these two paths are built when the test runs.
