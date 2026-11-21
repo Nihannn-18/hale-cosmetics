@@ -699,6 +699,19 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | Journeys | `skipSplash(context)` in `e2e/support.ts` sets the cookie (`guestContext` calls it); `splash.journey.ts` has the splash's own five checks | The other journeys are not hidden behind the cover |
 | Not in the design | The caption's colour (AA) and the real scene instead of the prototype's own | Stated here, not hidden |
 
+### Decision log, phase 7, pull request 10 (the landing page's motion), 2026-11-20
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| What moves | Only what the landing design draws: the hero's text entrance (after the splash), the section reveals, the price count-up and the magnetic Shop skincare button; the phone menu's stagger already existed | The page moves as designed and no more |
+| Not built | Route cross-fades, underline-drawing links, the field focus line, the condensing header, scroll storytelling, shared-element morph, drag-to-rotate (listed in docs/04 section 4, shown in no design) | CLAUDE.md says to ask the team; the developer can say which they want |
+| Library | None: CSS transitions plus one IntersectionObserver (`lib/visible.ts`); Framer Motion, which was planned, is not added | No new dependency or bundle weight; easy to add if a morph is wanted |
+| Hero entrance | Held back only while the splash is up (`entranceWaits`), so with no splash there is no movement at all | A first visit gets the entrance; everyone else gets a page that is simply there |
+| Reveals | `data-reveal` pending or shown; hidden only inside `@media (scripting: enabled) and (prefers-reduced-motion: no-preference)`; a 5 second CSS safety until the page runs (`data-hydrated`) | Never any lost content: no scripts, reduced motion, and scripts that never start all show the page |
+| Prices | Count 0 to the price in 900 ms from the design's curve; the end text is the API's own formatted text, never worked out; the server sends it as the text | R7: the animation cannot change a price; no counting without scripts or with reduced motion |
+| Magnet | The design's code (7 and 5 px ranges, so at most 3.5 and 2.5 px) rather than the Design System's "3px"; off for reduced motion | Matches the screen the design shows |
+| Accessibility checks | The axe run keeps reduced motion (final state); the motion journey reads computed opacity because Playwright treats opacity 0 as visible | Both the moving and the still page are checked |
+
 ## 3. Development workflow
 
 | Topic | Decision |

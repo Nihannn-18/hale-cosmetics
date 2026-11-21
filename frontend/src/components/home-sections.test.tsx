@@ -1,6 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { HeroStep } from "@/components/hero-step";
+import { MagneticLink } from "@/components/magnetic-link";
+import { Reveal } from "@/components/reveal";
+import { findAll } from "@/lib/test-tree";
+
 import { primaryButton, textLink } from "@/components/button-styles";
 import {
   FeaturedProducts,
@@ -347,5 +352,40 @@ describe("VisitUs", () => {
     for (const placeholder of ["placeholder", "no. 00", "colombo 00", "hello@placeholder"]) {
       expect(html).not.toContain(placeholder);
     }
+  });
+});
+
+// The motion from the landing design, as it is attached to the sections (the rules and the looks have their own tests).
+describe("the landing page's motion", () => {
+  it("enters the hero's text in the design's order, with the heading as two lines", () => {
+    const steps = findAll(HomeHero(), (element) => element.type === HeroStep).map((element) => element.props.step);
+
+    expect(steps).toEqual(["eyebrow", "lineOne", "lineTwo", "paragraph", "actions", "script"]);
+  });
+
+  it("makes the dark Shop skincare button the one that leans toward the pointer, and not the text link beside it", () => {
+    const magnetic = findAll(HomeHero(), (element) => element.type === MagneticLink);
+
+    expect(magnetic).toHaveLength(1);
+    expect(magnetic[0].props.href).toBe("/shop");
+  });
+
+  it("reveals each section after the hero as it scrolls into view", () => {
+    const sections = [
+      FeaturedProducts({ products: [product(1)] }),
+      TreatmentsSection({ services: [service(1)] }),
+      TrustPoints(),
+      WhatsAppBand(),
+      VisitUs({ details: { ...NOTHING, addressLines: ["No. 12, Galle Road"] } }),
+    ];
+
+    for (const section of sections) {
+      expect(section, "a section").not.toBeNull();
+      expect((section as { type: unknown }).type).toBe(Reveal);
+    }
+  });
+
+  it("does not reveal the hero (it enters with the splash instead)", () => {
+    expect(findAll(HomeHero(), (element) => element.type === Reveal)).toHaveLength(0);
   });
 });
