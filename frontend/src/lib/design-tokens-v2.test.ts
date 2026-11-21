@@ -183,6 +183,7 @@ describe("neutrals the boards use that the Handover table does not list", () => 
     ["ink-off", "#9A9A9A", "an inactive control: a closed day, a taken time (exempt from contrast, and always carries a word)"],
     ["ink-disabled", "#8A8A8A", "the label and text of a disabled button or field (exempt from contrast)"],
     ["ink-faint", "#C4C4C4", "the arrow of a disabled round arrow button (exempt from contrast)"],
+    ["paper-glint", "#F7F7F7", "the light band that sweeps across a loading skeleton"],
   ])("colour %s is %s, %s", (name, hex) => {
     expect(squash(declared(`--color-${name}`))).toBe(hex);
     expect(boards).toContain(hex);
@@ -354,6 +355,48 @@ describe("utilities for the tokens", () => {
     expect(block).toContain("@media (prefers-reduced-motion: reduce)");
   });
 
+  // The overlays and feedback of the design (DS-v2-Components.dc.html): a dialog scales from 0.96 and fades in over 320 ms with the page
+  // behind it blurred 6 px, and closing reverses it; the notice's hairline shrinks over its three seconds; a skeleton shimmers for 1900 ms,
+  // the one allowed loop; the confirmation tick draws itself in 700 ms and one ring spreads once. Reduced motion takes the movement away.
+  it("dialog-pop scales a dialog in from 0.96 with a fade, dims and blurs the page behind it, and reverses on close", () => {
+    const block = (cssBlock(css, "@utility dialog-pop {") ?? "").replace(/\s+/g, " ");
+
+    // The dialog rests at 0.96, and starts from 0.96 when it opens, and both are checked.
+    expect(block.split("&[open]")[0]).toContain("scale: 0.96;");
+    expect(block.split("@starting-style")[1]).toContain("scale: 0.96;");
+    expect(block).toContain("@starting-style");
+    expect(block).toContain("transition: opacity var(--t-move) var(--ease-hale)");
+    expect(block).toContain("display var(--t-move) allow-discrete");
+    expect(block).toContain("overlay var(--t-move) allow-discrete");
+    expect(block).toContain("&::backdrop");
+    expect(block).toContain("rgba(17, 17, 17, 0.38)");
+    expect(block).toContain("backdrop-filter: blur(6px);");
+    expect(block).toContain("@media (prefers-reduced-motion: reduce)");
+  });
+
+  it("skeleton shimmers for the Motion page's 1900 ms and holds still for reduced motion", () => {
+    const block = cssBlock(css, "@utility skeleton {") ?? "";
+
+    expect(block).toContain("var(--color-line-soft)");
+    expect(block).toContain("var(--color-paper-glint)");
+    expect(block).toContain("animation: hale-shimmer var(--motion-shimmer) linear infinite;");
+    expect(block).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(block).toContain("animation: none;");
+  });
+
+  it("notice-line shrinks a hairline over three seconds", () => {
+    const block = cssBlock(css, "@utility notice-line {") ?? "";
+
+    expect(block).toContain("hale-notice-line 3s linear both");
+    expect(cssBlock(css, "@keyframes hale-notice-line {")).toContain("width: 0");
+  });
+
+  it("tick-draw draws the confirmation tick in 700 ms and ring-once spreads one ring after 600 ms", () => {
+    expect(cssBlock(css, "@utility tick-draw {")).toContain("hale-draw 700ms var(--ease-hale) forwards");
+    expect(cssBlock(css, "@utility ring-once {")).toContain("hale-ring 900ms var(--ease-hale) 600ms forwards");
+    expect(cssBlock(css, "@keyframes hale-ring {")).toContain("scale(1.5)");
+  });
+
   it("focus-ring draws the one focus ring", () => {
     expect(cssBlock(css, "@utility focus-ring {")).toContain("box-shadow: var(--focus);");
   });
@@ -432,6 +475,12 @@ describe("Tailwind compiles the v2 tokens into classes", () => {
     "link-draw",
     "field-line",
     "animate-rise",
+    "dialog-pop",
+    "skeleton",
+    "notice-line",
+    "tick-draw",
+    "ring-once",
+    "bg-paper-glint",
     "text-ink-disabled",
     "text-ink-faint",
     "photo-tone",
@@ -453,7 +502,9 @@ describe("Tailwind compiles the v2 tokens into classes", () => {
     });
     const built = compiler.build(classes);
 
-    for (const name of classes) expect(built, `no .${name} came out`).toContain(`.${name} {`);
+    // A utility that styles a child (tick-draw styles its path) comes out as ".tick-draw path {", so the test looks for the class
+    // followed by a space or a brace, which also keeps ".bg-ink" from being found in ".bg-ink-2".
+    for (const name of classes) expect(built, `no .${name} came out`).toMatch(new RegExp(`\\.${name}[ {]`));
 
     const glass = built.slice(built.indexOf(".glass-photo {"));
     expect(glass).toContain("@media (prefers-reduced-transparency: reduce)");
