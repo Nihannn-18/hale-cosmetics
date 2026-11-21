@@ -72,6 +72,7 @@
   --color-ink-off: #9A9A9A;
   --color-ink-disabled: #8A8A8A; /* the label and text of a disabled button or field */
   --color-ink-faint: #C4C4C4; /* the arrow of a disabled round arrow button */
+  --color-paper-glint: #F7F7F7; /* the light band that sweeps across a loading skeleton */
 
   /* Type scale. Sizes, weights and tracking are the design system's; heading line height is the specimen's 1.15,
      lead and body are 1.7 and 1.75 as specified, and small copy uses 1.7 (the screens use 1.6 to 1.8).
@@ -747,5 +748,141 @@
 
   @media (prefers-reduced-motion: reduce) {
     animation: hale-fade 200ms linear both;
+  }
+}
+
+/* ===== v2 overlays and feedback (DS-v2-Components.dc.html) ===== */
+
+/* A native <dialog> that scales from 0.96 and fades in over 320 ms, over a page dimmed and blurred 6 px, and does the same backwards when
+   it closes. The display and overlay transitions (allow-discrete) are what let a closing dialog play its exit before it is taken off the
+   page. A browser that does not know them simply shows and hides it at once. Reduced motion: no scale, only a 200 ms fade. */
+@utility dialog-pop {
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity var(--t-move) var(--ease-hale),
+    scale var(--t-move) var(--ease-hale),
+    overlay var(--t-move) allow-discrete,
+    display var(--t-move) allow-discrete;
+
+  &[open] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  &::backdrop {
+    background: rgba(17, 17, 17, 0.38);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition:
+      opacity var(--t-move) var(--ease-hale),
+      overlay var(--t-move) allow-discrete,
+      display var(--t-move) allow-discrete;
+  }
+
+  &[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    &[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    scale: 1;
+    transition-duration: 200ms;
+
+    &::backdrop {
+      transition-duration: 200ms;
+    }
+
+    @starting-style {
+      &[open] {
+        scale: 1;
+      }
+    }
+  }
+}
+
+/* The notice's hairline shrinks over the three seconds it is shown. */
+@keyframes hale-notice-line {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0;
+  }
+}
+
+@utility notice-line {
+  animation: hale-notice-line 3s linear both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    width: 100%;
+  }
+}
+
+/* A loading placeholder: a grey bar with a lighter band that sweeps across it every 1900 ms. It is the one loop the design allows, and
+   it holds still, plain grey, for reduced motion. (The keyframes are the first round's hale-shimmer.) */
+@utility skeleton {
+  background: linear-gradient(90deg, var(--color-line-soft) 0%, var(--color-paper-glint) 38%, var(--color-line-soft) 76%);
+  background-size: 220% 100%;
+  animation: hale-shimmer var(--motion-shimmer) linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background: var(--color-line-soft);
+  }
+}
+
+/* The confirmation tick draws itself in 700 ms, and one ring spreads once behind it. Put tick-draw on the svg and ring-once on the ring. */
+@keyframes hale-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hale-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+@utility tick-draw {
+  & path {
+    stroke-dasharray: 44;
+    stroke-dashoffset: 44;
+    animation: hale-draw 700ms var(--ease-hale) forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & path {
+      stroke-dashoffset: 0;
+      animation: none;
+    }
+  }
+}
+
+@utility ring-once {
+  animation: hale-ring 900ms var(--ease-hale) 600ms forwards;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 0;
   }
 }

@@ -13,11 +13,22 @@ const SIZES = {
 export type ChipSize = keyof typeof SIZES;
 
 // A chip with its own words and tone, for what is not a lifecycle status (a customer's "Consultation needed").
-export function Chip({ tone, size = "lg", children }: { tone: ChipTone; size?: ChipSize; children: ReactNode }) {
+// onTint is for a chip on a tinted table row (the design's waiting row): it is white, so it stands out from the row.
+export function Chip({
+  tone,
+  size = "lg",
+  onTint = false,
+  children,
+}: {
+  tone: ChipTone;
+  size?: ChipSize;
+  onTint?: boolean;
+  children: ReactNode;
+}) {
+  const colours = onTint ? CHIP_COLOURS[tone].classes.replace(/bg-\S+/, "bg-paper") : CHIP_COLOURS[tone].classes;
+
   return (
-    <span
-      className={`inline-flex items-center whitespace-nowrap rounded-pill font-semibold ${SIZES[size]} ${CHIP_COLOURS[tone].classes}`}
-    >
+    <span className={`inline-flex items-center whitespace-nowrap rounded-pill font-semibold ${SIZES[size]} ${colours}`}>
       {children}
     </span>
   );
@@ -28,15 +39,17 @@ export function StatusChip<K extends StatusKind>({
   kind,
   status,
   size,
+  onTint,
 }: {
   kind: K;
   status: Parameters<typeof statusChip<K>>[1];
   size?: ChipSize;
+  onTint?: boolean;
 }) {
   const { word, tone } = statusChip(kind, status);
 
   return (
-    <Chip tone={tone} size={size}>
+    <Chip tone={tone} size={size} onTint={onTint}>
       {word}
     </Chip>
   );
