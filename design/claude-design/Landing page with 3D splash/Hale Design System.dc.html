@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Jost:wght@300;400;500&family=Parisienne&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6EF; }
+  * { box-sizing: border-box; }
+  a { color: #2A2420; text-decoration: none; }
+  a:hover { color: #B8934A; }
+  ::selection { background: #B8934A; color: #FAF6EF; }
+  @keyframes haleShimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+  @keyframes haleSpin { to { transform: rotate(360deg); } }
+</style>
+</helmet>
+
+<div style="font-family: Jost, Helvetica, Arial, sans-serif; color: #2A2420; background: #FAF6EF; -webkit-font-smoothing: antialiased; padding: clamp(28px, 5vw, 72px) clamp(20px, 5vw, 72px) 120px;">
+  <div style="max-width: 1240px; margin: 0 auto;">
+
+    <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-bottom: 28px; border-bottom: 1px solid rgba(42, 36, 32, 0.14);">
+      <div>
+        <img src="uploads/logo.png" alt="HALE" style="height: 26px; width: auto; display: block;" />
+        <h1 style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(34px, 4.6vw, 58px); letter-spacing: -0.015em; margin: 24px 0 0;">Design language</h1>
+      </div>
+      <div style="font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(42, 36, 32, 0.5);">v2 — tokens map to Tailwind</div>
+    </header>
+
+    <section style="margin-top: 72px;">
+      <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">01 — Colour</div>
+      <h2 style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(26px, 3vw, 38px); margin: 14px 0 32px;">Warm ivory, espresso, champagne</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1px; background: rgba(42, 36, 32, 0.12); border: 1px solid rgba(42, 36, 32, 0.12);">
+        <sc-for list="{{ colors }}" as="c" hint-placeholder-count="12">
+          <div style="background: #FAF6EF; padding: 0;">
+            <div style="height: 86px; background: {{ c.hex }}; border-bottom: 1px solid rgba(42, 36, 32, 0.08);"></div>
+            <div style="padding: 12px 14px 16px;">
+              <div style="font-size: 12px; font-weight: 500;">{{ c.token }}</div>
+              <div style="font-size: 11px; color: rgba(42, 36, 32, 0.5); margin-top: 4px; font-family: ui-monospace, Menlo, monospace;">{{ c.hex }}</div>
+              <div style="font-size: 11px; color: rgba(42, 36, 32, 0.5); margin-top: 6px;">{{ c.use }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top: 18px; font-size: 13px; color: rgba(42, 36, 32, 0.6); line-height: 1.7; max-width: 70ch;">Contrast: espresso on ivory 13.6:1. Champagne gold is a surface and hairline accent only — gold text sits on espresso, never on ivory below 18px. Forest is reserved for success and confirmed states.</div>
+    </section>
+
+    <section style="margin-top: 88px;">
+      <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">02 — Type</div>
+      <h2 style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(26px, 3vw, 38px); margin: 14px 0 32px;">Editorial serif over a quiet sans</h2>
+      <div style="border-top: 1px solid rgba(42, 36, 32, 0.12);">
+        <sc-for list="{{ typeScale }}" as="t" hint-placeholder-count="8">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 200px; gap: 24px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid rgba(42, 36, 32, 0.12);">
+            <div style="min-width: 0; font-family: {{ t.family }}; font-size: {{ t.size }}; font-weight: {{ t.weight }}; letter-spacing: {{ t.tracking }}; line-height: 1.15; text-transform: {{ t.transform }}; overflow: hidden; text-overflow: ellipsis;">{{ t.sample }}</div>
+            <div style="font-size: 11px; color: rgba(42, 36, 32, 0.55); line-height: 1.6;">{{ t.token }}<br />{{ t.spec }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top: 20px; font-family: Parisienne, cursive; font-size: 30px; color: #B8934A;">Beauty inspired by real life</div>
+      <div style="font-size: 11px; color: rgba(42, 36, 32, 0.5); margin-top: 6px;">font.script — once per page, never for information</div>
+    </section>
+
+    <section style="margin-top: 88px;">
+      <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">03 — Space, grid, radius, elevation</div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 44px; margin-top: 30px;">
+        <div>
+          <div style="font-size: 14px; font-weight: 500; margin-bottom: 16px;">space.* — 8px base</div>
+          <sc-for list="{{ spaces }}" as="s" hint-placeholder-count="7">
+            <div style="display: flex; align-items: center; gap: 14px; padding: 6px 0;">
+              <div style="width: 74px; font-size: 11px; font-family: ui-monospace, Menlo, monospace; color: rgba(42, 36, 32, 0.6);">{{ s.token }}</div>
+              <div style="height: 8px; width: {{ s.px }}; background: #E3D6C2;"></div>
+              <div style="font-size: 11px; color: rgba(42, 36, 32, 0.5);">{{ s.px }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div>
+          <div style="font-size: 14px; font-weight: 500; margin-bottom: 16px;">Grid and breakpoints</div>
+          <div style="display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; height: 56px; margin-bottom: 16px;">
+            <sc-for list="{{ cols }}" as="c" hint-placeholder-count="12">
+              <div style="background: rgba(184, 147, 74, 0.16);"></div>
+            </sc-for>
+          </div>
+          <div style="font-size: 13px; line-height: 1.85; color: rgba(42, 36, 32, 0.68);">12 columns, 24px gutter, 72px outer margin at 1440.<br />sm 390 · md 768 · lg 1024 · xl 1440 · max content 1240.<br />Asymmetric: text blocks span 5–7, imagery 5–12.</div>
+        </div>
+        <div>
+          <div style="font-size: 14px; font-weight: 500; margin-bottom: 16px;">Radius, hairline, elevation</div>
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;">
+            <sc-for list="{{ radii }}" as="r" hint-placeholder-count="4">
+              <div style="width: 72px;">
+                <div style="height: 48px; border: 1px solid rgba(42, 36, 32, 0.22); border-radius: {{ r.px }}; background: #F3EBDD;"></div>
+                <div style="font-size: 10px; margin-top: 7px; color: rgba(42, 36, 32, 0.55); font-family: ui-monospace, Menlo, monospace;">{{ r.token }}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="font-size: 13px; line-height: 1.85; color: rgba(42, 36, 32, 0.68);">hairline = 1px rgba(42,36,32,.12). Structure comes from rules and space.<br />elevation.0 none (default) · elevation.1 only for drawer, modal and toast: 0 12px 40px rgba(42,36,32,.10).</div>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top: 88px;">
+      <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">04 — Motion</div>
+      <h2 style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(26px, 3vw, 38px); margin: 14px 0 28px;">Slow, soft, purposeful</h2>
+      <div style="border-top: 1px solid rgba(42, 36, 32, 0.12);">
+        <sc-for list="{{ motion }}" as="m" hint-placeholder-count="6">
+          <div style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 130px; gap: 20px; padding: 15px 0; border-bottom: 1px solid rgba(42, 36, 32, 0.12); align-items: baseline;">
+            <div style="font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: #B8934A;">{{ m.token }}</div>
+            <div style="font-size: 14px; color: rgba(42, 36, 32, 0.75); min-width: 0;">{{ m.use }}</div>
+            <div style="font-size: 12px; color: rgba(42, 36, 32, 0.55); text-align: right;">{{ m.value }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top: 16px; font-size: 13px; color: rgba(42, 36, 32, 0.6);">Every easing is motion.ease = cubic-bezier(0.22, 1, 0.36, 1). prefers-reduced-motion replaces transform with a 200ms opacity fade and freezes 3D to a still frame.</div>
+    </section>
+
+    <section style="margin-top: 88px;">
+      <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">05 — Product plate system</div>
+      <h2 style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(26px, 3vw, 38px); margin: 14px 0 10px;">One photoshoot, five packages</h2>
+      <p style="font-size: 15px; line-height: 1.8; color: rgba(42, 36, 32, 0.7); max-width: 64ch; margin: 0 0 32px;">Each plate is drawn in code: the same square frame, the same light from upper left, the same plinth and contact shadow. The tonal ground comes from the category. Labels are real text, so they stay readable and translatable. Every plate is an image slot — a real photograph drops into the same frame with no layout change.</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 24px;">
+        <sc-for list="{{ plateSpecs }}" as="p" hint-placeholder-count="5">
+          <div style="min-width: 0;">
+            <dc-import name="ProductPlate" title="{{ p.name }}" size="{{ p.size }}" type="{{ p.type }}" tone="{{ p.tone }}" bar="{{ p.bar }}" hint-size="100%,100%"></dc-import>
+            <div style="font-size: 12px; margin-top: 12px; color: rgba(42, 36, 32, 0.6);">{{ p.label }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; margin-top: 36px;">
+        <div>
+          <dc-import name="ProductPlate" title="Alpha Arbutin Serum" size="15 ml" type="dropper" tone="sand" hint="{{ true }}" hint-size="100%,100%"></dc-import>
+          <div style="font-size: 12px; margin-top: 12px; color: rgba(42, 36, 32, 0.6);">State A — code render (default, shipped)</div>
+        </div>
+        <div>
+          <div style="position: relative; aspect-ratio: 1 / 1; background: #F3EBDD; border-radius: 3px; display: grid; place-items: center;">
+            <div style="position: absolute; inset: 0; background: radial-gradient(120% 95% at 18% 8%, rgba(255,255,255,0.7) 0%, rgba(255,255,255,0) 62%);"></div>
+            <div style="width: 56%; height: 70%; border: 1px dashed rgba(42, 36, 32, 0.28); border-radius: 3px; display: grid; place-items: center; text-align: center; padding: 14px;">
+              <div style="font-family: ui-monospace, Menlo, monospace; font-size: 10px; line-height: 1.7; color: rgba(42, 36, 32, 0.5);">owner photo<br />object-fit: contain<br />same frame, no shift</div>
+            </div>
+          </div>
+          <div style="font-size: 12px; margin-top: 12px; color: rgba(42, 36, 32, 0.6);">State B — real photograph uploaded</div>
+        </div>
+        <div>
+          <div style="position: relative; aspect-ratio: 1 / 1; background: linear-gradient(100deg, #F3EBDD 8%, #EFE5D4 18%, #F3EBDD 28%); background-size: 240% 100%; animation: haleShimmer 1900ms linear infinite; border-radius: 3px;"></div>
+          <div style="font-size: 12px; margin-top: 12px; color: rgba(42, 36, 32, 0.6);">State C — loading shimmer (motion.shimmer)</div>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top: 88px;">
+      <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">06 — Components</div>
+      <h2 style="font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 300; font-size: clamp(26px, 3vw, 38px); margin: 14px 0 36px;">All states</h2>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 52px;">
+
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42, 36, 32, 0.12);">Buttons</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; align-items: center;">
+            <button style="min-height: 46px; padding: 0 26px; border: none; border-radius: 4px; background: #2A2420; color: #FAF6EF; font-family: inherit; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; transition: background 180ms cubic-bezier(0.22,1,0.36,1);" style-hover="background: #44392F;">Primary</button>
+            <button style="min-height: 46px; padding: 0 26px; border: 1px solid rgba(42, 36, 32, 0.3); border-radius: 4px; background: none; color: #2A2420; font-family: inherit; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; transition: all 180ms cubic-bezier(0.22,1,0.36,1);" style-hover="border-color: #2A2420; background: rgba(42,36,32,0.04);">Secondary</button>
+            <button style="min-height: 46px; padding: 0 4px; border: none; background: none; color: #2A2420; font-family: inherit; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; border-bottom: 1px solid rgba(42,36,32,0.3);" style-hover="color: #B8934A; border-color: #B8934A;">Text link</button>
+            <button disabled="disabled" style="min-height: 46px; padding: 0 26px; border: none; border-radius: 4px; background: rgba(42,36,32,0.14); color: rgba(42,36,32,0.42); font-family: inherit; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; cursor: not-allowed;">Disabled</button>
+            <button style="min-height: 46px; padding: 0 26px; border: none; border-radius: 4px; background: #2A2420; color: #FAF6EF; font-family: inherit; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 10px; cursor: wait;">
+              <span style="width: 12px; height: 12px; border: 1.5px solid rgba(250,246,239,0.35); border-top-color: #FAF6EF; border-radius: 50%; animation: haleSpin 760ms linear infinite; display: block;"></span>Working
+            </button>
+            <button style="min-height: 46px; padding: 0 26px; border-radius: 4px; background: #2A2420; color: #FAF6EF; font-family: inherit; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; border: none; outline: 2px solid #B8934A; outline-offset: 3px;">Focus ring</button>
+          </div>
+          <div style="font-size: 12px; color: rgba(42, 36, 32, 0.55); margin-top: 16px; line-height: 1.7;">One primary per view. Magnetic hover: translate up to 3px toward cursor, motion.micro 180ms.</div>
+        </div>
+
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42, 36, 32, 0.12);">Inputs</div>
+          <div style="display: grid; gap: 22px; margin-top: 22px;">
+            <label style="display: block;">
+              <span style="display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42, 36, 32, 0.5); margin-bottom: 8px;">Full name</span>
+              <input value="Nethmi Perera" readonly="readonly" style="width: 100%; min-height: 46px; background: none; border: none; border-bottom: 1px solid rgba(42,36,32,0.25); font-family: inherit; font-size: 16px; color: #2A2420; padding: 0 2px; outline: none;" />
+            </label>
+            <label style="display: block;">
+              <span style="display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #B8934A; margin-bottom: 8px;">Phone — focused</span>
+              <input value="0777654756" readonly="readonly" style="width: 100%; min-height: 46px; background: none; border: none; border-bottom: 1.5px solid #B8934A; font-family: inherit; font-size: 16px; color: #2A2420; padding: 0 2px; outline: none;" />
+            </label>
+            <label style="display: block;">
+              <span style="display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42, 36, 32, 0.5); margin-bottom: 8px;">Email</span>
+              <input value="nethmi@" readonly="readonly" style="width: 100%; min-height: 46px; background: none; border: none; border-bottom: 1px solid #A8563F; font-family: inherit; font-size: 16px; color: #2A2420; padding: 0 2px; outline: none;" />
+              <span style="display: block; font-size: 12px; color: #A8563F; margin-top: 8px;">Please enter a full email address.</span>
+            </label>
+            <label style="display: block;">
+              <span style="display: block; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42, 36, 32, 0.5); margin-bottom: 8px;">Category — select</span>
+              <div style="display: flex; align-items: center; justify-content: space-between; min-height: 46px; border-bottom: 1px solid rgba(42,36,32,0.25); font-size: 16px;">Serums<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(42,36,32,0.5)" stroke-width="1.25"><path d="M5 9l7 7 7-7"></path></svg></div>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42, 36, 32, 0.12);">Controls</div>
+          <div style="display: grid; gap: 24px; margin-top: 22px;">
+            <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+              <div style="display: inline-flex; align-items: center; border: 1px solid rgba(42,36,32,0.22); border-radius: 4px; height: 44px;">
+                <button onClick="{{ dec }}" aria-label="Decrease" style="width: 44px; height: 44px; background: none; border: none; cursor: pointer; font-size: 17px; color: #2A2420; font-family: inherit;">−</button>
+                <div style="width: 44px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums;">{{ qty }}</div>
+                <button onClick="{{ inc }}" aria-label="Increase" style="width: 44px; height: 44px; background: none; border: none; cursor: pointer; font-size: 17px; color: #2A2420; font-family: inherit;">+</button>
+              </div>
+              <span style="font-size: 12px; color: rgba(42,36,32,0.55);">stepper — number rolls, 180ms</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 26px; flex-wrap: wrap;">
+              <label style="display: inline-flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer;">
+                <span style="width: 18px; height: 18px; border: 1px solid #2A2420; border-radius: 3px; background: #2A2420; display: grid; place-items: center;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FAF6EF" stroke-width="2.4"><path d="M4 12.5l5.5 5.5L20 7"></path></svg></span>Checked
+              </label>
+              <label style="display: inline-flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer;">
+                <span style="width: 18px; height: 18px; border: 1px solid rgba(42,36,32,0.35); border-radius: 3px;"></span>Unchecked
+              </label>
+              <label style="display: inline-flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer;">
+                <span style="width: 18px; height: 18px; border: 1px solid #2A2420; border-radius: 50%; display: grid; place-items: center;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2A2420;"></span></span>Radio
+              </label>
+              <button onClick="{{ toggleIt }}" style="display: inline-flex; align-items: center; gap: 12px; background: none; border: none; cursor: pointer; font-family: inherit; font-size: 15px; color: #2A2420; padding: 0;">
+                <span style="width: 42px; height: 24px; border-radius: 12px; background: {{ toggleBg }}; position: relative; transition: background 180ms cubic-bezier(0.22,1,0.36,1); display: block;"><span style="position: absolute; top: 3px; left: {{ knobX }}; width: 18px; height: 18px; border-radius: 50%; background: #FAF6EF; transition: left 180ms cubic-bezier(0.22,1,0.36,1);"></span></span>In stock
+              </button>
+            </div>
+            <div>
+              <div style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5); margin-bottom: 12px;">Date and time</div>
+              <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 290px;">
+                <sc-for list="{{ calCells }}" as="d" hint-placeholder-count="21">
+                  <div style="aspect-ratio: 1 / 1; min-height: 36px; display: grid; place-items: center; font-size: 13px; border-radius: 3px; border: 1px solid {{ d.border }}; background: {{ d.bg }}; color: {{ d.color }};">{{ d.n }}</div>
+                </sc-for>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px;">
+                <sc-for list="{{ slots }}" as="s" hint-placeholder-count="4">
+                  <div style="min-height: 38px; padding: 0 14px; display: grid; place-items: center; border-radius: 4px; border: 1px solid {{ s.border }}; background: {{ s.bg }}; font-size: 13px; color: {{ s.color }};">{{ s.t }}</div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42, 36, 32, 0.12);">Status badges</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 9px; margin-top: 22px;">
+            <sc-for list="{{ badges }}" as="b" hint-placeholder-count="14">
+              <span style="display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px; border-radius: 13px; border: 1px solid {{ b.border }}; background: {{ b.bg }}; color: {{ b.color }}; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;"><span style="width: 5px; height: 5px; border-radius: 50%; background: {{ b.dot }};"></span>{{ b.label }}</span>
+            </sc-for>
+          </div>
+          <div style="font-size: 12px; color: rgba(42,36,32,0.55); margin-top: 16px; line-height: 1.7;">Pending states are outlined, never filled. An invoice document and its payment status are always shown as two separate things.</div>
+        </div>
+
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42, 36, 32, 0.12);">Service row and cart line</div>
+          <div style="margin-top: 22px; border-top: 1px solid rgba(42,36,32,0.12);">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid rgba(42,36,32,0.12);">
+              <div><div style="font-size: 17px;">Hydra Facial</div><div style="font-size: 12px; color: rgba(42,36,32,0.55); margin-top: 5px;">Consultation required first</div></div>
+              <div style="text-align: right; white-space: nowrap;"><div style="font-size: 15px;">Rs. 15,000</div><div style="font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(42,36,32,0.5); margin-top: 5px;">60 min</div></div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 16px; align-items: center; padding: 18px 0; border-bottom: 1px solid rgba(42,36,32,0.12);">
+            <div style="width: 68px; flex: 0 0 auto;"><dc-import name="ProductPlate" title="Rejuvenating Serum" size="15 ml" type="dropper" tone="blush" tilt="{{ false }}" hint-size="68px,68px"></dc-import></div>
+            <div style="flex: 1 1 auto; min-width: 0;"><div style="font-size: 15px;">Rejuvenating Serum</div><div style="font-size: 12px; color: rgba(42,36,32,0.55); margin-top: 4px;">15 ml · Rs. 2,000</div></div>
+            <div style="font-size: 15px; white-space: nowrap;">Rs. 4,000</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45); padding-bottom: 12px; border-bottom: 1px solid rgba(42, 36, 32, 0.12);">Tabs, toast, empty, error, loading</div>
+          <div style="display: flex; gap: 28px; margin-top: 22px; border-bottom: 1px solid rgba(42,36,32,0.12);">
+            <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+              <div style="padding-bottom: 12px; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: {{ t.color }}; border-bottom: 1.5px solid {{ t.line }}; margin-bottom: -1px;">{{ t.label }}</div>
+            </sc-for>
+          </div>
+          <div style="margin-top: 22px; background: #2A2420; color: #FAF6EF; padding: 14px 18px; border-radius: 4px; font-size: 13px; display: flex; justify-content: space-between; gap: 16px; box-shadow: 0 12px 40px rgba(42,36,32,0.10);">Added to cart — Alpha Arbutin Serum<span style="color: rgba(250,246,239,0.5);">✕</span></div>
+          <div style="margin-top: 22px; border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; padding: 40px 24px; text-align: center;">
+            <div style="width: 30px; height: 30px; border: 1px solid rgba(42,36,32,0.25); border-radius: 50%; margin: 0 auto 16px;"></div>
+            <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px;">Nothing here yet</div>
+            <div style="font-size: 13px; color: rgba(42,36,32,0.6); margin-top: 8px;">Orders will appear as they come in.</div>
+          </div>
+          <div style="margin-top: 16px; border: 1px solid rgba(168,86,63,0.4); border-radius: 4px; padding: 18px 20px; background: rgba(168,86,63,0.05);">
+            <div style="font-size: 14px; color: #A8563F;">We could not load this list.</div>
+            <div style="font-size: 13px; color: rgba(42,36,32,0.65); margin-top: 6px;">Check the connection and try again.</div>
+            <button style="margin-top: 14px; min-height: 40px; padding: 0 18px; border: 1px solid rgba(42,36,32,0.3); border-radius: 4px; background: none; font-family: inherit; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;">Try again</button>
+          </div>
+          <div style="margin-top: 16px; display: grid; gap: 10px;">
+            <sc-for list="{{ skeleton }}" as="k" hint-placeholder-count="3">
+              <div style="height: 13px; width: {{ k }}; border-radius: 2px; background: linear-gradient(100deg, #F1E8DA 8%, #EBE0CE 18%, #F1E8DA 28%); background-size: 240% 100%; animation: haleShimmer 1900ms linear infinite;"></div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top: 88px;">
+      <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">07 — Table</div>
+      <div style="margin-top: 26px; border: 1px solid rgba(42,36,32,0.12); border-radius: 4px; overflow: hidden;">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid rgba(42,36,32,0.12); flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border: 1px solid rgba(42,36,32,0.2); border-radius: 4px; font-size: 13px; color: rgba(42,36,32,0.6);">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>Search orders
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 12px; border: 1px solid rgba(42,36,32,0.2); border-radius: 4px; font-size: 13px;">Status: All</div>
+          <div style="margin-left: auto; font-size: 12px; color: rgba(42,36,32,0.55);">1–3 of 24</div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1.1fr 1.6fr 1fr 1fr 0.9fr; gap: 16px; padding: 12px 18px; border-bottom: 1px solid rgba(42,36,32,0.12); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42,36,32,0.5);">
+          <div style="display: flex; gap: 6px; align-items: center; color: #2A2420;">Reference<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"></path><path d="M6 11l6-6 6 6"></path></svg></div>
+          <div>Customer</div><div>Date</div><div>Total</div><div>Status</div>
+        </div>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+          <div style="display: grid; grid-template-columns: 1.1fr 1.6fr 1fr 1fr 0.9fr; gap: 16px; padding: 17px 18px; border-bottom: 1px solid rgba(42,36,32,0.08); font-size: 14px; background: {{ r.bg }};">
+            <div style="font-family: ui-monospace, Menlo, monospace; font-size: 12px;">{{ r.ref }}</div>
+            <div style="min-width: 0;">{{ r.name }}</div><div style="color: rgba(42,36,32,0.65);">{{ r.date }}</div><div>{{ r.total }}</div>
+            <div><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid {{ r.badgeBorder }}; background: {{ r.badgeBg }}; color: {{ r.badgeColor }}; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;">{{ r.status }}</span></div>
+          </div>
+        </sc-for>
+        <div style="display: flex; justify-content: flex-end; gap: 6px; padding: 14px 18px;">
+          <sc-for list="{{ pages }}" as="p" hint-placeholder-count="4">
+            <div style="min-width: 34px; height: 34px; display: grid; place-items: center; border-radius: 3px; border: 1px solid {{ p.border }}; background: {{ p.bg }}; color: {{ p.color }}; font-size: 13px;">{{ p.n }}</div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="margin-top: 88px;">
+      <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">08 — Placeholders to swap</div>
+      <div style="margin-top: 22px; border-top: 1px solid rgba(42,36,32,0.12);">
+        <sc-for list="{{ placeholders }}" as="p" hint-placeholder-count="5">
+          <div style="display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; padding: 15px 0; border-bottom: 1px solid rgba(42,36,32,0.12);">
+            <div style="font-size: 13px; font-weight: 500;">{{ p.what }}</div>
+            <div style="font-size: 13px; color: rgba(42,36,32,0.65); line-height: 1.6; min-width: 0;">{{ p.note }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+class Component extends DCLogic {
+  state = { qty: 2, on: true };
+
+  renderVals() {
+    const badge = (label, kind) => {
+      const map = {
+        neutral: ['rgba(42,36,32,0.25)', 'transparent', 'rgba(42,36,32,0.7)', 'rgba(42,36,32,0.4)'],
+        pending: ['#B8934A', 'transparent', '#8E6E2E', '#B8934A'],
+        good: ['rgba(63,93,76,0.4)', 'rgba(63,93,76,0.08)', '#2F4A3B', '#3F5D4C'],
+        bad: ['rgba(168,86,63,0.4)', 'rgba(168,86,63,0.07)', '#8E432F', '#A8563F'],
+        solid: ['#2A2420', '#2A2420', '#FAF6EF', '#B8934A']
+      };
+      const c = map[kind];
+      return { label, border: c[0], bg: c[1], color: c[2], dot: c[3] };
+    };
+
+    return {
+      colors: [
+        { token: 'color.ivory', hex: '#FAF6EF', use: 'Page background' },
+        { token: 'color.sand.100', hex: '#F3EBDD', use: 'Surface, plate ground' },
+        { token: 'color.sand.300', hex: '#EADFCB', use: 'Plinth, banner' },
+        { token: 'color.blush.100', hex: '#F6EAE4', use: 'Category tint' },
+        { token: 'color.champagne.500', hex: '#B8934A', use: 'Accent, focus, gold rules' },
+        { token: 'color.champagne.700', hex: '#8E6E2E', use: 'Accent text on light' },
+        { token: 'color.forest.500', hex: '#3F5D4C', use: 'Success, confirmed' },
+        { token: 'color.espresso.900', hex: '#2A2420', use: 'Text, primary button' },
+        { token: 'color.espresso.600', hex: '#6B625A', use: 'Secondary text' },
+        { token: 'color.clay.500', hex: '#A8563F', use: 'Error, void' },
+        { token: 'color.line', hex: '#E4DCD1', use: 'Hairline 1px' },
+        { token: 'color.white', hex: '#FFFFFF', use: 'Product tile ground' }
+      ],
+      typeScale: [
+        { token: 'text.display', spec: 'Cormorant 300 / 72 / -1.5%', family: "'Cormorant Garamond', Georgia, serif", size: '58px', weight: 300, tracking: '-0.015em', transform: 'none', sample: 'Elevating natural beauty' },
+        { token: 'text.h1', spec: 'Cormorant 300 / 48', family: "'Cormorant Garamond', Georgia, serif", size: '42px', weight: 300, tracking: '-0.01em', transform: 'none', sample: 'Treatments and skincare' },
+        { token: 'text.h2', spec: 'Cormorant 400 / 32', family: "'Cormorant Garamond', Georgia, serif", size: '30px', weight: 400, tracking: '0', transform: 'none', sample: 'Alpha Arbutin Serum' },
+        { token: 'text.lead', spec: 'Jost 300 / 20 / 1.7', family: 'Jost, sans-serif', size: '20px', weight: 300, tracking: '0', transform: 'none', sample: 'Advanced, personalised care.' },
+        { token: 'text.body', spec: 'Jost 400 / 16 / 1.75', family: 'Jost, sans-serif', size: '16px', weight: 400, tracking: '0', transform: 'none', sample: 'Body copy, sentence case, 16px.' },
+        { token: 'text.small', spec: 'Jost 400 / 13', family: 'Jost, sans-serif', size: '13px', weight: 400, tracking: '0', transform: 'none', sample: 'Helper and secondary copy.' },
+        { token: 'text.label', spec: 'Jost 500 / 11 / +0.18em', family: 'Jost, sans-serif', size: '11px', weight: 500, tracking: '0.18em', transform: 'uppercase', sample: 'Navigation and eyebrows' },
+        { token: 'text.mono', spec: 'ui-monospace / 12', family: 'ui-monospace, Menlo, monospace', size: '12px', weight: 400, tracking: '0', transform: 'none', sample: 'REF HAL-2411-0184' }
+      ],
+      spaces: [
+        { token: 'space.1', px: '8px' }, { token: 'space.2', px: '16px' }, { token: 'space.3', px: '24px' },
+        { token: 'space.4', px: '32px' }, { token: 'space.6', px: '48px' }, { token: 'space.8', px: '64px' },
+        { token: 'space.12', px: '96px' }
+      ],
+      cols: Array.from({ length: 12 }, (_, i) => i),
+      radii: [
+        { token: 'radius.sm 3px', px: '3px' }, { token: 'radius.md 4px', px: '4px' },
+        { token: 'radius.lg 6px', px: '6px' }, { token: 'radius.full', px: '999px' }
+      ],
+      motion: [
+        { token: 'motion.micro', use: 'Hover, focus, magnetic button, badge colour', value: '180ms' },
+        { token: 'motion.base', use: 'Drawer, dialog, tab, stepper, plate tilt', value: '320ms' },
+        { token: 'motion.slow', use: 'Cart drawer spring, shared-element morph', value: '450ms' },
+        { token: 'motion.reveal', use: 'Section fade and 16px rise, staggered lines', value: '800ms' },
+        { token: 'motion.stagger', use: 'Delay between staggered children', value: '70ms' },
+        { token: 'motion.shimmer', use: 'Skeleton loop, low contrast sand', value: '1900ms linear' }
+      ],
+      plateSpecs: [
+        { name: 'Alpha Arbutin Serum', size: '15 ml', type: 'dropper', tone: 'sand', bar: 'none', label: 'dropper — serums' },
+        { name: 'Whitening Body Butter', size: '200 g', type: 'jar', tone: 'blush', bar: 'none', label: 'jar — creams and butters' },
+        { name: 'SPF Cream', size: 'SPF 50 PA+++', type: 'tube', tone: 'champagne', bar: 'none', label: 'tube — sun care' },
+        { name: 'Charcoal Soap', size: '100 g', type: 'soap', tone: 'sage', bar: 'charcoal', label: 'bar and box — soaps' },
+        { name: 'Herbal Hair Oil', size: '100 ml', type: 'slim', tone: 'sand', bar: 'none', label: 'slim bottle — hair' }
+      ],
+      qty: this.state.qty,
+      inc: () => this.setState((s) => ({ qty: s.qty + 1 })),
+      dec: () => this.setState((s) => ({ qty: Math.max(1, s.qty - 1) })),
+      toggleIt: () => this.setState((s) => ({ on: !s.on })),
+      toggleBg: this.state.on ? '#3F5D4C' : 'rgba(42,36,32,0.25)',
+      knobX: this.state.on ? '21px' : '3px',
+      calCells: Array.from({ length: 21 }, (_, i) => {
+        const n = i + 4;
+        const sel = n === 12;
+        const dim = n < 7;
+        return {
+          n, bg: 'transparent',
+          border: sel ? '#B8934A' : 'transparent',
+          color: dim ? 'rgba(42,36,32,0.3)' : '#2A2420'
+        };
+      }),
+      slots: ['9.30', '11.00', '14.00', '16.30'].map((t, i) => ({
+        t, border: i === 1 ? '#B8934A' : 'rgba(42,36,32,0.2)',
+        bg: 'transparent', color: i === 3 ? 'rgba(42,36,32,0.35)' : '#2A2420'
+      })),
+      badges: [
+        badge('Placed', 'neutral'), badge('Confirmed', 'good'), badge('Ready', 'neutral'),
+        badge('Dispatched', 'neutral'), badge('Completed', 'solid'), badge('Cancelled', 'bad'),
+        badge('Requested', 'pending'), badge('Rescheduled', 'pending'), badge('Rejected', 'bad'),
+        badge('Unpaid', 'pending'), badge('Partially paid', 'pending'), badge('Paid', 'good'), badge('Void', 'bad')
+      ],
+      tabs: [
+        { label: 'Details', color: '#2A2420', line: '#B8934A' },
+        { label: 'Payments', color: 'rgba(42,36,32,0.5)', line: 'transparent' },
+        { label: 'History', color: 'rgba(42,36,32,0.5)', line: 'transparent' }
+      ],
+      skeleton: ['100%', '72%', '48%'],
+      rows: [
+        { ref: 'HAL-2411-0184', name: 'Nethmi Perera', date: '08 Nov 2026', total: 'Rs. 6,500', status: 'Placed', bg: 'transparent', badgeBorder: 'rgba(42,36,32,0.25)', badgeBg: 'transparent', badgeColor: 'rgba(42,36,32,0.7)' },
+        { ref: 'HAL-2411-0183', name: 'Dinuka Jayawardena', date: '08 Nov 2026', total: 'Rs. 11,250', status: 'Confirmed', bg: 'rgba(63,93,76,0.04)', badgeBorder: 'rgba(63,93,76,0.4)', badgeBg: 'rgba(63,93,76,0.08)', badgeColor: '#2F4A3B' },
+        { ref: 'HAL-2411-0182', name: 'Shanika Fernando', date: '07 Nov 2026', total: 'Rs. 4,000', status: 'Dispatched', bg: 'transparent', badgeBorder: 'rgba(42,36,32,0.25)', badgeBg: 'transparent', badgeColor: 'rgba(42,36,32,0.7)' }
+      ],
+      pages: [1, 2, 3, '›'].map((n, i) => ({
+        n, border: i === 0 ? '#2A2420' : 'rgba(42,36,32,0.18)',
+        bg: i === 0 ? '#2A2420' : 'transparent', color: i === 0 ? '#FAF6EF' : '#2A2420'
+      })),
+      placeholders: [
+        { what: 'Product photography', note: 'Every plate is a code render. Upload a square photo per product in the dashboard product form and it replaces the render in the same frame.' },
+        { what: 'Lifestyle and mood imagery', note: 'Tonal gradient fields with monospace captions. Replace with macro texture, water, glass and botanical shots. No faces.' },
+        { what: 'Testimonials', note: 'Three quote slots with placeholder names, marked to confirm with owner.' },
+        { what: 'Trust row wording', note: 'Four quiet statements, placeholder. No certification is claimed.' },
+        { what: 'Address, hours, bank details', note: 'Placeholder Colombo address and account numbers. Phone 0777654756 is real.' }
+      ]
+    };
+  }
+}
+
+</script>
+</body>
+</html>

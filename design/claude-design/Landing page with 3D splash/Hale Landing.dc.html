@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Jost:wght@300;400;500&family=Parisienne&display=swap" rel="stylesheet" />
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6EF; }
+  * { box-sizing: border-box; }
+  a { color: #2A2420; text-decoration: none; }
+  a:hover { color: #8E6E2E; }
+  ::selection { background: #B8934A; color: #FAF6EF; }
+  @keyframes haleShimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+</style>
+</helmet>
+
+<div style="font-family: Jost, Helvetica, Arial, sans-serif; color: #2A2420; background: #FAF6EF; min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased;">
+
+  <sc-if value="{{ splashOn }}" hint-placeholder-val="{{ true }}">
+    <div onClick="{{ skipSplash }}" style="position: fixed; inset: 0; z-index: 200; background: #F1E8DA; cursor: pointer; clip-path: inset({{ splashClipTop }} 0 {{ splashClipBottom }} 0); transition: clip-path 900ms cubic-bezier(0.22, 1, 0.36, 1);">
+      <canvas ref="{{ splashCanvas }}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block;"></canvas>
+      <div style="position: absolute; left: 0; right: 0; bottom: 17%; display: flex; justify-content: center; pointer-events: none;">
+        <div style="width: 240px; overflow: hidden; clip-path: inset(0 {{ markReveal }} 0 0); transition: clip-path 900ms cubic-bezier(0.22, 1, 0.36, 1);">
+          <img src="uploads/logo.png" alt="HALE" style="width: 240px; height: auto; display: block;" />
+        </div>
+      </div>
+      <div style="position: absolute; left: 0; right: 0; bottom: 42px; text-align: center; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(42, 36, 32, 0.42); pointer-events: none;">Click or press any key to skip</div>
+    </div>
+  </sc-if>
+
+  <header style="position: fixed; top: 0; left: 0; right: 0; z-index: 120; background: {{ headerBg }}; border-bottom: 1px solid {{ headerLine }}; transition: background 400ms cubic-bezier(0.22, 1, 0.36, 1), border-color 400ms, padding 400ms cubic-bezier(0.22, 1, 0.36, 1); padding: {{ headerPad }} clamp(20px, 5vw, 72px);">
+    <div style="max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 32px;">
+      <a href="#top" style="display: flex; align-items: center; flex: 0 0 auto;"><img src="uploads/logo.png" alt="HALE Cosmetics &amp; Aesthetics" style="height: 24px; width: auto; display: block;" /></a>
+      <sc-if value="{{ wide }}" hint-placeholder-val="{{ true }}">
+        <nav style="display: flex; gap: 34px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500;">
+          <a href="#shop">Shop</a>
+          <a href="#treatments">Treatments</a>
+          <a href="#about">About</a>
+          <a href="#visit">Visit</a>
+        </nav>
+      </sc-if>
+      <div style="display: flex; align-items: center; gap: 2px;">
+        <button aria-label="Search" style="width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; cursor: pointer; color: #2A2420; border-radius: 4px;" style-hover="color: #8E6E2E;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
+        </button>
+        <button aria-label="Account" style="width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; cursor: pointer; color: #2A2420; border-radius: 4px;" style-hover="color: #8E6E2E;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="12" cy="8.5" r="4"></circle><path d="M4.5 20c1.4-4 4.1-6 7.5-6s6.1 2 7.5 6"></path></svg>
+        </button>
+        <button aria-label="Cart" onClick="{{ openCart }}" style="width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; cursor: pointer; color: #2A2420; position: relative; border-radius: 4px;" style-hover="color: #8E6E2E;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M5 7.5h14l-1.1 12.2a1.4 1.4 0 0 1-1.4 1.3H7.5a1.4 1.4 0 0 1-1.4-1.3Z"></path><path d="M8.8 7.5V6a3.2 3.2 0 0 1 6.4 0v1.5"></path></svg>
+          <span style="position: absolute; top: 6px; right: 5px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 8px; background: #B8934A; color: #2A2420; font-size: 9px; font-weight: 500; display: grid; place-items: center; opacity: {{ bagOpacity }}; transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);">{{ bagCount }}</span>
+        </button>
+        <sc-if value="{{ narrow }}" hint-placeholder-val="{{ false }}">
+          <button aria-label="Menu" onClick="{{ toggleMenu }}" style="width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; cursor: pointer; color: #2A2420;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M3.5 8h17"></path><path d="M3.5 16h17"></path></svg>
+          </button>
+        </sc-if>
+      </div>
+    </div>
+  </header>
+
+  <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 140; background: #FAF6EF; display: flex; flex-direction: column; padding: 22px clamp(20px, 5vw, 72px) 44px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; height: 52px;">
+        <img src="uploads/logo.png" alt="HALE" style="height: 22px; width: auto;" />
+        <button aria-label="Close menu" onClick="{{ toggleMenu }}" style="width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; cursor: pointer; color: #2A2420;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M5.5 5.5l13 13"></path><path d="M18.5 5.5l-13 13"></path></svg>
+        </button>
+      </div>
+      <nav style="margin-top: 52px; display: flex; flex-direction: column; gap: 22px;">
+        <sc-for list="{{ menuLinks }}" as="link" hint-placeholder-count="4">
+          <a href="{{ link.href }}" onClick="{{ toggleMenu }}" style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 38px; font-weight: 300; opacity: {{ link.o }}; transform: translateY({{ link.y }}); transition: opacity 450ms cubic-bezier(0.22, 1, 0.36, 1) {{ link.delay }}, transform 450ms cubic-bezier(0.22, 1, 0.36, 1) {{ link.delay }};">{{ link.label }}</a>
+        </sc-for>
+      </nav>
+      <div style="margin-top: auto; font-size: 13px; color: rgba(42, 36, 32, 0.55); line-height: 1.8;">No. 00, Placeholder Road, Colombo 00<br />0777654756</div>
+    </div>
+  </sc-if>
+
+  <main id="top" style="padding-top: 84px;">
+
+    <section style="padding: clamp(24px, 4vw, 56px) clamp(20px, 5vw, 72px) clamp(56px, 8vw, 112px);">
+      <div style="max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: clamp(28px, 4vw, 72px); align-items: center;">
+        <div style="min-width: 0;">
+          <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45); margin-bottom: 26px; opacity: {{ h0o }}; transform: translateY({{ h0y }}); transition: all 700ms cubic-bezier(0.22, 1, 0.36, 1);">Cosmetics &amp; aesthetics — Colombo</div>
+          <h1 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(44px, 6.4vw, 92px); font-weight: 300; line-height: 1.02; letter-spacing: -0.015em;">
+            <span style="display: block; overflow: hidden;"><span style="display: block; opacity: {{ h1o }}; transform: translateY({{ h1y }}); transition: all 800ms cubic-bezier(0.22, 1, 0.36, 1);">Elevating your</span></span>
+            <span style="display: block; overflow: hidden;"><span style="display: block; opacity: {{ h2o }}; transform: translateY({{ h2y }}); transition: all 800ms cubic-bezier(0.22, 1, 0.36, 1) 110ms;">natural beauty.</span></span>
+          </h1>
+          <p style="margin: 28px 0 0; max-width: 44ch; font-size: 17px; font-weight: 300; line-height: 1.8; color: rgba(42, 36, 32, 0.72); opacity: {{ h3o }}; transform: translateY({{ h3y }}); transition: all 800ms cubic-bezier(0.22, 1, 0.36, 1) 220ms;">Advanced, personalized aesthetic treatments and expert skincare — formulated and practised here in Sri Lanka.</p>
+          <div style="margin-top: 38px; display: flex; align-items: center; gap: 26px; flex-wrap: wrap; opacity: {{ h4o }}; transform: translateY({{ h4y }}); transition: all 800ms cubic-bezier(0.22, 1, 0.36, 1) 330ms;">
+            <a href="#shop" ref="{{ magnetRef }}" onMouseMove="{{ onMagnet }}" onMouseLeave="{{ offMagnet }}" style="display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 28px; border-radius: 4px; background: #2A2420; color: #FAF6EF; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500; transform: translate({{ magX }}, {{ magY }}); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 180ms;" style-hover="background: #44392F; color: #FAF6EF;">
+              Shop skincare
+              <svg width="20" height="10" viewBox="0 0 20 10" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M0 5h18"></path><path d="M14 1l4 4-4 4"></path></svg>
+            </a>
+            <a href="#treatments" style="font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500; border-bottom: 1px solid rgba(42, 36, 32, 0.25); padding-bottom: 4px;">View treatments</a>
+          </div>
+          <div style="margin-top: 46px; font-family: Parisienne, cursive; font-size: 28px; color: #B8934A; opacity: {{ h5o }}; transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1) 700ms;">Beauty inspired by real life</div>
+        </div>
+
+        <div style="min-width: 0; position: relative; aspect-ratio: 1 / 1.06; background: #F1E8DA; border-radius: 4px; overflow: hidden;">
+          <canvas ref="{{ heroCanvas }}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block;"></canvas>
+          <sc-if value="{{ heroFallback }}" hint-placeholder-val="{{ false }}">
+            <div style="position: absolute; left: 18px; bottom: 16px; font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: rgba(42, 36, 32, 0.42);">still frame — reduced motion / low power</div>
+          </sc-if>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop" ref="{{ shopRef }}" data-reveal="1" style="padding: 0 clamp(20px, 5vw, 72px) clamp(56px, 8vw, 112px);">
+      <div style="max-width: 1240px; margin: 0 auto;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-bottom: 24px; border-bottom: 1px solid rgba(42, 36, 32, 0.12);">
+          <div>
+            <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">The serums</div>
+            <h2 style="margin: 14px 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(28px, 3.4vw, 46px); font-weight: 300;">15 ml, amber glass</h2>
+          </div>
+          <a href="#shop" style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500; border-bottom: 1px solid rgba(42, 36, 32, 0.25); padding-bottom: 4px;">All products</a>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: clamp(18px, 2.2vw, 34px); margin-top: clamp(26px, 3vw, 44px);">
+          <sc-for list="{{ featured }}" as="p" hint-placeholder-count="4">
+            <div onMouseEnter="{{ p.enter }}" onMouseLeave="{{ p.leave }}" style="min-width: 0;">
+              <div style="position: relative; overflow: hidden; border-radius: 3px;">
+                <dc-import name="ProductPlate" title="{{ p.name }}" size="{{ p.size }}" type="{{ p.type }}" tone="{{ p.tone }}" hint-size="100%,100%"></dc-import>
+                <div style="position: absolute; left: 0; right: 0; bottom: 0; background: rgba(250, 246, 239, 0.96); border-top: 1px solid rgba(42, 36, 32, 0.1); transform: translateY({{ p.addY }}); transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);">
+                  <button onClick="{{ p.add }}" style="width: 100%; min-height: 46px; background: none; border: none; cursor: pointer; font-family: inherit; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 500; color: #2A2420;" style-hover="color: #8E6E2E;">Add to cart</button>
+                </div>
+              </div>
+              <div style="margin-top: 15px; display: flex; align-items: baseline; justify-content: space-between; gap: 14px;">
+                <div style="min-width: 0;">
+                  <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 21px; display: inline-block; position: relative; padding-bottom: 3px;">{{ p.name }}<span style="position: absolute; left: 0; bottom: 0; height: 1px; background: #B8934A; width: {{ p.ruleW }}; transition: width 350ms cubic-bezier(0.22, 1, 0.36, 1);"></span></div>
+                  <div style="font-size: 12px; color: rgba(42, 36, 32, 0.55); margin-top: 6px;">{{ p.benefit }}</div>
+                </div>
+                <div style="font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums;">{{ p.priceText }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section id="treatments" data-reveal="1" style="padding: 0 clamp(20px, 5vw, 72px) clamp(56px, 8vw, 112px);">
+      <div style="max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: clamp(28px, 4vw, 76px); align-items: center;">
+        <div style="min-width: 0; position: relative; aspect-ratio: 4 / 5; border-radius: 4px; overflow: hidden; background: radial-gradient(120% 90% at 22% 10%, #F6EEDE 0%, #E7DAC4 48%, #D6C4A8 100%);">
+          <div style="position: absolute; inset: 0; background: radial-gradient(42% 42% at 62% 58%, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 70%);"></div>
+          <div style="position: absolute; left: 18px; bottom: 16px; font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: rgba(42, 36, 32, 0.42);">placeholder — macro texture / water ripple</div>
+        </div>
+        <div style="min-width: 0;">
+          <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">Hale Aesthetic</div>
+          <h2 style="margin: 16px 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(28px, 3.4vw, 46px); font-weight: 300; line-height: 1.1;">Every treatment begins with a consultation.</h2>
+          <p style="margin: 20px 0 0; max-width: 46ch; font-size: 16px; font-weight: 300; line-height: 1.8; color: rgba(42, 36, 32, 0.72);">We assess your skin first, then recommend what suits it. A requested time is not a booking until we confirm it.</p>
+          <div style="margin-top: 32px; border-top: 1px solid rgba(42, 36, 32, 0.12);">
+            <sc-for list="{{ treatments }}" as="s" hint-placeholder-count="4">
+              <a href="#treatments" style="display: flex; align-items: baseline; justify-content: space-between; gap: 20px; padding: 18px 0; border-bottom: 1px solid rgba(42, 36, 32, 0.12); transition: background 180ms cubic-bezier(0.22, 1, 0.36, 1);" style-hover="background: rgba(184, 147, 74, 0.07);">
+                <span style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px;">{{ s.name }}</span>
+                <span style="display: flex; gap: 20px; align-items: baseline; white-space: nowrap;">
+                  <span style="font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(42, 36, 32, 0.5);">{{ s.duration }}</span>
+                  <span style="font-size: 15px;">{{ s.price }}</span>
+                </span>
+              </a>
+            </sc-for>
+          </div>
+          <a href="#consultation" style="display: inline-flex; align-items: center; gap: 12px; margin-top: 30px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500; border-bottom: 1px solid rgba(42, 36, 32, 0.25); padding-bottom: 4px;">Request a consultation</a>
+        </div>
+      </div>
+    </section>
+
+    <section data-reveal="1" style="padding: 0 clamp(20px, 5vw, 72px) clamp(56px, 8vw, 104px);">
+      <div style="max-width: 1240px; margin: 0 auto; border-top: 1px solid rgba(42, 36, 32, 0.12); border-bottom: 1px solid rgba(42, 36, 32, 0.12); padding: 32px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(max(170px, 21%), 1fr)); gap: 26px;">
+        <sc-for list="{{ trust }}" as="t" hint-placeholder-count="4">
+          <div style="min-width: 0; display: flex; gap: 13px; align-items: flex-start;">
+            <div style="width: 4px; height: 4px; border-radius: 50%; background: #B8934A; margin-top: 8px; flex: 0 0 auto;"></div>
+            <div>
+              <div style="font-size: 14px; font-weight: 500;">{{ t.title }}</div>
+              <div style="font-size: 13px; color: rgba(42, 36, 32, 0.58); margin-top: 5px; line-height: 1.6;">{{ t.body }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="max-width: 1240px; margin: 12px auto 0; font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: rgba(42, 36, 32, 0.4);">placeholder wording — to confirm with owner. no certifications claimed.</div>
+    </section>
+
+    <section data-reveal="1" style="padding: 0 clamp(20px, 5vw, 72px) clamp(56px, 8vw, 112px);">
+      <div style="max-width: 1240px; margin: 0 auto;">
+        <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">In their words</div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: clamp(24px, 3vw, 56px); margin-top: 32px;">
+          <sc-for list="{{ quotes }}" as="q" hint-placeholder-count="3">
+            <div style="min-width: 0;">
+              <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 300; font-size: 22px; line-height: 1.5; color: rgba(42, 36, 32, 0.8);">{{ q.text }}</div>
+              <div style="font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45); margin-top: 18px;">{{ q.who }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="margin-top: 22px; font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: rgba(42, 36, 32, 0.4);">placeholder testimonials — replace with real customer words</div>
+      </div>
+    </section>
+
+    <section data-reveal="1" style="padding: 0 0 clamp(56px, 8vw, 112px);">
+      <div style="position: relative; background: #2A2420; color: #FAF6EF; padding: clamp(44px, 6vw, 86px) clamp(20px, 5vw, 72px);">
+        <div style="max-width: 1240px; margin: 0 auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; flex-wrap: wrap;">
+          <div style="min-width: 0;">
+            <div style="font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: rgba(250, 246, 239, 0.5);">Questions about your skin?</div>
+            <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(30px, 4.2vw, 56px); font-weight: 300; margin-top: 14px; line-height: 1.1;">Message us on WhatsApp.</div>
+            <div style="font-size: 15px; color: rgba(250, 246, 239, 0.65); margin-top: 14px;">We reply during opening hours. 0777654756</div>
+          </div>
+          <a href="https://wa.me/94777654756" style="display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 28px; border-radius: 4px; background: #B8934A; color: #2A2420; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500; transition: background 180ms cubic-bezier(0.22, 1, 0.36, 1);" style-hover="background: #CDA75B; color: #2A2420;">
+            Ask on WhatsApp
+            <svg width="20" height="10" viewBox="0 0 20 10" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M0 5h18"></path><path d="M14 1l4 4-4 4"></path></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="visit" data-reveal="1" style="padding: 0 clamp(20px, 5vw, 72px) clamp(56px, 8vw, 104px);">
+      <div style="max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: clamp(28px, 4vw, 72px);">
+        <div style="min-width: 0;">
+          <h2 style="margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(28px, 3.4vw, 46px); font-weight: 300;">Visit us</h2>
+          <p style="margin: 18px 0 0; max-width: 32ch; font-size: 16px; font-weight: 300; line-height: 1.8; color: rgba(42, 36, 32, 0.72);">The studio and the clinic share one address. Walk in for products, book ahead for treatments.</p>
+        </div>
+        <div style="min-width: 0; display: grid; gap: 24px; align-content: start;">
+          <div>
+            <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">Address</div>
+            <div style="font-size: 16px; line-height: 1.7; margin-top: 8px;">No. 00, Placeholder Road,<br />Colombo 00, Sri Lanka</div>
+          </div>
+          <div>
+            <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">Contact</div>
+            <div style="font-size: 16px; line-height: 1.7; margin-top: 8px;">0777654756<br />hello@placeholder.lk</div>
+          </div>
+        </div>
+        <div style="min-width: 0;">
+          <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(42, 36, 32, 0.45);">Opening hours</div>
+          <div style="margin-top: 12px; border-top: 1px solid rgba(42, 36, 32, 0.12);">
+            <sc-for list="{{ hours }}" as="h" hint-placeholder-count="3">
+              <div style="display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid rgba(42, 36, 32, 0.12); font-size: 15px;">
+                <span style="color: rgba(42, 36, 32, 0.6);">{{ h.day }}</span>
+                <span>{{ h.time }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="margin-top: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: rgba(42, 36, 32, 0.4);">placeholder hours — to confirm with owner</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="about" style="background: #2A2420; color: #EFE9DF; padding: clamp(44px, 6vw, 84px) clamp(20px, 5vw, 72px) 34px;">
+    <div style="max-width: 1240px; margin: 0 auto;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(max(160px, 21%), 1fr)); gap: clamp(28px, 4vw, 64px);">
+        <div style="min-width: 0;">
+          <img src="uploads/logo-white.png" alt="HALE" style="height: 24px; width: auto; display: block;" />
+          <div style="margin-top: 20px; font-family: Parisienne, cursive; font-size: 20px; color: #C9A765;">Beauty inspired by real life</div>
+        </div>
+        <sc-for list="{{ footer }}" as="col" hint-placeholder-count="3">
+          <div style="min-width: 0;">
+            <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(239, 233, 223, 0.45);">{{ col.title }}</div>
+            <div style="display: flex; flex-direction: column; gap: 11px; margin-top: 16px;">
+              <sc-for list="{{ col.items }}" as="it" hint-placeholder-count="4">
+                <a href="#about" style="font-size: 14px; color: rgba(239, 233, 223, 0.78);" style-hover="color: #C9A765;">{{ it }}</a>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top: clamp(36px, 5vw, 68px); padding-top: 20px; border-top: 1px solid rgba(239, 233, 223, 0.15); display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 12px; color: rgba(239, 233, 223, 0.5);">
+        <span>© 2026 HALE Cosmetics &amp; Aesthetics</span>
+        <span>Colombo, Sri Lanka · 0777654756</span>
+      </div>
+    </div>
+  </footer>
+
+  <sc-if value="{{ cartOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeCart }}" style="position: fixed; inset: 0; z-index: 150; background: rgba(42, 36, 32, 0.3);"></div>
+  </sc-if>
+  <div style="position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100%); z-index: 160; background: #FAF6EF; border-left: 1px solid rgba(42, 36, 32, 0.12); box-shadow: 0 12px 40px rgba(42, 36, 32, 0.1); transform: translateX({{ cartX }}); transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column;">
+    <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; border-bottom: 1px solid rgba(42, 36, 32, 0.12);">
+      <div style="font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;">Your cart</div>
+      <button aria-label="Close cart" onClick="{{ closeCart }}" style="width: 44px; height: 44px; display: grid; place-items: center; background: none; border: none; cursor: pointer; color: #2A2420;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><path d="M5.5 5.5l13 13"></path><path d="M18.5 5.5l-13 13"></path></svg>
+      </button>
+    </div>
+    <div style="flex: 1 1 auto; overflow-y: auto; padding: 8px 24px;">
+      <sc-if value="{{ cartEmpty }}" hint-placeholder-val="{{ true }}">
+        <div style="padding: 72px 8px; text-align: center;">
+          <div style="width: 30px; height: 30px; border: 1px solid rgba(42, 36, 32, 0.25); border-radius: 50%; margin: 0 auto 16px;"></div>
+          <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 22px;">Your cart is empty</div>
+          <div style="font-size: 13px; color: rgba(42, 36, 32, 0.6); margin-top: 8px;">Add a serum to get started.</div>
+        </div>
+      </sc-if>
+      <sc-for list="{{ cartLines }}" as="l" hint-placeholder-count="0">
+        <div style="display: flex; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid rgba(42, 36, 32, 0.1);">
+          <div style="width: 64px; flex: 0 0 auto;">
+            <dc-import name="ProductPlate" title="{{ l.name }}" size="{{ l.size }}" type="{{ l.type }}" tone="{{ l.tone }}" tilt="{{ false }}" hint-size="64px,64px"></dc-import>
+          </div>
+          <div style="flex: 1 1 auto; min-width: 0;">
+            <div style="font-family: 'Cormorant Garamond', Georgia, serif; font-size: 18px;">{{ l.name }}</div>
+            <div style="font-size: 12px; color: rgba(42, 36, 32, 0.55); margin-top: 3px;">{{ l.size }} · {{ l.unit }}</div>
+            <div style="display: inline-flex; align-items: center; border: 1px solid rgba(42, 36, 32, 0.2); border-radius: 4px; height: 34px; margin-top: 10px;">
+              <button onClick="{{ l.dec }}" aria-label="Decrease" style="width: 34px; height: 34px; background: none; border: none; cursor: pointer; font-size: 15px; color: #2A2420; font-family: inherit;">−</button>
+              <div style="width: 30px; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums;">{{ l.qty }}</div>
+              <button onClick="{{ l.inc }}" aria-label="Increase" style="width: 34px; height: 34px; background: none; border: none; cursor: pointer; font-size: 15px; color: #2A2420; font-family: inherit;">+</button>
+            </div>
+          </div>
+          <div style="font-size: 15px; white-space: nowrap; align-self: flex-start; padding-top: 2px;">{{ l.lineTotal }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="border-top: 1px solid rgba(42, 36, 32, 0.12); padding: 20px 24px 24px;">
+      <div style="display: flex; justify-content: space-between; font-size: 15px;"><span style="color: rgba(42, 36, 32, 0.6);">Subtotal</span><span>{{ cartTotal }}</span></div>
+      <div style="font-size: 12px; color: rgba(42, 36, 32, 0.5); margin-top: 8px;">Delivery calculated at checkout.</div>
+      <a href="#checkout" style="display: flex; align-items: center; justify-content: center; min-height: 50px; margin-top: 16px; border-radius: 4px; background: #2A2420; color: #FAF6EF; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500;" style-hover="background: #44392F; color: #FAF6EF;">Checkout</a>
+    </div>
+  </div>
+
+  <div style="position: fixed; top: 94px; right: clamp(16px, 4vw, 36px); z-index: 170; pointer-events: none;">
+    <div style="background: #2A2420; color: #FAF6EF; padding: 14px 20px; border-radius: 4px; font-size: 13px; box-shadow: 0 12px 40px rgba(42, 36, 32, 0.1); opacity: {{ toastO }}; transform: translateY({{ toastY }}); transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1);">{{ toastText }}</div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;enableSplash&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;enable3D&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
+class Component extends DCLogic {
+  state = {
+    splashOn: false, splashPhase: 0, scrolled: false, narrow: false, menuOpen: false,
+    heroFallback: false, hover: -1, toast: '', heroIn: false, cart: [], cartOpen: false,
+    priceT: 0, magX: 0, magY: 0
+  };
+
+  constructor(props) {
+    super(props);
+    this.splashCanvas = React.createRef();
+    this.heroCanvas = React.createRef();
+    this.shopRef = React.createRef();
+    this.magnetRef = React.createRef();
+    this.timers = [];
+    this.catalogue = [
+      { id: 'arbutin', name: 'Alpha Arbutin Serum', size: '15 ml', price: 2000, type: 'dropper', tone: 'sand', benefit: 'Evens tone over time' },
+      { id: 'pimple-s', name: 'Pimple Care Serum', size: '15 ml', price: 2500, type: 'dropper', tone: 'sage', benefit: 'For congested, breakout-prone skin' },
+      { id: 'rejuv', name: 'Rejuvenating Serum', size: '15 ml', price: 2000, type: 'dropper', tone: 'blush', benefit: 'Nightly renewal' },
+      { id: 'sun-s', name: 'Sunscreen Serum', size: '30 ml', price: 2000, type: 'dropper', tone: 'champagne', benefit: 'Light daily protection' }
+    ];
+  }
+
+  get reduced() { return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  get lowPower() { return (navigator.hardwareConcurrency || 8) <= 4 || innerWidth < 560; }
+
+  componentDidMount() {
+    const seen = (() => { try { return sessionStorage.getItem('hale-splash-seen') === '1'; } catch (e) { return false; } })();
+    const wantSplash = (this.props.enableSplash ?? true) && !seen;
+    this.setState({ narrow: innerWidth < 880, splashOn: wantSplash });
+
+    this.onResize = () => this.setState({ narrow: innerWidth < 880 });
+    addEventListener('resize', this.onResize);
+
+    this.onScroll = () => {
+      const y = scrollY;
+      if ((y > 12) !== this.state.scrolled) this.setState({ scrolled: y > 12 });
+      if (this.hero) this.hero.setScroll(Math.min(1, y / 900));
+    };
+    addEventListener('scroll', this.onScroll, { passive: true });
+
+    this.onPointer = (e) => {
+      if (!this.hero) return;
+      this.hero.setPointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+    };
+    addEventListener('pointermove', this.onPointer, { passive: true });
+
+    this.onKey = () => { if (this.state.splashOn) this.skip(); };
+    addEventListener('keydown', this.onKey);
+
+    this.observeReveals();
+    this.observePrices();
+
+    import('./hale-scene.js').then((m) => {
+      this.mod = m;
+      if (this.state.splashOn) this.startSplash();
+      this.startHero();
+    }).catch(() => this.setState({ splashOn: false, heroFallback: true }));
+
+    if (wantSplash) {
+      try { sessionStorage.setItem('hale-splash-seen', '1'); } catch (e) {}
+      this.timers.push(setTimeout(() => this.setState({ splashPhase: 1 }), 2100));
+      this.timers.push(setTimeout(() => this.setState({ splashPhase: 2 }), 3100));
+      this.timers.push(setTimeout(() => this.endSplash(), 4000));
+    } else {
+      this.timers.push(setTimeout(() => this.setState({ heroIn: true }), 60));
+    }
+  }
+
+  componentWillUnmount() {
+    removeEventListener('resize', this.onResize);
+    removeEventListener('scroll', this.onScroll);
+    removeEventListener('pointermove', this.onPointer);
+    removeEventListener('keydown', this.onKey);
+    this.timers.forEach(clearTimeout);
+    cancelAnimationFrame(this.priceRaf);
+    if (this.io) this.io.disconnect();
+    if (this.pio) this.pio.disconnect();
+    if (this.hero) this.hero.dispose();
+    if (this.splash) this.splash.dispose();
+  }
+
+  componentDidUpdate() { this.observeReveals(); if (this.mod) this.startHero(); }
+
+  observeReveals() {
+    if (!this.io) {
+      this.io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.style.opacity = '1';
+            en.target.style.transform = 'translateY(0)';
+            this.io.unobserve(en.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+    }
+    document.querySelectorAll('[data-reveal="1"]').forEach((el) => {
+      if (el.dataset.revealed) return;
+      el.dataset.revealed = '1';
+      el.style.transition = 'opacity 800ms cubic-bezier(0.22, 1, 0.36, 1), transform 800ms cubic-bezier(0.22, 1, 0.36, 1)';
+      if (this.reduced) { el.style.opacity = '1'; return; }
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(16px)';
+      this.io.observe(el);
+    });
+  }
+
+  observePrices() {
+    const el = this.shopRef.current;
+    if (!el || this.pio) return;
+    if (this.reduced) { this.setState({ priceT: 1 }); return; }
+    this.pio = new IntersectionObserver((ents) => {
+      if (!ents.some((e) => e.isIntersecting)) return;
+      this.pio.disconnect();
+      const t0 = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - t0) / 900);
+        this.setState({ priceT: 1 - Math.pow(1 - p, 4) });
+        if (p < 1) this.priceRaf = requestAnimationFrame(step);
+      };
+      this.priceRaf = requestAnimationFrame(step);
+    }, { rootMargin: '0px 0px -15% 0px' });
+    this.pio.observe(el);
+  }
+
+  startSplash() {
+    const c = this.splashCanvas.current;
+    if (!c || this.splash) return;
+    this.splash = this.mod.createScene(c, { mode: 'splash', still: this.reduced || this.lowPower });
+  }
+
+  startHero() {
+    const c = this.heroCanvas.current;
+    if (!c) return;
+    if (this.hero && this.heroCanvasEl === c) return;
+    if (this.hero) { this.hero.dispose(); this.hero = null; }
+    this.heroCanvasEl = c;
+    const still = this.reduced || this.lowPower || !(this.props.enable3D ?? true);
+    this.hero = this.mod.createScene(c, { mode: 'hero', still });
+    if (still && !this.state.heroFallback) this.setState({ heroFallback: true });
+  }
+
+  skip = () => {
+    this.timers.forEach(clearTimeout);
+    this.setState({ splashPhase: 2 });
+    this.timers = [setTimeout(() => this.endSplash(), 900)];
+  };
+
+  endSplash() {
+    if (this.splash) { this.splash.dispose(); this.splash = null; }
+    this.setState({ splashOn: false, heroIn: true });
+  }
+
+  add = (item) => {
+    this.setState((s) => {
+      const i = s.cart.findIndex((l) => l.id === item.id);
+      const cart = i >= 0
+        ? s.cart.map((l, n) => (n === i ? { ...l, qty: l.qty + 1 } : l))
+        : [...s.cart, { ...item, qty: 1 }];
+      return { cart, toast: 'Added to cart — ' + item.name };
+    });
+    clearTimeout(this.toastT);
+    this.toastT = setTimeout(() => this.setState({ toast: '' }), 3200);
+  };
+
+  setQty = (id, d) => this.setState((s) => ({
+    cart: s.cart.map((l) => (l.id === id ? { ...l, qty: Math.max(0, l.qty + d) } : l)).filter((l) => l.qty > 0)
+  }));
+
+  onMagnet = (e) => {
+    if (this.reduced) return;
+    const el = this.magnetRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    this.setState({
+      magX: ((e.clientX - r.left) / r.width - 0.5) * 7,
+      magY: ((e.clientY - r.top) / r.height - 0.5) * 5
+    });
+  };
+  offMagnet = () => this.setState({ magX: 0, magY: 0 });
+
+  rs = (n) => 'Rs. ' + Math.round(n).toLocaleString('en-US');
+
+  renderVals() {
+    const s = this.state;
+    const heroIn = s.heroIn || !s.splashOn;
+    const o = heroIn ? 1 : 0;
+    const y = heroIn ? '0px' : '14px';
+    const total = s.cart.reduce((a, l) => a + l.price * l.qty, 0);
+
+    return {
+      splashOn: s.splashOn,
+      splashClipTop: s.splashPhase === 2 ? '50%' : '0%',
+      splashClipBottom: s.splashPhase === 2 ? '50%' : '0%',
+      markReveal: s.splashPhase >= 1 ? '0%' : '100%',
+      skipSplash: this.skip,
+
+      wide: !s.narrow, narrow: s.narrow, menuOpen: s.menuOpen,
+      toggleMenu: () => this.setState((p) => ({ menuOpen: !p.menuOpen })),
+      menuLinks: [
+        { label: 'Shop', href: '#shop' }, { label: 'Treatments', href: '#treatments' },
+        { label: 'About', href: '#about' }, { label: 'Visit', href: '#visit' }
+      ].map((l, i) => ({ ...l, o: s.menuOpen ? 1 : 0, y: s.menuOpen ? '0px' : '12px', delay: (60 + i * 70) + 'ms' })),
+
+      headerBg: s.scrolled ? '#FAF6EF' : 'rgba(250, 246, 239, 0)',
+      headerLine: s.scrolled ? 'rgba(42, 36, 32, 0.12)' : 'rgba(42, 36, 32, 0)',
+      headerPad: s.scrolled ? '8px' : '18px',
+
+      heroCanvas: this.heroCanvas, splashCanvas: this.splashCanvas, shopRef: this.shopRef,
+      heroFallback: s.heroFallback,
+      magnetRef: this.magnetRef, onMagnet: this.onMagnet, offMagnet: this.offMagnet,
+      magX: s.magX + 'px', magY: s.magY + 'px',
+
+      h0o: o, h0y: y, h1o: o, h1y: heroIn ? '0px' : '100%', h2o: o, h2y: heroIn ? '0px' : '100%',
+      h3o: o, h3y: y, h4o: o, h4y: y, h5o: o,
+
+      featured: this.catalogue.map((p, i) => ({
+        ...p,
+        priceText: this.rs(p.price * s.priceT),
+        addY: s.hover === i ? '0%' : '100%',
+        ruleW: s.hover === i ? '100%' : '0%',
+        enter: () => this.setState({ hover: i }),
+        leave: () => this.setState({ hover: -1 }),
+        add: () => this.add(p)
+      })),
+
+      openCart: () => this.setState({ cartOpen: true }),
+      closeCart: () => this.setState({ cartOpen: false }),
+      cartOpen: s.cartOpen,
+      cartX: s.cartOpen ? '0%' : '101%',
+      cartEmpty: s.cart.length === 0,
+      cartLines: s.cart.map((l) => ({
+        ...l, unit: this.rs(l.price), lineTotal: this.rs(l.price * l.qty),
+        inc: () => this.setQty(l.id, 1), dec: () => this.setQty(l.id, -1)
+      })),
+      cartTotal: this.rs(total),
+      bagCount: s.cart.reduce((a, l) => a + l.qty, 0),
+      bagOpacity: s.cart.length ? 1 : 0,
+
+      toastText: s.toast || 'Added to cart',
+      toastO: s.toast ? 1 : 0,
+      toastY: s.toast ? '0px' : '-10px',
+
+      treatments: [
+        { name: 'Consultation', duration: '30 min', price: 'Rs. 2,500' },
+        { name: 'Hydra Facial', duration: '60 min', price: 'Rs. 15,000' },
+        { name: 'Facials', duration: '45 min', price: 'Rs. 7,500' },
+        { name: 'Lip Blushing', duration: '90 min', price: 'Rs. 10,000' }
+      ],
+      trust: [
+        { title: 'Made in small batches', body: 'Formulated and filled in Colombo.' },
+        { title: 'Consultation first', body: 'Treatments follow an assessment.' },
+        { title: 'Island-wide delivery', body: 'Dispatch within two working days.' },
+        { title: 'Cash or bank transfer', body: 'Pay on delivery or before dispatch.' }
+      ],
+      quotes: [
+        { text: 'Placeholder quote about a serum that suited sensitive skin.', who: 'Customer name — Colombo' },
+        { text: 'Placeholder quote about the consultation before a facial.', who: 'Customer name — Nugegoda' },
+        { text: 'Placeholder quote about delivery and packaging.', who: 'Customer name — Kandy' }
+      ],
+      hours: [
+        { day: 'Monday — Friday', time: '9.00 — 18.00' },
+        { day: 'Saturday', time: '9.00 — 15.00' },
+        { day: 'Sunday', time: 'Closed' }
+      ],
+      footer: [
+        { title: 'Shop', items: ['Serums', 'Sun care', 'Whitening', 'Blemish care', 'Hair', 'Body', 'Soaps'] },
+        { title: 'Clinic', items: ['Treatments', 'Request a consultation', 'Track an order'] },
+        { title: 'Information', items: ['Shipping and delivery', 'Terms', 'Privacy', 'Contact'] }
+      ]
+    };
+  }
+}
+
+</script>
+</body>
+</html>

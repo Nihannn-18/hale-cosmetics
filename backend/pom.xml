@@ -46,9 +46,44 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-security</artifactId>
 		</dependency>
+		<!-- Rate limiting. Not in Spring Boot's BOM, so the version is pinned by hand. -->
+		<dependency>
+			<groupId>com.bucket4j</groupId>
+			<artifactId>bucket4j_jdk17-core</artifactId>
+			<version>8.22.0</version>
+		</dependency>
+		<!-- Describes the API as OpenAPI (GET /v3/api-docs) and serves the Swagger page that reads it, both only when OPENAPI_ENABLED=true.
+		     Not in Spring Boot's BOM, so the version is pinned by hand; the 3.x line is the one for Spring Boot 4. -->
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>3.2.0</version>
+		</dependency>
+		<!-- Brings Spring Security's JWT support (Nimbus): it signs the login cookie and checks it on each request. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-validation</artifactId>
+		</dependency>
+		<!-- The branded invoice: one Thymeleaf template (HTML and CSS) is filled in and drawn as an A4 PDF. Thymeleaf alone, not its
+		     Spring MVC starter, because nothing here is a web page. openhtmltopdf draws HTML as PDF with PDFBox, and its slf4j module
+		     sends its log lines to the application's log. -->
+		<dependency>
+			<groupId>org.thymeleaf</groupId>
+			<artifactId>thymeleaf</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.github.openhtmltopdf</groupId>
+			<artifactId>openhtmltopdf-pdfbox</artifactId>
+			<version>1.1.114</version>
+		</dependency>
+		<dependency>
+			<groupId>io.github.openhtmltopdf</groupId>
+			<artifactId>openhtmltopdf-slf4j</artifactId>
+			<version>1.1.114</version>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -94,6 +129,16 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-testcontainers</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.testcontainers</groupId>
+			<artifactId>testcontainers-postgresql</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
@@ -101,6 +146,21 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<!-- A throwaway signing key for tests only. It protects nothing: the tests' database is
+					     discarded after each run. A real key comes from the JWT_SECRET environment variable. -->
+					<environmentVariables>
+						<JWT_SECRET>test-only-signing-key-not-a-secret-0123456789abcdef</JWT_SECRET>
+						<!-- Tests log in and register dozens of times from one address, so the limits are lifted here.
+						     RateLimitTests sets small limits for its own context. -->
+						<RATE_LIMIT_LOGIN_PER_MINUTE>100000</RATE_LIMIT_LOGIN_PER_MINUTE>
+						<RATE_LIMIT_REGISTER_PER_HOUR>100000</RATE_LIMIT_REGISTER_PER_HOUR>
+					</environmentVariables>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>

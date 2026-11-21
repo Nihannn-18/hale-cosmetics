@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8" />
+<title th:text="'Invoice ' + ${doc.invoiceNo()}">Invoice</title>
+<!--
+  The branded A4 invoice (design: Hale Invoice.dc.html). It only places what InvoiceDocument holds and decides nothing: every figure
+  and word arrives written out, and a part with nothing to say (no email, no discount, no terms) is simply not here.
+
+  The PDF library draws plain XHTML and CSS 2.1 with tables, not flexbox or grid, so the design's rows and columns are tables.
+  Sizes are the design's own (CSS pixels). Fonts: "Hale Display" is Cormorant Garamond and "Hale Text" is Jost, both embedded.
+-->
+<style type="text/css">
+/*<![CDATA[*/
+@page {
+  size: A4;
+  margin: 56px 56px 112px 56px;
+  @bottom-center {
+    content: element(pagefoot);
+    width: 682px;
+    vertical-align: bottom;
+    padding-bottom: 44px;
+  }
+}
+html, body { margin: 0; padding: 0; }
+body { font-family: "Hale Text", Helvetica, Arial, sans-serif; font-weight: 400; color: #2A2420; font-size: 13px; line-height: 1.7; }
+table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+td, th { padding: 0; vertical-align: top; }
+.label { font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; line-height: 1.4; }
+.mono { font-family: "Hale Mono", monospace; font-size: 12px; }
+.right { text-align: right; }
+
+.head-name { font-size: 12px; font-weight: 500; color: #2A2420; }
+.head-lines { font-size: 11px; line-height: 1.85; color: #4A423B; }
+.title { font-family: "Hale Display", Georgia, serif; font-size: 26px; font-weight: 300; margin-top: 26px; letter-spacing: 0.01em; line-height: 1.2; }
+.logo { height: 26px; }
+.gold-rule { border-top: 1px solid #B8934A; margin-top: 24px; }
+
+.info td { padding: 22px 0 24px; border-bottom: 1px solid #E4DCD1; }
+.info .gap { padding-right: 28px; }
+.info .text { margin-top: 9px; }
+.info .again { margin-top: 16px; }
+
+.pill { display: inline-block; height: 24px; line-height: 24px; padding: 0 12px; border: 1px solid #CBBFAE; border-radius: 13px;
+  font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #4A423B; margin-top: 9px; white-space: nowrap; }
+.pill .dot { display: inline-block; width: 5px; height: 5px; border-radius: 3px; background: #8A8077; margin-right: 7px; }
+.pill-gold { border-color: #B8934A; color: #7F6128; }
+.pill-gold .dot { background: #B8934A; }
+.pill-forest { border-color: #3F5D4C; background-color: #F2F4F2; color: #2F4A3B; }
+.pill-forest .dot { background: #3F5D4C; }
+.pill-clay { border-color: #A8563F; background-color: #F9F3F2; color: #8E432F; }
+.pill-clay .dot { background: #A8563F; }
+
+.lines { margin-top: 10px; -fs-table-paginate: paginate; }
+.lines th { text-align: left; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #8A8077; font-weight: 400;
+  padding: 14px 0; border-bottom: 1px solid #E4DCD1; line-height: 1.4; }
+.lines th.num, .lines td.num { text-align: right; }
+.lines td { padding: 17px 0; border-bottom: 1px solid #EFEAE2; font-size: 13px; }
+.lines thead { display: table-header-group; }
+.lines tr { page-break-inside: avoid; }
+.lines .desc { padding-right: 16px; word-wrap: break-word; }
+
+.totals-wrap { margin-top: 22px; page-break-inside: avoid; }
+.totals { table-layout: auto; }
+.totals td { font-size: 13px; padding: 7px 0; }
+.totals td.name { color: #6B625A; padding-right: 12px; }
+.totals td.amount { text-align: right; white-space: nowrap; }
+.totals .grand td { font-size: 17px; padding: 6px 0; }
+.totals .grand td.name { font-family: "Hale Display", Georgia, serif; color: #2A2420; }
+.strong-rule { border-top: 1px solid #2A2420; margin: 8px 0; }
+.balance { margin-top: 6px; padding: 9px 12px; border: 1px solid #E6D3A8; background-color: #F6EEDE; border-radius: 3px; font-size: 14px; }
+.balance td { font-size: 14px; padding: 0; }
+.balance td.amount { font-weight: 500; }
+.balance-void { border-color: #E4DCD1; background-color: #FFFFFF; color: #6B625A; }
+.balance-void td.amount { font-weight: 400; }
+.payments { margin-top: 6px; }
+
+.details { margin-top: 30px; page-break-inside: avoid; }
+.details td { padding: 22px 32px 0 0; border-top: 1px solid #E4DCD1; }
+.details .small { font-size: 12px; line-height: 1.85; color: #4A423B; margin-top: 8px; }
+.details .value { font-size: 13px; margin-top: 9px; line-height: 1.7; }
+.details .again { margin-top: 16px; }
+
+.foot { position: running(pagefoot); border-top: 1px solid #E4DCD1; padding-top: 26px; }
+.foot .thanks { font-family: "Hale Display", Georgia, serif; font-size: 16px; line-height: 1.4; vertical-align: bottom; }
+.foot .small { font-size: 10px; color: #8A8077; text-align: right; line-height: 1.7; vertical-align: bottom; }
+.page-no:before { content: counter(page); }
+.page-count:before { content: counter(pages); }
+/*]]>*/
+</style>
+</head>
+<body>
+
+<div class="foot">
+  <table>
+    <tr>
+      <!-- "Th" is a ligature in this font, and a ligature's letters are lost when the text is copied or searched; a run of its own for the T keeps them apart. -->
+      <td class="thanks"><span>T</span><span>hank you for choosing HALE.</span></td>
+      <td class="small"><span th:text="${doc.footerLine()}">HALE</span><br />Page <span class="page-no"></span> of <span class="page-count"></span></td>
+    </tr>
+  </table>
+</div>
+
+<table>
+  <tr>
+    <td>
+      <img class="logo" th:src="${doc.logoDataUri()}" alt="HALE Cosmetics &amp; Aesthetics" />
+      <div class="title">Invoice</div>
+    </td>
+    <td class="right head-lines">
+      <div class="head-name" th:text="${doc.businessName()}">HALE Cosmetics &amp; Aesthetics</div>
+      <div th:each="line : ${doc.businessLines()}" th:text="${line}">Line</div>
+    </td>
+  </tr>
+</table>
+
+<div class="gold-rule"></div>
+
+<table class="info">
+  <tr>
+    <td class="gap">
+      <div class="label">Billed to</div>
+      <div class="text"><div th:each="line : ${doc.billedTo()}" th:text="${line}">Customer</div></div>
+    </td>
+    <td class="gap">
+      <div class="label">Invoice</div>
+      <div class="text">
+        <div>No. <span class="mono" th:text="${doc.invoiceNo()}">HC-0001</span></div>
+        <div th:text="'Issued ' + ${doc.issued()}">Issued</div>
+        <div th:if="${doc.voided() != null}" th:text="${doc.voided()}">Voided</div>
+      </div>
+      <div class="label again" th:text="${doc.referenceLabel()}">Order reference</div>
+      <div class="mono" style="margin-top: 7px;" th:text="${doc.reference()}">HAL-0001</div>
+    </td>
+    <td class="right">
+      <div class="label">Document</div>
+      <div class="text" th:text="${doc.documentType()}">Product order</div>
+      <div class="label again">Payment status</div>
+      <div><span th:class="'pill pill-' + ${doc.statusTone()}"><span class="dot"></span><span th:text="${doc.statusWord()}">Unpaid</span></span></div>
+    </td>
+  </tr>
+</table>
+
+<table class="lines">
+  <thead>
+    <tr>
+      <th>Description</th>
+      <th class="num" style="width: 70px;">Qty</th>
+      <th class="num" style="width: 110px;">Unit price</th>
+      <th class="num" style="width: 120px;">Line total</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr th:each="line : ${doc.lines()}">
+      <td class="desc" th:text="${line.description()}">Description</td>
+      <td class="num" th:text="${line.quantity()}">1</td>
+      <td class="num" th:text="${line.unitPrice()}">Rs. 0</td>
+      <td class="num" th:text="${line.lineTotal()}">Rs. 0</td>
+    </tr>
+  </tbody>
+</table>
+
+<table class="totals-wrap">
+  <tr>
+    <td></td>
+    <td style="width: 300px;">
+      <table class="totals">
+        <tr><td class="name">Subtotal</td><td class="amount" th:text="${doc.subtotal()}">Rs. 0</td></tr>
+        <tr th:if="${doc.discount() != null}"><td class="name">Discount</td><td class="amount" th:text="${doc.discount()}">Rs. 0</td></tr>
+        <tr th:if="${doc.delivery() != null}"><td class="name">Delivery</td><td class="amount" th:text="${doc.delivery()}">Rs. 0</td></tr>
+      </table>
+      <div class="strong-rule"></div>
+      <table class="totals">
+        <tr class="grand"><td class="name">Total</td><td class="amount" th:text="${doc.total()}">Rs. 0</td></tr>
+      </table>
+      <table class="totals payments" th:if="${!doc.payments().isEmpty()}">
+        <tr th:each="payment : ${doc.payments()}"><td class="name" th:text="${payment.label()}">Amount paid</td><td class="amount" th:text="${payment.amount()}">Rs. 0</td></tr>
+      </table>
+      <div th:class="${doc.isVoid()} ? 'balance balance-void' : 'balance'">
+        <table class="totals">
+          <tr><td class="name" style="color: inherit; padding: 0;">Balance due</td><td class="amount" style="padding: 0;" th:text="${doc.balanceText()}">Rs. 0</td></tr>
+        </table>
+      </div>
+    </td>
+  </tr>
+</table>
+
+<table class="details">
+  <tr>
+    <td>
+      <div class="label">Payment method</div>
+      <div class="value" th:text="${doc.paymentMethod()}">Cash</div>
+      <div th:if="${doc.bankLines() != null}">
+        <div class="label again">Bank details</div>
+        <div class="small"><div th:each="line : ${doc.bankLines()}" th:text="${line}">Bank</div></div>
+      </div>
+      <div th:if="${doc.voidReason() != null}">
+        <div class="label again">Reason for void</div>
+        <div class="small" th:text="${doc.voidReason()}">Reason</div>
+      </div>
+    </td>
+    <td th:if="${doc.terms() != null}">
+      <div class="label">Terms</div>
+      <div class="small" style="margin-top: 9px;" th:text="${doc.terms()}">Terms</div>
+    </td>
+  </tr>
+</table>
+
+</body>
+</html>

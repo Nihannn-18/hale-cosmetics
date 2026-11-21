@@ -1,0 +1,89 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { CartContent } from "@/components/cart-content";
+import { DateTimePicker } from "@/components/date-time-picker";
+import { VisitUs } from "@/components/home-sections";
+import { QuantityStepper } from "@/components/quantity-stepper";
+import { ShopFilterBar } from "@/components/shop-filter-bar";
+import { SiteFooter } from "@/components/site-footer";
+
+// On a touch screen every control pressed with a finger is at least 44 px (WCAG's own minimum is 24; this project asks for 44). The
+// pages ask for it with Tailwind's pointer-coarse variant, which applies only where the main pointer is a finger, so a mouse keeps the
+// designs' sizes. The browser journeys measure it for real at 360 px on a touch emulation; these check that each control asks.
+const TOUCH = "pointer-coarse:min-h-11";
+
+function tagsWith(html: string, tag: string, text: string): string[] {
+  return [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>(?:(?!</${tag}>)[\\s\\S])*?${text}`, "g"))].map((match) => match[0]);
+}
+
+describe("touch targets", () => {
+  it("make the footer's links 44 px high on a touch screen", () => {
+    const html = renderToStaticMarkup(<SiteFooter categories={[{ id: 1, name: "Serums" }]} year={2026} />);
+
+    for (const text of ["Serums", "Treatments", "Track an order", "Owner sign in"]) {
+      const link = tagsWith(html, "a", text)[0];
+      expect(link, text).toContain(TOUCH);
+      expect(link, `${text} (a short word is narrow, so it is 44 px wide as well)`).toContain("pointer-coarse:min-w-11");
+    }
+  });
+
+  it("make the cart's plus and minus 44 px square on a touch screen", () => {
+    const html = renderToStaticMarkup(<QuantityStepper size="small" value={2} onChange={() => {}} label="Alpha Arbutin Serum" />);
+
+    expect(html.match(/pointer-coarse:size-11/g)).toHaveLength(2);
+    expect(html).toContain("pointer-coarse:h-11");
+  });
+
+  it("do not change the large stepper of the product page, which is big enough already", () => {
+    expect(renderToStaticMarkup(<QuantityStepper size="large" value={1} onChange={() => {}} label="x" />)).not.toContain("pointer-coarse");
+  });
+
+  it("make Remove on a cart line 44 px high on a touch screen", () => {
+    const html = renderToStaticMarkup(
+      <CartContent
+        cart={{ lines: [{ product: { id: 4, name: "Alpha Arbutin Serum", sizeLabel: "15 ml", categoryName: "Serums", packagingType: "DROPPER", imageUrl: null, imageAlt: null }, quantity: 1 }] }}
+        quote={{ status: "loading", previous: null }}
+        onQuantity={() => {}}
+        onRemove={() => {}}
+        onRetry={() => {}}
+      />,
+    );
+
+    expect(tagsWith(html, "button", "Remove")[0]).toContain(TOUCH);
+    expect(tagsWith(html, "button", "Remove")[0]).toContain("pointer-coarse:min-w-11");
+  });
+
+  it("make each day of the date picker 44 px square on a touch screen, with the gap between them closed up to make room at 360 px", () => {
+    const html = renderToStaticMarkup(<DateTimePicker now={{ date: "2026-11-25", minutes: 12 * 60 }} date="" slot="" onDate={() => {}} onSlot={() => {}} />);
+
+    // 28 days and 6 times
+    expect(html.match(/pointer-coarse:min-h-11/g)?.length).toBeGreaterThanOrEqual(34);
+    expect(html).toContain("pointer-coarse:gap-px");
+  });
+
+  it("make the treatment page's back link 44 px high on a touch screen", () => {
+    // the component writes its own back link at the top of a treatment's page
+    const text = readFileSync(join(__dirname, "treatment-detail.tsx"), "utf8");
+
+    expect(text).toMatch(/className="inline-flex items-center pointer-coarse:min-h-11[^"]*"\s*>\s*← All treatments/);
+  });
+
+  it("make the email in Visit us 44 px high on a touch screen", () => {
+    const html = renderToStaticMarkup(<VisitUs details={{ email: "hello@example.lk", addressLines: ["No. 12"], openingHours: [] }} />);
+
+    expect(tagsWith(html, "a", "hello@example.lk")[0]).toContain(TOUCH);
+  });
+
+  it("make the shop's category chips and its search box 44 px high on a touch screen", () => {
+    const html = renderToStaticMarkup(<ShopFilterBar categories={[{ id: 1, name: "Serums" }]} filters={{}} />);
+
+    expect(tagsWith(html, "a", "Serums")[0]).toContain(TOUCH);
+    expect(tagsWith(html, "a", ">All")[0] ?? tagsWith(html, "a", "All")[0]).toContain(TOUCH);
+    expect(html).toMatch(/<label[^>]*pointer-coarse:min-h-11/);
+    expect(html).toMatch(/<input[^>]*type="search"[^>]*pointer-coarse:min-h-11/);
+  });
+});

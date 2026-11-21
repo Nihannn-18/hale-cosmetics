@@ -5,3 +5,13 @@
 
 # env files
 .env
+
+# product photos saved by the backend while developing
+backend/uploads/
+
+# the throwaway system the browser journeys run against (logs and process ids)
+/.e2e/
+
+# production settings and the nightly backups of the deployment
+/deploy/.env
+/deploy/backups/

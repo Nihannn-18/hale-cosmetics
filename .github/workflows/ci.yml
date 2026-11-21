@@ -1,0 +1,186 @@
+# Continuous Integration (CI): for every pull request, GitHub starts a fresh
+# virtual machine (a "runner"), builds the project and runs the checks. If a job
+# fails, the PR shows a red cross. Once you mark a job as a "required status
+# check" in branch protection, a red job also blocks the merge.
+name: CI
+
+# Triggers (`on`): which events start this workflow.
+#   pull_request: a PR targeting these branches is opened or updated. GitHub tests
+#                 the code as it would look AFTER merging, not just the branch alone.
+#   push:         commits arrive on these branches (for example when a PR is merged).
+# There are no path filters on purpose: every job always runs, so a required
+# check can never get stuck waiting for a job that was skipped.
+on:
+  pull_request:
+    branches: [development, main]
+  push:
+    branches: [development, main]
+
+# Concurrency: only one run per group at a time. When you push again to the same
+# PR, the older run for that ref is cancelled instead of wasting runner minutes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Permissions: what the automatic GITHUB_TOKEN is allowed to do. These jobs only
+# read the code, so read-only is enough (least privilege).
+permissions:
+  contents: read
+
+# Jobs: independent units of work. They run in parallel, each on its own runner.
+# The `name:` of a job is what appears as a check on the PR, and what you pick in
+# branch protection. Do not rename them without updating that setting.
+jobs:
+  backend-tests:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # stops a hung job instead of letting it run for hours
+
+    # No database service is needed here. The tests start their own throwaway
+    # PostgreSQL 17 with Testcontainers, using the Docker that ubuntu-latest runners
+    # already have. It is created for the test run and removed afterwards.
+
+    # Steps run in order. `uses:` runs a ready-made action from the Actions
+    # marketplace; `run:` runs a shell command.
+    steps:
+      # Downloads the repository onto the runner.
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # Installs Java 21. `cache: maven` saves ~/.m2 between runs (keyed on
+      # pom.xml), so dependencies are not downloaded again every time.
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      # `verify` compiles, runs the tests and runs any later checks.
+      # `-B` is batch mode: plain log output without progress bars.
+      - name: Run backend tests
+        working-directory: backend
+        run: ./mvnw -B verify
+
+      # Normally a step is skipped once an earlier one has failed.
+      # `if: failure()` flips that: this one runs ONLY when something failed.
+      # An artifact is a file bundle you can download from the run's summary page.
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: surefire-reports
+          path: backend/target/surefire-reports
+
+  frontend-build:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Every `run:` step below executes inside frontend/ by default.
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      # Installs Node 22 and caches npm downloads, keyed on the lockfile.
+      - name: Set up Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # `npm ci` installs exactly what package-lock.json says and fails if
+      # package.json and the lockfile disagree (unlike `npm install`).
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Runs the Vitest unit tests once (`vitest run` exits instead of watching for changes).
+      # They also check that globals.css still matches the Design System file in design/.
+      - name: Test
+        run: npm test
+
+      # `next build` also type-checks the TypeScript, so type errors fail here.
+      - name: Build
+        run: npm run build
+
+  browser-journeys:
+    name: Browser journeys
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    # The four main journeys (order, consultation to treatment, purchase to report, order to invoice to payment) driven in a
+    # real browser against a real copy of the system. scripts/e2e.sh starts that copy (a PostgreSQL container, the API jar and
+    # the website's production build on their own ports), runs Playwright, and stops it. It is the same command as `make e2e`.
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      # Downloads the Chromium that this Playwright version drives, and the system libraries it needs on the runner.
+      - name: Install the browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run the journeys
+        run: bash scripts/e2e.sh
+
+      # If a journey fails, the report (with a screenshot and a trace of the failing step) and the API and website logs
+      # are in the run's summary page.
+      - name: Upload the report and logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-journeys
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+            .e2e/*.log
+
+  repo-rules:
+    name: Repo rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # fetch-depth: 0 downloads the full history, so the script can compare the
+      # PR against the target branch (needed for the "merged migrations are
+      # never edited" rule).
+      - name: Check out the code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # The rules live in a script so teammates can run the same check locally
+      # (see the header of the script). github.base_ref is the branch the PR
+      # targets; it is empty on pushes. It is passed through `env` instead of
+      # being pasted into the command line, which is the safe way to hand
+      # GitHub values to a shell script.
+      - name: Check repo rules
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: bash .github/scripts/check-repo-rules.sh
