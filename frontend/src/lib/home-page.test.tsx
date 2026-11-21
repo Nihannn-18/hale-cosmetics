@@ -5,11 +5,13 @@ import LandingPage from "@/app/(landing)/page";
 import { FeaturedProductsWithData } from "@/components/featured-products-with-data";
 import { HomeHero, TrustPoints, WhatsAppBand } from "@/components/home-sections";
 import { TreatmentsWithData, VisitUsWithData } from "@/components/home-with-data";
+import { Splash } from "@/components/splash-gate";
 
 // The page only puts the sections together, so the test reads the page's own element tree: which sections, in which
 // order. (The sections themselves are tested one by one in home-sections.test.tsx.)
 vi.mock("@/lib/shop", () => ({ loadShopProducts: vi.fn(), loadServices: vi.fn() }));
 vi.mock("@/lib/business-details", () => ({ loadBusinessDetails: vi.fn() }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ has: () => false }) }));
 
 function sections(): ReactNode[] {
   const page = LandingPage() as ReactElement<{ children: ReactNode }>;
@@ -23,24 +25,24 @@ function inside(node: ReactNode): unknown {
 }
 
 describe("the landing page", () => {
-  it("is the design's sections in the design's order, with no sign in section (the header and footer have the sign in links)", () => {
+  it("is the splash, then the design's sections in the design's order, with no sign in section (the header and footer have the sign in links)", () => {
     const types = sections().map((node) => (isValidElement(node) ? node.type : null));
 
-    expect(types).toEqual([HomeHero, Suspense, Suspense, TrustPoints, WhatsAppBand, Suspense]);
+    expect(types).toEqual([Splash, HomeHero, Suspense, Suspense, TrustPoints, WhatsAppBand, Suspense]);
   });
 
   it("loads the serums, the treatments and Visit us each inside its own Suspense, so a slow API never holds up the rest", () => {
     const all = sections();
 
-    expect(inside(all[1])).toBe(FeaturedProductsWithData);
-    expect(inside(all[2])).toBe(TreatmentsWithData);
-    expect(inside(all[5])).toBe(VisitUsWithData);
+    expect(inside(all[2])).toBe(FeaturedProductsWithData);
+    expect(inside(all[3])).toBe(TreatmentsWithData);
+    expect(inside(all[6])).toBe(VisitUsWithData);
   });
 
   it("holds back nothing while those load: each boundary has an empty fallback, so the page does not jump with a spinner", () => {
     const all = sections();
 
-    for (const index of [1, 2, 5]) {
+    for (const index of [2, 3, 6]) {
       expect((all[index] as ReactElement<{ fallback: unknown }>).props.fallback).toBeNull();
     }
   });

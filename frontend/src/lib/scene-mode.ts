@@ -17,3 +17,9 @@ export function chooseSceneMode({ reducedMotion, width, cores }: SceneEnvironmen
   if ((cores || 8) <= 4) return "still";
   return "live";
 }
+
+// What the page does with a 3D scene: draw it once the browser has chosen how (mode is null until then), but not while the splash is
+// up, and without the intro if the splash has just played it. The splash's own flag is passed in (see lib/splash.ts).
+export function scenePlan(mode: SceneMode | null, splash: { active: boolean; played: boolean }): { draw: boolean; skipIntro: boolean } {
+  return { draw: mode !== null && !splash.active, skipIntro: splash.played };
+}

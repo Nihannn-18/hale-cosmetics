@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { SITE } from "./support";
+import { SITE, skipSplash } from "./support";
 
 // The cart drawer and the "Added to cart" notice (the design's drawer from the header's bag, and the "Add to cart" bar on a card of
 // the landing page). Every price in the drawer is the API's: the subtotal is asked of POST /orders/quote, never added up in the page
@@ -59,6 +59,7 @@ test("a guest fills the cart from the landing page, changes it in the drawer and
 // moment later. (If the browser closed the dialog itself on Escape, it would vanish at once.)
 test("the drawer slides out when it is closed, instead of vanishing", async ({ browser }) => {
   const context = await browser.newContext({ baseURL: SITE, viewport: { width: 1280, height: 900 } });
+  await skipSplash(context);
   const page = await context.newPage();
 
   await page.goto("/");

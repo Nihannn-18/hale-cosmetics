@@ -11,7 +11,15 @@ const srcDir = fileURLToPath(new URL("..", import.meta.url));
 const adminDir = join(srcDir, "app", "admin");
 
 const FORBIDDEN_PACKAGES = ["three", "@react-three/fiber", "@react-three/drei"];
-const FORBIDDEN_FILES = ["components/bottle-scene", "components/scene-panel", "lib/scene-motion", "lib/scene-palette"];
+const FORBIDDEN_FILES = [
+  "components/bottle-scene",
+  "components/scene-panel",
+  "components/scene-canvas",
+  "components/splash",
+  "components/splash-gate",
+  "lib/scene-motion",
+  "lib/scene-palette",
+];
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

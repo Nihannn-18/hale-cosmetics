@@ -21,6 +21,9 @@ export default defineConfig({
     // The CI machine downloads Playwright's own Chromium. On a developer's Mac, E2E_BROWSER_CHANNEL=chrome uses the Chrome
     // that is already installed, so nothing has to be downloaded (scripts/e2e.sh sets it when Chrome is there).
     channel: process.env.E2E_BROWSER_CHANNEL || undefined,
+    // The CI machine has no graphics card, so the 3D scene is drawn in software and holds the page up for a second or two at a time. To
+    // see what CI sees on your own machine, run with E2E_BROWSER_ARGS="--disable-gpu --use-angle=swiftshader --enable-unsafe-swiftshader".
+    launchOptions: { args: (process.env.E2E_BROWSER_ARGS ?? "").split(" ").filter(Boolean) },
   },
   projects: [
     // Logs the owner in once and keeps the login for the journeys that need the dashboard.

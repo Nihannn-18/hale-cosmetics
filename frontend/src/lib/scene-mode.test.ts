@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chooseSceneMode } from "@/lib/scene-mode";
+import { chooseSceneMode, scenePlan } from "@/lib/scene-mode";
 
 // The rule comes from the Landing design (Hale Landing.dc.html): the scene is drawn once, not animated, when
 // the person asks for reduced motion or the device is low power (4 or fewer cores, or a screen under 560 px).
@@ -28,5 +28,26 @@ describe("chooseSceneMode", () => {
   it("treats an unknown core count as capable, as the design does", () => {
     expect(chooseSceneMode({ ...roomy, cores: undefined })).toBe("live");
     expect(chooseSceneMode({ ...roomy, cores: 0 })).toBe("live");
+  });
+});
+
+// What the page does with a scene: draw it once the browser has chosen how (live or still), but not while the splash is up (two
+// scenes at once is a lot for a phone), and skip the intro if the splash has just played it.
+describe("scenePlan", () => {
+  it("waits until the browser has chosen how to draw", () => {
+    expect(scenePlan(null, { active: false, played: false })).toEqual({ draw: false, skipIntro: false });
+  });
+
+  it("draws when the mode is known and no splash is up", () => {
+    expect(scenePlan("live", { active: false, played: false })).toEqual({ draw: true, skipIntro: false });
+    expect(scenePlan("still", { active: false, played: false })).toEqual({ draw: true, skipIntro: false });
+  });
+
+  it("waits while the splash is up", () => {
+    expect(scenePlan("live", { active: true, played: false })).toEqual({ draw: false, skipIntro: false });
+  });
+
+  it("draws after the splash, without the intro it has just been through", () => {
+    expect(scenePlan("live", { active: false, played: true })).toEqual({ draw: true, skipIntro: true });
   });
 });
