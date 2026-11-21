@@ -9,7 +9,7 @@ Read this folder before changing code. It explains what the system is, how it be
 | [01-specification.md](01-specification.md) | What the project is, scope, business rules R1 to R7, requirements C1 to C10 and A1 to A16, lifecycles, seed catalogue, acceptance |
 | [02-api-design.md](02-api-design.md) | Every endpoint, request and response shapes, error codes, auth, which rule each endpoint enforces |
 | [03-database-design.md](03-database-design.md) | The 17 tables as PostgreSQL SQL, constraints, sequences, reports, migration plan |
-| [04-design-and-brand.md](04-design-and-brand.md) | Brand, visual language, product imagery system, motion, screens |
+| [04-design-and-brand.md](04-design-and-brand.md) | Brand, the v2 visual language, photographs and product pictures, motion, screens |
 | [05-decisions-and-open-questions.md](05-decisions-and-open-questions.md) | Stack and workflow decisions, assumptions to confirm, phases, deployment options, risks, owner questions |
 | [06-demo-script.md](06-demo-script.md) | A 30 minute walk through everything the owner can do, step by step, which also shows each business rule working |
 | [07-deployment.md](07-deployment.md) | Putting the system on one server with HTTPS, nightly backups and a tested restore: first start, updating, restoring, looking after it |
