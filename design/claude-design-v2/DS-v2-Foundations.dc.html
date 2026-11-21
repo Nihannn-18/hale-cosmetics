@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale Design System v2 — Foundations</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+</style>
+</helmet>
+
+<div style="width: 100%; box-sizing: border-box; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif; padding: 0 0 120px 0;">
+
+  <!-- MASTHEAD -->
+  <div style="width: 100%; box-sizing: border-box; background: #111111; color: #FFFFFF; padding: 80px 0 72px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0.01em; color: rgba(255,255,255,0.64);">Hale Cosmetics and Aesthetics</div>
+      <h1 style="margin: 20px 0 0 0; font-size: 58px; line-height: 66px; font-weight: 500; letter-spacing: -0.02em; color: #FFFFFF;">Design System v2</h1>
+      <p style="margin: 24px 0 0 0; max-width: 640px; font-size: 20px; line-height: 30px; font-weight: 300; color: rgba(255,255,255,0.78);">Every token and component, once, with its value written in the markup so the code can be checked against it. Page 1 of 4: colour, type, spacing, layout, radius, elevation and icons.</p>
+      <div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 12px;">
+        <a href="DS-v2-Foundations.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: #FFFFFF; color: #111111; font-size: 15px; font-weight: 500; text-decoration: none;">Foundations</a>
+        <a href="DS-v2-Glass.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Liquid glass</a>
+        <a href="DS-v2-Components.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Components</a>
+        <a href="DS-v2-Motion.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Motion</a>
+        <a href="Public-v2-Landing-1440.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Landing 1440</a>
+        <a href="Public-v2-Landing-390.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Landing 390</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- MEASURED AGAINST THE TEMPLATE -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px 0 24px; box-sizing: border-box;">
+    <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #6B6B6B;">Step 1 of the brief</div>
+    <h2 style="margin: 14px 0 0 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em; color: #111111;">Measured against the five screenshots</h2>
+    <p style="margin: 20px 0 0 0; max-width: 820px; font-size: 16px; line-height: 26px; font-weight: 400; color: #6B6B6B;">The screenshots are 3024 px wide at 2× device pixel ratio, so the browser was 1512 CSS px with about 1497 px of content. Every number below was read off the pixels, not estimated. Where the screenshots disprove section 2 of the brief, the correction is marked.</p>
+
+    <div style="margin-top: 36px; border: 1px solid #E4E4E4; border-radius: 8px; overflow: hidden;">
+      <table style="font-size: 15px; line-height: 24px;">
+        <thead>
+          <tr style="background: #F5F5F5;">
+            <th style="padding: 14px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B; width: 26%;">What</th>
+            <th style="padding: 14px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B; width: 20%;">Brief said</th>
+            <th style="padding: 14px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B; width: 24%;">Measured (CSS px @1512)</th>
+            <th style="padding: 14px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B; width: 30%;">v2 uses</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Content column</td><td style="padding: 14px 20px; color: #6B6B6B;">1240 @1440 (86%)</td><td style="padding: 14px 20px; color: #111111;">1300 (86.0% of 1512)</td><td style="padding: 14px 20px; color: #1F6B45;">1240 @1440 — confirmed</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Nav pill inset from top</td><td style="padding: 14px 20px; color: #6B6B6B;">about 22</td><td style="padding: 14px 20px; color: #111111;">21.5</td><td style="padding: 14px 20px; color: #1F6B45;">22 — confirmed</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Nav pill height</td><td style="padding: 14px 20px; color: #6B6B6B;">about 70</td><td style="padding: 14px 20px; color: #111111;">74</td><td style="padding: 14px 20px; color: #8A5A12;">72 — corrected</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Hero headline</td><td style="padding: 14px 20px; color: #6B6B6B;">72–80, weight 500</td><td style="padding: 14px 20px; color: #111111;">cap 58 → 80 / 90, w500</td><td style="padding: 14px 20px; color: #1F6B45;">80 / 90 — confirmed</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Section heading</td><td style="padding: 14px 20px; color: #6B6B6B;">about 56</td><td style="padding: 14px 20px; color: #111111;">cap 42 → 58 / 66</td><td style="padding: 14px 20px; color: #8A5A12;">58 / 66 — nudged up</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Statement paragraph</td><td style="padding: 14px 20px; color: #6B6B6B;">36, line height 1.25</td><td style="padding: 14px 20px; color: #111111;">cap 28 → 38 / 48 (1.26)</td><td style="padding: 14px 20px; color: #8A5A12;">38 / 48 — corrected</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Hero paragraph</td><td style="padding: 14px 20px; color: #6B6B6B;">20, w300, 360 wide</td><td style="padding: 14px 20px; color: #111111;">20 / 30, w300, 378 wide</td><td style="padding: 14px 20px; color: #1F6B45;">20 / 30, 380 — confirmed</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4; background: #F6EEDF;"><td style="padding: 14px 20px; font-weight: 600;">Card radius</td><td style="padding: 14px 20px; color: #6B6B6B;">16 to 20</td><td style="padding: 14px 20px; color: #111111; font-weight: 600;">8</td><td style="padding: 14px 20px; color: #8A5A12; font-weight: 600;">10 — the big correction</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4; background: #F6EEDF;"><td style="padding: 14px 20px; font-weight: 600;">Photograph / tile radius</td><td style="padding: 14px 20px; color: #6B6B6B;">12 to 16</td><td style="padding: 14px 20px; color: #111111; font-weight: 600;">9</td><td style="padding: 14px 20px; color: #8A5A12; font-weight: 600;">10 — the big correction</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Mosaic grid</td><td style="padding: 14px 20px; color: #6B6B6B;">four tiles, equal gaps</td><td style="padding: 14px 20px; color: #111111;">4 cols of 302.5, gap 30</td><td style="padding: 14px 20px; color: #1F6B45;">4 cols, gap 32 — confirmed</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Glass caption panel</td><td style="padding: 14px 20px; color: #6B6B6B;">along the bottom edge</td><td style="padding: 14px 20px; color: #111111;">inset 40 left, right, bottom; 136 tall</td><td style="padding: 14px 20px; color: #8A5A12;">inset 32, 132 tall — corrected</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Carousel arrows</td><td style="padding: 14px 20px; color: #6B6B6B;">far left and right</td><td style="padding: 14px 20px; color: #111111;">50 circles, flush with the column edges</td><td style="padding: 14px 20px; color: #8A5A12;">48 circles, column edges, 44 hit area</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Primary pill button</td><td style="padding: 14px 20px; color: #6B6B6B;">not stated</td><td style="padding: 14px 20px; color: #111111;">174.5 × 56, badge 48</td><td style="padding: 14px 20px; color: #1F6B45;">height 56, badge 48</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Charcoal</td><td style="padding: 14px 20px; color: #6B6B6B;">about #3A3A3A</td><td style="padding: 14px 20px; color: #111111;">#3B3B3B</td><td style="padding: 14px 20px; color: #1F6B45;">#3B3B3B — confirmed</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Light grey</td><td style="padding: 14px 20px; color: #6B6B6B;">about #F5F5F5</td><td style="padding: 14px 20px; color: #111111;">#F5F5F5</td><td style="padding: 14px 20px; color: #1F6B45;">#F5F5F5 — confirmed</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">Mosaic numeral</td><td style="padding: 14px 20px; color: #6B6B6B;">very large thin numeral</td><td style="padding: 14px 20px; color: #111111;">72, weight 200–300</td><td style="padding: 14px 20px; color: #9E3B2E;">72 / w200 — but a real count, never a percentage</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 14px 20px; font-weight: 500;">glass-dark tint</td><td style="padding: 14px 20px; color: #6B6B6B;">rgba(40,40,40,0.38)</td><td style="padding: 14px 20px; color: #111111;">fails 4.5:1 over a light slot</td><td style="padding: 14px 20px; color: #9E3B2E;">rgba(24,24,24,0.58) — see page 2</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- COLOUR -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px 0 24px; box-sizing: border-box;">
+    <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #6B6B6B;">Token group 01</div>
+    <h2 style="margin: 14px 0 0 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em; color: #111111;">Colour</h2>
+    <p style="margin: 20px 0 0 0; max-width: 820px; font-size: 16px; line-height: 26px; color: #6B6B6B;">Neutrals sampled from the screenshots, plus three muted semantic colours used only for status. There is no accent colour: the product photographs carry every saturated colour on the page, and a neutral interface is what lets a royal-blue box and a sand-coloured soap sit side by side.</p>
+
+    <div style="margin-top: 36px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px;">
+      <div><div style="height: 104px; border-radius: 8px; background: #111111; border: 1px solid #E4E4E4;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #111111;">ink</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">#111111</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #6B6B6B;">Headings, body, dark pills</div></div>
+      <div><div style="height: 104px; border-radius: 8px; background: #242424;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #111111;">graphite</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">#242424</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #6B6B6B;">Dark sections, footer, splash cover</div></div>
+      <div><div style="height: 104px; border-radius: 8px; background: #3B3B3B;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #111111;">charcoal</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">#3B3B3B</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #6B6B6B;">Dark tiles, the Add to cart bar</div></div>
+      <div><div style="height: 104px; border-radius: 8px; background: #6B6B6B;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #111111;">text-muted</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">#6B6B6B</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #6B6B6B;">5.33:1 on white, 4.89:1 on grey</div></div>
+      <div><div style="height: 104px; border-radius: 8px; background: #F5F5F5; border: 1px solid #E4E4E4;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #111111;">ground-muted</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">#F5F5F5</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #6B6B6B;">Section grounds, light tiles</div></div>
+      <div><div style="height: 104px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E4E4E4;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #111111;">ground</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">#FFFFFF</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #6B6B6B;">Page, cards, picture frames</div></div>
+    </div>
+
+    <div style="margin-top: 24px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px;">
+      <div><div style="height: 72px; border-radius: 8px; background: #E4E4E4;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #111111;">hairline</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">#E4E4E4</div></div>
+      <div><div style="height: 72px; border-radius: 8px; background: #D6D6D6;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #111111;">hairline-strong</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">#D6D6D6</div></div>
+      <div><div style="height: 72px; border-radius: 8px; background: #1F6B45;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #111111;">green</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">#1F6B45</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #6B6B6B;">Confirmed, paid, completed</div></div>
+      <div><div style="height: 72px; border-radius: 8px; background: #8A5A12;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #111111;">amber</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">#8A5A12</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #6B6B6B;">Requested, unpaid, waiting</div></div>
+      <div><div style="height: 72px; border-radius: 8px; background: #9E3B2E;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #111111;">clay</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">#9E3B2E</div><div style="margin-top: 4px; font-size: 13px; line-height: 19px; color: #6B6B6B;">Cancelled, void, errors</div></div>
+      <div><div style="height: 24px; border-radius: 6px; background: #E7F0EA;"></div><div style="height: 24px; margin-top: 0; border-radius: 6px; background: #F6EEDF;"></div><div style="height: 24px; border-radius: 6px; background: #F6E8E5;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600; color: #111111;">status tints</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">#E7F0EA #F6EEDF #F6E8E5</div></div>
+    </div>
+
+    <h3 style="margin: 56px 0 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; color: #111111;">Contrast, proved</h3>
+    <p style="margin: 12px 0 0 0; font-size: 16px; line-height: 26px; color: #6B6B6B;">WCAG 2.2 AA asks 4.5:1 for text under 24 px. Every pairing the design actually uses is listed with its measured ratio.</p>
+    <div style="margin-top: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;">
+      <div style="background: #FFFFFF; border: 1px solid #E4E4E4; border-radius: 8px; padding: 24px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">On white #FFFFFF</div>
+        <div style="margin-top: 14px; font-size: 16px; line-height: 28px; color: #111111;">ink — 18.88:1</div>
+        <div style="font-size: 16px; line-height: 28px; color: #3B3B3B;">charcoal — 11.20:1</div>
+        <div style="font-size: 16px; line-height: 28px; color: #6B6B6B;">text-muted — 5.33:1</div>
+        <div style="font-size: 16px; line-height: 28px; color: #1F6B45;">green — 6.47:1</div>
+        <div style="font-size: 16px; line-height: 28px; color: #8A5A12;">amber — 5.91:1</div>
+        <div style="font-size: 16px; line-height: 28px; color: #9E3B2E;">clay — 6.73:1</div>
+      </div>
+      <div style="background: #F5F5F5; border: 1px solid #E4E4E4; border-radius: 8px; padding: 24px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">On light grey #F5F5F5</div>
+        <div style="margin-top: 14px; font-size: 16px; line-height: 28px; color: #111111;">ink — 17.32:1</div>
+        <div style="font-size: 16px; line-height: 28px; color: #3B3B3B;">charcoal — 10.27:1</div>
+        <div style="font-size: 16px; line-height: 28px; color: #6B6B6B;">text-muted — 4.89:1</div>
+        <div style="font-size: 16px; line-height: 28px; color: #1F6B45;">green — 5.93:1</div>
+        <div style="font-size: 16px; line-height: 28px; color: #8A5A12;">amber — 5.42:1</div>
+        <div style="font-size: 16px; line-height: 28px; color: #9E3B2E;">clay — 6.18:1</div>
+      </div>
+      <div style="background: #242424; border-radius: 8px; padding: 24px;">
+        <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">On graphite #242424</div>
+        <div style="margin-top: 14px; font-size: 16px; line-height: 28px; color: #FFFFFF;">white — 15.52:1</div>
+        <div style="font-size: 16px; line-height: 28px; color: #F5F5F5;">ground-muted — 14.24:1</div>
+        <div style="font-size: 16px; line-height: 28px; color: rgba(255,255,255,0.72);">white 72% — 7.83:1</div>
+        <div style="margin-top: 14px; font-size: 13px; line-height: 20px; color: rgba(255,255,255,0.72);">On charcoal #3B3B3B the same three measure 11.20:1, 10.27:1 and 5.65:1.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TYPE -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px 0 24px; box-sizing: border-box;">
+    <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #6B6B6B;">Token group 02</div>
+    <h2 style="margin: 14px 0 0 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em; color: #111111;">Type</h2>
+    <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; max-width: 980px;">
+      <p style="margin: 0; font-size: 16px; line-height: 26px; color: #6B6B6B;"><strong style="color: #111111; font-weight: 600;">Manrope</strong>, from Google Fonts, variable 200–800. It is the match: I measured a cap height of 0.715&nbsp;em and an x-height of 0.78 of the cap from the screenshots, which is Manrope’s ratio and is too tall for Inter, Jost or Switzer. The single-storey <em>g</em>, the flat-sided <em>e</em> and the straight-cut <em>t</em> in the template all match. Everything is sentence case, with no tracked-out capitals anywhere.</p>
+      <p style="margin: 0; font-size: 16px; line-height: 26px; color: #6B6B6B;"><strong style="color: #111111; font-weight: 600;">IBM Plex Mono</strong>, 400 and 500, only for reference numbers — <span style="font-family: 'IBM Plex Mono', monospace;">ORD-000123</span>, <span style="font-family: 'IBM Plex Mono', monospace;">BKG-000045</span>, <span style="font-family: 'IBM Plex Mono', monospace;">HC-0007</span>. It is chosen because its figures are the same width and its zero is slashed, so a customer reading a reference down the phone cannot confuse 0 and O. No serif, no script anywhere, including the logo, which is an image and is never redrawn.</p>
+    </div>
+
+    <div style="margin-top: 36px; border: 1px solid #E4E4E4; border-radius: 8px; overflow: hidden;">
+      <table style="font-size: 15px; line-height: 24px;">
+        <thead><tr style="background: #F5F5F5;">
+          <th style="padding: 14px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Token</th>
+          <th style="padding: 14px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B;">1440 size / line</th>
+          <th style="padding: 14px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B;">390 size / line</th>
+          <th style="padding: 14px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Weight</th>
+          <th style="padding: 14px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Tracking</th>
+          <th style="padding: 14px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Used for</th>
+        </tr></thead>
+        <tbody style="font-family: 'IBM Plex Mono', monospace; font-size: 14px;">
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 20px; font-weight: 500; color: #111111;">display</td><td style="padding: 12px 20px;">80 / 90</td><td style="padding: 12px 20px;">44 / 48</td><td style="padding: 12px 20px;">500</td><td style="padding: 12px 20px;">-0.03em</td><td style="padding: 12px 20px; font-family: 'Manrope', sans-serif; color: #6B6B6B;">Hero headline only</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 20px; font-weight: 500; color: #111111;">h1</td><td style="padding: 12px 20px;">58 / 66</td><td style="padding: 12px 20px;">34 / 40</td><td style="padding: 12px 20px;">500</td><td style="padding: 12px 20px;">-0.02em</td><td style="padding: 12px 20px; font-family: 'Manrope', sans-serif; color: #6B6B6B;">Section headings, page titles</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 20px; font-weight: 500; color: #111111;">h2</td><td style="padding: 12px 20px;">40 / 48</td><td style="padding: 12px 20px;">28 / 34</td><td style="padding: 12px 20px;">500</td><td style="padding: 12px 20px;">-0.015em</td><td style="padding: 12px 20px; font-family: 'Manrope', sans-serif; color: #6B6B6B;">Sub-sections, dashboard page title</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 20px; font-weight: 500; color: #111111;">h3</td><td style="padding: 12px 20px;">24 / 32</td><td style="padding: 12px 20px;">20 / 28</td><td style="padding: 12px 20px;">600</td><td style="padding: 12px 20px;">-0.01em</td><td style="padding: 12px 20px; font-family: 'Manrope', sans-serif; color: #6B6B6B;">Tile titles, dialog titles</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 20px; font-weight: 500; color: #111111;">statement</td><td style="padding: 12px 20px;">38 / 48</td><td style="padding: 12px 20px;">24 / 32</td><td style="padding: 12px 20px;">500</td><td style="padding: 12px 20px;">-0.01em</td><td style="padding: 12px 20px; font-family: 'Manrope', sans-serif; color: #6B6B6B;">The introduction paragraph</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 20px; font-weight: 500; color: #111111;">lead</td><td style="padding: 12px 20px;">20 / 30</td><td style="padding: 12px 20px;">17 / 26</td><td style="padding: 12px 20px;">300</td><td style="padding: 12px 20px;">0</td><td style="padding: 12px 20px; font-family: 'Manrope', sans-serif; color: #6B6B6B;">Hero paragraph, section intros</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 20px; font-weight: 500; color: #111111;">body</td><td style="padding: 12px 20px;">16 / 26</td><td style="padding: 12px 20px;">16 / 26</td><td style="padding: 12px 20px;">400</td><td style="padding: 12px 20px;">0</td><td style="padding: 12px 20px; font-family: 'Manrope', sans-serif; color: #6B6B6B;">Running text, form help</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 20px; font-weight: 500; color: #111111;">small</td><td style="padding: 12px 20px;">14 / 22</td><td style="padding: 12px 20px;">14 / 22</td><td style="padding: 12px 20px;">400</td><td style="padding: 12px 20px;">0</td><td style="padding: 12px 20px; font-family: 'Manrope', sans-serif; color: #6B6B6B;">Table cells, captions, size lines</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 20px; font-weight: 500; color: #111111;">label</td><td style="padding: 12px 20px;">13 / 18</td><td style="padding: 12px 20px;">13 / 18</td><td style="padding: 12px 20px;">600</td><td style="padding: 12px 20px;">0.01em</td><td style="padding: 12px 20px; font-family: 'Manrope', sans-serif; color: #6B6B6B;">Eyebrows, field labels, chips</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 20px; font-weight: 500; color: #111111;">button</td><td style="padding: 12px 20px;">17 / 1</td><td style="padding: 12px 20px;">16 / 1</td><td style="padding: 12px 20px;">500</td><td style="padding: 12px 20px;">0</td><td style="padding: 12px 20px; font-family: 'Manrope', sans-serif; color: #6B6B6B;">Pill buttons. Nav links are 18 / 500</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 20px; font-weight: 500; color: #111111;">numeral</td><td style="padding: 12px 20px;">72 / 76</td><td style="padding: 12px 20px;">48 / 52</td><td style="padding: 12px 20px;">200</td><td style="padding: 12px 20px;">-0.03em</td><td style="padding: 12px 20px; font-family: 'Manrope', sans-serif; color: #6B6B6B;">The one large count in the mosaic</td></tr>
+          <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 12px 20px; font-weight: 500; color: #111111;">mono</td><td style="padding: 12px 20px;">14 / 20</td><td style="padding: 12px 20px;">14 / 20</td><td style="padding: 12px 20px;">500</td><td style="padding: 12px 20px;">0.02em</td><td style="padding: 12px 20px; font-family: 'Manrope', sans-serif; color: #6B6B6B;">Reference numbers only</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="margin: 56px 0 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; color: #111111;">Specimen at 1440</h3>
+    <div style="margin-top: 24px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 48px; background: #FFFFFF;">
+      <div style="font-size: 80px; line-height: 90px; font-weight: 500; letter-spacing: -0.03em; color: #111111;">Elevating your</div>
+      <div style="margin-top: 32px; font-size: 58px; line-height: 66px; font-weight: 500; letter-spacing: -0.02em; color: #111111;">Treatments, by appointment</div>
+      <div style="margin-top: 24px; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em; color: #111111;">Shop skincare</div>
+      <div style="margin-top: 24px; max-width: 760px; font-size: 38px; line-height: 48px; font-weight: 500; letter-spacing: -0.01em; color: #111111; text-indent: 72px;">Hale makes skincare for everyday use and offers aesthetic treatments by appointment.</div>
+      <div style="margin-top: 24px; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; color: #111111;">A consultation comes first</div>
+      <div style="margin-top: 16px; max-width: 520px; font-size: 20px; line-height: 30px; font-weight: 300; color: #111111;">Advanced, personalised aesthetic treatments and expert skincare, made for your skin.</div>
+      <div style="margin-top: 16px; max-width: 620px; font-size: 16px; line-height: 26px; font-weight: 400; color: #111111;">We talk through your skin and what you would like help with, then confirm by phone. Nothing is reserved until we confirm it.</div>
+      <div style="margin-top: 12px; font-size: 14px; line-height: 22px; color: #6B6B6B;">15 ml · Serums · In stock</div>
+      <div style="margin-top: 12px; font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0.01em; color: #6B6B6B;">Shop our favourites</div>
+      <div style="margin-top: 20px; display: flex; align-items: baseline; gap: 28px;">
+        <span style="font-size: 72px; line-height: 76px; font-weight: 200; letter-spacing: -0.03em; color: #111111;">4</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.02em; color: #111111;">ORD-000123 &nbsp; BKG-000045 &nbsp; HC-0007</span>
+      </div>
+    </div>
+
+    <h3 style="margin: 56px 0 0 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; color: #111111;">Specimen at 390</h3>
+    <div style="margin-top: 24px; width: 390px; box-sizing: border-box; border: 1px solid #E4E4E4; border-radius: 8px; padding: 24px; background: #FFFFFF;">
+      <div style="font-size: 44px; line-height: 48px; font-weight: 500; letter-spacing: -0.02em; color: #111111;">Elevating your natural beauty</div>
+      <div style="margin-top: 20px; font-size: 34px; line-height: 40px; font-weight: 500; letter-spacing: -0.02em; color: #111111;">Treatments, by appointment</div>
+      <div style="margin-top: 16px; font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.015em; color: #111111;">Shop skincare</div>
+      <div style="margin-top: 16px; font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; color: #111111;">Hale makes skincare for everyday use.</div>
+      <div style="margin-top: 16px; font-size: 20px; line-height: 28px; font-weight: 600; color: #111111;">A consultation comes first</div>
+      <div style="margin-top: 12px; font-size: 17px; line-height: 26px; font-weight: 300; color: #111111;">Advanced, personalised treatments and expert skincare.</div>
+      <div style="margin-top: 12px; font-size: 16px; line-height: 26px; color: #111111;">Nothing is reserved until we confirm it.</div>
+      <div style="margin-top: 10px; font-size: 14px; line-height: 22px; color: #6B6B6B;">15 ml · Serums</div>
+      <div style="margin-top: 16px; display: flex; align-items: baseline; gap: 20px;"><span style="font-size: 48px; line-height: 52px; font-weight: 200; letter-spacing: -0.03em; color: #111111;">4</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; letter-spacing: 0.02em; color: #111111;">ORD-000123</span></div>
+    </div>
+  </div>
+
+  <!-- SPACING, LAYOUT, RADIUS, ELEVATION -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px 0 24px; box-sizing: border-box;">
+    <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #6B6B6B;">Token group 03</div>
+    <h2 style="margin: 14px 0 0 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em; color: #111111;">Spacing, layout, radius, elevation</h2>
+
+    <div style="margin-top: 36px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px;">
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+        <h3 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; color: #111111;">Spacing scale</h3>
+        <p style="margin: 10px 0 20px 0; font-size: 14px; line-height: 22px; color: #6B6B6B;">A 4 px base. Everything on the page uses one of these; nothing in between.</p>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-1 4</span><span style="height: 12px; width: 4px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-2 8</span><span style="height: 12px; width: 8px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-3 12</span><span style="height: 12px; width: 12px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-4 16</span><span style="height: 12px; width: 16px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-5 20</span><span style="height: 12px; width: 20px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-6 24</span><span style="height: 12px; width: 24px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-8 32</span><span style="height: 12px; width: 32px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-10 40</span><span style="height: 12px; width: 40px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-12 48</span><span style="height: 12px; width: 48px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-14 56</span><span style="height: 12px; width: 56px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-16 64</span><span style="height: 12px; width: 64px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-20 80</span><span style="height: 12px; width: 80px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-24 96</span><span style="height: 12px; width: 96px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-30 120</span><span style="height: 12px; width: 120px; background: #111111; border-radius: 2px;"></span></div>
+          <div style="display: flex; align-items: center; gap: 16px;"><span style="width: 56px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">s-40 160</span><span style="height: 12px; width: 160px; background: #111111; border-radius: 2px;"></span></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 32px;">
+        <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+          <h3 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; color: #111111;">Layout</h3>
+          <table style="margin-top: 16px; font-size: 14px; line-height: 22px;">
+            <tbody>
+              <tr><td style="padding: 7px 0; color: #6B6B6B; width: 46%;">Content column</td><td style="padding: 7px 0; font-family: 'IBM Plex Mono', monospace; color: #111111;">1240 max, centred</td></tr>
+              <tr><td style="padding: 7px 0; color: #6B6B6B;">Page gutter</td><td style="padding: 7px 0; font-family: 'IBM Plex Mono', monospace; color: #111111;">24 (phone and desktop)</td></tr>
+              <tr><td style="padding: 7px 0; color: #6B6B6B;">Section padding 1440</td><td style="padding: 7px 0; font-family: 'IBM Plex Mono', monospace; color: #111111;">120 top / 120 bottom</td></tr>
+              <tr><td style="padding: 7px 0; color: #6B6B6B;">Section padding 390</td><td style="padding: 7px 0; font-family: 'IBM Plex Mono', monospace; color: #111111;">72 top / 72 bottom</td></tr>
+              <tr><td style="padding: 7px 0; color: #6B6B6B;">Grid gap, large</td><td style="padding: 7px 0; font-family: 'IBM Plex Mono', monospace; color: #111111;">32 (template measures 30)</td></tr>
+              <tr><td style="padding: 7px 0; color: #6B6B6B;">Grid gap, small</td><td style="padding: 7px 0; font-family: 'IBM Plex Mono', monospace; color: #111111;">16</td></tr>
+              <tr><td style="padding: 7px 0; color: #6B6B6B;">Mosaic track</td><td style="padding: 7px 0; font-family: 'IBM Plex Mono', monospace; color: #111111;">4 × 286 + 3 × 32</td></tr>
+              <tr><td style="padding: 7px 0; color: #6B6B6B;">Breakpoints</td><td style="padding: 7px 0; font-family: 'IBM Plex Mono', monospace; color: #111111;">390 / 768 / 1024 / 1440</td></tr>
+              <tr><td style="padding: 7px 0; color: #6B6B6B;">Smallest supported</td><td style="padding: 7px 0; font-family: 'IBM Plex Mono', monospace; color: #111111;">360, no sideways scroll</td></tr>
+              <tr><td style="padding: 7px 0; color: #6B6B6B;">Touch target</td><td style="padding: 7px 0; font-family: 'IBM Plex Mono', monospace; color: #111111;">44 × 44 minimum</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+          <h3 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; color: #111111;">Radius, measured per component</h3>
+          <p style="margin: 10px 0 16px 0; font-size: 14px; line-height: 22px; color: #6B6B6B;">One correction to the arithmetic first: the screenshots are <strong style="color: #111111; font-weight: 600;">3024 px wide at 2× device pixel ratio</strong>, which is a <strong style="color: #111111; font-weight: 600;">1512 px</strong> browser, not 2000 px. So a screenshot pixel × <strong style="color: #111111; font-weight: 600;">0.476</strong> gives our 1440, and a CSS pixel × 0.952. Every value below is measured at its own component, listed beside the number it came from.</p>
+          <div style="border: 1px solid #E4E4E4; border-radius: 8px; overflow: hidden;">
+            <table style="font-size: 14px; line-height: 21px;">
+              <thead><tr style="background: #F5F5F5;">
+                <th style="padding: 10px 16px; font-size: 12px; font-weight: 600; color: #6B6B6B;">Component</th>
+                <th style="padding: 10px 16px; font-size: 12px; font-weight: 600; color: #6B6B6B;">Measured, screenshot px</th>
+                <th style="padding: 10px 16px; font-size: 12px; font-weight: 600; color: #6B6B6B;">× 0.476</th>
+                <th style="padding: 10px 16px; font-size: 12px; font-weight: 600; color: #6B6B6B;">v2 token</th>
+              </tr></thead>
+              <tbody style="font-family: 'IBM Plex Mono', monospace; font-size: 13px;">
+                <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 9px 16px; font-family: 'Manrope', sans-serif; font-weight: 500;">Product / carousel card</td><td style="padding: 9px 16px;">16</td><td style="padding: 9px 16px;">7.6</td><td style="padding: 9px 16px; font-weight: 500; color: #111111;">8</td></tr>
+                <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 9px 16px; font-family: 'Manrope', sans-serif; font-weight: 500;">Picture frame inside a card</td><td style="padding: 9px 16px;">15</td><td style="padding: 9px 16px;">7.1</td><td style="padding: 9px 16px; font-weight: 500; color: #111111;">7</td></tr>
+                <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 9px 16px; font-family: 'Manrope', sans-serif; font-weight: 500;">Mosaic tile (dark and light)</td><td style="padding: 9px 16px;">17.5</td><td style="padding: 9px 16px;">8.3</td><td style="padding: 9px 16px; font-weight: 500; color: #111111;">8</td></tr>
+                <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 9px 16px; font-family: 'Manrope', sans-serif; font-weight: 500;">Introduction portrait and tiles</td><td style="padding: 9px 16px;">18</td><td style="padding: 9px 16px;">8.6</td><td style="padding: 9px 16px; font-weight: 500; color: #111111;">8</td></tr>
+                <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 9px 16px; font-family: 'Manrope', sans-serif; font-weight: 500;">Glass caption panel</td><td style="padding: 9px 16px;">14</td><td style="padding: 9px 16px;">6.7</td><td style="padding: 9px 16px; font-weight: 500; color: #111111;">7</td></tr>
+                <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 9px 16px; font-family: 'Manrope', sans-serif; font-weight: 500;">Call-to-action band</td><td style="padding: 9px 16px;">0 — square, full bleed</td><td style="padding: 9px 16px;">0</td><td style="padding: 9px 16px; font-weight: 500; color: #111111;">0</td></tr>
+                <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 9px 16px; font-family: 'Manrope', sans-serif; font-weight: 500;">Glass icon badges</td><td style="padding: 9px 16px;">circles</td><td style="padding: 9px 16px;">—</td><td style="padding: 9px 16px; font-weight: 500; color: #111111;">999</td></tr>
+                <tr style="border-top: 1px solid #E4E4E4;"><td style="padding: 9px 16px; font-family: 'Manrope', sans-serif; font-weight: 500;">Pill, buttons, chips, inputs, tabs</td><td style="padding: 9px 16px;">fully round</td><td style="padding: 9px 16px;">—</td><td style="padding: 9px 16px; font-weight: 500; color: #111111;">999</td></tr>
+                <tr style="border-top: 1px solid #E4E4E4; background: #FAFAFA;"><td style="padding: 9px 16px; font-family: 'Manrope', sans-serif; font-weight: 500;">Dialog, drawer, phone sheet</td><td style="padding: 9px 16px;">not in the template</td><td style="padding: 9px 16px;">—</td><td style="padding: 9px 16px; font-weight: 500; color: #111111;">12</td></tr>
+                <tr style="border-top: 1px solid #E4E4E4; background: #FAFAFA;"><td style="padding: 9px 16px; font-family: 'Manrope', sans-serif; font-weight: 500;">Skeleton bars, swatch chips</td><td style="padding: 9px 16px;">not in the template</td><td style="padding: 9px 16px;">—</td><td style="padding: 9px 16px; font-weight: 500; color: #111111;">6</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 16px;">
+            <div style="text-align: center;"><div style="width: 92px; height: 68px; background: #F5F5F5; border: 1px solid #E4E4E4; border-radius: 6px;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">6</div></div>
+            <div style="text-align: center;"><div style="width: 92px; height: 68px; background: #F5F5F5; border: 1px solid #E4E4E4; border-radius: 7px;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">7</div></div>
+            <div style="text-align: center;"><div style="width: 92px; height: 68px; background: #F5F5F5; border: 1px solid #E4E4E4; border-radius: 8px;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">8</div></div>
+            <div style="text-align: center;"><div style="width: 92px; height: 68px; background: #F5F5F5; border: 1px solid #E4E4E4; border-radius: 12px;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">12</div></div>
+            <div style="text-align: center;"><div style="width: 92px; height: 68px; background: #F5F5F5; border: 1px solid #E4E4E4; border-radius: 0;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">0</div></div>
+            <div style="text-align: center;"><div style="width: 92px; height: 68px; background: #F5F5F5; border: 1px solid #E4E4E4; border-radius: 999px;"></div><div style="margin-top: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">999</div></div>
+          </div>
+          <p style="margin: 16px 0 0 0; font-size: 14px; line-height: 22px; color: #6B6B6B;">The measured values cluster between 6.7 and 8.6, so the template is effectively a single tight corner. If you would rather carry one number than four, <strong style="color: #111111; font-weight: 600;">8 everywhere except the band</strong> is within a pixel of every measurement and I would be happy to collapse it.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 32px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+      <h3 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; color: #111111;">Elevation</h3>
+      <p style="margin: 10px 0 24px 0; font-size: 14px; line-height: 22px; color: #6B6B6B;">Flat surfaces get nothing. Only things that float get a shadow, and there is only one of each kind.</p>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px;">
+        <div><div style="height: 96px; border-radius: 8px; background: #FFFFFF; border: 1px solid #E4E4E4;"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600;">elev-0</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 18px; color: #6B6B6B;">none — 1px #E4E4E4 hairline if the edge needs stating</div></div>
+        <div><div style="height: 96px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 4px 14px rgba(17,17,17,0.10);"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600;">elev-1</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 18px; color: #6B6B6B;">0 4px 14px rgba(17,17,17,0.10) — carousel arrows</div></div>
+        <div><div style="height: 96px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(17,17,17,0.08), 0 2px 6px rgba(17,17,17,0.05);"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600;">elev-2</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 18px; color: #6B6B6B;">0 8px 24px rgba(17,17,17,0.08), 0 2px 6px rgba(17,17,17,0.05) — lifted card, toast</div></div>
+        <div><div style="height: 96px; border-radius: 8px; background: #FFFFFF; box-shadow: 0 16px 48px rgba(17,17,17,0.18);"></div><div style="margin-top: 10px; font-size: 14px; font-weight: 600;">elev-3</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 18px; color: #6B6B6B;">0 16px 48px rgba(17,17,17,0.18) — drawer, dialog, glass</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ICONS -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px 0 24px; box-sizing: border-box;">
+    <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #6B6B6B;">Token group 04</div>
+    <h2 style="margin: 14px 0 0 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em; color: #111111;">Icons</h2>
+    <p style="margin: 20px 0 0 0; max-width: 820px; font-size: 16px; line-height: 26px; color: #6B6B6B;">One set, drawn for Hale in this file as inline SVG on a 24 px box, 1.5 px stroke, round caps and joins, no fills. They are drawn rather than imported so that nothing of the template’s icon set survives and so the stroke stays identical at every size. They inherit <span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px;">currentColor</span>, so one icon serves on white, on charcoal and on glass. Badge sizes: 36 in rows, 48 in buttons, 60 over photographs, 70 on the call-to-action band.</p>
+    <div style="margin-top: 32px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px;">
+      <sc-for list="{{icons}}" as="ic" hint-placeholder-count="18">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 8px; border: 1px solid #E4E4E4; border-radius: 8px;">
+          <span style="width: 60px; height: 60px; border-radius: 999px; background: #111111; color: #FFFFFF; display: flex; align-items: center; justify-content: center;" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ic.d1}}"></path><path d="{{ic.d2}}"></path><path d="{{ic.d3}}"></path></svg>
+          </span>
+          <span style="font-size: 13px; line-height: 18px; font-weight: 600; color: #111111;">{{ic.name}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <!-- PHOTOGRAPHS -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px 0 24px; box-sizing: border-box;">
+    <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: #6B6B6B;">Token group 05</div>
+    <h2 style="margin: 14px 0 0 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em; color: #111111;">Photographs</h2>
+    <p style="margin: 20px 0 0 0; max-width: 880px; font-size: 16px; line-height: 26px; color: #6B6B6B;">Two kinds of picture, two different rules. <strong style="color: #111111; font-weight: 600;">The owner’s product photographs are never graded</strong> — they are shown exactly as shot, because they are the product. <strong style="color: #111111; font-weight: 600;">Every other photograph gets one shared tone</strong>, so that pictures from different photographers sit together and lean toward the cream and taupe of the owner’s set.</p>
+
+    <div style="margin-top: 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px;">
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+        <h3 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">photo-tone</h3>
+        <div style="margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 21px; color: #111111; background: #F5F5F5; border-radius: 6px; padding: 14px 16px;">filter: saturate(0.90)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;sepia(0.12)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;brightness(1.01)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;contrast(0.98);</div>
+        <p style="margin: 14px 0 0 0; font-size: 15px; line-height: 24px; color: #6B6B6B;">Saturation down a tenth, a twelfth of sepia for warmth, a touch of lift and a touch off the contrast. It is deliberately slight: at a glance you should not be able to tell it is on, only that the pictures belong together. Applied with one class. <strong style="color: #9E3B2E; font-weight: 600;">Never applied to a product photograph.</strong></p>
+      </div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 28px;">
+        <h3 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">The slot, and swapping a photograph</h3>
+        <div style="margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 21px; color: #111111; background: #F5F5F5; border-radius: 6px; padding: 14px 16px;">position: absolute; inset: 0;<br>width: 100%; height: 100%;<br>object-fit: cover;<br>object-position: &lt;focal point&gt;;</div>
+        <p style="margin: 14px 0 0 0; font-size: 15px; line-height: 24px; color: #6B6B6B;">The slot’s shape never depends on the photograph in it. Each slot carries its own focal point, so replacing a picture is a file change and nothing else — the layout does not move. Every focal point and every crop is listed on the notes page.</p>
+        <div style="margin-top: 16px; padding: 14px 16px; border-radius: 6px; background: #F6EEDF; font-size: 14px; line-height: 22px; color: #3B3B3B;">Scrims are part of the slot, not the photograph: the hero carries 0.50 flat plus a 0.30 left wedge and a 0.42 foot, and the closing band 0.62 flat plus a 0.22 left wedge. Measured ratios are on the notes page.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLACEHOLDERS -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px 0 24px; box-sizing: border-box;">
+    <div style="border: 1px solid #8A5A12; background: #F6EEDF; border-radius: 8px; padding: 32px;">
+      <h3 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; color: #111111;">Everything in these prototypes that is a placeholder</h3>
+      <p style="margin: 12px 0 20px 0; max-width: 860px; font-size: 16px; line-height: 26px; color: #3B3B3B;">Nothing here is a claim about Hale. These are the only invented strings in the whole prototype, and each must be replaced from the real catalogue or by the owner before launch.</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 40px; font-size: 15px; line-height: 24px; color: #111111;">
+        <div>• <strong style="font-weight: 600;">All 16 product names</strong> are the seeded catalogue; the owner will edit them. Names, prices and stock are server data on every screen.</div>
+        <div>• <strong style="font-weight: 600;">All prices</strong> are placeholders, products and treatments alike.</div>
+        <div>• Only <strong style="font-weight: 600;">Vitamin C Serum</strong> has a real photograph. Every other product shows its plate.</div>
+        <div>• <strong style="font-weight: 600;">Treatment durations are real</strong> (30, 60, 45 and 90 minutes); the four prices are not.</div>
+        <div>• Every large lifestyle picture is a <strong style="font-weight: 600;">photo slot</strong>, labelled on the page.</div>
+        <div>• The address, opening hours, email and bank details. The phone and WhatsApp number are always present, so they are the only contact placeholders that must be filled.</div>
+        <div>• “N products in the shop” in the hero is read live from the API, not written as copy.</div>
+        <div>• The first Alpha Arbutin photograph on white is <strong style="font-weight: 600;">withdrawn</strong> and appears nowhere.</div>
+      </div>
+      <p style="margin: 20px 0 0 0; max-width: 860px; font-size: 15px; line-height: 24px; color: #3B3B3B;">And what is deliberately <em>absent</em>, because section 10 forbids it: no customer counts, no percentages, no testimonials, no ratings, no awards, no delivery or reply times, no blog, no wishlist, no newsletter, no card form, no medical or result claims.</p>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const icons = [
+      { name: 'bag',      d1: 'M5 8h14l-1.1 12.1a2 2 0 0 1-2 1.9H8.1a2 2 0 0 1-2-1.9Z', d2: 'M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8', d3: '' },
+      { name: 'person',   d1: 'M12 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z', d2: 'M4.5 20.5a7.5 7.5 0 0 1 15 0', d3: '' },
+      { name: 'arrow',    d1: 'M8 16 16 8', d2: 'M9.5 8H16v6.5', d3: '' },
+      { name: 'heart',    d1: 'M12 20.4C8.3 18 4.5 14.9 4.5 11.2A3.9 3.9 0 0 1 12 9a3.9 3.9 0 0 1 7.5 2.2c0 3.7-3.8 6.8-7.5 9.2Z', d2: '', d3: '' },
+      { name: 'leaf',     d1: 'M5 19.5C5 11.5 10 6.5 19.2 5.3c1 9.4-3.8 14.4-12 14.4Z', d2: 'M5.4 19.3c2-5 5-8.2 9.1-10.4', d3: '' },
+      { name: 'check',    d1: 'M5 12.5 10 17.5 19 7', d2: '', d3: '' },
+      { name: 'search',   d1: 'M11 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z', d2: 'M15.4 15.4 20 20', d3: '' },
+      { name: 'close',    d1: 'M6 6 18 18', d2: 'M18 6 6 18', d3: '' },
+      { name: 'menu',     d1: 'M4 8.5h16', d2: 'M4 15.5h16', d3: '' },
+      { name: 'chevron-l',d1: 'M14.5 5.5 8 12l6.5 6.5', d2: '', d3: '' },
+      { name: 'chevron-r',d1: 'M9.5 5.5 16 12l-6.5 6.5', d2: '', d3: '' },
+      { name: 'calendar', d1: 'M6 5.5h12a2.5 2.5 0 0 1 2.5 2.5v10a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V8A2.5 2.5 0 0 1 6 5.5Z', d2: 'M8 3.5v4M16 3.5v4', d3: 'M3.5 10.5h17' },
+      { name: 'clock',    d1: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z', d2: 'M12 7.5V12l3 2', d3: '' },
+      { name: 'phone',    d1: 'M6.6 4h2.9l1.5 3.9-2 1.5a11.2 11.2 0 0 0 5.6 5.6l1.5-2 3.9 1.5v2.9a2 2 0 0 1-2.2 2A15.6 15.6 0 0 1 4.6 6.2 2 2 0 0 1 6.6 4Z', d2: '', d3: '' },
+      { name: 'whatsapp', d1: 'M4.6 19.4 6 15.1A7.6 7.6 0 1 1 8.9 18Z', d2: 'M9.6 9.6c.4 2.4 2.4 4.4 4.8 4.8l.9-1.3 1.9.8v1.4c-3 .6-6.6-2.4-7.9-5.3l1.1-.8Z', d3: '' },
+      { name: 'truck',    d1: 'M3.5 7h9.8v9.5H3.5Z', d2: 'M13.3 10.6h3.3l2.9 3.1v2.8h-6.2Z', d3: 'M7.2 16.3a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8Zm9.5 0a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8Z' },
+      { name: 'hand',     d1: 'M9 11.5V6.3a1.6 1.6 0 0 1 3.2 0v5.2', d2: 'M12.2 11.5V5.5a1.6 1.6 0 0 1 3.2 0v6', d3: 'M15.4 11.5V7.6a1.6 1.6 0 0 1 3.1 0v6.2c0 4-2.7 6.7-6.3 6.7S6 17.8 6 13.8v-2a1.5 1.5 0 0 1 3 0' },
+      { name: 'box',      d1: 'M12 3.6 20 7.7v8.6L12 20.4 4 16.3V7.7Z', d2: 'M4 7.7 12 11.9l8-4.2', d3: 'M12 11.9v8.5' }
+    ];
+    return { icons };
+  }
+}
+</script>
+</body>
+</html>

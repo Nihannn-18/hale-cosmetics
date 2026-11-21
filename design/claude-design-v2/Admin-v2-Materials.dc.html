@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale dashboard — raw materials</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+.focusring:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+.press { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.press:active { transform: scaleX(0.97) scaleY(0.985); }
+
+.pill .badge { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows { position: relative; width: 22px; height: 22px; overflow: hidden; display: block; }
+.pill .arrows svg { position: absolute; inset: 0; transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows .a2 { transform: translate(-120%, 120%); opacity: 0; }
+.pill:hover .badge { transform: rotate(45deg); }
+.pill:hover .arrows .a1 { transform: translate(120%, -120%); opacity: 0; }
+.pill:hover .arrows .a2 { transform: translate(0, 0); opacity: 1; }
+.ulink { position: relative; text-decoration: none; }
+.ulink::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ulink:hover::after, .ulink:focus-visible::after { transform: scaleX(1); }
+
+.pcard { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(17,17,17,0.08), 0 2px 6px rgba(17,17,17,0.05); }
+.pcard .pimg { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pimg { transform: scale(1.03); }
+.pcard .pbar { transform: translateY(110%); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pbar, .pcard:focus-within .pbar { transform: translateY(0); }
+@media (hover: none) { .pcard .pbar { transform: translateY(0); } }
+
+.field { position: relative; }
+.field::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #111111; transform: scaleX(0); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); border-radius: 2px; }
+.field:focus-within::after { transform: scaleX(1); }
+.row:hover { background: #FAFAFA; }
+
+@keyframes shimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+.sk { background: linear-gradient(90deg, #EFEFEF 0%, #F7F7F7 38%, #EFEFEF 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+.sk-cream { background: linear-gradient(90deg, #EFE7DA 0%, #F8F3EA 38%, #EFE7DA 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.tick path { stroke-dasharray: 44; stroke-dashoffset: 44; animation: draw 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes ring { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
+.ring { animation: ring 900ms cubic-bezier(0.22, 1, 0.36, 1) 600ms forwards; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes slidein { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.drawer { animation: slidein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes noticein { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.notice { animation: noticein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes fill { from { transform: scaleX(0); } }
+.fill { transform-origin: left center; animation: fill 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.err { animation: rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.morph { view-transition-name: hale-product; }
+::view-transition-old(hale-product), ::view-transition-new(hale-product) { animation-duration: 450ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.sticky { position: sticky; top: 104px; }
+.sum { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+@container page (max-width: 1140px) { .grid4 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+@container page (max-width: 900px) {
+  .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .two, .sum { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .sticky { position: static; }
+  .navlinks { display: none !important; }
+  .navmenu { display: inline-flex !important; }
+}
+@container page (max-width: 560px) {
+  .grid4 { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .drawer-bg { grid-template-columns: minmax(0, 1fr) !important; padding: 20px !important; }
+  .fields2 { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+  .wrapgap { gap: 10px !important; }
+  .cartword { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard:hover, .pcard:hover .pimg { transform: none; }
+  .pcard .pbar { transform: none; }
+  .pill:hover .badge, .press:active { transform: none; }
+  .sk, .sk-cream { animation: none; background: #EFEFEF; }
+  .tick path { stroke-dashoffset: 0; animation: none; }
+  .ring { animation: none; opacity: 0; }
+  .drawer, .notice, .fill, .err { animation: none; transform: none; opacity: 1; }
+  .spin { animation: spin 2400ms linear infinite; }
+}
+
+/* ===== dashboard shell ===== */
+.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 700px; min-height: 100dvh; background: #FAFAFA; }
+.side { background: #1A1A1A; padding: 22px 14px; position: relative; }
+.sidelist { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.lens { position: absolute; left: 0; right: 0; height: 42px; border-radius: 8px;
+        background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
+        -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.20);
+        transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.noglass .lens { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,255,255,0.22); }
+.mitem { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; height: 42px; padding: 0 12px;
+         border: none; background: transparent; border-radius: 8px; width: 100%; text-align: left;
+         font-family: 'Manrope', sans-serif; font-size: 15px; cursor: pointer;
+         transition: color 180ms cubic-bezier(0.22,1,0.36,1); }
+.mitem:hover { color: #FFFFFF; }
+.topbar { height: 64px; background: #FFFFFF; border-bottom: 1px solid #E4E4E4; display: flex; align-items: center;
+          gap: 16px; padding: 0 28px; position: sticky; top: 0; z-index: 30; }
+.dpage { padding: 28px; box-sizing: border-box; }
+.card { background: #FFFFFF; border: 1px solid #E4E4E4; border-radius: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.cols2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.dtable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dtable th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+             color: #6B6B6B; padding: 10px 14px; background: #F5F5F5; border-bottom: 1px solid #E4E4E4; white-space: nowrap; }
+.dtable td { padding: 12px 14px; border-bottom: 1px solid #EFEFEF; vertical-align: middle; }
+.dtable tbody tr { transition: background-color 140ms linear; cursor: pointer; }
+.dtable tbody tr:hover { background: #FAFAFA; }
+.scrollx { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.overlay { position: absolute; inset: 0; background: rgba(17,17,17,0.34); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; z-index: 40; }
+.dialog { width: 100%; max-width: 460px; box-sizing: border-box; border-radius: 16px; padding: 26px 26px 22px 26px;
+          background: rgba(255,255,255,0.86); border: 1px solid rgba(255,255,255,0.70);
+          -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,0.80), 0 28px 72px rgba(17,17,17,0.22);
+          animation: dialogin 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes dialogin { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+.noglass .dialog { -webkit-backdrop-filter: none; backdrop-filter: none; background: #FFFFFF; }
+.dnotice { position: absolute; left: 50%; translate: -50% 0; top: 18px; z-index: 50; border-radius: 999px; padding: 12px 20px;
+           background: rgba(24,24,24,0.66); border: 1px solid rgba(255,255,255,0.20);
+           -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+           box-shadow: 0 14px 40px rgba(17,17,17,0.22); animation: rise 320ms cubic-bezier(0.22,1,0.36,1) both; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.segb { height: 34px; padding: 0 14px; border-radius: 999px; font-family: 'Manrope', sans-serif; font-size: 13px;
+        cursor: pointer; transition: border-color 160ms linear, background-color 160ms linear, color 160ms linear; }
+.segb[aria-pressed="false"]:hover { border-color: #111111; }
+@container page (max-width: 1240px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container page (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { padding: 10px 12px; }
+  .sidelist { flex-direction: row; gap: 2px; overflow-x: auto; }
+  /* a row cannot glide to items of different widths, so the lens settles on the active item itself */
+  .lens { display: none; }
+  .mitem[aria-current="page"] { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
+    -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20); }
+  .mitem { height: 38px; white-space: nowrap; width: auto; flex: 0 0 auto; }
+  .signout { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; position: absolute; right: 12px; top: 10px; }
+  .signout .mitem { padding: 0 10px; }
+  .cols2 { grid-template-columns: minmax(0, 1fr); }
+  .dpage { padding: 20px; }
+  .topbar { padding: 0 20px; }
+}
+@container page (max-width: 560px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dpage { padding: 14px; }
+}
+
+@container page (max-width: 560px) {
+  .topbar { height: auto; min-height: 54px; padding: 9px 14px; }
+  .topsub, .topwait, .topowner { display: none !important; }
+}
+
+/* ===== materials and billing ===== */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid #E4E4E4; overflow-x: auto; }
+.tab { height: 42px; padding: 0 16px; border: none; background: transparent; position: relative;
+       font-family: 'Manrope', sans-serif; font-size: 14px; cursor: pointer; white-space: nowrap;
+       transition: color 160ms linear; }
+.tab::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px;
+              background: #111111; transform: scaleX(0); transform-origin: 50% 50%;
+              transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.tab[aria-selected="true"]::after { transform: scaleX(1); }
+.bar { display: block; height: 8px; border-radius: 999px; background: #EFEFEF; overflow: hidden; }
+.barfill { display: block; height: 100%; border-radius: 999px; transition: width 520ms cubic-bezier(0.22,1,0.36,1); }
+.rep { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.repbar { display: grid; grid-template-columns: 150px minmax(0, 1fr) 96px; gap: 12px; align-items: center; font-size: 13px; }
+@container page (max-width: 560px) { .repbar { grid-template-columns: 110px minmax(0, 1fr) 80px; gap: 8px; font-size: 12px; } }
+
+@container page (max-width: 900px) {
+  .dtable { display: block; }
+  .dtable thead { display: none; }
+  .dtable tbody { display: block; }
+  .dtable tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px;
+                     padding: 12px 14px; border-bottom: 1px solid #EFEFEF; }
+  .dtable tbody td { display: block; padding: 0; border: none; text-align: left !important; }
+  .dtable tbody td:first-child { flex: 1 0 100%; }
+}
+</style>
+</helmet>
+
+
+<div style="width: 100%; box-sizing: border-box; container-type: inline-size; container-name: page; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif;">
+
+  <!-- ===================== SWITCHER (prototype chrome, not the site) ===================== -->
+  <div style="position: sticky; top: 0; z-index: 60; background: #111111; color: #FFFFFF; padding: 14px 0 14px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: rgba(255,255,255,0.56); margin-right: 8px;">Dashboard · raw materials</span>
+        <sc-for list="{{screens}}" as="t" hint-placeholder-count="8">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 180ms cubic-bezier(0.22,1,0.36,1);">{{t.label}}</button>
+        </sc-for>
+      </div>
+      <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.56); margin-right: 8px;">State</span>
+        <sc-for list="{{states}}" as="t" hint-placeholder-count="4">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+    <div class="{{noglassCls}}" style="position: relative;">
+  <div class="shell">
+
+    <!-- ===================== SIDE MENU ===================== -->
+    <nav class="side" aria-label="Dashboard">
+      <div style="padding: 6px 12px 20px 12px;"><img src="./assets/5646a8b714d755b5ed5ed7f2a9479cb7.png" alt="Hale Cosmetics" style="height: 22px; width: auto; display: block;"></div>
+      <div class="sidelist">
+        <div class="lens" style="transform: {{lensT}};" aria-hidden="true"></div>
+        <button type="button" class="mitem focusring" onClick="{{m0.pick}}" aria-current="{{m0.cur}}" style="color: {{m0.fg}}; font-weight: {{m0.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m0.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11 12 5l7.5 6v8h-15z"></path></svg></span>Overview</button>
+        <button type="button" class="mitem focusring" onClick="{{m1.pick}}" aria-current="{{m1.cur}}" style="color: {{m1.fg}}; font-weight: {{m1.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m1.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.5h13v12h-13z"></path><path d="M5.5 11h13"></path><path d="M9 5.5V8"></path><path d="M15 5.5V8"></path></svg></span>Appointments</button>
+        <button type="button" class="mitem focusring" onClick="{{m2.pick}}" aria-current="{{m2.cur}}" style="color: {{m2.fg}}; font-weight: {{m2.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m2.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15v13h-15z"></path><path d="M4.5 10.5h15"></path><path d="M9.5 14h2v2h-2z"></path></svg></span>Calendar</button>
+        <button type="button" class="mitem focusring" onClick="{{m3.pick}}" aria-current="{{m3.cur}}" style="color: {{m3.fg}}; font-weight: {{m3.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m3.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 11H6z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg></span>Orders</button>
+        <button type="button" class="mitem focusring" onClick="{{m4.pick}}" aria-current="{{m4.cur}}" style="color: {{m4.fg}}; font-weight: {{m4.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m4.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5 12 5l7 3.5v7L12 19l-7-3.5z"></path><path d="M5 8.5 12 12l7-3.5"></path><path d="M12 12v7"></path></svg></span>Products</button>
+        <button type="button" class="mitem focusring" onClick="{{m5.pick}}" aria-current="{{m5.cur}}" style="color: {{m5.fg}}; font-weight: {{m5.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m5.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z"></path><path d="M12 9v3.2l2.2 1.5"></path></svg></span>Services</button>
+        <button type="button" class="mitem focusring" onClick="{{m6.pick}}" aria-current="{{m6.cur}}" style="color: {{m6.fg}}; font-weight: {{m6.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m6.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5h10v13H7z"></path><path d="M7 10h10"></path><path d="M7 14.5h10"></path></svg></span>Raw materials</button>
+        <button type="button" class="mitem focusring" onClick="{{m7.pick}}" aria-current="{{m7.cur}}" style="color: {{m7.fg}}; font-weight: {{m7.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m7.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5h7l4 4v11H7z"></path><path d="M13.5 4.5v4.5H18"></path><path d="M9.5 14h5"></path></svg></span>Invoices</button>
+        <button type="button" class="mitem focusring" onClick="{{m8.pick}}" aria-current="{{m8.cur}}" style="color: {{m8.fg}}; font-weight: {{m8.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m8.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 5Z"></path><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"></path></svg></span>Customers</button>
+      </div>
+      <div class="signout" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12);">
+        <button type="button" class="mitem focusring" onClick="{{noop}}" style="color: rgba(255,255,255,0.64); font-weight: 500;">
+          <span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: 0.7;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 19.5H6.5v-15H14"></path><path d="M11 12h8.5"></path><path d="m16.5 8.5 3.5 3.5-3.5 3.5"></path></svg></span>
+          Sign out
+        </button>
+      </div>
+    </nav>
+
+    <!-- ===================== PAGE ===================== -->
+    <div style="min-width: 0; position: relative;">
+      <div class="topbar">
+        <div style="min-width: 0; flex: 1 1 auto;">
+          <div style="font-size: 18px; font-weight: 600; letter-spacing: -0.01em;">{{pageTitle}}</div>
+          <div class="topsub" style="font-size: 13px; color: #6B6B6B;">{{pageSub}}</div>
+        </div>
+        <sc-if value="{{hasInbox}}" hint-placeholder-val="{{true}}">
+          <span class="topwait" style="flex: 0 0 auto; height: 28px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;"><span style="width: 6px; height: 6px; border-radius: 999px; background: #8A5A12;"></span>4 waiting</span>
+        </sc-if>
+        <span class="topowner" style="flex: 0 0 auto; font-size: 14px; color: #6B6B6B;">[OWNER NAME]</span>
+      </div>
+
+      <sc-if value="{{dNotice}}" hint-placeholder-val="{{false}}">
+        <div class="dnotice"><span style="font-size: 14px; font-weight: 500; color: #FFFFFF;">{{noticeText}}</span></div>
+      </sc-if>
+
+
+      <div class="dpage">
+        <div class="tabs">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="5">
+            <button type="button" class="tab focusring" onClick="{{t.pick}}" aria-selected="{{t.on}}" style="color: {{t.fg}}; font-weight: {{t.w}};">{{t.label}}<span style="margin-left: 7px; font-size: 12px; color: #9A9A9A;">{{t.n}}</span></button>
+          </sc-for>
+        </div>
+
+        <!-- ===== MATERIALS ===== -->
+        <sc-if value="{{tabMaterials}}" hint-placeholder-val="{{true}}">
+          <div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+            <div style="font-size: 14px; color: #6B6B6B;">Two are below the level you set.</div>
+            <button type="button" class="press focusring" onClick="{{openAdd}}" style="height: 38px; padding: 0 18px; border-radius: 999px; border: none; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;">Add a material</button>
+          </div>
+          <div class="card scrollx" style="margin-top: 14px;">
+            <table class="dtable">
+              <thead><tr><th>Material</th><th>Supplier</th><th style="text-align: right;">In stock</th><th style="text-align: right;">Low at</th><th style="width: 180px;">Level</th><th style="text-align: right;">Last bought</th><th></th></tr></thead>
+              <tbody>
+                <sc-for list="{{materials}}" as="m" hint-placeholder-count="6">
+                  <tr onClick="{{openAdjust}}">
+                    <td><div style="font-weight: 500;">{{m.name}}</div><div style="font-size: 12px; color: #6B6B6B;">{{m.unit}}</div></td>
+                    <td style="color: #3B3B3B; white-space: nowrap;">{{m.supplier}}</td>
+                    <td style="text-align: right; white-space: nowrap; color: {{m.fg}}; font-weight: {{m.w}};">{{m.qty}}</td>
+                    <td style="text-align: right; white-space: nowrap; color: #6B6B6B;">{{m.low}}</td>
+                    <td><div class="bar"><div class="barfill" style="width: {{m.pct}}; background: {{m.fg}};"></div></div></td>
+                    <td style="text-align: right; white-space: nowrap; color: #6B6B6B;">{{m.last}}</td>
+                    <td style="text-align: right;"><span style="height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{m.chipBg}}; color: {{m.chipFg}}; font-size: 12px; font-weight: 600;">{{m.chip}}</span></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </sc-if>
+
+        <!-- ===== PURCHASES ===== -->
+        <sc-if value="{{tabPurchases}}" hint-placeholder-val="{{false}}">
+          <div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+            <div class="seg">
+              <sc-for list="{{months}}" as="f" hint-placeholder-count="4">
+                <button type="button" class="segb focusring" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="background: {{f.bg}}; color: {{f.fg}}; font-weight: {{f.w}}; border: {{f.bd}};">{{f.label}}</button>
+              </sc-for>
+            </div>
+            <button type="button" class="press focusring" onClick="{{openBuy}}" style="height: 38px; padding: 0 18px; border-radius: 999px; border: none; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;">Record a purchase</button>
+          </div>
+          <div class="card scrollx" style="margin-top: 14px;">
+            <table class="dtable">
+              <thead><tr><th>Date</th><th>Material</th><th>Supplier</th><th style="text-align: right;">Quantity</th><th style="text-align: right;">Unit cost</th><th style="text-align: right;">Total</th></tr></thead>
+              <tbody>
+                <sc-for list="{{purchases}}" as="r" hint-placeholder-count="6">
+                  <tr style="cursor: default;">
+                    <td style="white-space: nowrap; color: #6B6B6B;">{{r.date}}</td>
+                    <td style="font-weight: 500;">{{r.name}}</td>
+                    <td style="color: #3B3B3B; white-space: nowrap;">{{r.supplier}}</td>
+                    <td style="text-align: right; white-space: nowrap;">{{r.qty}}</td>
+                    <td style="text-align: right; white-space: nowrap;">{{r.unit}}</td>
+                    <td style="text-align: right; white-space: nowrap; font-weight: 500;">{{r.total}}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+              <tfoot><tr><td colspan="5" style="padding: 12px 14px; text-align: right; font-weight: 600; border-top: 1px solid #E4E4E4;">December so far</td><td style="padding: 12px 14px; text-align: right; font-weight: 600; border-top: 1px solid #E4E4E4; white-space: nowrap;">Rs. 33,400</td></tr></tfoot>
+            </table>
+          </div>
+        </sc-if>
+
+        <!-- ===== SUPPLIERS ===== -->
+        <sc-if value="{{tabSuppliers}}" hint-placeholder-val="{{false}}">
+          <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+            <button type="button" class="press focusring" onClick="{{openSupplier}}" style="height: 38px; padding: 0 18px; border-radius: 999px; border: none; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;">Add a supplier</button>
+          </div>
+          <div class="card scrollx" style="margin-top: 14px;">
+            <table class="dtable">
+              <thead><tr><th>Supplier</th><th>Phone</th><th style="text-align: right;">Materials</th><th style="text-align: right;">Bought this year</th><th style="text-align: right;">Last order</th></tr></thead>
+              <tbody>
+                <sc-for list="{{suppliers}}" as="s" hint-placeholder-count="4">
+                  <tr style="cursor: default;">
+                    <td style="font-weight: 500;">{{s.name}}</td>
+                    <td style="color: #3B3B3B; white-space: nowrap;">{{s.phone}}</td>
+                    <td style="text-align: right;">{{s.n}}</td>
+                    <td style="text-align: right; white-space: nowrap;">{{s.spend}}</td>
+                    <td style="text-align: right; white-space: nowrap; color: #6B6B6B;">{{s.last}}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </sc-if>
+
+        <!-- ===== STOCK MOVEMENTS ===== -->
+        <sc-if value="{{tabMoves}}" hint-placeholder-val="{{false}}">
+          <div class="card scrollx" style="margin-top: 18px;">
+            <table class="dtable">
+              <thead><tr><th>When</th><th>Material</th><th>What happened</th><th style="text-align: right;">Change</th><th style="text-align: right;">Left</th><th>By</th></tr></thead>
+              <tbody>
+                <sc-for list="{{moves}}" as="r" hint-placeholder-count="7">
+                  <tr style="cursor: default;">
+                    <td style="white-space: nowrap; color: #6B6B6B; font-family: 'IBM Plex Mono', monospace; font-size: 12px;">{{r.when}}</td>
+                    <td style="font-weight: 500;">{{r.name}}</td>
+                    <td style="color: #3B3B3B;">{{r.why}}</td>
+                    <td style="text-align: right; white-space: nowrap; font-weight: 600; color: {{r.fg}};">{{r.delta}}</td>
+                    <td style="text-align: right; white-space: nowrap;">{{r.left}}</td>
+                    <td style="color: #6B6B6B; white-space: nowrap;">[OWNER NAME]</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 14px 0 0 0; font-size: 13px; line-height: 20px; color: #6B6B6B;">Every change to a quantity lands here, including the ones made by recording a purchase. Nothing in this table can be edited — a mistake is corrected with another adjustment, so the history stays true.</p>
+        </sc-if>
+
+        <!-- ===== REPORTS ===== -->
+        <sc-if value="{{tabReports}}" hint-placeholder-val="{{false}}">
+          <div class="card" style="margin-top: 18px; padding: 22px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; justify-content: space-between;">
+              <div>
+                <div style="font-size: 17px; font-weight: 600;">Raw material purchase expenditure</div>
+                <div style="margin-top: 5px; font-size: 14px; color: #6B6B6B;">What you spent on materials, month by month. Purchases only — not what you used.</div>
+              </div>
+              <button type="button" class="press focusring" onClick="{{openReport}}" style="height: 38px; padding: 0 18px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;">Open the monthly report</button>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== DIALOGS ========== -->
+  <sc-if value="{{dlgOpen}}" hint-placeholder-val="{{false}}">
+  <div class="overlay">
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="{{dlgTitle}}" style="max-width: {{dlgW}};">
+      <div style="display: flex; gap: 13px; align-items: flex-start;">
+        <span style="flex: 0 0 auto; width: 38px; height: 38px; border-radius: 999px; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5h10v13H7z"></path><path d="M7 10h10"></path><path d="M7 14.5h10"></path></svg>
+        </span>
+        <div style="min-width: 0;">
+          <div style="font-size: 19px; line-height: 27px; font-weight: 600;">{{dlgTitle}}</div>
+          <p style="margin: 7px 0 0 0; font-size: 15px; line-height: 23px; color: #3B3B3B;">{{dlgBody}}</p>
+        </div>
+      </div>
+
+      <sc-if value="{{dlgForm}}" hint-placeholder-val="{{true}}">
+        <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+          <sc-for list="{{dlgFields}}" as="f" hint-placeholder-count="4">
+            <div style="grid-column: {{f.span}};">
+              <label class="flab">{{f.label}}</label>
+              <input class="fin" type="text" value="{{f.value}}" placeholder="{{f.ph}}" style="background: rgba(255,255,255,0.72);">
+              <sc-if value="{{f.hint}}" hint-placeholder-val="{{false}}"><div class="fhint">{{f.hintText}}</div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- the monthly report -->
+      <sc-if value="{{dlgReport}}" hint-placeholder-val="{{false}}">
+        <div style="margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;">
+          <div class="seg">
+            <sc-for list="{{years}}" as="y" hint-placeholder-count="2">
+              <button type="button" class="segb focusring" onClick="{{y.pick}}" aria-pressed="{{y.on}}" style="background: {{y.bg}}; color: {{y.fg}}; font-weight: {{y.w}}; border: {{y.bd}};">{{y.label}}</button>
+            </sc-for>
+          </div>
+          <div style="font-size: 14px; color: #6B6B6B;">Total <strong style="color: #111111; font-weight: 600;">Rs. 1,079,900</strong></div>
+        </div>
+        <div class="rep" style="margin-top: 16px;">
+          <sc-for list="{{report}}" as="r" hint-placeholder-count="12">
+            <div class="repbar">
+              <span style="color: #3B3B3B;">{{r.month}}</span>
+              <span class="bar"><span class="barfill" style="width: {{r.pct}}; background: {{r.fg}};"></span></span>
+              <span style="text-align: right; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #111111;">{{r.amount}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <p style="margin: 16px 0 0 0; font-size: 13px; line-height: 20px; color: #6B6B6B;">December is part way through, which is why its bar is short. Every figure here comes from the purchases you recorded; nothing is estimated.</p>
+      </sc-if>
+
+      <sc-if value="{{dlgWarns}}" hint-placeholder-val="{{false}}">
+        <div style="margin-top: 18px; padding: 13px 15px; border-radius: 8px; background: #F5F5F5; font-size: 14px; line-height: 21px; color: #3B3B3B;">{{dlgWarnText}}</div>
+      </sc-if>
+
+      <div style="margin-top: 24px; display: flex; gap: 10px; justify-content: flex-end;">
+        <button type="button" class="press focusring" onClick="{{closeDlg}}" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #D6D6D6; background: rgba(255,255,255,0.70); color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">{{dlgCancel}}</button>
+        <sc-if value="{{dlgHasGo}}" hint-placeholder-val="{{true}}">
+          <button type="button" class="press focusring" onClick="{{closeDlg}}" style="height: 44px; padding: 0 22px; border-radius: 999px; border: none; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">{{dlgGo}}</button>
+        </sc-if>
+      </div>
+    </div>
+  </div>
+  </sc-if>
+
+  </div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  state = { tab: 'materials', dlg: '', month: 'December', year: '2026' };
+  go = (p) => () => this.setState(p);
+
+  renderVals() {
+    const S = this.state;
+    const chip = (on) => ({ bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', fg: on ? '#111111' : '#FFFFFF', bd: on ? '#FFFFFF' : 'rgba(255,255,255,0.26)' });
+    const pill = (on) => ({ bg: on ? '#111111' : '#FFFFFF', fg: on ? '#FFFFFF' : '#3B3B3B',
+                            bd: on ? '1px solid #111111' : '1px solid #D6D6D6', w: on ? '600' : '500', on: on ? 'true' : 'false' });
+
+    const tabDefs = [['materials','Materials','14'],['purchases','Purchases','38'],['suppliers','Suppliers','4'],['moves','Stock movements','126'],['reports','Reports','']];
+    const screens = tabDefs.map(([id,label]) => Object.assign({ label, pick: this.go({ tab: id, dlg: '' }) }, chip(S.tab === id)));
+    const dlgDefs = [['','No dialog'],['add','Add a material'],['buy','Record a purchase'],['adjust','Adjust stock'],['supplier','Add a supplier'],['report','Monthly report']];
+    const states = dlgDefs.map(([id,label]) => Object.assign({ label, pick: this.go({ dlg: id }) }, chip(S.dlg === id)));
+    const tabs = tabDefs.map(([id,label,n]) => ({ label, n, pick: this.go({ tab: id, dlg: '' }),
+      on: S.tab === id ? 'true' : 'false', fg: S.tab === id ? '#111111' : '#6B6B6B', w: S.tab === id ? '600' : '500' }));
+
+    const ink = '#111111', amber = '#8A5A12', clay = '#9E3B2E';
+    const mats = [
+      ['Kojic acid powder','100 g jars','[SUPPLIER A]', 2, 5, '18 Nov 2026'],
+      ['Soap base, white','1 kg blocks','[SUPPLIER A]', 4, 6, '18 Nov 2026'],
+      ['Vitamin C powder','50 g','[SUPPLIER B]', 12, 4, '02 Dec 2026'],
+      ['Dropper bottles, amber','15 ml','[SUPPLIER C]', 240, 100, '02 Dec 2026'],
+      ['Printed boxes, serum','each','[SUPPLIER C]', 180, 100, '28 Nov 2026'],
+      ['Shea butter, raw','1 kg','[SUPPLIER B]', 9, 3, '11 Nov 2026']
+    ];
+    const materials = mats.map(([name,unit,supplier,qty,low,last]) => {
+      const bad = qty <= low, near = qty <= low * 1.5;
+      const fg = bad ? clay : (near ? amber : ink);
+      return { name, unit, supplier, qty: String(qty), low: String(low), last, fg,
+               w: bad ? '700' : '400',
+               pct: Math.max(4, Math.min(100, Math.round(qty / (low * 3) * 100))) + '%',
+               chip: bad ? 'Low' : (near ? 'Getting low' : 'Fine'),
+               chipBg: bad ? '#F6E8E5' : (near ? '#F6EEDF' : '#E7F0EA'),
+               chipFg: bad ? clay : (near ? amber : '#1F6B45') };
+    });
+
+    const purchases = [
+      ['02 Dec 2026','Vitamin C powder','[SUPPLIER B]','4 × 50 g','Rs. 3,600','Rs. 14,400'],
+      ['02 Dec 2026','Dropper bottles, amber','[SUPPLIER C]','200','Rs. 95','Rs. 19,000'],
+      ['28 Nov 2026','Printed boxes, serum','[SUPPLIER C]','200','Rs. 140','Rs. 28,000'],
+      ['18 Nov 2026','Kojic acid powder','[SUPPLIER A]','3 × 100 g','Rs. 4,200','Rs. 12,600'],
+      ['18 Nov 2026','Soap base, white','[SUPPLIER A]','6 kg','Rs. 1,900','Rs. 11,400'],
+      ['11 Nov 2026','Shea butter, raw','[SUPPLIER B]','5 kg','Rs. 2,200','Rs. 11,000']
+    ].map(([date,name,supplier,qty,unit,total]) => ({ date, name, supplier, qty, unit, total }));
+
+    const suppliers = [
+      ['[SUPPLIER A]','[PHONE]','4','Rs. 214,600','18 Nov 2026'],
+      ['[SUPPLIER B]','[PHONE]','3','Rs. 186,200','02 Dec 2026'],
+      ['[SUPPLIER C]','[PHONE]','5','Rs. 402,800','02 Dec 2026'],
+      ['[SUPPLIER D]','[PHONE]','2','Rs. 239,300','06 Oct 2026']
+    ].map(([name,phone,n,spend,last]) => ({ name, phone, n, spend, last }));
+
+    const moves = [
+      ['02 Dec 2026 11.20','Vitamin C powder','Purchase recorded','+4','16'],
+      ['01 Dec 2026 16.05','Vitamin C powder','Used in a batch','−3','12'],
+      ['28 Nov 2026 09.40','Printed boxes, serum','Purchase recorded','+200','380'],
+      ['26 Nov 2026 15.12','Printed boxes, serum','Counted and corrected','−14','180'],
+      ['21 Nov 2026 10.02','Kojic acid powder','Used in a batch','−3','2'],
+      ['18 Nov 2026 12.33','Kojic acid powder','Purchase recorded','+3','5'],
+      ['18 Nov 2026 12.30','Soap base, white','Purchase recorded','+6','10']
+    ].map(([when,name,why,delta,left]) => ({ when, name, why, delta, left, fg: delta.charAt(0) === '+' ? '#1F6B45' : clay }));
+
+    const monthData = [['January','Rs. 74,200',0.52],['February','Rs. 61,800',0.43],['March','Rs. 96,400',0.68],
+                       ['April','Rs. 88,100',0.62],['May','Rs. 112,500',0.79],['June','Rs. 70,300',0.49],
+                       ['July','Rs. 94,700',0.67],['August','Rs. 142,400',1.00],['September','Rs. 81,900',0.58],
+                       ['October','Rs. 103,600',0.73],['November','Rs. 120,600',0.85],['December','Rs. 33,400',0.23]];
+    const report = monthData.map(([month,amount,f]) => ({ month, amount, pct: Math.round(f*100) + '%',
+      fg: month === 'December' ? '#8A5A12' : '#111111' }));
+
+    const months = ['December','November','October','All'].map((label) =>
+      Object.assign({ label, pick: this.go({ month: label }) }, pill(S.month === label)));
+    const years = ['2026','2025'].map((label) => Object.assign({ label, pick: this.go({ year: label }) }, pill(S.year === label)));
+
+    const D = {
+      add:      { title: 'Add a material', w: '520px', go: 'Add it', cancel: 'Leave it',
+                  body: 'A material is anything you buy to make a product. Stock is counted in whatever unit you buy it in.',
+                  fields: [['Name','','Kojic acid powder','auto'],['Unit','','100 g jars','auto'],
+                           ['In stock now','','0','auto'],['Tell me when it falls to','','5','auto']],
+                  warn: 'The low level is what puts a material on the Overview page. Set it to the point where you would want to re-order, not to zero.' },
+      buy:      { title: 'Record a purchase', w: '520px', go: 'Record it', cancel: 'Leave it',
+                  body: 'This adds to stock and to the monthly expenditure report in one step.',
+                  fields: [['Material','Kojic acid powder','','span 2'],['Supplier','[SUPPLIER A]','','auto'],['Date','18 Nov 2026','','auto'],
+                           ['Quantity','3','','auto'],['Unit cost','Rs. 4,200','','auto']],
+                  warn: 'Total Rs. 12,600. It appears in Stock movements as a purchase, and in the report under the month of the date above.' },
+      adjust:   { title: 'Adjust stock', w: '480px', go: 'Save the adjustment', cancel: 'Leave it',
+                  body: 'For a recount, a spill or a batch used. The old figure is kept; this is recorded as a change, not an overwrite.',
+                  fields: [['Material','Kojic acid powder','','span 2'],['New count','2','','auto'],['Reason','','Counted and corrected','auto']],
+                  warn: 'Stock movements keeps every adjustment with your name against it. Nothing in that table can be edited later.' },
+      supplier: { title: 'Add a supplier', w: '480px', go: 'Add them', cancel: 'Leave it',
+                  body: 'Only what you need to re-order: who they are and how to reach them.',
+                  fields: [['Name','','[SUPPLIER NAME]','span 2'],['Phone','','07x xxx xxxx','auto'],['What they supply','','Soap base, kojic acid','auto']] },
+      report:   { title: 'Raw material purchase expenditure', w: '620px', cancel: 'Close', report: true, noGo: true,
+                  body: 'Every purchase you recorded, totalled by the month of its date.' }
+    }[S.dlg] || null;
+
+    const menuDefs = [['Overview','overview'],['Appointments','appts'],['Calendar','cal'],['Orders','orders'],
+                      ['Products','prod'],['Services','svc'],['Raw materials','mat'],['Invoices','inv'],['Customers','cust']];
+    let activeIndex = 0;
+    const menu = menuDefs.map(([label, key], i) => {
+      const on = key === 'mat'; if (on) activeIndex = i;
+      return { label, pick: this.go({}), fg: on ? '#FFFFFF' : 'rgba(255,255,255,0.68)',
+               w: on ? '600' : '500', op: on ? '1' : '0.72', cur: on ? 'page' : 'false' };
+    });
+
+    return {
+      screens, states, tabs,
+      m0: menu[0], m1: menu[1], m2: menu[2], m3: menu[3], m4: menu[4], m5: menu[5], m6: menu[6], m7: menu[7], m8: menu[8],
+      lensT: 'translateY(' + (activeIndex * 44) + 'px)',
+      noglassCls: '', pageTitle: 'Raw materials', pageSub: 'What you buy to make what you sell',
+      hasInbox: true, dNotice: false, noticeText: '',
+
+      tabMaterials: S.tab === 'materials', tabPurchases: S.tab === 'purchases', tabSuppliers: S.tab === 'suppliers',
+      tabMoves: S.tab === 'moves', tabReports: S.tab === 'reports',
+      materials, purchases, suppliers, moves, months, years, report,
+
+      openAdd: this.go({ dlg: 'add' }), openBuy: this.go({ dlg: 'buy' }), openAdjust: this.go({ dlg: 'adjust' }),
+      openSupplier: this.go({ dlg: 'supplier' }), openReport: this.go({ dlg: 'report' }),
+      closeDlg: this.go({ dlg: '' }),
+
+      dlgOpen: !!D, dlgTitle: D ? D.title : '', dlgBody: D ? D.body : '', dlgW: D ? D.w : '480px',
+      dlgForm: !!(D && D.fields), dlgReport: !!(D && D.report),
+      dlgFields: (D && D.fields ? D.fields : []).map(([label,value,ph,span]) =>
+        ({ label, value, ph, span: span === 'auto' ? 'auto' : span, hint: false, hintText: '' })),
+      dlgWarns: !!(D && D.warn), dlgWarnText: D && D.warn ? D.warn : '',
+      dlgGo: D && D.go ? D.go : '', dlgHasGo: !!(D && !D.noGo), dlgCancel: D && D.cancel ? D.cancel : 'Leave it',
+      noop: (e) => { if (e && e.preventDefault) e.preventDefault(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

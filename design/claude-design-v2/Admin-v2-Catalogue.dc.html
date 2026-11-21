@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale dashboard — products and services</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+.focusring:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+.press { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.press:active { transform: scaleX(0.97) scaleY(0.985); }
+
+.pill .badge { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows { position: relative; width: 22px; height: 22px; overflow: hidden; display: block; }
+.pill .arrows svg { position: absolute; inset: 0; transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows .a2 { transform: translate(-120%, 120%); opacity: 0; }
+.pill:hover .badge { transform: rotate(45deg); }
+.pill:hover .arrows .a1 { transform: translate(120%, -120%); opacity: 0; }
+.pill:hover .arrows .a2 { transform: translate(0, 0); opacity: 1; }
+.ulink { position: relative; text-decoration: none; }
+.ulink::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ulink:hover::after, .ulink:focus-visible::after { transform: scaleX(1); }
+
+.pcard { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(17,17,17,0.08), 0 2px 6px rgba(17,17,17,0.05); }
+.pcard .pimg { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pimg { transform: scale(1.03); }
+.pcard .pbar { transform: translateY(110%); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pbar, .pcard:focus-within .pbar { transform: translateY(0); }
+@media (hover: none) { .pcard .pbar { transform: translateY(0); } }
+
+.field { position: relative; }
+.field::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #111111; transform: scaleX(0); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); border-radius: 2px; }
+.field:focus-within::after { transform: scaleX(1); }
+.row:hover { background: #FAFAFA; }
+
+@keyframes shimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+.sk { background: linear-gradient(90deg, #EFEFEF 0%, #F7F7F7 38%, #EFEFEF 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+.sk-cream { background: linear-gradient(90deg, #EFE7DA 0%, #F8F3EA 38%, #EFE7DA 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.tick path { stroke-dasharray: 44; stroke-dashoffset: 44; animation: draw 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes ring { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
+.ring { animation: ring 900ms cubic-bezier(0.22, 1, 0.36, 1) 600ms forwards; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes slidein { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.drawer { animation: slidein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes noticein { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.notice { animation: noticein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes fill { from { transform: scaleX(0); } }
+.fill { transform-origin: left center; animation: fill 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.err { animation: rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.morph { view-transition-name: hale-product; }
+::view-transition-old(hale-product), ::view-transition-new(hale-product) { animation-duration: 450ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.sticky { position: sticky; top: 104px; }
+.sum { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+@container page (max-width: 1140px) { .grid4 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+@container page (max-width: 900px) {
+  .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .two, .sum { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .sticky { position: static; }
+  .navlinks { display: none !important; }
+  .navmenu { display: inline-flex !important; }
+}
+@container page (max-width: 560px) {
+  .grid4 { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .drawer-bg { grid-template-columns: minmax(0, 1fr) !important; padding: 20px !important; }
+  .fields2 { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+  .wrapgap { gap: 10px !important; }
+  .cartword { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard:hover, .pcard:hover .pimg { transform: none; }
+  .pcard .pbar { transform: none; }
+  .pill:hover .badge, .press:active { transform: none; }
+  .sk, .sk-cream { animation: none; background: #EFEFEF; }
+  .tick path { stroke-dashoffset: 0; animation: none; }
+  .ring { animation: none; opacity: 0; }
+  .drawer, .notice, .fill, .err { animation: none; transform: none; opacity: 1; }
+  .spin { animation: spin 2400ms linear infinite; }
+}
+
+/* ===== dashboard shell ===== */
+.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 700px; min-height: 100dvh; background: #FAFAFA; }
+.side { background: #1A1A1A; padding: 22px 14px; position: relative; }
+.sidelist { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.lens { position: absolute; left: 0; right: 0; height: 42px; border-radius: 8px;
+        background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
+        -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.20);
+        transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.noglass .lens { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,255,255,0.22); }
+.mitem { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; height: 42px; padding: 0 12px;
+         border: none; background: transparent; border-radius: 8px; width: 100%; text-align: left;
+         font-family: 'Manrope', sans-serif; font-size: 15px; cursor: pointer;
+         transition: color 180ms cubic-bezier(0.22,1,0.36,1); }
+.mitem:hover { color: #FFFFFF; }
+.topbar { height: 64px; background: #FFFFFF; border-bottom: 1px solid #E4E4E4; display: flex; align-items: center;
+          gap: 16px; padding: 0 28px; position: sticky; top: 0; z-index: 30; }
+.dpage { padding: 28px; box-sizing: border-box; }
+.card { background: #FFFFFF; border: 1px solid #E4E4E4; border-radius: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.cols2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.dtable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dtable th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+             color: #6B6B6B; padding: 10px 14px; background: #F5F5F5; border-bottom: 1px solid #E4E4E4; white-space: nowrap; }
+.dtable td { padding: 12px 14px; border-bottom: 1px solid #EFEFEF; vertical-align: middle; }
+.dtable tbody tr { transition: background-color 140ms linear; cursor: pointer; }
+.dtable tbody tr:hover { background: #FAFAFA; }
+.scrollx { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.overlay { position: absolute; inset: 0; background: rgba(17,17,17,0.34); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; z-index: 40; }
+.dialog { width: 100%; max-width: 460px; box-sizing: border-box; border-radius: 16px; padding: 26px 26px 22px 26px;
+          background: rgba(255,255,255,0.86); border: 1px solid rgba(255,255,255,0.70);
+          -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,0.80), 0 28px 72px rgba(17,17,17,0.22);
+          animation: dialogin 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes dialogin { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+.noglass .dialog { -webkit-backdrop-filter: none; backdrop-filter: none; background: #FFFFFF; }
+.dnotice { position: absolute; left: 50%; translate: -50% 0; top: 18px; z-index: 50; border-radius: 999px; padding: 12px 20px;
+           background: rgba(24,24,24,0.66); border: 1px solid rgba(255,255,255,0.20);
+           -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+           box-shadow: 0 14px 40px rgba(17,17,17,0.22); animation: rise 320ms cubic-bezier(0.22,1,0.36,1) both; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.segb { height: 34px; padding: 0 14px; border-radius: 999px; font-family: 'Manrope', sans-serif; font-size: 13px;
+        cursor: pointer; transition: border-color 160ms linear, background-color 160ms linear, color 160ms linear; }
+.segb[aria-pressed="false"]:hover { border-color: #111111; }
+@container page (max-width: 1240px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container page (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { padding: 10px 12px; }
+  .sidelist { flex-direction: row; gap: 2px; overflow-x: auto; }
+  /* a row cannot glide to items of different widths, so the lens settles on the active item itself */
+  .lens { display: none; }
+  .mitem[aria-current="page"] { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
+    -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20); }
+  .mitem { height: 38px; white-space: nowrap; width: auto; flex: 0 0 auto; }
+  .signout { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; position: absolute; right: 12px; top: 10px; }
+  .signout .mitem { padding: 0 10px; }
+  .cols2 { grid-template-columns: minmax(0, 1fr); }
+  .dpage { padding: 20px; }
+  .topbar { padding: 0 20px; }
+}
+@container page (max-width: 560px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dpage { padding: 14px; }
+}
+
+@container page (max-width: 560px) {
+  .topbar { height: auto; min-height: 54px; padding: 9px 14px; }
+  .topsub, .topwait, .topowner { display: none !important; }
+}
+
+/* ===== forms and catalogue ===== */
+.form2 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.frow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.fin { width: 100%; box-sizing: border-box; height: 42px; padding: 0 12px; border: 1px solid #D6D6D6; border-radius: 8px;
+       background: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 15px; color: #111111; outline: none;
+       transition: border-color 160ms linear; }
+.fin:focus { border-color: #111111; }
+.flab { display: block; font-size: 12px; font-weight: 600; color: #3B3B3B; margin-bottom: 5px; }
+.fhint { margin-top: 5px; font-size: 12px; line-height: 18px; color: #6B6B6B; }
+.crops { display: flex; gap: 14px; align-items: flex-end; }
+.toggle { width: 42px; height: 24px; border-radius: 999px; position: relative; border: none; cursor: pointer; transition: background-color 200ms cubic-bezier(0.22,1,0.36,1); }
+.knob { position: absolute; top: 3px; width: 18px; height: 18px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(17,17,17,0.26); transition: left 200ms cubic-bezier(0.22,1,0.36,1); }
+@container page (max-width: 1100px) { .form2 { grid-template-columns: minmax(0, 1fr); } }
+@container page (max-width: 560px) { .frow { grid-template-columns: minmax(0, 1fr); } }
+
+@container page (max-width: 900px) {
+  .dtable { display: block; }
+  .dtable thead { display: none; }
+  .dtable tbody { display: block; }
+  .dtable tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px;
+                     padding: 12px 14px; border-bottom: 1px solid #EFEFEF; }
+  .dtable tbody td { display: block; padding: 0; border: none; text-align: left !important; }
+  .dtable tbody td:first-child { flex: 1 0 100%; }
+}
+</style>
+</helmet>
+
+
+<div style="width: 100%; box-sizing: border-box; container-type: inline-size; container-name: page; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif;">
+
+  <!-- ===================== SWITCHER (prototype chrome, not the site) ===================== -->
+  <div style="position: sticky; top: 0; z-index: 60; background: #111111; color: #FFFFFF; padding: 14px 0 14px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: rgba(255,255,255,0.56); margin-right: 8px;">Dashboard · products and services</span>
+        <sc-for list="{{screens}}" as="t" hint-placeholder-count="8">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 180ms cubic-bezier(0.22,1,0.36,1);">{{t.label}}</button>
+        </sc-for>
+      </div>
+      <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.56); margin-right: 8px;">State</span>
+        <sc-for list="{{states}}" as="t" hint-placeholder-count="4">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+    <div class="{{noglassCls}}" style="position: relative;">
+  <div class="shell">
+
+    <!-- ===================== SIDE MENU ===================== -->
+    <nav class="side" aria-label="Dashboard">
+      <div style="padding: 6px 12px 20px 12px;"><img src="./assets/5646a8b714d755b5ed5ed7f2a9479cb7.png" alt="Hale Cosmetics" style="height: 22px; width: auto; display: block;"></div>
+      <div class="sidelist">
+        <div class="lens" style="transform: {{lensT}};" aria-hidden="true"></div>
+        <button type="button" class="mitem focusring" onClick="{{m0.pick}}" aria-current="{{m0.cur}}" style="color: {{m0.fg}}; font-weight: {{m0.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m0.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11 12 5l7.5 6v8h-15z"></path></svg></span>Overview</button>
+        <button type="button" class="mitem focusring" onClick="{{m1.pick}}" aria-current="{{m1.cur}}" style="color: {{m1.fg}}; font-weight: {{m1.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m1.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.5h13v12h-13z"></path><path d="M5.5 11h13"></path><path d="M9 5.5V8"></path><path d="M15 5.5V8"></path></svg></span>Appointments</button>
+        <button type="button" class="mitem focusring" onClick="{{m2.pick}}" aria-current="{{m2.cur}}" style="color: {{m2.fg}}; font-weight: {{m2.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m2.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15v13h-15z"></path><path d="M4.5 10.5h15"></path><path d="M9.5 14h2v2h-2z"></path></svg></span>Calendar</button>
+        <button type="button" class="mitem focusring" onClick="{{m3.pick}}" aria-current="{{m3.cur}}" style="color: {{m3.fg}}; font-weight: {{m3.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m3.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 11H6z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg></span>Orders</button>
+        <button type="button" class="mitem focusring" onClick="{{m4.pick}}" aria-current="{{m4.cur}}" style="color: {{m4.fg}}; font-weight: {{m4.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m4.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5 12 5l7 3.5v7L12 19l-7-3.5z"></path><path d="M5 8.5 12 12l7-3.5"></path><path d="M12 12v7"></path></svg></span>Products</button>
+        <button type="button" class="mitem focusring" onClick="{{m5.pick}}" aria-current="{{m5.cur}}" style="color: {{m5.fg}}; font-weight: {{m5.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m5.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z"></path><path d="M12 9v3.2l2.2 1.5"></path></svg></span>Services</button>
+        <button type="button" class="mitem focusring" onClick="{{m6.pick}}" aria-current="{{m6.cur}}" style="color: {{m6.fg}}; font-weight: {{m6.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m6.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5h10v13H7z"></path><path d="M7 10h10"></path><path d="M7 14.5h10"></path></svg></span>Raw materials</button>
+        <button type="button" class="mitem focusring" onClick="{{m7.pick}}" aria-current="{{m7.cur}}" style="color: {{m7.fg}}; font-weight: {{m7.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m7.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5h7l4 4v11H7z"></path><path d="M13.5 4.5v4.5H18"></path><path d="M9.5 14h5"></path></svg></span>Invoices</button>
+        <button type="button" class="mitem focusring" onClick="{{m8.pick}}" aria-current="{{m8.cur}}" style="color: {{m8.fg}}; font-weight: {{m8.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m8.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 5Z"></path><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"></path></svg></span>Customers</button>
+      </div>
+      <div class="signout" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12);">
+        <button type="button" class="mitem focusring" onClick="{{noop}}" style="color: rgba(255,255,255,0.64); font-weight: 500;">
+          <span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: 0.7;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 19.5H6.5v-15H14"></path><path d="M11 12h8.5"></path><path d="m16.5 8.5 3.5 3.5-3.5 3.5"></path></svg></span>
+          Sign out
+        </button>
+      </div>
+    </nav>
+
+    <!-- ===================== PAGE ===================== -->
+    <div style="min-width: 0; position: relative;">
+      <div class="topbar">
+        <div style="min-width: 0; flex: 1 1 auto;">
+          <div style="font-size: 18px; font-weight: 600; letter-spacing: -0.01em;">{{pageTitle}}</div>
+          <div class="topsub" style="font-size: 13px; color: #6B6B6B;">{{pageSub}}</div>
+        </div>
+        <sc-if value="{{hasInbox}}" hint-placeholder-val="{{true}}">
+          <span class="topwait" style="flex: 0 0 auto; height: 28px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;"><span style="width: 6px; height: 6px; border-radius: 999px; background: #8A5A12;"></span>4 waiting</span>
+        </sc-if>
+        <span class="topowner" style="flex: 0 0 auto; font-size: 14px; color: #6B6B6B;">[OWNER NAME]</span>
+      </div>
+
+      <sc-if value="{{dNotice}}" hint-placeholder-val="{{false}}">
+        <div class="dnotice"><span style="font-size: 14px; font-weight: 500; color: #FFFFFF;">{{noticeText}}</span></div>
+      </sc-if>
+
+
+      <!-- ========== PRODUCTS LIST ========== -->
+      <sc-if value="{{isProducts}}" hint-placeholder-val="{{true}}">
+        <div class="dpage">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+            <div class="seg">
+              <sc-for list="{{pFilters}}" as="f" hint-placeholder-count="4">
+                <button type="button" class="segb focusring" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="background: {{f.bg}}; color: {{f.fg}}; font-weight: {{f.w}}; border: {{f.bd}};">{{f.label}}<span style="margin-left: 6px; opacity: 0.6;">{{f.n}}</span></button>
+              </sc-for>
+            </div>
+            <button type="button" class="press focusring" onClick="{{goNewProduct}}" style="height: 38px; padding: 0 18px; border-radius: 999px; border: none; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;">Add a product</button>
+          </div>
+          <div class="card scrollx" style="margin-top: 16px;">
+            <table class="dtable">
+              <thead><tr><th></th><th>Product</th><th>Category</th><th style="text-align: right;">Price</th><th style="text-align: right;">In stock</th><th>On the shop</th><th>Photo</th><th></th></tr></thead>
+              <tbody>
+                <sc-for list="{{products}}" as="p" hint-placeholder-count="8">
+                  <tr onClick="{{goEditProduct}}">
+                    <td style="width: 54px;"><div style="position: relative; width: 40px; height: 40px; border-radius: 6px; overflow: hidden; background: #EFE7DA;">
+                      <sc-if value="{{p.isPhoto}}" hint-placeholder-val="{{false}}"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;"></sc-if>
+                      <sc-if value="{{p.isPlate}}" hint-placeholder-val="{{true}}"><div style="position: absolute; inset: 0; width: 100%; transform: scale(1.75); transform-origin: 50% 60%;"><dc-import name="ProductPlate2" type="{{p.type}}" title="{{p.title}}" size="{{p.size}}" tone="{{p.tone}}" bar="{{p.bar}}" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div></sc-if>
+                    </div></td>
+                    <td><div style="font-weight: 500;">{{p.title}}</div><div style="font-size: 12px; color: #6B6B6B;">{{p.size}}</div></td>
+                    <td style="color: #3B3B3B; white-space: nowrap;">{{p.cat}}</td>
+                    <td style="text-align: right; white-space: nowrap;">{{p.price}}</td>
+                    <td style="text-align: right; white-space: nowrap; color: {{p.stockFg}}; font-weight: {{p.stockW}};">{{p.stock}}</td>
+                    <td><span style="height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{p.shopBg}}; color: {{p.shopFg}}; font-size: 12px; font-weight: 600;">{{p.shop}}</span></td>
+                    <td><span style="height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{p.photoBg}}; color: {{p.photoFg}}; font-size: 12px; font-weight: 600;">{{p.photo}}</span></td>
+                    <td style="text-align: right;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"></path></svg></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 14px 0 0 0; font-size: 13px; line-height: 20px; color: #6B6B6B;">Thumbnails are the 40 px product-group crop, not the whole 3:4 scene — the same crop the shop uses in the cart and in tables.</p>
+        </div>
+      </sc-if>
+
+      <!-- ========== PRODUCT FORM ========== -->
+      <sc-if value="{{isProductForm}}" hint-placeholder-val="{{false}}">
+        <div class="dpage">
+          <button type="button" class="ulink focusring" onClick="{{goProducts}}" style="border: none; background: transparent; padding: 0; display: inline-flex; align-items: center; gap: 7px; font-family: 'Manrope', sans-serif; font-size: 14px; color: #3B3B3B; cursor: pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 8 12l6 6"></path></svg>Products</button>
+          <h2 style="margin: 14px 0 0 0; font-size: 26px; line-height: 34px; font-weight: 600; letter-spacing: -0.01em;">{{pfTitle}}</h2>
+
+          <div class="form2" style="margin-top: 20px;">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card" style="padding: 20px;">
+                <div style="font-size: 15px; font-weight: 600;">What it is</div>
+                <div class="frow" style="margin-top: 16px;">
+                  <div><label class="flab" for="p-name">Name</label><input id="p-name" class="fin" type="text" value="{{pfName}}" placeholder="As it appears on the shop"></div>
+                  <div><label class="flab" for="p-cat">Category</label><input id="p-cat" class="fin" type="text" value="{{pfCat}}"></div>
+                </div>
+                <div class="frow" style="margin-top: 16px;">
+                  <div><label class="flab" for="p-size">Size</label><input id="p-size" class="fin" type="text" value="{{pfSize}}" placeholder="15 ml, 50 g"></div>
+                  <div><label class="flab" for="p-price">Price</label><input id="p-price" class="fin" type="text" value="{{pfPrice}}" placeholder="Rs."></div>
+                </div>
+                <div style="margin-top: 16px;">
+                  <label class="flab" for="p-ben">Benefit line</label>
+                  <input id="p-ben" class="fin" type="text" value="" placeholder="One plain sentence. No result and no medical claim.">
+                  <div class="fhint">This is the line under the price on the product page. Keep it factual: what it is, not what it will do.</div>
+                </div>
+                <div style="margin-top: 16px;">
+                  <label class="flab" for="p-use">How to use</label>
+                  <div style="border: 1px solid #D6D6D6; border-radius: 8px; padding: 10px 12px;"><textarea id="p-use" rows="3" placeholder="Two or three short lines." style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 15px; line-height: 23px; color: #111111;"></textarea></div>
+                </div>
+              </div>
+
+              <!-- the photograph field, to the revision 1 standard -->
+              <div class="card" style="padding: 20px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                  <div style="font-size: 15px; font-weight: 600;">The photograph</div>
+                  <span style="height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{pfPhotoBg}}; color: {{pfPhotoFg}}; font-size: 12px; font-weight: 600;">{{pfPhotoState}}</span>
+                </div>
+
+                <sc-if value="{{pfNoPhoto}}" hint-placeholder-val="{{false}}">
+                  <div style="margin-top: 14px; border: 2px dashed #D6D6D6; border-radius: 8px; padding: 36px 20px; text-align: center;">
+                    <div style="font-size: 15px; font-weight: 500;">Drop a photograph here, or choose a file</div>
+                    <div style="margin-top: 6px; font-size: 13px; line-height: 20px; color: #6B6B6B;">JPEG or PNG. Portrait, 3 wide to 4 tall. At least 1200 px on the short side.</div>
+                    <button type="button" class="press focusring" onClick="{{noop}}" style="margin-top: 14px; height: 38px; padding: 0 18px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;">Choose a file</button>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{pfHasPhoto}}" hint-placeholder-val="{{true}}">
+                  <div class="crops" style="margin-top: 14px;">
+                    <div>
+                      <div style="position: relative; width: 168px; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: #EFE7DA;">
+                        <img src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;">
+                        <sc-if value="{{pfOdd}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; box-shadow: inset 0 0 0 2px #8A5A12;"></div></sc-if>
+                      </div>
+                      <div style="margin-top: 7px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6B6B6B;">3:4 — the shop frame</div>
+                    </div>
+                    <div>
+                      <div style="width: 84px; height: 84px; border-radius: 999px; overflow: hidden; background: #EFE7DA; position: relative;"><img src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+                      <div style="margin-top: 7px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6B6B6B;">round</div>
+                    </div>
+                    <div>
+                      <div style="width: 84px; height: 84px; border-radius: 8px; overflow: hidden; background: #EFE7DA; position: relative;"><img src="./assets/ac204dacdb17ece3962b3c952f1ac647.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+                      <div style="margin-top: 7px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6B6B6B;">square</div>
+                    </div>
+                    <div>
+                      <div style="width: 40px; height: 40px; border-radius: 6px; overflow: hidden; background: #EFE7DA; position: relative;"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+                      <div style="margin-top: 7px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #6B6B6B;">40 px</div>
+                    </div>
+                  </div>
+
+                  <sc-if value="{{pfOdd}}" hint-placeholder-val="{{false}}">
+                    <div style="margin-top: 14px; padding: 13px 15px; border-radius: 8px; background: #F6EEDF; display: flex; gap: 10px; align-items: flex-start;">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A5A12" stroke-width="1.8" stroke-linecap="round" style="flex: 0 0 auto; margin-top: 2px;" aria-hidden="true"><path d="M12 7.5v5"></path><path d="M12 16.4h.01"></path></svg>
+                      <div style="font-size: 14px; line-height: 21px; color: #3B3B3B;"><strong style="color: #8A5A12; font-weight: 600;">This photograph is 4:3, not 3:4.</strong> It will be used, and the shop will crop the middle of it — the preview above shows what that looks like. If the bottle is near an edge it will be cut. Re-shooting it portrait is better, but nothing is blocked.</div>
+                    </div>
+                  </sc-if>
+
+                  <div style="margin-top: 16px;">
+                    <label class="flab" for="p-alt">Photo description <span style="color: #9E3B2E;">· required</span></label>
+                    <input id="p-alt" class="fin" type="text" value="{{pfAlt}}" placeholder="What is in the picture, for someone who cannot see it" style="border-color: {{pfAltBd}};">
+                    <sc-if value="{{pfAltErr}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 6px; font-size: 13px; color: #9E3B2E;">Write a photo description before you save. The shop cannot publish a picture without one.</div></sc-if>
+                    <div class="fhint">Plain words: “An amber dropper bottle and its printed box on a stone ledge.” Not the product name again.</div>
+                  </div>
+                  <button type="button" class="press focusring" onClick="{{noop}}" style="margin-top: 14px; height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;">Replace the photograph</button>
+                </sc-if>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card" style="padding: 20px;">
+                <div style="font-size: 15px; font-weight: 600;">Stock and the shop</div>
+                <div style="margin-top: 16px;"><label class="flab" for="p-stock">In stock</label><input id="p-stock" class="fin" type="text" value="{{pfStock}}"></div>
+                <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px;">
+                  <div><div style="font-size: 14px; font-weight: 500;">Show on the shop</div><div style="font-size: 12px; line-height: 18px; color: #6B6B6B;">Off hides it from customers without deleting it.</div></div>
+                  <button type="button" class="toggle focusring" onClick="{{toggleShop}}" role="switch" aria-checked="{{pfOnStr}}" aria-label="Show on the shop" style="background: {{pfOnBg}};"><span class="knob" style="left: {{pfOnLeft}};"></span></button>
+                </div>
+                <div style="margin-top: 16px; padding: 13px 15px; border-radius: 8px; background: #F5F5F5; font-size: 13px; line-height: 20px; color: #3B3B3B;">At zero the shop shows the product with an Out of stock chip rather than hiding it, so customers can still see it exists.</div>
+              </div>
+              <div class="card" style="padding: 20px;">
+                <div style="font-size: 15px; font-weight: 600;">Shooting the photograph</div>
+                <ol style="margin: 12px 0 0 0; padding-left: 18px; font-size: 14px; line-height: 23px; color: #3B3B3B;">
+                  <li>Portrait, 3 wide to 4 tall. Turn the phone upright.</li>
+                  <li>Daylight from one side. No flash, no ring light.</li>
+                  <li>The cream set, with the bottle left and the box right.</li>
+                  <li>Leave a hand’s width of space above and below the product.</li>
+                  <li>Do not add text, borders, stickers or a logo in the picture.</li>
+                </ol>
+                <div class="fhint">The shop grades every stock photograph it holds, but never yours. What you shoot is what customers see.</div>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <button type="button" class="press focusring" onClick="{{saveProduct}}" style="flex: 1 1 auto; height: 44px; border-radius: 999px; border: none; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">{{pfSave}}</button>
+                <button type="button" class="press focusring" onClick="{{goProducts}}" style="flex: 0 0 auto; height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ========== SERVICES LIST ========== -->
+      <sc-if value="{{isServices}}" hint-placeholder-val="{{false}}">
+        <div class="dpage">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+            <div class="seg">
+              <sc-for list="{{sFilters}}" as="f" hint-placeholder-count="3">
+                <button type="button" class="segb focusring" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="background: {{f.bg}}; color: {{f.fg}}; font-weight: {{f.w}}; border: {{f.bd}};">{{f.label}}<span style="margin-left: 6px; opacity: 0.6;">{{f.n}}</span></button>
+              </sc-for>
+            </div>
+            <button type="button" class="press focusring" onClick="{{goNewService}}" style="height: 38px; padding: 0 18px; border-radius: 999px; border: none; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;">Add a service</button>
+          </div>
+          <div class="card scrollx" style="margin-top: 16px;">
+            <table class="dtable">
+              <thead><tr><th>Service</th><th style="text-align: right;">Duration</th><th style="text-align: right;">Price</th><th>Consultation first</th><th>On the site</th><th></th></tr></thead>
+              <tbody>
+                <sc-for list="{{services}}" as="v" hint-placeholder-count="4">
+                  <tr onClick="{{goEditService}}">
+                    <td><div style="font-weight: 500;">{{v.name}}</div></td>
+                    <td style="text-align: right; white-space: nowrap; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">{{v.dur}}</td>
+                    <td style="text-align: right; white-space: nowrap;">{{v.price}}</td>
+                    <td><span style="height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{v.gateBg}}; color: {{v.gateFg}}; font-size: 12px; font-weight: 600;">{{v.gate}}</span></td>
+                    <td><span style="height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{v.liveBg}}; color: {{v.liveFg}}; font-size: 12px; font-weight: 600;">{{v.live}}</span></td>
+                    <td style="text-align: right;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"></path></svg></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin: 14px 0 0 0; font-size: 13px; line-height: 20px; color: #6B6B6B;">Taking a service off the site shows the withdrawn state on its treatment page. It does not touch appointments already booked against it.</p>
+        </div>
+      </sc-if>
+
+      <!-- ========== SERVICE FORM ========== -->
+      <sc-if value="{{isServiceForm}}" hint-placeholder-val="{{false}}">
+        <div class="dpage">
+          <button type="button" class="ulink focusring" onClick="{{goServices}}" style="border: none; background: transparent; padding: 0; display: inline-flex; align-items: center; gap: 7px; font-family: 'Manrope', sans-serif; font-size: 14px; color: #3B3B3B; cursor: pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 8 12l6 6"></path></svg>Services</button>
+          <h2 style="margin: 14px 0 0 0; font-size: 26px; line-height: 34px; font-weight: 600; letter-spacing: -0.01em;">{{sfTitle}}</h2>
+
+          <div class="form2" style="margin-top: 20px;">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card" style="padding: 20px;">
+                <div style="font-size: 15px; font-weight: 600;">What it is</div>
+                <div style="margin-top: 16px;"><label class="flab" for="s-name">Name</label><input id="s-name" class="fin" type="text" value="{{sfName}}"></div>
+                <div class="frow" style="margin-top: 16px;">
+                  <div><label class="flab" for="s-dur">Duration</label><input id="s-dur" class="fin" type="text" value="{{sfDur}}" placeholder="60 min"><div class="fhint">The calendar blocks this much time, and the clash check uses it.</div></div>
+                  <div><label class="flab" for="s-price">Price</label><input id="s-price" class="fin" type="text" value="{{sfPrice}}" placeholder="Rs."><div class="fhint">Shown on the treatment page so people can plan.</div></div>
+                </div>
+                <div style="margin-top: 16px;">
+                  <label class="flab" for="s-what">What this treatment is</label>
+                  <div style="border: 1px solid #D6D6D6; border-radius: 8px; padding: 10px 12px;"><textarea id="s-what" rows="3" placeholder="Two or three plain sentences. No result, no promise, no medical claim." style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 15px; line-height: 23px; color: #111111;"></textarea></div>
+                </div>
+                <div class="frow" style="margin-top: 16px;">
+                  <div><label class="flab" for="s-day">What happens on the day</label><div style="border: 1px solid #D6D6D6; border-radius: 8px; padding: 10px 12px;"><textarea id="s-day" rows="3" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 15px; line-height: 23px; color: #111111;"></textarea></div></div>
+                  <div><label class="flab" for="s-after">Afterwards</label><div style="border: 1px solid #D6D6D6; border-radius: 8px; padding: 10px 12px;"><textarea id="s-after" rows="3" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 15px; line-height: 23px; color: #111111;"></textarea></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card" style="padding: 20px;">
+                <div style="font-size: 15px; font-weight: 600;">The gate</div>
+                <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px;">
+                  <div><div style="font-size: 14px; font-weight: 500;">A consultation comes first</div><div style="font-size: 12px; line-height: 18px; color: #6B6B6B;">On, nobody can request this without a consultation marked suitable.</div></div>
+                  <button type="button" class="toggle focusring" onClick="{{toggleGate}}" role="switch" aria-checked="{{sfGateStr}}" aria-label="A consultation comes first" style="background: {{sfGateBg}};"><span class="knob" style="left: {{sfGateLeft}};"></span></button>
+                </div>
+                <div style="margin-top: 16px; padding: 13px 15px; border-radius: 8px; background: {{sfGateNoteBg}}; font-size: 13px; line-height: 20px; color: #3B3B3B;">{{sfGateNote}}</div>
+              </div>
+              <div class="card" style="padding: 20px;">
+                <div style="font-size: 15px; font-weight: 600;">On the site</div>
+                <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px;">
+                  <div><div style="font-size: 14px; font-weight: 500;">Offer this treatment</div><div style="font-size: 12px; line-height: 18px; color: #6B6B6B;">Off shows the withdrawn state on its page.</div></div>
+                  <button type="button" class="toggle focusring" onClick="{{toggleLive}}" role="switch" aria-checked="{{sfLiveStr}}" aria-label="Offer this treatment" style="background: {{sfLiveBg}};"><span class="knob" style="left: {{sfLiveLeft}};"></span></button>
+                </div>
+              </div>
+              <div style="display: flex; gap: 10px;">
+                <button type="button" class="press focusring" onClick="{{saveService}}" style="flex: 1 1 auto; height: 44px; border-radius: 999px; border: none; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">{{sfSave}}</button>
+                <button type="button" class="press focusring" onClick="{{goServices}}" style="flex: 0 0 auto; height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </div>
+  </div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  state = { screen: 'products', pf: 'All', sf: 'All', mode: 'edit', photo: 'ok', alt: 'ok', on: true, gate: true, live: true };
+  go = (p) => () => this.setState(p);
+
+  renderVals() {
+    const S = this.state;
+    const chip = (on) => ({ bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', fg: on ? '#111111' : '#FFFFFF', bd: on ? '#FFFFFF' : 'rgba(255,255,255,0.26)' });
+    const pill = (on) => ({ bg: on ? '#111111' : '#FFFFFF', fg: on ? '#FFFFFF' : '#3B3B3B',
+                            bd: on ? '1px solid #111111' : '1px solid #D6D6D6', w: on ? '600' : '500', on: on ? 'true' : 'false' });
+    const green = { bg: '#E7F0EA', fg: '#1F6B45' }, amber = { bg: '#F6EEDF', fg: '#8A5A12' }, clay = { bg: '#F6E8E5', fg: '#9E3B2E' }, grey = { bg: '#F5F5F5', fg: '#3B3B3B' };
+
+    const screenDefs = [['products','Products'],['productForm','Product form'],['services','Services'],['serviceForm','Service form']];
+    const screens = screenDefs.map(([id,label]) => Object.assign({ label, pick: this.go({ screen: id }) }, chip(S.screen === id)));
+
+    const stateDefs = {
+      products: [['All','All'],['Live','On the shop'],['Hidden','Hidden'],['Out','Out of stock']],
+      productForm: [['edit','Editing one'],['new','A new one'],['nophoto','No photograph yet'],['odd','Photograph is not 3:4'],['alterr','Photo description missing']],
+      services: [['All','All'],['Live','Offered'],['Withdrawn','Withdrawn']],
+      serviceForm: [['edit','Editing one'],['new','A new one'],['nogate','Consultation gate off']]
+    };
+    const cur = { products: S.pf, productForm: (S.alt === 'err' ? 'alterr' : (S.photo === 'none' ? 'nophoto' : (S.photo === 'odd' ? 'odd' : S.mode))),
+                  services: S.sf, serviceForm: (S.gate ? S.mode : 'nogate') }[S.screen];
+    const pickState = (id) => {
+      if (S.screen === 'products') return this.go({ pf: id });
+      if (S.screen === 'services') return this.go({ sf: id });
+      if (S.screen === 'productForm') {
+        if (id === 'nophoto') return this.go({ photo: 'none', alt: 'ok' });
+        if (id === 'odd') return this.go({ photo: 'odd', alt: 'ok', mode: 'edit' });
+        if (id === 'alterr') return this.go({ photo: 'ok', alt: 'err', mode: 'edit' });
+        return this.go({ mode: id, photo: id === 'new' ? 'none' : 'ok', alt: 'ok' });
+      }
+      if (S.screen === 'serviceForm') {
+        if (id === 'nogate') return this.go({ gate: false });
+        return this.go({ mode: id, gate: true });
+      }
+      return this.go({});
+    };
+    const states = (stateDefs[S.screen] || []).map(([id,label]) => Object.assign({ label, pick: pickState(id) }, chip(cur === id)));
+
+    // ---------- products. Names from your catalogue; every price, size and count is a placeholder. ----------
+    const raw = [
+      ['Vitamin C Serum','15 ml','Serums','Rs. 2,400',24,true,true,true],
+      ['Alpha Arbutin Serum','15 ml','Serums','Rs. 2,000',11,true,false,false],
+      ['Pimple Care Serum','15 ml','Serums','Rs. 2,200',8,true,false,false],
+      ['Rejuvenating Serum','15 ml','Serums','Rs. 2,600',15,true,false,false],
+      ['SPF Cream','50 g','Sun care','Rs. 1,900',31,true,false,false],
+      ['Whitening Face Cream','50 g','Whitening','Rs. 3,200',6,true,false,false],
+      ['Kojic Soap','100 g','Soaps','Rs. 850',42,true,false,false],
+      ['Coconut Body Butter','200 g','Whitening','Rs. 2,750',0,true,false,false]
+    ];
+    const types = { 'Vitamin C Serum':'dropper','Alpha Arbutin Serum':'dropper','Pimple Care Serum':'dropper','Rejuvenating Serum':'dropper','SPF Cream':'tube','Whitening Face Cream':'jar','Kojic Soap':'soap','Coconut Body Butter':'jar' };
+    const tones = { 'Vitamin C Serum':'#C9762A','Alpha Arbutin Serum':'#2F5BA8','Pimple Care Serum':'#3F7D62','Rejuvenating Serum':'#6E6AA8','SPF Cream':'#C9762A','Whitening Face Cream':'#6E6AA8','Kojic Soap':'#B8873A','Coconut Body Butter':'#B8873A' };
+    let items = raw.map(([title,size,cat,price,stock,live,isPhoto]) => ({
+      title, size, cat, price, stock: String(stock), live, isPhoto, isPlate: !isPhoto,
+      type: types[title], tone: tones[title], bar: title === 'Kojic Soap' ? 'linear-gradient(112deg, #F2E2B4 0%, #D6BA72 100%)' : '#3B3B3B',
+      stockFg: stock === 0 ? '#9E3B2E' : (stock < 10 ? '#8A5A12' : '#111111'),
+      stockW: stock < 10 ? '600' : '400',
+      shop: live ? 'Shown' : 'Hidden', shopBg: live ? green.bg : grey.bg, shopFg: live ? green.fg : grey.fg,
+      photo: isPhoto ? 'Yours' : 'Missing', photoBg: isPhoto ? green.bg : amber.bg, photoFg: isPhoto ? green.fg : amber.fg,
+      goEditProduct: this.go({ screen: 'productForm', mode: 'edit', photo: 'ok', alt: 'ok' })
+    }));
+    if (S.pf === 'Live') items = items.filter((p) => p.live);
+    if (S.pf === 'Hidden') items = items.filter((p) => !p.live);
+    if (S.pf === 'Out') items = items.filter((p) => p.stock === '0');
+    const pCounts = { All: 16, Live: 16, Hidden: 0, Out: 1 };
+    const pFilters = [['All','All'],['Live','On the shop'],['Hidden','Hidden'],['Out','Out of stock']].map(([id,label]) =>
+      Object.assign({ label, n: String(pCounts[id]), pick: this.go({ pf: id }) }, pill(S.pf === id)));
+
+    // ---------- services ----------
+    const svc = [
+      ['Consultation','30 min','Rs. 2,500', false, true],
+      ['Hydra Facial','60 min','Rs. 15,000', true, true],
+      ['Facials','45 min','Rs. 7,500', true, true],
+      ['Lip Blushing','90 min','Rs. 10,000', true, true]
+    ];
+    let slist = svc.map(([name,dur,price,gate,live]) => ({
+      name, dur, price,
+      gate: gate ? 'Required' : 'Not needed', gateBg: gate ? amber.bg : grey.bg, gateFg: gate ? amber.fg : grey.fg,
+      live: live ? 'Offered' : 'Withdrawn', liveBg: live ? green.bg : clay.bg, liveFg: live ? green.fg : clay.fg,
+      isLive: live,
+      goEditService: this.go({ screen: 'serviceForm', mode: 'edit', gate: gate })
+    }));
+    if (S.sf === 'Live') slist = slist.filter((v) => v.isLive);
+    if (S.sf === 'Withdrawn') slist = slist.filter((v) => !v.isLive);
+    const sCounts = { All: 4, Live: 4, Withdrawn: 0 };
+    const sFilters = [['All','All'],['Live','Offered'],['Withdrawn','Withdrawn']].map(([id,label]) =>
+      Object.assign({ label, n: String(sCounts[id]), pick: this.go({ sf: id }) }, pill(S.sf === id)));
+
+    const isNew = S.mode === 'new';
+    const noPhoto = S.photo === 'none';
+    const odd = S.photo === 'odd';
+    const altErr = S.alt === 'err';
+
+    const menuDefs = [['Overview','overview'],['Appointments','appts'],['Calendar','cal'],['Orders','orders'],
+                      ['Products','prod'],['Services','svc'],['Raw materials','mat'],['Invoices','inv'],['Customers','cust']];
+    const activeKey = (S.screen === 'services' || S.screen === 'serviceForm') ? 'svc' : 'prod';
+    let activeIndex = 0;
+    const menu = menuDefs.map(([label, key], i) => {
+      const on = key === activeKey; if (on) activeIndex = i;
+      return { label, pick: key === 'prod' ? this.go({ screen: 'products' }) : (key === 'svc' ? this.go({ screen: 'services' }) : this.go({})),
+               fg: on ? '#FFFFFF' : 'rgba(255,255,255,0.68)', w: on ? '600' : '500', op: on ? '1' : '0.72', cur: on ? 'page' : 'false' };
+    });
+    const titles = { products: ['Products','16 in the catalogue'], productForm: [isNew ? 'A new product' : 'Vitamin C Serum', isNew ? '' : '15 ml · Serums'],
+                     services: ['Services','Four treatments'], serviceForm: [isNew ? 'A new service' : 'Hydra Facial', isNew ? '' : '60 min'] }[S.screen];
+
+    return {
+      screens, states, no: false,
+      m0: menu[0], m1: menu[1], m2: menu[2], m3: menu[3], m4: menu[4], m5: menu[5], m6: menu[6], m7: menu[7], m8: menu[8],
+      lensT: 'translateY(' + (activeIndex * 44) + 'px)',
+      noglassCls: '', pageTitle: titles[0], pageSub: titles[1], hasInbox: true, dNotice: false, noticeText: '',
+
+      isProducts: S.screen === 'products', isProductForm: S.screen === 'productForm',
+      isServices: S.screen === 'services', isServiceForm: S.screen === 'serviceForm',
+      products: items, pFilters, services: slist, sFilters,
+      goProducts: this.go({ screen: 'products' }), goServices: this.go({ screen: 'services' }),
+      goNewProduct: this.go({ screen: 'productForm', mode: 'new', photo: 'none', alt: 'ok' }),
+      goNewService: this.go({ screen: 'serviceForm', mode: 'new', gate: true }),
+      goEditProduct: this.go({ screen: 'productForm', mode: 'edit', photo: 'ok', alt: 'ok' }),
+      goEditService: this.go({ screen: 'serviceForm', mode: 'edit' }),
+
+      pfTitle: isNew ? 'A new product' : 'Vitamin C Serum',
+      pfSave: isNew ? 'Add the product' : 'Save changes',
+      pfName: isNew ? '' : 'Vitamin C Serum', pfCat: isNew ? '' : 'Serums',
+      pfSize: isNew ? '' : '15 ml', pfPrice: isNew ? '' : 'Rs. 2,400', pfStock: isNew ? '' : '24',
+      pfNoPhoto: noPhoto, pfHasPhoto: !noPhoto, pfOdd: odd,
+      pfPhotoState: noPhoto ? 'Missing' : (odd ? 'Not 3:4' : 'Yours, 3:4'),
+      pfPhotoBg: noPhoto ? amber.bg : (odd ? amber.bg : green.bg),
+      pfPhotoFg: noPhoto ? amber.fg : (odd ? amber.fg : green.fg),
+      pfAlt: altErr ? '' : 'An amber dropper bottle and its printed box on a stone ledge, with cut oranges beside them.',
+      pfAltErr: altErr, pfAltBd: altErr ? '#9E3B2E' : '#D6D6D6',
+      pfOnStr: S.on ? 'true' : 'false', pfOnBg: S.on ? '#1F6B45' : '#D6D6D6', pfOnLeft: S.on ? '21px' : '3px',
+      toggleShop: this.go({ on: !S.on }),
+      saveProduct: this.go({ screen: 'products' }),
+
+      sfTitle: isNew ? 'A new service' : 'Hydra Facial',
+      sfSave: isNew ? 'Add the service' : 'Save changes',
+      sfName: isNew ? '' : 'Hydra Facial', sfDur: isNew ? '' : '60 min', sfPrice: isNew ? '' : 'Rs. 15,000',
+      sfGateStr: S.gate ? 'true' : 'false', sfGateBg: S.gate ? '#1F6B45' : '#D6D6D6', sfGateLeft: S.gate ? '21px' : '3px',
+      sfGateNote: S.gate
+        ? 'The treatment page shows the gate box. Only a customer whose consultation marked this treatment suitable sees the request button turned on.'
+        : 'Anyone can request this one straight away. The consultation itself is the service that has this switch off.',
+      sfGateNoteBg: S.gate ? '#F5F5F5' : '#F6EEDF',
+      sfLiveStr: S.live ? 'true' : 'false', sfLiveBg: S.live ? '#1F6B45' : '#D6D6D6', sfLiveLeft: S.live ? '21px' : '3px',
+      toggleGate: this.go({ gate: !S.gate }), toggleLive: this.go({ live: !S.live }),
+      saveService: this.go({ screen: 'services' }),
+      noop: (e) => { if (e && e.preventDefault) e.preventDefault(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

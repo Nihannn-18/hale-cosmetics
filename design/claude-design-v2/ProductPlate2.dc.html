@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale product plate v2</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;display=swap">
+<style>
+body { margin: 0; font-family: 'Manrope', system-ui, sans-serif; }
+</style>
+</helmet>
+
+<div style="position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; container-type: inline-size; font-family: 'Manrope', system-ui, sans-serif; background: #F3ECE1;">
+
+  <!-- cream wall -->
+  <div style="position: absolute; inset: 0; background: linear-gradient(168deg, #F7F1E7 0%, #F1E9DC 46%, #EBE2D3 100%);"></div>
+  <!-- soft window light from the upper left -->
+  <div style="position: absolute; inset: 0; background: radial-gradient(70% 46% at 22% 10%, rgba(255,252,246,0.92) 0%, rgba(255,252,246,0) 68%);"></div>
+  <!-- leaf-shadow dapple, upper left -->
+  <div style="position: absolute; left: -6cqw; top: 2cqw; width: 54cqw; height: 46cqw; filter: blur(5cqw); opacity: 0.55;">
+    <div style="position: absolute; left: 4cqw; top: 2cqw; width: 26cqw; height: 13cqw; border-radius: 60% 40% 55% 45% / 58% 52% 48% 42%; background: rgba(123,101,69,0.30); transform: rotate(-18deg);"></div>
+    <div style="position: absolute; left: 16cqw; top: 16cqw; width: 22cqw; height: 10cqw; border-radius: 55% 45% 50% 50% / 60% 50% 50% 40%; background: rgba(123,101,69,0.24); transform: rotate(10deg);"></div>
+    <div style="position: absolute; left: 1cqw; top: 26cqw; width: 18cqw; height: 9cqw; border-radius: 58% 42% 52% 48% / 55% 55% 45% 45%; background: rgba(123,101,69,0.20); transform: rotate(-6deg);"></div>
+  </div>
+  <!-- out-of-focus dried flowers, upper right -->
+  <div style="position: absolute; right: -4cqw; top: 1cqw; width: 44cqw; height: 52cqw; filter: blur(3.2cqw); opacity: 0.85;">
+    <div style="position: absolute; right: 6cqw; top: 4cqw; width: 7cqw; height: 7cqw; border-radius: 50%; background: rgba(255,253,248,0.92);"></div>
+    <div style="position: absolute; right: 16cqw; top: 12cqw; width: 5cqw; height: 5cqw; border-radius: 50%; background: rgba(255,253,248,0.80);"></div>
+    <div style="position: absolute; right: 3cqw; top: 18cqw; width: 6cqw; height: 6cqw; border-radius: 50%; background: rgba(255,253,248,0.78);"></div>
+    <div style="position: absolute; right: 12cqw; top: 26cqw; width: 4.5cqw; height: 4.5cqw; border-radius: 50%; background: rgba(255,253,248,0.66);"></div>
+    <div style="position: absolute; right: 22cqw; top: 3cqw; width: 4cqw; height: 4cqw; border-radius: 50%; background: rgba(255,253,248,0.58);"></div>
+    <div style="position: absolute; right: 9cqw; top: 36cqw; width: 5.5cqw; height: 5.5cqw; border-radius: 50%; background: rgba(240,232,216,0.70);"></div>
+  </div>
+
+  <!-- floor -->
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 34.7cqw; background: linear-gradient(180deg, #EADFCD 0%, #E1D5C1 54%, #D9CCB6 100%);"></div>
+  <div style="position: absolute; left: 0; right: 0; bottom: 34.7cqw; height: 1px; background: rgba(104,82,54,0.07);"></div>
+
+  <!-- stone plinth -->
+  <div style="position: absolute; left: 13%; right: 13%; bottom: 18.7cqw; height: 8cqw; border-radius: 1.6cqw; background: linear-gradient(176deg, #F2EBDE 0%, #E6DCC9 44%, #D2C5AD 100%); box-shadow: 0 2.4cqw 4.4cqw rgba(104,82,54,0.20);"></div>
+  <div style="position: absolute; left: 13%; right: 13%; bottom: 18.7cqw; height: 2.2cqw; border-radius: 0 0 1.6cqw 1.6cqw; background: linear-gradient(180deg, rgba(150,128,96,0.10), rgba(150,128,96,0.22));"></div>
+
+  <!-- contact shadow -->
+  <div style="position: absolute; left: 24%; right: 24%; bottom: 25.4cqw; height: 3cqw; border-radius: 50%; background: rgba(104,82,54,0.26); filter: blur(2.2cqw);"></div>
+
+  <!-- the product group: bottle left, box right -->
+  <div style="position: absolute; left: 0; right: 0; bottom: 26.7cqw; display: flex; align-items: flex-end; justify-content: center; gap: 2cqw;">
+
+    <!-- ===== left: the container ===== -->
+    <sc-if value="{{isDropper}}" hint-placeholder-val="{{true}}">
+      <div style="display: flex; flex-direction: column; align-items: center;">
+        <div style="width: 8.4cqw; height: 8.4cqw; border-radius: 46% 46% 44% 44% / 58% 58% 42% 42%; background: linear-gradient(118deg, #FFFFFF 0%, #F4F1EA 48%, #DDD7CB 100%);"></div>
+        <div style="width: 12.6cqw; height: 5.2cqw; border-radius: 0.6cqw; background: linear-gradient(118deg, #F6E4B4 0%, #C79F4A 46%, #8A6A28 100%); margin-top: -0.4cqw;"></div>
+        <div style="width: 10.5cqw; height: 1.8cqw; background: linear-gradient(118deg, #E7CE8E 0%, #A07E35 100%);"></div>
+        <div style="position: relative; width: 21cqw; height: 40cqw; border-radius: 1.2cqw 1.2cqw 1.8cqw 1.8cqw; background: linear-gradient(112deg, #D89E52 0%, #A35D1B 34%, #70390C 74%, #8F5018 100%); box-shadow: inset -1.6cqw 0 3.2cqw rgba(52,24,2,0.52), inset 1.4cqw 0 2.6cqw rgba(255,214,152,0.40);">
+          <div style="position: absolute; left: 12%; top: 5%; bottom: 8%; width: 7%; border-radius: 1cqw; background: linear-gradient(180deg, rgba(255,246,228,0.82), rgba(255,246,228,0.04));"></div>
+          <div style="position: absolute; left: 6%; right: 6%; top: 30%; bottom: 7%; border-radius: 0.3cqw; background: linear-gradient(176deg, #FBFAFD 0%, #F2EFF6 56%, #E7E2EE 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7cqw; padding: 0.8cqw 0.5cqw; text-align: center;">
+            <div style="font-size: 1.8cqw; line-height: 1; letter-spacing: 0.16em; font-weight: 700; color: {{tone}};">HALE</div>
+            <div style="font-size: 2.2cqw; line-height: 1.1; font-weight: 600; color: #2A2420;">{{title}}</div>
+            <div style="width: 60%; height: 1.7cqw; border-radius: 0.2cqw; background: {{tone}}; opacity: 0.86;"></div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isJar}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; flex-direction: column; align-items: center;">
+        <div style="width: 21cqw; height: 6.4cqw; border-radius: 1cqw 1cqw 0.4cqw 0.4cqw; background: linear-gradient(118deg, #F6E8BE 0%, #C9A44E 46%, #8A6A28 100%); box-shadow: inset 0 -0.8cqw 1.4cqw rgba(74,54,16,0.26);"></div>
+        <div style="position: relative; width: 20cqw; height: 18cqw; border-radius: 0.5cqw 0.5cqw 1.6cqw 1.6cqw; background: linear-gradient(112deg, #FFFFFF 0%, #FAF7F1 42%, #E4DDD0 100%); box-shadow: inset -1.6cqw 0 2.8cqw rgba(42,36,32,0.10);">
+          <div style="position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; display: flex; flex-direction: column; align-items: center; gap: 0.6cqw; text-align: center; padding: 0 1.4cqw;">
+            <div style="font-size: 1.4cqw; line-height: 1; letter-spacing: 0.16em; font-weight: 700; color: {{tone}};">HALE</div>
+            <div style="font-size: 1.9cqw; line-height: 1.1; font-weight: 600; color: #2A2420;">{{title}}</div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isTube}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; flex-direction: column; align-items: center;">
+        <div style="width: 6.8cqw; height: 4cqw; border-radius: 0.6cqw 0.6cqw 0.2cqw 0.2cqw; background: linear-gradient(118deg, #F6E4B4 0%, #C79F4A 50%, #8A6A28 100%);"></div>
+        <div style="position: relative; width: 19cqw; height: 45cqw; border-radius: 7.5cqw 7.5cqw 0.7cqw 0.7cqw; background: linear-gradient(112deg, #FFFFFF 0%, #F8F4EC 40%, #E2DBCC 100%); box-shadow: inset -1.6cqw 0 2.8cqw rgba(42,36,32,0.10);">
+          <div style="position: absolute; left: 0; right: 0; bottom: 1cqw; height: 1.4cqw; background: repeating-linear-gradient(90deg, rgba(42,36,32,0.10) 0 1px, transparent 1px 4px);"></div>
+          <div style="position: absolute; left: 0; right: 0; top: 44%; translate: 0 -50%; display: flex; flex-direction: column; align-items: center; gap: 0.7cqw; text-align: center; padding: 0 1.2cqw;">
+            <div style="font-size: 1.7cqw; line-height: 1; letter-spacing: 0.16em; font-weight: 700; color: {{tone}};">HALE</div>
+            <div style="font-size: 2.1cqw; line-height: 1.1; font-weight: 600; color: #2A2420;">{{title}}</div>
+            <div style="width: 54%; height: 1.4cqw; border-radius: 0.2cqw; background: {{tone}}; opacity: 0.86;"></div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isSoap}}" hint-placeholder-val="{{false}}">
+      <div style="position: relative; display: flex; align-items: flex-end; justify-content: center;">
+        <div style="position: relative; width: 20cqw; height: 30cqw; border-radius: 0.6cqw; background: linear-gradient(112deg, #FEFCF8 0%, #F5F1E9 44%, #E2DBCD 100%); box-shadow: inset -2cqw 0 3.2cqw rgba(42,36,32,0.09); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2cqw; text-align: center; padding: 0 1.4cqw; translate: 4cqw 0;">
+          <div style="font-size: 1.7cqw; line-height: 1; letter-spacing: 0.16em; font-weight: 700; color: {{tone}};">HALE</div>
+          <div style="font-size: 2.2cqw; line-height: 1.1; font-weight: 600; color: #2A2420;">{{title}}</div>
+          <div style="width: 48%; height: 1px; background: {{tone}}; opacity: 0.7;"></div>
+        </div>
+        <div style="position: relative; width: 17.5cqw; height: 10.5cqw; border-radius: 1.1cqw; background: {{bar}}; box-shadow: inset -1.5cqw -1.1cqw 2.6cqw rgba(42,36,32,0.18); translate: -4cqw 0;"></div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isOil}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; flex-direction: column; align-items: center;">
+        <div style="width: 7cqw; height: 5cqw; border-radius: 0.6cqw; background: linear-gradient(118deg, #F6E4B4 0%, #C79F4A 50%, #8A6A28 100%);"></div>
+        <div style="width: 4.5cqw; height: 5.5cqw; background: linear-gradient(112deg, #C9924A 0%, #8E5718 100%);"></div>
+        <div style="position: relative; width: 18cqw; height: 39cqw; border-radius: 3.2cqw 3.2cqw 1.2cqw 1.2cqw; background: linear-gradient(112deg, #D89E52 0%, #A35D1B 34%, #70390C 74%, #8F5018 100%); box-shadow: inset -1.4cqw 0 2.8cqw rgba(52,24,2,0.52), inset 1.2cqw 0 2.4cqw rgba(255,214,152,0.38);">
+          <div style="position: absolute; left: 14%; top: 6%; bottom: 10%; width: 7%; border-radius: 1cqw; background: linear-gradient(180deg, rgba(255,246,228,0.80), rgba(255,246,228,0.04));"></div>
+          <div style="position: absolute; left: 7%; right: 7%; top: 32%; bottom: 10%; border-radius: 0.3cqw; background: linear-gradient(176deg, #FBFAF7 0%, #F3EFE7 60%, #E8E2D6 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7cqw; padding: 0.6cqw 0.4cqw; text-align: center;">
+            <div style="font-size: 1.6cqw; line-height: 1; letter-spacing: 0.16em; font-weight: 700; color: {{tone}};">HALE</div>
+            <div style="font-size: 2cqw; line-height: 1.1; font-weight: 600; color: #2A2420;">{{title}}</div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ===== right: the printed box, on every plate ===== -->
+    <div style="position: relative; width: 21cqw; height: 60cqw; border-radius: 0.4cqw; background: linear-gradient(104deg, #FFFFFF 0%, #FBF8F3 44%, #E9E3D8 100%); box-shadow: inset -2cqw 0 3.4cqw rgba(42,36,32,0.10), 0 0 0 1px rgba(104,82,54,0.06);">
+      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: 2.6cqw; background: linear-gradient(104deg, rgba(104,82,54,0.10), rgba(104,82,54,0.02));"></div>
+      <div style="position: absolute; left: 2.6cqw; right: 0; top: 0; height: 1.1cqw; background: {{tone}};"></div>
+      <div style="position: absolute; left: 2.6cqw; right: 0; bottom: 0; height: 3.4cqw; background: {{tone}}; display: flex; align-items: center; justify-content: center;">
+        <span style="font-size: 1.2cqw; line-height: 1; font-weight: 600; color: #FFFFFF;">{{size}}</span>
+      </div>
+      <div style="position: absolute; left: 2.6cqw; right: 0; top: 1.1cqw; bottom: 3.4cqw; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1.1cqw; padding: 3cqw 1.6cqw; box-sizing: border-box; text-align: center;">
+        <span style="width: 3.2cqw; height: 3.2cqw; border-radius: 42% 58% 42% 58% / 58% 42% 58% 42%; background: {{tone}}; opacity: 0.92;"></span>
+        <span style="font-size: 1.5cqw; line-height: 1; letter-spacing: 0.14em; font-weight: 700; color: #2A2420;">HALE</span>
+        <span style="font-size: 1cqw; line-height: 1; letter-spacing: 0.22em; font-weight: 600; color: #8A8178;">COSMETICS</span>
+        <span style="margin-top: 1.4cqw; font-size: 2.4cqw; line-height: 1.12; font-weight: 600; color: {{tone}};">{{title}}</span>
+        <span style="margin-top: auto; width: 74%; height: 10cqw; border-radius: 0.6cqw; background: linear-gradient(140deg, {{tone}} 0%, rgba(255,255,255,0.1) 160%); opacity: 0.22;"></span>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{showTag}}" hint-placeholder-val="{{true}}">
+    <span style="position: absolute; left: 3cqw; top: 3cqw; height: 5cqw; display: inline-flex; align-items: center; padding: 0 2.4cqw; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(3cqw) saturate(160%); backdrop-filter: blur(3cqw) saturate(160%); border: 1px solid rgba(255,255,255,0.22); font-size: 2.2cqw; font-weight: 600; color: #FFFFFF;">Plate — awaiting the owner’s photograph</span>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":420,"height":560},"type":{"editor":"enum","options":["dropper","jar","tube","soap","oil"],"default":"dropper","tsType":"string","section":"Plate"},"title":{"editor":"text","default":"Vitamin C Serum","tsType":"string","section":"Plate"},"size":{"editor":"text","default":"15 ml","tsType":"string","section":"Plate"},"tone":{"editor":"color","options":["#C9762A","#6E6AA8","#3F7D62","#9E3B2E"],"default":"#C9762A","tsType":"string","section":"Plate"},"bar":{"editor":"color","default":"#3B3B3B","tsType":"string","section":"Plate"},"showTag":{"editor":"boolean","default":true,"tsType":"boolean","section":"Plate"}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const type = this.props.type || 'dropper';
+    return {
+      isDropper: type === 'dropper',
+      isJar: type === 'jar',
+      isTube: type === 'tube',
+      isSoap: type === 'soap',
+      isOil: type === 'oil',
+      title: this.props.title || 'Product',
+      size: this.props.size || '',
+      tone: this.props.tone || '#C9762A',
+      bar: this.props.bar || '#3B3B3B',
+      showTag: this.props.showTag !== false
+    };
+  }
+}
+</script>
+</body>
+</html>

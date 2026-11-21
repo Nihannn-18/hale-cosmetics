@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale Design System v2 — Motion</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+.hale-focus:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+
+/* ---------- hero load sequence ---------- */
+@keyframes k-pill   { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes k-settle { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes k-up     { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes k-mask   { from { transform: translateY(104%); } to { transform: translateY(0); } }
+
+.seq .s-pill  { animation: k-pill 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.seq .s-img   { animation: k-settle 1800ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.seq .s-chip  { animation: k-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both; }
+.seq .s-l1    { animation: k-mask 900ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both; }
+.seq .s-l2    { animation: k-mask 900ms cubic-bezier(0.22, 1, 0.36, 1) 530ms both; }
+.seq .s-l3    { animation: k-mask 900ms cubic-bezier(0.22, 1, 0.36, 1) 640ms both; }
+.seq .s-para  { animation: k-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 900ms both; }
+.seq .s-btns  { animation: k-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 1020ms both; }
+.seq .s-cap2  { animation: k-up 600ms cubic-bezier(0.22, 1, 0.36, 1) 1140ms both; }
+
+/* ---------- splash ---------- */
+@keyframes k-logo  { to { clip-path: inset(0 0 0 0); } }
+@keyframes k-left  { from { transform: translateX(0); } to { transform: translateX(-101%); } }
+@keyframes k-right { from { transform: translateX(0); } to { transform: translateX(101%); } }
+@keyframes k-gone  { to { visibility: hidden; } }
+.splash            { animation: k-gone 0s linear 4000ms both; }
+.splash .sp-logo   { clip-path: inset(0 100% 0 0); animation: k-logo 900ms cubic-bezier(0.22, 1, 0.36, 1) 2100ms both; }
+.splash .sp-l      { animation: k-left 900ms cubic-bezier(0.65, 0, 0.35, 1) 3100ms both; }
+.splash .sp-r      { animation: k-right 900ms cubic-bezier(0.65, 0, 0.35, 1) 3100ms both; }
+
+/* ---------- scroll-driven ---------- */
+@keyframes k-reveal { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes k-wipe   { from { clip-path: inset(0 0 100% 0); transform: scale(1.06); } to { clip-path: inset(0 0 0 0); transform: scale(1); } }
+@keyframes k-word   { from { opacity: 0.3; } to { opacity: 1; } }
+@keyframes k-par    { from { transform: translateY(-6%); } to { transform: translateY(6%); } }
+@keyframes k-line   { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes k-settleback { to { transform: scale(0.96); opacity: 0.55; } }
+
+.scroller { height: 460px; overflow-y: auto; overflow-x: hidden; border-radius: 8px; border: 1px solid #E4E4E4; position: relative; scroll-behavior: smooth; }
+.reveal { animation: k-reveal 800ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-timeline: view(); animation-range: entry 8% cover 34%; }
+.stag > * { animation: k-reveal 800ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-timeline: view(); animation-range: entry 6% cover 32%; }
+.stag > *:nth-child(2) { animation-range: entry 10% cover 36%; }
+.stag > *:nth-child(3) { animation-range: entry 14% cover 40%; }
+.stag > *:nth-child(4) { animation-range: entry 18% cover 44%; }
+.wipe { animation: k-wipe 900ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-timeline: view(); animation-range: entry 4% cover 40%; }
+.word { opacity: 0.3; animation: k-word linear both; animation-timeline: view(); }
+.par  { animation: k-par linear both; animation-timeline: view(); animation-range: cover 0% cover 100%; }
+.progress { transform-origin: left center; animation: k-line linear both; animation-timeline: scroll(nearest); }
+.settleback { animation: k-settleback linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+
+@supports not (animation-timeline: view()) {
+  .reveal, .stag > *, .wipe { animation: none; opacity: 1; transform: none; clip-path: none; }
+  .word { opacity: 1; animation: none; }
+  .par, .progress, .settleback { animation: none; transform: none; }
+}
+
+/* ---------- micro ---------- */
+.m-pill .m-badge { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.m-pill .m-arrows { position: relative; width: 22px; height: 22px; overflow: hidden; display: block; }
+.m-pill .m-arrows svg { position: absolute; inset: 0; transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.m-pill .m-arrows .a2 { transform: translate(-120%, 120%); opacity: 0; }
+.m-pill:hover .m-badge { transform: rotate(45deg); }
+.m-pill:hover .m-arrows .a1 { transform: translate(120%, -120%); opacity: 0; }
+.m-pill:hover .m-arrows .a2 { transform: translate(0, 0); opacity: 1; }
+.m-link { position: relative; text-decoration: none; }
+.m-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.m-link:hover::after { transform: scaleX(1); }
+.m-field::after { content: ""; display: block; height: 2px; background: #111111; transform: scaleX(0); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.m-field:focus-within::after { transform: scaleX(1); }
+.m-press { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.m-press:active { transform: scaleX(0.97) scaleY(0.985); }
+@keyframes k-draw { to { stroke-dashoffset: 0; } }
+.m-tick path { stroke-dasharray: 44; stroke-dashoffset: 44; animation: k-draw 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes k-fill { from { transform: scaleX(0); } }
+.m-fill { transform-origin: left center; animation: k-fill 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .seq .s-pill, .seq .s-img, .seq .s-chip, .seq .s-l1, .seq .s-l2, .seq .s-l3,
+  .seq .s-para, .seq .s-btns, .seq .s-cap2 { animation: none !important; opacity: 1 !important; transform: none !important; width: auto !important; }
+  .splash { display: none !important; }
+  .reveal, .stag > *, .wipe, .word, .par, .progress, .settleback { animation: none !important; opacity: 1 !important; transform: none !important; clip-path: none !important; }
+  .m-pill:hover .m-badge, .m-press:active { transform: none; }
+  .m-tick path { stroke-dashoffset: 0; animation: none; }
+  .m-fill { animation: none; transform: none; }
+}
+</style>
+</helmet>
+
+<div style="width: 100%; box-sizing: border-box; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif; padding: 0 0 120px 0;">
+
+  <div style="width: 100%; box-sizing: border-box; background: #111111; color: #FFFFFF; padding: 72px 0 64px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="font-size: 13px; line-height: 18px; font-weight: 600; color: rgba(255,255,255,0.64);">Design System v2 · page 4 of 4</div>
+      <h1 style="margin: 16px 0 0 0; font-size: 58px; line-height: 66px; font-weight: 500; letter-spacing: -0.02em;">Motion</h1>
+      <p style="margin: 20px 0 0 0; max-width: 700px; font-size: 20px; line-height: 30px; font-weight: 300; color: rgba(255,255,255,0.78);">One easing curve for almost everything, a symmetrical one for things that slide in and out again, and no bounce, spring, spin or loop anywhere except the loading shimmer. Every demo on this page plays.</p>
+      <div style="margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px;">
+        <a href="DS-v2-Foundations.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Foundations</a>
+        <a href="DS-v2-Glass.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Liquid glass</a>
+        <a href="DS-v2-Components.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26); color: #FFFFFF; font-size: 15px; font-weight: 500; text-decoration: none;">Components</a>
+        <a href="Public-v2-Landing-1440.dc.html" style="display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 999px; background: #FFFFFF; color: #111111; font-size: 15px; font-weight: 500; text-decoration: none;">See it running on the landing page</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOKENS -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 88px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Tokens</h2>
+    <div style="margin-top: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px;">
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 26px;">
+        <h3 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">Easing</h3>
+        <table style="margin-top: 14px; font-size: 14px; line-height: 22px;"><tbody>
+          <tr><td style="padding: 6px 0; color: #6B6B6B; width: 40%;">ease-out</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">cubic-bezier(0.22, 1, 0.36, 1)</td></tr>
+          <tr><td style="padding: 6px 0; color: #6B6B6B;">ease-inout</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">cubic-bezier(0.65, 0, 0.35, 1)</td></tr>
+        </tbody></table>
+        <p style="margin: 14px 0 0 0; font-size: 14px; line-height: 22px; color: #6B6B6B;">ease-out for everything that arrives and stays. ease-inout only for things that slide in and later slide out: the drawer, the phone menu sheet, the notice, the splash cover.</p>
+      </div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 26px;">
+        <h3 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">Durations</h3>
+        <table style="margin-top: 14px; font-size: 14px; line-height: 22px;"><tbody>
+          <tr><td style="padding: 6px 0; color: #6B6B6B; width: 52%;">micro</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">180 ms</td></tr>
+          <tr><td style="padding: 6px 0; color: #6B6B6B;">component</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">320–400 ms</td></tr>
+          <tr><td style="padding: 6px 0; color: #6B6B6B;">drawer, dialog</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">450 ms</td></tr>
+          <tr><td style="padding: 6px 0; color: #6B6B6B;">section reveal</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">800 ms</td></tr>
+          <tr><td style="padding: 6px 0; color: #6B6B6B;">hero sequence</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">1200 ms to the last item</td></tr>
+          <tr><td style="padding: 6px 0; color: #6B6B6B;">hero image settle</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">1800 ms</td></tr>
+          <tr><td style="padding: 6px 0; color: #6B6B6B;">skeleton loop</td><td style="padding: 6px 0; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">1900 ms</td></tr>
+        </tbody></table>
+      </div>
+      <div style="border: 1px solid #8A5A12; background: #F6EEDF; border-radius: 8px; padding: 26px;">
+        <h3 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 600;">Reduced motion</h3>
+        <p style="margin: 12px 0 0 0; font-size: 15px; line-height: 24px; color: #3B3B3B;">Every movement becomes a 200 ms fade or nothing at all. The still version of the site is: the hero image at scale 1, every headline line already in place, the capsule at full width, no parallax, no stacking, no word lighting — the statement paragraph is simply ink, at full strength. The splash does not run at all; the page opens on the hero. The shimmer stops and the skeleton is a flat #EFEFEF.</p>
+        <p style="margin: 12px 0 0 0; font-size: 15px; line-height: 24px; color: #3B3B3B;"><strong style="font-weight: 600;">Nothing is hidden waiting to be revealed.</strong> Every reveal starts from an opacity set by the animation itself, so with no JavaScript and no support for scroll-driven animation the page is simply fully visible.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO SEQUENCE + SPLASH -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Page load, and the splash</h2>
+    <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+      <button type="button" class="m-press hale-focus" onClick="{{replayHero}}" style="height: 48px; padding: 0 22px; border-radius: 999px; border: none; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Replay the hero sequence</button>
+      <button type="button" class="m-press hale-focus" onClick="{{replaySplash}}" style="height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer;">Replay the splash</button>
+    </div>
+
+    <div style="margin-top: 24px; position: relative; border-radius: 8px; overflow: hidden; height: 560px; background: #1A1713;">
+      <sc-if value="{{heroOn}}" hint-placeholder-val="{{true}}">
+        <div class="seq" style="position: absolute; inset: 0;">
+          <div class="s-img" style="position: absolute; inset: 0; overflow: hidden; background: #19160F;">
+            <img src="./assets/dfe6a8fa8f284f6d6ba93253816d0696.jpg" alt="Daylight falling through leaves onto a cream plaster wall." style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; filter: saturate(0.90) sepia(0.12) brightness(1.01) contrast(0.98); display: block;">
+            <div style="position: absolute; inset: 0; background: rgba(10,9,6,0.50);"></div>
+            <div style="position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,9,6,0.30) 0%, rgba(10,9,6,0) 58%);"></div>
+            <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,9,6,0) 48%, rgba(10,9,6,0.42) 100%);"></div>
+          </div>
+          <div class="s-pill" style="position: absolute; left: 24px; right: 24px; top: 22px; height: 72px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25); display: flex; align-items: center; padding: 0 28px; gap: 28px;">
+            <img src="./assets/5646a8b714d755b5ed5ed7f2a9479cb7.png" alt="Hale" style="height: 22px; width: auto; display: block;">
+            <span style="flex: 1 1 auto;"></span>
+            <span style="font-size: 16px; color: #FFFFFF;">Home</span><span style="font-size: 16px; color: rgba(255,255,255,0.78);">Shop</span><span style="font-size: 16px; color: rgba(255,255,255,0.78);">Treatments</span>
+          </div>
+          <div style="position: absolute; left: 40px; right: 40px; top: 150px;">
+            <span class="s-chip" style="display: inline-flex; height: 36px; align-items: center; padding: 0 20px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); font-size: 13px; font-weight: 600; color: #FFFFFF;">Skincare and treatments</span>
+            <div style="margin-top: 18px;">
+              <div style="overflow: hidden;"><div class="s-l1" style="font-size: 54px; line-height: 62px; font-weight: 500; letter-spacing: -0.03em; color: #FFFFFF;">Elevating your</div></div>
+              <div style="overflow: hidden;"><div class="s-l2" style="display: flex; align-items: center; gap: 14px; font-size: 54px; line-height: 62px; font-weight: 500; letter-spacing: -0.03em; color: #FFFFFF;">natural beauty</div></div>
+              <div style="overflow: hidden;"><div class="s-l3" style="font-size: 54px; line-height: 62px; font-weight: 500; letter-spacing: -0.03em; color: #FFFFFF;">with expert care</div></div>
+            </div>
+          </div>
+          <div class="s-para" style="position: absolute; right: 40px; bottom: 150px; width: 340px; font-size: 17px; line-height: 27px; font-weight: 300; color: rgba(255,255,255,0.86);">Advanced, personalised aesthetic treatments and expert skincare, made for your skin.</div>
+          <div class="s-btns" style="position: absolute; right: 40px; bottom: 56px; display: flex; gap: 12px;">
+            <button type="button" class="m-pill m-press hale-focus" style="height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 16px;">Shop skincare<span class="m-badge" style="width: 48px; height: 48px; border-radius: 999px; background: #111111; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;"><span class="m-arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+          </div>
+          <div class="s-cap2" style="position: absolute; left: 40px; bottom: 56px; display: flex; align-items: center; gap: 14px;">
+            <span style="display: flex;">
+              <span style="width: 44px; height: 44px; border-radius: 999px; overflow: hidden; border: 2px solid #FFFFFF; background: #EFE7DA;"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="Hale Vitamin C Serum" style="width: 100%; height: 100%; object-fit: cover; display: block;"></span>
+              <span style="width: 44px; height: 44px; margin-left: -14px; border-radius: 999px; border: 2px solid #FFFFFF; background: linear-gradient(118deg, #F3D9A6, #D8A94F);"></span>
+              <span style="width: 44px; height: 44px; margin-left: -14px; border-radius: 999px; border: 2px solid #FFFFFF; background: linear-gradient(118deg, #D9E7E2, #8FB3A7);"></span>
+              <span style="width: 44px; height: 44px; margin-left: -14px; border-radius: 999px; border: 2px solid #FFFFFF; background: rgba(24,24,24,0.58); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 16px;">+</span>
+            </span>
+            <span style="font-size: 15px; line-height: 21px; color: #FFFFFF;">15 products<br><span style="color: rgba(255,255,255,0.78);">in the shop now</span></span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{splashOn}}" hint-placeholder-val="{{false}}">
+        <div class="splash" style="position: absolute; inset: 0; z-index: 5;">
+          <div class="sp-l" style="position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: #242424;"></div>
+          <div class="sp-r" style="position: absolute; right: 0; top: 0; bottom: 0; width: 50%; background: #242424;"></div>
+          <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none;">
+            <img class="sp-logo" src="./assets/5646a8b714d755b5ed5ed7f2a9479cb7.png" alt="Hale" style="width: 220px; height: auto; display: block;">
+          </div>
+        </div>
+      </sc-if>
+    </div>
+    <div style="margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 20px; color: #6B6B6B;">pill 12 px drop + fade 600 ms · image settles 1.08 → 1 over 1800 ms · chip fades up at 300 ms · headline lines slide out of their own masks, 900 ms, 110 ms apart from 420 ms · paragraph 900 ms · buttons 1020 ms · caption 1140 ms<br>splash: cover held, logo drawn in with a left-to-right wipe at 2100 ms over 900 ms, cover splits from the middle at 3100 ms over 900 ms on cubic-bezier(0.65, 0, 0.35, 1), gone at 4000 ms. Once per browser session; a click or any key skips it; it never runs with reduced motion.</div>
+  </div>
+
+  <!-- SCROLL THEATRE -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Scroll</h2>
+    <p style="margin: 18px 0 0 0; max-width: 900px; font-size: 16px; line-height: 26px; color: #6B6B6B;">Scroll inside the frame below. Native scrolling throughout; nothing is ever hijacked. Everything here is CSS scroll-driven animation — <span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px;">animation-timeline: view()</span> and <span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px;">scroll()</span> — with a plain <span style="font-family: 'IBM Plex Mono', monospace; font-size: 14px;">@supports</span> fallback that simply shows the content.</p>
+
+    <div class="scroller" style="margin-top: 24px;">
+      <div style="position: sticky; top: 0; z-index: 3; padding: 12px 16px;">
+        <div style="position: relative; height: 56px; border-radius: 999px; background: rgba(24,24,24,0.58); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); border: 1px solid rgba(255,255,255,0.18); box-shadow: inset 0 1px 0 rgba(255,255,255,0.25); display: flex; align-items: center; padding: 0 22px; overflow: hidden;">
+          <span style="font-size: 15px; font-weight: 500; color: #FFFFFF;">The pill condenses and carries a progress line</span>
+          <span class="progress" style="position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #FFFFFF;"></span>
+        </div>
+      </div>
+      <div style="height: 120px;"></div>
+      <div style="padding: 0 32px 40px 32px;">
+        <div class="reveal" style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Section reveal — fade and rise 24 px at 8 % in, 800 ms</div>
+        <div class="reveal" style="margin-top: 12px; font-size: 34px; line-height: 42px; font-weight: 500; letter-spacing: -0.02em;">Everything after the hero arrives this way.</div>
+
+        <div style="margin-top: 56px; position: relative; height: 240px; border-radius: 8px; overflow: hidden;">
+          <div class="wipe" style="position: absolute; inset: 0; background: linear-gradient(135deg, #CFC6B8 0%, #B9AD9C 45%, #9E9184 100%);">
+            <div class="par" style="position: absolute; inset: -8% 0; background: repeating-linear-gradient(118deg, rgba(255,255,255,0.12) 0 30px, rgba(255,255,255,0) 30px 84px);"></div>
+          </div>
+          <span style="position: absolute; left: 14px; top: 14px; height: 26px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: rgba(24,24,24,0.58); font-size: 11px; font-weight: 600; color: #FFFFFF;">Photograph, supplied by the owner</span>
+        </div>
+        <div style="margin-top: 10px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">rounded clip wipe + 1.06 → 1 zoom; the texture inside drifts ±6 % — parallax within the frame</div>
+
+        <div style="margin-top: 64px; font-size: 13px; font-weight: 600; color: #6B6B6B;">The statement lights up word by word</div>
+        <p style="margin: 12px 0 0 0; font-size: 30px; line-height: 42px; font-weight: 500; letter-spacing: -0.01em; color: #111111;">
+          <sc-for list="{{words}}" as="w" hint-placeholder-count="20"><span class="word" style="animation-range: {{w.range}};">{{w.t}} </span></sc-for>
+        </p>
+
+        <div style="margin-top: 64px; font-size: 13px; font-weight: 600; color: #6B6B6B;">Grid children stagger 70 ms apart</div>
+        <div class="stag" style="margin-top: 14px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;">
+          <div style="height: 110px; border-radius: 8px; background: #F5F5F5;"></div>
+          <div style="height: 110px; border-radius: 8px; background: #F5F5F5;"></div>
+          <div style="height: 110px; border-radius: 8px; background: #F5F5F5;"></div>
+          <div style="height: 110px; border-radius: 8px; background: #F5F5F5;"></div>
+        </div>
+
+        <div class="settleback" style="margin-top: 64px; padding: 28px; border-radius: 8px; background: #F5F5F5;">
+          <div style="font-size: 20px; font-weight: 600;">This section settles back</div>
+          <div style="margin-top: 6px; font-size: 15px; line-height: 24px; color: #6B6B6B;">as the dark band below slides up over it — scale 1 → 0.96, opacity 1 → 0.55.</div>
+        </div>
+      </div>
+      <div style="position: sticky; bottom: 0; padding: 32px; background: #242424; border-radius: 16px 10px 0 0;">
+        <div style="font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.64);">The call-to-action band</div>
+        <div style="margin-top: 8px; font-size: 26px; line-height: 34px; font-weight: 500; color: #FFFFFF;">slides up over the section above it.</div>
+      </div>
+      <div style="height: 260px; background: #242424;"></div>
+    </div>
+  </div>
+
+  <!-- MICRO -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">Micro-interactions</h2>
+    <div style="margin-top: 28px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px;">
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 26px; min-height: 200px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Arrow swap — hover</div>
+        <button type="button" class="m-pill m-press hale-focus" style="margin-top: 18px; height: 56px; padding: 0 4px 0 24px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 16px;">Hover me<span class="m-badge" style="width: 48px; height: 48px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="m-arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+        <div style="margin-top: 14px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">badge rotate 45°, arrows swap, 400 ms</div>
+      </div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 26px; min-height: 200px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Underline draw, and the field line</div>
+        <div style="margin-top: 18px;"><a class="m-link hale-focus" href="#x" style="font-size: 17px; font-weight: 500;">Track an order</a></div>
+        <label for="m-f" style="display: block; margin-top: 22px; font-size: 13px; font-weight: 600; color: #3B3B3B;">Phone number</label>
+        <div class="m-field" style="margin-top: 6px;"><input id="m-f" type="text" placeholder="Click into me" style="width: 100%; box-sizing: border-box; height: 44px; border: none; border-bottom: 1px solid #D6D6D6; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px;"></div>
+        <div style="margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">underline 240 ms from the left<br>field line grows from the centre, 320 ms</div>
+      </div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 26px; min-height: 200px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Price counts up, once</div>
+        <div style="margin-top: 18px; font-size: 34px; font-weight: 500; font-variant-numeric: tabular-nums;">Rs. {{count}}</div>
+        <button type="button" class="m-press hale-focus" onClick="{{runCount}}" style="margin-top: 16px; height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Play</button>
+        <div style="margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">900 ms, JS + IntersectionObserver<br>the only number animation on the site</div>
+      </div>
+      <div style="border: 1px solid #E4E4E4; border-radius: 8px; padding: 26px; min-height: 200px;">
+        <div style="font-size: 13px; font-weight: 600; color: #6B6B6B;">Stepper fill and the tick</div>
+        <div style="margin-top: 22px; position: relative; height: 2px; background: #E4E4E4;"><div class="m-fill" style="position: absolute; left: 0; top: 0; height: 2px; width: 66%; background: #111111;"></div></div>
+        <div style="margin-top: 22px;"><svg class="m-tick" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></div>
+        <div style="margin-top: 12px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 19px; color: #6B6B6B;">line glides 700 ms on page open<br>tick draws 700 ms, one ring spreads once</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATALOGUE -->
+  <div style="max-width: 1240px; margin: 0 auto; padding: 72px 24px 0 24px; box-sizing: border-box;">
+    <h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 500; letter-spacing: -0.015em;">The catalogue</h2>
+    <div style="margin-top: 28px; border: 1px solid #E4E4E4; border-radius: 8px; overflow: hidden;">
+      <div style="overflow-x: auto;">
+      <table style="font-size: 14px; line-height: 22px; min-width: 900px;">
+        <thead><tr style="background: #F5F5F5;">
+          <th style="padding: 12px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B; width: 22%;">What</th>
+          <th style="padding: 12px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B; width: 18%;">Trigger</th>
+          <th style="padding: 12px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B; width: 14%;">Duration</th>
+          <th style="padding: 12px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B; width: 14%;">Easing</th>
+          <th style="padding: 12px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B; width: 12%;">Needs</th>
+          <th style="padding: 12px 20px; font-size: 13px; font-weight: 600; color: #6B6B6B; width: 20%;">Reduced motion</th>
+        </tr></thead>
+        <tbody>
+          <sc-for list="{{cat}}" as="r" hint-placeholder-count="26">
+            <tr style="border-top: 1px solid #E4E4E4;">
+              <td style="padding: 11px 20px; font-weight: 500; color: #111111;">{{r.a}}</td>
+              <td style="padding: 11px 20px; color: #6B6B6B;">{{r.b}}</td>
+              <td style="padding: 11px 20px; font-family: 'IBM Plex Mono', monospace; font-size: 13px;">{{r.c}}</td>
+              <td style="padding: 11px 20px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #6B6B6B;">{{r.d}}</td>
+              <td style="padding: 11px 20px; color: {{r.fcol}}; font-weight: 500;">{{r.e}}</td>
+              <td style="padding: 11px 20px; color: #6B6B6B;">{{r.f}}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4200}}'>
+class Component extends DCLogic {
+  state = { heroOn: true, splashOn: false, count: 0 };
+
+  replayHero = () => { this.setState({ heroOn: false }); setTimeout(() => this.setState({ heroOn: true }), 60); };
+  replaySplash = () => { this.setState({ splashOn: false }); setTimeout(() => this.setState({ splashOn: true }), 60); };
+
+  runCount = () => {
+    const target = 2000; const start = performance.now(); const dur = 900;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / dur);
+      const e = 1 - Math.pow(1 - t, 3);
+      this.setState({ count: Math.round(target * e) });
+      if (t < 1) requestAnimationFrame(step);
+    };
+    this.setState({ count: 0 });
+    requestAnimationFrame(step);
+  };
+
+  renderVals() {
+    const sentence = 'Hale makes skincare for everyday use and offers aesthetic treatments by appointment. Every treatment begins with a consultation.';
+    const parts = sentence.split(' ');
+    const words = parts.map((t, i) => {
+      const a = 18 + (i * 34) / parts.length;
+      const b = a + 10;
+      return { t, range: 'entry ' + a.toFixed(0) + '% cover ' + b.toFixed(0) + '%' };
+    });
+
+    const C = (a, b, c, d, e, f) => ({ a, b, c, d, e, f, fcol: e === 'CSS' ? '#1F6B45' : '#8A5A12' });
+    const cat = [
+      C('Navigation pill drop', 'page load', '600 ms', 'ease-out', 'CSS', 'Already in place'),
+      C('Hero photograph settles 1.08 to 1', 'page load, or the splash opening', '1800 ms', 'ease-out', 'CSS', 'Scale 1, no movement'),
+      C('Eyebrow chip fade up', 'page load +300 ms', '600 ms', 'ease-out', 'CSS', '200 ms fade'),
+      C('Headline lines out of their masks', 'page load +420 ms, 110 ms apart', '900 ms', 'ease-out', 'CSS', 'Already in place'),
+      C('Paragraph, buttons, caption', 'page load, 100 to 200 ms apart', '600 ms', 'ease-out', 'CSS', '200 ms fade'),
+      C('Section reveal, fade and rise 24 px', '8 % inside the screen', '800 ms', 'ease-out', 'CSS view()', 'Off; content simply visible'),
+      C('Grid children stagger', 'with the section', '800 ms, 70 ms apart', 'ease-out', 'CSS view()', 'Off'),
+      C('Photograph clip wipe + 1.06 zoom', 'entering the screen', '900 ms', 'ease-out', 'CSS view()', 'Off'),
+      C('Parallax inside a photo frame', 'scroll', 'scroll-linked', 'linear', 'CSS view()', 'Off'),
+      C('Hero drifts slower than the page', 'scroll', 'scroll-linked', 'linear', 'CSS view()', 'Off'),
+      C('Hero scales down and dims leaving', 'scroll', 'scroll-linked', 'linear', 'CSS view()', 'Off'),
+      C('Statement lights up word by word', 'each word crossing the middle', 'scroll-linked', 'linear', 'CSS view()', 'Full strength ink, no change'),
+      C('Sections stack, the one above settles back', 'scroll', 'scroll-linked', 'linear', 'CSS + sticky', 'Off; plain stacking'),
+      C('Page ground eases light to dark', 'the dark band arriving', 'scroll-linked', 'linear', 'CSS view()', 'Off'),
+      C('Progress line under the nav pill', 'scroll', 'scroll-linked', 'linear', 'CSS scroll()', 'Off'),
+      C('Nav pill hides down, returns up', 'scroll direction', '320 ms', 'ease-out', 'JS scroll listener', 'Always visible'),
+      C('Nav pill condenses', 'scrolled past 80 px', '320 ms', 'ease-out', 'CSS scroll()', 'Condensed state, no transition'),
+      C('Active link glass lens glides', 'route change', '450 ms', 'ease-out', 'CSS', '200 ms cross-fade'),
+      C('Phone menu sheet, links stagger', 'menu button', '450 ms, 60 ms apart', 'ease-inout', 'CSS', '200 ms fade'),
+      C('Button arrow swap, badge turns 45 deg', 'hover', '400 ms', 'ease-out', 'CSS', 'No turn, colour only'),
+      C('Hero button leans toward the pointer', 'pointer move, max 3.5 px', '180 ms', 'ease-out', 'JS pointer', 'Off'),
+      C('Press squeeze, scaleX 0.97', 'pointer down', '180 ms', 'ease-out', 'CSS', 'Off'),
+      C('Text link underline draws', 'hover and focus', '240 ms', 'ease-out', 'CSS', 'Underline simply present'),
+      C('Glass sheen follows the pointer', 'hover', '400 ms', 'ease-out', 'JS pointer', 'Off'),
+      C('Product picture eases to 1.04', 'card hover', '600 ms', 'ease-out', 'CSS', 'Off'),
+      C('Add to cart bar slides up', 'card hover; always on touch', '320 ms', 'ease-out', 'CSS', 'Always visible'),
+      C('Card lifts 4 px', 'card hover', '320 ms', 'ease-out', 'CSS', 'Off'),
+      C('Price counts up, first sighting only', 'card entering the screen', '900 ms', 'ease-out', 'JS observer', 'Final figure, no count'),
+      C('Carousel scroll-snap, drag, inertia', 'drag or arrows', 'native', 'native', 'CSS + JS drag', 'Unchanged; snapping is not motion design'),
+      C('Carousel progress line', 'scroll', 'scroll-linked', 'linear', 'CSS scroll()', 'Off'),
+      C('Field line grows from the centre', 'focus', '320 ms', 'ease-out', 'CSS', '200 ms fade'),
+      C('Field error fades in and rises 4 px', 'validation', '320 ms', 'ease-out', 'CSS', '200 ms fade. Never a shake'),
+      C('Date grid days stagger by row', 'opening the form', '400 ms, 40 ms per row', 'ease-out', 'CSS', 'Off'),
+      C('Chosen day glass lens glides', 'picking a day', '450 ms', 'ease-out', 'CSS', '200 ms cross-fade'),
+      C('Added to cart notice in from top right', 'add to cart', '450 ms', 'ease-inout', 'CSS', '200 ms fade'),
+      C('Notice hairline shrinks', 'while it is shown', '3000 ms', 'linear', 'CSS', 'Static hairline'),
+      C('Cart drawer in from the right', 'cart button', '450 ms', 'ease-inout', 'CSS', '200 ms fade'),
+      C('Drawer lines stagger', 'with the drawer', '400 ms, 70 ms apart', 'ease-out', 'CSS', 'Off'),
+      C('Quantity rolls', 'stepper', '200 ms', 'ease-out', 'CSS', 'Number simply changes'),
+      C('Removed line collapses its height', 'remove', '300 ms', 'ease-out', 'CSS grid-rows', '200 ms fade'),
+      C('Subtotal tweens', 'cart change', '320 ms', 'ease-out', 'JS', 'Figure simply changes'),
+      C('Dialog scales from 0.96 and fades', 'open', '320 ms', 'ease-out', 'CSS', '200 ms fade'),
+      C('Dialog backdrop blurs', 'open', '320 ms', 'ease-out', 'CSS', 'Dim only, no blur'),
+      C('Skeleton shimmer', 'loading', '1900 ms loop', 'linear', 'CSS', 'Flat #EFEFEF, no loop'),
+      C('Route cross-fade, new page rises 12 px', 'navigation', 'out 300 ms, in 450 ms', 'ease-out', 'CSS View Transitions', '200 ms fade'),
+      C('Card picture morphs into the product page', 'opening a product', '450 ms', 'ease-out', 'CSS View Transitions', 'No morph; plain fade'),
+      C('Stepper line fills to the current step', 'page open', '700 ms', 'ease-out', 'CSS', 'Already filled'),
+      C('Confirmation tick draws', 'page open', '700 ms', 'ease-out', 'CSS', 'Already drawn'),
+      C('One soft ring spreads once', 'after the tick', '900 ms', 'ease-out', 'CSS', 'Off'),
+      C('Back to top button appears', 'two screens of scrolling', '320 ms', 'ease-out', 'CSS scroll()', 'Always present once past two screens'),
+      C('Splash: bottle, logo wipe, cover splits', 'first visit of a session', '4000 ms total', 'ease-inout', 'CSS + sessionStorage', 'Does not run at all'),
+      C('Splash hands over to the hero', 'the cover opening at 3100 ms', 'headline from 3200 ms', 'ease-out', 'CSS', 'Hero is simply there'),
+      C('Dashboard tile numbers tick up', 'Overview opening', '600 ms', 'ease-out', 'JS', 'Final figure'),
+      C('Dashboard calendar block lifts 2 px', 'hover', '180 ms', 'ease-out', 'CSS', 'Off'),
+      C('Dashboard route change', 'navigation', '200 ms fade', 'ease-out', 'CSS', 'Unchanged')
+    ];
+    return {
+      cat, words,
+      heroOn: this.state.heroOn,
+      splashOn: this.state.splashOn,
+      count: this.state.count.toLocaleString('en-US'),
+      replayHero: this.replayHero,
+      replaySplash: this.replaySplash,
+      runCount: this.runCount
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+{
+  "artboards": [
+    {
+      "file": "DS-v2-Foundations.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 5400,
+      "title": "DS v2 · Foundations",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DS-v2-Glass.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 3600,
+      "title": "DS v2 · Liquid glass",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DS-v2-Components.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 6600,
+      "title": "DS v2 · Components",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DS-v2-Motion.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 4200,
+      "title": "DS v2 · Motion",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "DS-v2-Pictures.dc.html",
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 5200,
+      "title": "DS v2 · Product pictures",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "ProductPlate2.dc.html",
+      "x": 7600,
+      "y": 0,
+      "w": 420,
+      "h": 560,
+      "title": "ProductPlate v2"
+    },
+    {
+      "file": "Public-v2-Landing-1440.dc.html",
+      "x": 0,
+      "y": 6920,
+      "w": 1440,
+      "h": 8000,
+      "title": "Landing v2 · 1440",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Public-v2-Landing-390.dc.html",
+      "x": 1520,
+      "y": 6920,
+      "w": 390,
+      "h": 8000,
+      "title": "Landing v2 · 390",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Handover-v2-Notes.dc.html",
+      "x": 1990,
+      "y": 6920,
+      "w": 1440,
+      "h": 8000,
+      "title": "Handover notes",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Public-v2-Shopping.dc.html",
+      "x": 0,
+      "y": 16640,
+      "w": 1440,
+      "h": 2600,
+      "title": "Public v2 · Shopping",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Public-v2-Booking.dc.html",
+      "x": 1520,
+      "y": 16640,
+      "w": 1440,
+      "h": 2600,
+      "title": "Public v2 · Booking and account",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Public-v2-SignIn.dc.html",
+      "x": 3040,
+      "y": 16640,
+      "w": 1440,
+      "h": 1000,
+      "title": "Public v2 · Log in and register",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Admin-v2-SignIn.dc.html",
+      "x": 0,
+      "y": 20200,
+      "w": 1440,
+      "h": 1000,
+      "title": "Dashboard v2 · Owner sign in",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Admin-v2-Core.dc.html",
+      "x": 1520,
+      "y": 20200,
+      "w": 1440,
+      "h": 2200,
+      "title": "Dashboard v2 · Overview, appointments, orders",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Admin-v2-Calendar.dc.html",
+      "x": 3040,
+      "y": 20200,
+      "w": 1440,
+      "h": 1400,
+      "title": "Dashboard v2 · Calendar",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Admin-v2-Catalogue.dc.html",
+      "x": 4560,
+      "y": 20200,
+      "w": 1440,
+      "h": 1500,
+      "title": "Dashboard v2 · Products and services",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Admin-v2-Materials.dc.html",
+      "x": 6080,
+      "y": 20200,
+      "w": 1440,
+      "h": 1500,
+      "title": "Dashboard v2 · Raw materials",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Admin-v2-Billing.dc.html",
+      "x": 7600,
+      "y": 20200,
+      "w": 1440,
+      "h": 1500,
+      "title": "Dashboard v2 · Invoices and customers",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "t1",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Hale Design System v2",
+      "kind": "title1"
+    },
+    {
+      "id": "t2",
+      "x": 0,
+      "y": 6660,
+      "w": 240,
+      "maxW": 3430,
+      "text": "Hale Landing v2",
+      "kind": "title1"
+    },
+    {
+      "id": "t3",
+      "x": 0,
+      "y": 16340,
+      "w": 240,
+      "maxW": 4480,
+      "text": "Hale public screens v2",
+      "kind": "title1"
+    },
+    {
+      "id": "t4",
+      "x": 0,
+      "y": 19900,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Hale dashboard v2",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

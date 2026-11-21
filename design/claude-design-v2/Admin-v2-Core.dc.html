@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale dashboard — overview, appointments, orders</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+.focusring:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+.press { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.press:active { transform: scaleX(0.97) scaleY(0.985); }
+
+.pill .badge { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows { position: relative; width: 22px; height: 22px; overflow: hidden; display: block; }
+.pill .arrows svg { position: absolute; inset: 0; transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows .a2 { transform: translate(-120%, 120%); opacity: 0; }
+.pill:hover .badge { transform: rotate(45deg); }
+.pill:hover .arrows .a1 { transform: translate(120%, -120%); opacity: 0; }
+.pill:hover .arrows .a2 { transform: translate(0, 0); opacity: 1; }
+.ulink { position: relative; text-decoration: none; }
+.ulink::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ulink:hover::after, .ulink:focus-visible::after { transform: scaleX(1); }
+
+.pcard { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(17,17,17,0.08), 0 2px 6px rgba(17,17,17,0.05); }
+.pcard .pimg { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pimg { transform: scale(1.03); }
+.pcard .pbar { transform: translateY(110%); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pbar, .pcard:focus-within .pbar { transform: translateY(0); }
+@media (hover: none) { .pcard .pbar { transform: translateY(0); } }
+
+.field { position: relative; }
+.field::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #111111; transform: scaleX(0); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); border-radius: 2px; }
+.field:focus-within::after { transform: scaleX(1); }
+.row:hover { background: #FAFAFA; }
+
+@keyframes shimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+.sk { background: linear-gradient(90deg, #EFEFEF 0%, #F7F7F7 38%, #EFEFEF 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+.sk-cream { background: linear-gradient(90deg, #EFE7DA 0%, #F8F3EA 38%, #EFE7DA 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.tick path { stroke-dasharray: 44; stroke-dashoffset: 44; animation: draw 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes ring { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
+.ring { animation: ring 900ms cubic-bezier(0.22, 1, 0.36, 1) 600ms forwards; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes slidein { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.drawer { animation: slidein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes noticein { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.notice { animation: noticein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes fill { from { transform: scaleX(0); } }
+.fill { transform-origin: left center; animation: fill 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.err { animation: rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.morph { view-transition-name: hale-product; }
+::view-transition-old(hale-product), ::view-transition-new(hale-product) { animation-duration: 450ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.sticky { position: sticky; top: 104px; }
+.sum { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+@container page (max-width: 1140px) { .grid4 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+@container page (max-width: 900px) {
+  .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .two, .sum { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .sticky { position: static; }
+  .navlinks { display: none !important; }
+  .navmenu { display: inline-flex !important; }
+}
+@container page (max-width: 560px) {
+  .grid4 { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .drawer-bg { grid-template-columns: minmax(0, 1fr) !important; padding: 20px !important; }
+  .fields2 { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+  .wrapgap { gap: 10px !important; }
+  .cartword { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard:hover, .pcard:hover .pimg { transform: none; }
+  .pcard .pbar { transform: none; }
+  .pill:hover .badge, .press:active { transform: none; }
+  .sk, .sk-cream { animation: none; background: #EFEFEF; }
+  .tick path { stroke-dashoffset: 0; animation: none; }
+  .ring { animation: none; opacity: 0; }
+  .drawer, .notice, .fill, .err { animation: none; transform: none; opacity: 1; }
+  .spin { animation: spin 2400ms linear infinite; }
+}
+
+/* ===== dashboard shell ===== */
+.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 700px; min-height: 100dvh; background: #FAFAFA; }
+.side { background: #1A1A1A; padding: 22px 14px; position: relative; }
+.sidelist { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.lens { position: absolute; left: 0; right: 0; height: 42px; border-radius: 8px;
+        background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
+        -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.20);
+        transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.noglass .lens { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,255,255,0.22); }
+.mitem { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; height: 42px; padding: 0 12px;
+         border: none; background: transparent; border-radius: 8px; width: 100%; text-align: left;
+         font-family: 'Manrope', sans-serif; font-size: 15px; cursor: pointer;
+         transition: color 180ms cubic-bezier(0.22,1,0.36,1); }
+.mitem:hover { color: #FFFFFF; }
+.topbar { height: 64px; background: #FFFFFF; border-bottom: 1px solid #E4E4E4; display: flex; align-items: center;
+          gap: 16px; padding: 0 28px; position: sticky; top: 0; z-index: 30; }
+.dpage { padding: 28px; box-sizing: border-box; }
+.card { background: #FFFFFF; border: 1px solid #E4E4E4; border-radius: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.cols2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.dtable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dtable th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+             color: #6B6B6B; padding: 10px 14px; background: #F5F5F5; border-bottom: 1px solid #E4E4E4; white-space: nowrap; }
+.dtable td { padding: 12px 14px; border-bottom: 1px solid #EFEFEF; vertical-align: middle; }
+.dtable tbody tr { transition: background-color 140ms linear; cursor: pointer; }
+.dtable tbody tr:hover { background: #FAFAFA; }
+.scrollx { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.overlay { position: absolute; inset: 0; background: rgba(17,17,17,0.34); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; z-index: 40; }
+.dialog { width: 100%; max-width: 460px; box-sizing: border-box; border-radius: 16px; padding: 26px 26px 22px 26px;
+          background: rgba(255,255,255,0.86); border: 1px solid rgba(255,255,255,0.70);
+          -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,0.80), 0 28px 72px rgba(17,17,17,0.22);
+          animation: dialogin 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes dialogin { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+.noglass .dialog { -webkit-backdrop-filter: none; backdrop-filter: none; background: #FFFFFF; }
+.dnotice { position: absolute; left: 50%; translate: -50% 0; top: 18px; z-index: 50; border-radius: 999px; padding: 12px 20px;
+           background: rgba(24,24,24,0.66); border: 1px solid rgba(255,255,255,0.20);
+           -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+           box-shadow: 0 14px 40px rgba(17,17,17,0.22); animation: rise 320ms cubic-bezier(0.22,1,0.36,1) both; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.segb { height: 34px; padding: 0 14px; border-radius: 999px; font-family: 'Manrope', sans-serif; font-size: 13px;
+        cursor: pointer; transition: border-color 160ms linear, background-color 160ms linear, color 160ms linear; }
+.segb[aria-pressed="false"]:hover { border-color: #111111; }
+@container page (max-width: 1240px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container page (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { padding: 10px 12px; }
+  .sidelist { flex-direction: row; gap: 2px; overflow-x: auto; }
+  /* a row cannot glide to items of different widths, so the lens settles on the active item itself */
+  .lens { display: none; }
+  .mitem[aria-current="page"] { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
+    -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20); }
+  .mitem { height: 38px; white-space: nowrap; width: auto; flex: 0 0 auto; }
+  .signout { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; position: absolute; right: 12px; top: 10px; }
+  .signout .mitem { padding: 0 10px; }
+  .cols2 { grid-template-columns: minmax(0, 1fr); }
+  .dpage { padding: 20px; }
+  .topbar { padding: 0 20px; }
+}
+@container page (max-width: 560px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dpage { padding: 14px; }
+}
+
+@container page (max-width: 560px) {
+  .topbar { height: auto; min-height: 54px; padding: 9px 14px; }
+  .topsub, .topwait, .topowner { display: none !important; }
+}
+
+@container page (max-width: 900px) {
+  .dtable { display: block; }
+  .dtable thead { display: none; }
+  .dtable tbody { display: block; }
+  .dtable tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px;
+                     padding: 12px 14px; border-bottom: 1px solid #EFEFEF; }
+  .dtable tbody td { display: block; padding: 0; border: none; text-align: left !important; }
+  .dtable tbody td:first-child { flex: 1 0 100%; }
+}
+</style>
+</helmet>
+
+
+<div style="width: 100%; box-sizing: border-box; container-type: inline-size; container-name: page; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif;">
+
+  <!-- ===================== SWITCHER (prototype chrome, not the site) ===================== -->
+  <div style="position: sticky; top: 0; z-index: 60; background: #111111; color: #FFFFFF; padding: 14px 0 14px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: rgba(255,255,255,0.56); margin-right: 8px;">Dashboard · first half</span>
+        <sc-for list="{{screens}}" as="t" hint-placeholder-count="8">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 180ms cubic-bezier(0.22,1,0.36,1);">{{t.label}}</button>
+        </sc-for>
+      </div>
+      <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.56); margin-right: 8px;">State</span>
+        <sc-for list="{{states}}" as="t" hint-placeholder-count="4">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="{{noglassCls}}" style="position: relative;">
+  <div class="shell">
+
+    <!-- ===================== SIDE MENU ===================== -->
+    <nav class="side" aria-label="Dashboard">
+      <div style="padding: 6px 12px 20px 12px;"><img src="./assets/5646a8b714d755b5ed5ed7f2a9479cb7.png" alt="Hale Cosmetics" style="height: 22px; width: auto; display: block;"></div>
+      <div class="sidelist">
+        <div class="lens" style="transform: {{lensT}};" aria-hidden="true"></div>
+        <button type="button" class="mitem focusring" onClick="{{m0.pick}}" aria-current="{{m0.cur}}" style="color: {{m0.fg}}; font-weight: {{m0.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m0.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11 12 5l7.5 6v8h-15z"></path></svg></span>Overview</button>
+        <button type="button" class="mitem focusring" onClick="{{m1.pick}}" aria-current="{{m1.cur}}" style="color: {{m1.fg}}; font-weight: {{m1.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m1.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.5h13v12h-13z"></path><path d="M5.5 11h13"></path><path d="M9 5.5V8"></path><path d="M15 5.5V8"></path></svg></span>Appointments</button>
+        <button type="button" class="mitem focusring" onClick="{{m2.pick}}" aria-current="{{m2.cur}}" style="color: {{m2.fg}}; font-weight: {{m2.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m2.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15v13h-15z"></path><path d="M4.5 10.5h15"></path><path d="M9.5 14h2v2h-2z"></path></svg></span>Calendar</button>
+        <button type="button" class="mitem focusring" onClick="{{m3.pick}}" aria-current="{{m3.cur}}" style="color: {{m3.fg}}; font-weight: {{m3.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m3.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 11H6z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg></span>Orders</button>
+        <button type="button" class="mitem focusring" onClick="{{m4.pick}}" aria-current="{{m4.cur}}" style="color: {{m4.fg}}; font-weight: {{m4.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m4.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5 12 5l7 3.5v7L12 19l-7-3.5z"></path><path d="M5 8.5 12 12l7-3.5"></path><path d="M12 12v7"></path></svg></span>Products</button>
+        <button type="button" class="mitem focusring" onClick="{{m5.pick}}" aria-current="{{m5.cur}}" style="color: {{m5.fg}}; font-weight: {{m5.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m5.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z"></path><path d="M12 9v3.2l2.2 1.5"></path></svg></span>Services</button>
+        <button type="button" class="mitem focusring" onClick="{{m6.pick}}" aria-current="{{m6.cur}}" style="color: {{m6.fg}}; font-weight: {{m6.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m6.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5h10v13H7z"></path><path d="M7 10h10"></path><path d="M7 14.5h10"></path></svg></span>Raw materials</button>
+        <button type="button" class="mitem focusring" onClick="{{m7.pick}}" aria-current="{{m7.cur}}" style="color: {{m7.fg}}; font-weight: {{m7.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m7.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5h7l4 4v11H7z"></path><path d="M13.5 4.5v4.5H18"></path><path d="M9.5 14h5"></path></svg></span>Invoices</button>
+        <button type="button" class="mitem focusring" onClick="{{m8.pick}}" aria-current="{{m8.cur}}" style="color: {{m8.fg}}; font-weight: {{m8.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m8.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 5Z"></path><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"></path></svg></span>Customers</button>
+      </div>
+      <div class="signout" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12);">
+        <button type="button" class="mitem focusring" onClick="{{noop}}" style="color: rgba(255,255,255,0.64); font-weight: 500;">
+          <span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: 0.7;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 19.5H6.5v-15H14"></path><path d="M11 12h8.5"></path><path d="m16.5 8.5 3.5 3.5-3.5 3.5"></path></svg></span>
+          Sign out
+        </button>
+      </div>
+    </nav>
+
+    <!-- ===================== PAGE ===================== -->
+    <div style="min-width: 0; position: relative;">
+      <div class="topbar">
+        <div style="min-width: 0; flex: 1 1 auto;">
+          <div style="font-size: 18px; font-weight: 600; letter-spacing: -0.01em;">{{pageTitle}}</div>
+          <div class="topsub" style="font-size: 13px; color: #6B6B6B;">{{pageSub}}</div>
+        </div>
+        <sc-if value="{{hasInbox}}" hint-placeholder-val="{{true}}">
+          <span class="topwait" style="flex: 0 0 auto; height: 28px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;"><span style="width: 6px; height: 6px; border-radius: 999px; background: #8A5A12;"></span>4 waiting</span>
+        </sc-if>
+        <span class="topowner" style="flex: 0 0 auto; font-size: 14px; color: #6B6B6B;">[OWNER NAME]</span>
+      </div>
+
+      <sc-if value="{{dNotice}}" hint-placeholder-val="{{false}}">
+        <div class="dnotice"><span style="font-size: 14px; font-weight: 500; color: #FFFFFF;">{{noticeText}}</span></div>
+      </sc-if>
+
+      <!-- ========== COULD NOT LOAD ========== -->
+      <sc-if value="{{isDown}}" hint-placeholder-val="{{false}}">
+        <div class="dpage">
+          <div class="card" style="padding: 72px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+            <span style="width: 54px; height: 54px; border-radius: 999px; background: #F6E8E5; color: #9E3B2E; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7.5v5.5"></path><path d="M12 16.4h.01"></path><path d="M12 4.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6Z"></path></svg></span>
+            <div style="font-size: 19px; font-weight: 600;">We could not load this</div>
+            <div style="font-size: 15px; line-height: 24px; color: #6B6B6B; max-width: 400px;">Nothing has been changed or lost. The page could not read its data, which is our end, not yours.</div>
+            <button type="button" class="press focusring" onClick="{{retry}}" style="margin-top: 8px; height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Try again</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ========== DASHBOARD 404 ========== -->
+      <sc-if value="{{is404}}" hint-placeholder-val="{{false}}">
+        <div class="dpage">
+          <div class="card" style="padding: 72px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; letter-spacing: 0.08em; color: #6B6B6B;">404</div>
+            <div style="font-size: 22px; font-weight: 600;">That page is not in the dashboard</div>
+            <div style="font-size: 15px; line-height: 24px; color: #6B6B6B; max-width: 420px;">The link may be from an older version of the dashboard, or the record may have been deleted.</div>
+            <button type="button" class="press focusring" onClick="{{goOverview}}" style="margin-top: 8px; height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Back to Overview</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ========== OVERVIEW ========== -->
+      <sc-if value="{{isOverview}}" hint-placeholder-val="{{true}}">
+        <div class="dpage">
+          <div class="tiles">
+            <sc-for list="{{tiles}}" as="t" hint-placeholder-count="5">
+              <div class="card" style="padding: 16px 18px;">
+                <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.03em; color: #6B6B6B;">{{t.label}}</div>
+                <div style="margin-top: 8px; display: flex; align-items: baseline; gap: 8px;">
+                  <span style="font-size: 32px; line-height: 36px; font-weight: 300; letter-spacing: -0.02em; color: {{t.fg}};">{{t.n}}</span>
+                  <span style="font-size: 13px; color: #6B6B6B;">{{t.unit}}</span>
+                </div>
+                <div style="margin-top: 6px; font-size: 13px; line-height: 19px; color: #6B6B6B;">{{t.note}}</div>
+              </div>
+            </sc-for>
+          </div>
+
+          <div class="cols2" style="margin-top: 20px;">
+            <div class="card">
+              <div style="padding: 16px 18px; border-bottom: 1px solid #E4E4E4; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                <div style="font-size: 16px; font-weight: 600;">Awaiting confirmation</div>
+                <button type="button" class="press focusring" onClick="{{goAppts}}" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;">All appointments</button>
+              </div>
+              <div class="scrollx">
+                <table class="dtable">
+                  <thead><tr><th>Reference</th><th>Customer</th><th>Service</th><th>Asked for</th><th>Status</th></tr></thead>
+                  <tbody>
+                    <sc-for list="{{waiting}}" as="r" hint-placeholder-count="4">
+                      <tr onClick="{{goApptDetail}}">
+                        <td style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; white-space: nowrap;">{{r.ref}}</td>
+                        <td style="white-space: nowrap;">{{r.who}}</td>
+                        <td style="color: #3B3B3B;">{{r.svc}}</td>
+                        <td style="color: #6B6B6B; white-space: nowrap;">{{r.when}}</td>
+                        <td><span style="height: 26px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 999px; background: {{r.bg}}; color: {{r.fg}}; font-size: 12px; font-weight: 600; white-space: nowrap;">{{r.status}}</span></td>
+                      </tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card">
+                <div style="padding: 16px 18px; border-bottom: 1px solid #E4E4E4; font-size: 16px; font-weight: 600;">Today — Tue 8 Dec</div>
+                <div style="padding: 6px 0;">
+                  <sc-for list="{{today}}" as="t" hint-placeholder-count="3">
+                    <div style="display: flex; gap: 14px; align-items: center; padding: 11px 18px;">
+                      <span style="flex: 0 0 auto; width: 52px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #3B3B3B;">{{t.time}}</span>
+                      <span style="flex: 1 1 auto; min-width: 0; font-size: 14px;">{{t.who}} · <span style="color: #6B6B6B;">{{t.svc}}</span></span>
+                      <span style="flex: 0 0 auto; height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{t.bg}}; color: {{t.fg}}; font-size: 12px; font-weight: 600;">{{t.status}}</span>
+                    </div>
+                  </sc-for>
+                  <sc-if value="{{todayEmpty}}" hint-placeholder-val="{{false}}">
+                    <div style="padding: 28px 18px; text-align: center; font-size: 14px; color: #6B6B6B;">Nothing booked today.</div>
+                  </sc-if>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="padding: 16px 18px; border-bottom: 1px solid #E4E4E4; font-size: 16px; font-weight: 600;">Needs attention</div>
+                <div style="padding: 6px 0;">
+                  <sc-for list="{{attention}}" as="n" hint-placeholder-count="3">
+                    <div style="display: flex; gap: 12px; align-items: flex-start; padding: 11px 18px;">
+                      <span style="flex: 0 0 auto; width: 8px; height: 8px; margin-top: 6px; border-radius: 999px; background: {{n.dot}};"></span>
+                      <span style="flex: 1 1 auto; min-width: 0; font-size: 14px; line-height: 21px; color: #3B3B3B;">{{n.text}}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ========== APPOINTMENTS INBOX ========== -->
+      <sc-if value="{{isAppts}}" hint-placeholder-val="{{false}}">
+        <div class="dpage">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+            <div class="seg">
+              <sc-for list="{{apFilters}}" as="f" hint-placeholder-count="6">
+                <button type="button" class="segb focusring" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="background: {{f.bg}}; color: {{f.fg}}; font-weight: {{f.w}}; border: {{f.bd}};">{{f.label}}<span style="margin-left: 6px; opacity: 0.6;">{{f.n}}</span></button>
+              </sc-for>
+            </div>
+            <div class="field" style="min-width: 220px; border: 1px solid #D6D6D6; border-radius: 999px; height: 38px; display: flex; align-items: center; gap: 9px; padding: 0 14px; background: #FFFFFF;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M11 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"></path><path d="M15.4 15.4 20 20"></path></svg>
+              <input type="search" placeholder="Reference, name or phone" style="flex: 1 1 auto; min-width: 0; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 14px; color: #111111;">
+            </div>
+          </div>
+
+          <sc-if value="{{apEmpty}}" hint-placeholder-val="{{false}}">
+            <div class="card" style="margin-top: 16px; padding: 64px 32px; text-align: center;">
+              <div style="font-size: 17px; font-weight: 600;">Nothing in this filter</div>
+              <div style="margin-top: 8px; font-size: 14px; color: #6B6B6B;">Try another status, or clear the search.</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{apList}}" hint-placeholder-val="{{true}}">
+            <div class="card scrollx" style="margin-top: 16px;">
+              <table class="dtable">
+                <thead><tr><th>Reference</th><th>Customer</th><th>Service</th><th>Asked for</th><th>Confirmed for</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                  <sc-for list="{{appts}}" as="r" hint-placeholder-count="7">
+                    <tr onClick="{{goApptDetail}}">
+                      <td style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; white-space: nowrap;">{{r.ref}}</td>
+                      <td style="white-space: nowrap;"><div>{{r.who}}</div><div style="font-size: 12px; color: #6B6B6B;">{{r.phone}}</div></td>
+                      <td style="color: #3B3B3B; white-space: nowrap;">{{r.svc}}</td>
+                      <td style="color: #6B6B6B; white-space: nowrap;">{{r.asked}}</td>
+                      <td style="white-space: nowrap; color: {{r.confFg}};">{{r.conf}}</td>
+                      <td><span style="height: 26px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 999px; background: {{r.bg}}; color: {{r.fg}}; font-size: 12px; font-weight: 600; white-space: nowrap;">{{r.status}}</span></td>
+                      <td style="text-align: right;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"></path></svg></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top: 16px; display: flex; gap: 10px; align-items: center; justify-content: flex-end;">
+              <span style="font-size: 13px; color: #6B6B6B;">7 of 41</span>
+              <button type="button" disabled="disabled" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #EFEFEF; background: #FFFFFF; color: #C4C4C4; font-family: 'Manrope', sans-serif; font-size: 13px; cursor: not-allowed;">Newer</button>
+              <button type="button" class="press focusring" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 13px; cursor: pointer;">Older</button>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ========== APPOINTMENT DETAIL ========== -->
+      <sc-if value="{{isApptDetail}}" hint-placeholder-val="{{false}}">
+        <div class="dpage">
+          <button type="button" class="ulink focusring" onClick="{{goAppts}}" style="border: none; background: transparent; padding: 0; display: inline-flex; align-items: center; gap: 7px; font-family: 'Manrope', sans-serif; font-size: 14px; color: #3B3B3B; cursor: pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 8 12l6 6"></path></svg>Appointments</button>
+
+          <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between;">
+            <div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 500; letter-spacing: 0.02em;">BKG-000045</div>
+              <div style="margin-top: 5px; font-size: 14px; color: #6B6B6B;">Sent 14 Nov 2026, 09.12 · Consultation · 30 min</div>
+            </div>
+            <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: {{adBg}}; color: {{adFg}}; font-size: 13px; font-weight: 600;">{{adStatus}}</span>
+          </div>
+
+          <div class="cols2" style="margin-top: 20px;">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">What was asked for</div>
+                <table class="dtable" style="font-size: 14px;"><tbody>
+                  <tr><td style="color: #6B6B6B; width: 40%;">Service</td><td>Consultation · 30 min · Rs. 2,500</td></tr>
+                  <tr><td style="color: #6B6B6B;">Day asked for</td><td>Tuesday 8 December 2026</td></tr>
+                  <tr><td style="color: #6B6B6B;">Time asked for</td><td>10.30</td></tr>
+                  <tr><td style="color: #6B6B6B;">Confirmed for</td><td style="color: {{adConfFg}};">{{adConf}}</td></tr>
+                  <tr><td style="color: #6B6B6B; vertical-align: top;">What they wrote</td><td style="color: #3B3B3B;">[THE CUSTOMER’S OWN NOTE, up to 1,000 characters, shown as typed.]</td></tr>
+                </tbody></table>
+              </div>
+
+              <!-- the consultation outcome panel -->
+              <sc-if value="{{adIsConsult}}" hint-placeholder-val="{{true}}">
+                <div class="card">
+                  <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                    <div style="font-size: 15px; font-weight: 600;">Consultation outcome</div>
+                    <span style="font-size: 12px; color: #6B6B6B;">This is what opens or closes the treatment pages for this customer.</span>
+                  </div>
+                  <div style="padding: 18px;">
+                    <sc-if value="{{adOutcomeLocked}}" hint-placeholder-val="{{true}}">
+                      <div style="padding: 14px 16px; border-radius: 8px; background: #F5F5F5; font-size: 14px; line-height: 22px; color: #3B3B3B;">The outcome can be recorded once the appointment is marked completed. Until then the customer’s treatment pages stay locked.</div>
+                    </sc-if>
+                    <sc-if value="{{adOutcomeOpen}}" hint-placeholder-val="{{false}}">
+                      <div style="font-size: 13px; font-weight: 600; color: #3B3B3B;">Outcome</div>
+                      <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 10px;">
+                        <sc-for list="{{outcomes}}" as="o" hint-placeholder-count="3">
+                          <button type="button" class="press focusring" onClick="{{o.pick}}" aria-pressed="{{o.onStr}}" style="height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;">{{o.label}}</button>
+                        </sc-for>
+                      </div>
+
+                      <div style="margin-top: 20px; font-size: 13px; font-weight: 600; color: #3B3B3B;">Treatments this opens</div>
+                      <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+                        <sc-for list="{{treatChecks}}" as="t" hint-placeholder-count="3">
+                          <label style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: {{t.fg}}; cursor: {{t.cur}};">
+                            <span style="width: 18px; height: 18px; border-radius: 5px; border: 1px solid {{t.bd}}; background: {{t.bg}}; display: inline-flex; align-items: center; justify-content: center; color: #FFFFFF;"><sc-if value="{{t.on}}" hint-placeholder-val="{{true}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></sc-if></span>
+                            {{t.label}}
+                          </label>
+                        </sc-for>
+                      </div>
+                      <div style="margin-top: 10px; font-size: 13px; line-height: 20px; color: #6B6B6B;">{{outcomeHint}}</div>
+
+                      <div style="margin-top: 20px; font-size: 13px; font-weight: 600; color: #3B3B3B;">Note for the record</div>
+                      <div class="field" style="margin-top: 8px; border: 1px solid #D6D6D6; border-radius: 8px; padding: 10px 12px;"><textarea rows="3" placeholder="Not shown to the customer" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 15px; line-height: 24px; color: #111111;"></textarea></div>
+                      <div style="margin-top: 16px; display: flex; gap: 10px;">
+                        <button type="button" class="press focusring" onClick="{{saveOutcome}}" style="height: 44px; padding: 0 20px; border-radius: 999px; border: none; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Save the outcome</button>
+                        <button type="button" class="press focusring" onClick="{{noop}}" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Discard</button>
+                      </div>
+                    </sc-if>
+                  </div>
+                </div>
+              </sc-if>
+
+              <div class="card">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">History</div>
+                <div style="padding: 8px 0;">
+                  <sc-for list="{{adHistory}}" as="h" hint-placeholder-count="3">
+                    <div style="display: flex; gap: 14px; padding: 10px 18px; font-size: 14px;">
+                      <span style="flex: 0 0 auto; width: 136px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">{{h.when}}</span>
+                      <span style="flex: 1 1 auto; min-width: 0; color: #3B3B3B;">{{h.what}}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">Customer</div>
+                <div style="padding: 16px 18px;">
+                  <div style="font-size: 17px; font-weight: 500;">Nihan Kuruppu</div>
+                  <div style="margin-top: 6px; font-size: 14px; line-height: 22px; color: #3B3B3B;">077 123 4567<br>nihan@example.com</div>
+                  <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px;">
+                    <span style="height: 26px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 999px; background: #F5F5F5; color: #3B3B3B; font-size: 12px; font-weight: 600;">3 bookings</span>
+                    <span style="height: 26px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 999px; background: #F5F5F5; color: #3B3B3B; font-size: 12px; font-weight: 600;">12 orders</span>
+                  </div>
+                  <a href="#top" class="press focusring" style="margin-top: 16px; width: 100%; box-sizing: border-box; height: 44px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-size: 14px; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 9px;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18.5V7.5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9Z"></path></svg>Message on WhatsApp</a>
+                  <button type="button" class="press focusring" onClick="{{noop}}" style="margin-top: 10px; width: 100%; height: 44px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;">Open the customer</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">What you can do</div>
+                <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;">
+                  <sc-for list="{{adActions}}" as="a" hint-placeholder-count="4">
+                    <button type="button" class="press focusring" onClick="{{a.pick}}" style="width: 100%; height: 44px; padding: 0 18px; border-radius: 999px; border: {{a.bd}}; background: {{a.bg}}; color: {{a.fg}}; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; text-align: left;">{{a.label}}</button>
+                  </sc-for>
+                  <sc-if value="{{adNoActions}}" hint-placeholder-val="{{false}}">
+                    <div style="padding: 14px 16px; border-radius: 8px; background: #F5F5F5; font-size: 14px; line-height: 22px; color: #3B3B3B;">{{adClosedNote}}</div>
+                  </sc-if>
+                  <p style="margin: 6px 0 0 0; font-size: 13px; line-height: 20px; color: #6B6B6B;">{{adActionNote}}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ========== ORDERS LIST ========== -->
+      <sc-if value="{{isOrders}}" hint-placeholder-val="{{false}}">
+        <div class="dpage">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+            <div class="seg">
+              <sc-for list="{{orFilters}}" as="f" hint-placeholder-count="7">
+                <button type="button" class="segb focusring" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="background: {{f.bg}}; color: {{f.fg}}; font-weight: {{f.w}}; border: {{f.bd}};">{{f.label}}<span style="margin-left: 6px; opacity: 0.6;">{{f.n}}</span></button>
+              </sc-for>
+            </div>
+            <div class="field" style="min-width: 220px; border: 1px solid #D6D6D6; border-radius: 999px; height: 38px; display: flex; align-items: center; gap: 9px; padding: 0 14px; background: #FFFFFF;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M11 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"></path><path d="M15.4 15.4 20 20"></path></svg>
+              <input type="search" placeholder="Reference, name or phone" style="flex: 1 1 auto; min-width: 0; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 14px; color: #111111;">
+            </div>
+          </div>
+          <div class="card scrollx" style="margin-top: 16px;">
+            <table class="dtable">
+              <thead><tr><th>Reference</th><th>Customer</th><th>Placed</th><th>How</th><th>Payment</th><th style="text-align: right;">Total</th><th>Status</th><th></th></tr></thead>
+              <tbody>
+                <sc-for list="{{orders}}" as="o" hint-placeholder-count="7">
+                  <tr onClick="{{goOrderDetail}}">
+                    <td style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; white-space: nowrap;">{{o.ref}}</td>
+                    <td style="white-space: nowrap;"><div>{{o.who}}</div><div style="font-size: 12px; color: #6B6B6B;">{{o.phone}}</div></td>
+                    <td style="color: #6B6B6B; white-space: nowrap;">{{o.when}}</td>
+                    <td style="color: #3B3B3B; white-space: nowrap;">{{o.how}}</td>
+                    <td style="white-space: nowrap;"><span style="height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{o.payBg}}; color: {{o.payFg}}; font-size: 12px; font-weight: 600;">{{o.pay}}</span></td>
+                    <td style="text-align: right; white-space: nowrap; font-weight: 500;">{{o.total}}</td>
+                    <td><span style="height: 26px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 999px; background: {{o.bg}}; color: {{o.fg}}; font-size: 12px; font-weight: 600; white-space: nowrap;">{{o.status}}</span></td>
+                    <td style="text-align: right;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"></path></svg></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-top: 16px; display: flex; gap: 10px; align-items: center; justify-content: flex-end;">
+            <span style="font-size: 13px; color: #6B6B6B;">7 of 128</span>
+            <button type="button" disabled="disabled" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #EFEFEF; background: #FFFFFF; color: #C4C4C4; font-family: 'Manrope', sans-serif; font-size: 13px; cursor: not-allowed;">Newer</button>
+            <button type="button" class="press focusring" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 13px; cursor: pointer;">Older</button>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ========== ORDER DETAIL ========== -->
+      <sc-if value="{{isOrderDetail}}" hint-placeholder-val="{{false}}">
+        <div class="dpage">
+          <button type="button" class="ulink focusring" onClick="{{goOrders}}" style="border: none; background: transparent; padding: 0; display: inline-flex; align-items: center; gap: 7px; font-family: 'Manrope', sans-serif; font-size: 14px; color: #3B3B3B; cursor: pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 8 12l6 6"></path></svg>Orders</button>
+
+          <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; justify-content: space-between;">
+            <div>
+              <div style="font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 500; letter-spacing: 0.02em;">ORD-000123</div>
+              <div style="margin-top: 5px; font-size: 14px; color: #6B6B6B;">Placed 08 Nov 2026, 14.26 · Delivery · Bank transfer</div>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: {{odPayBg}}; color: {{odPayFg}}; font-size: 13px; font-weight: 600;">{{odPay}}</span>
+              <span style="height: 30px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px; background: {{odBg}}; color: {{odFg}}; font-size: 13px; font-weight: 600;">{{odStatus}}</span>
+            </div>
+          </div>
+
+          <div class="cols2" style="margin-top: 20px;">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card scrollx">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">What was ordered</div>
+                <table class="dtable">
+                  <thead><tr><th></th><th>Product</th><th style="text-align: right;">Unit</th><th style="text-align: right;">Qty</th><th style="text-align: right;">Line</th></tr></thead>
+                  <tbody>
+                    <sc-for list="{{odLines}}" as="l" hint-placeholder-count="2">
+                      <tr style="cursor: default;">
+                        <td style="width: 54px;"><div style="position: relative; width: 40px; height: 40px; border-radius: 6px; overflow: hidden; background: #EFE7DA;">
+                          <sc-if value="{{l.isPhoto}}" hint-placeholder-val="{{true}}"><img src="./assets/faa7aeeb489e6a378e859e4df00db3ec.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;"></sc-if>
+                          <sc-if value="{{l.isPlate}}" hint-placeholder-val="{{false}}"><div style="position: absolute; inset: 0; width: 100%; transform: scale(1.75); transform-origin: 50% 60%;"><dc-import name="ProductPlate2" type="{{l.type}}" title="{{l.title}}" size="{{l.size}}" tone="{{l.tone}}" bar="{{l.bar}}" show-tag="{{no}}" hint-size="100%,133%"></dc-import></div></sc-if>
+                        </div></td>
+                        <td><div style="font-weight: 500;">{{l.title}}</div><div style="font-size: 12px; color: #6B6B6B;">{{l.size}}</div></td>
+                        <td style="text-align: right; white-space: nowrap;">{{l.unit}}</td>
+                        <td style="text-align: right;">{{l.qty}}</td>
+                        <td style="text-align: right; white-space: nowrap; font-weight: 500;">{{l.total}}</td>
+                      </tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+                <div style="padding: 14px 18px; border-top: 1px solid #E4E4E4; display: flex; flex-direction: column; gap: 6px; font-size: 14px;">
+                  <div style="display: flex; justify-content: space-between;"><span style="color: #6B6B6B;">Subtotal</span><span>Rs. 3,250</span></div>
+                  <div style="display: flex; justify-content: space-between;"><span style="color: #6B6B6B;">Delivery</span><span>Rs. 400</span></div>
+                  <div style="margin-top: 6px; padding-top: 10px; border-top: 1px solid #EFEFEF; display: flex; justify-content: space-between; font-size: 17px; font-weight: 600;"><span>Total</span><span>Rs. 3,650</span></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">History</div>
+                <div style="padding: 8px 0;">
+                  <sc-for list="{{odHistory}}" as="h" hint-placeholder-count="3">
+                    <div style="display: flex; gap: 14px; padding: 10px 18px; font-size: 14px;">
+                      <span style="flex: 0 0 auto; width: 136px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6B6B;">{{h.when}}</span>
+                      <span style="flex: 1 1 auto; min-width: 0; color: #3B3B3B;">{{h.what}}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+              <div class="card">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">Customer and delivery</div>
+                <div style="padding: 16px 18px;">
+                  <div style="font-size: 17px; font-weight: 500;">Nihan Kuruppu</div>
+                  <div style="margin-top: 6px; font-size: 14px; line-height: 22px; color: #3B3B3B;">077 123 4567<br>nihan@example.com</div>
+                  <div style="margin-top: 14px; padding-top: 14px; border-top: 1px solid #EFEFEF; font-size: 13px; font-weight: 600; color: #6B6B6B;">Deliver to</div>
+                  <div style="margin-top: 5px; font-size: 14px; line-height: 22px; color: #3B3B3B;">[DELIVERY ADDRESS, as the customer typed it]</div>
+                </div>
+              </div>
+              <div class="card">
+                <div style="padding: 14px 18px; border-bottom: 1px solid #E4E4E4; font-size: 15px; font-weight: 600;">What you can do</div>
+                <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;">
+                  <sc-for list="{{odActions}}" as="a" hint-placeholder-count="4">
+                    <button type="button" class="press focusring" onClick="{{a.pick}}" style="width: 100%; height: 44px; padding: 0 18px; border-radius: 999px; border: {{a.bd}}; background: {{a.bg}}; color: {{a.fg}}; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer; text-align: left;">{{a.label}}</button>
+                  </sc-for>
+                  <p style="margin: 6px 0 0 0; font-size: 13px; line-height: 20px; color: #6B6B6B;">Moving an order forward tells the customer. Cancelling it cannot be undone.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </div>
+
+  <!-- ========== DIALOGS ========== -->
+  <sc-if value="{{dlgOpen}}" hint-placeholder-val="{{false}}">
+  <div class="overlay">
+    <div class="dialog" role="dialog" aria-modal="true" aria-label="{{dlgTitle}}">
+  <div style="display: flex; gap: 13px; align-items: flex-start;">
+    <span style="flex: 0 0 auto; width: 38px; height: 38px; border-radius: 999px; background: {{dlgIconBg}}; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center;">
+      <sc-if value="{{dlgTick}}" hint-placeholder-val="{{true}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg></sc-if>
+      <sc-if value="{{dlgClock}}" hint-placeholder-val="{{false}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.6a7.4 7.4 0 1 1 0 14.8 7.4 7.4 0 0 1 0-14.8Z"></path><path d="M12 8.4V12l2.6 1.8"></path></svg></sc-if>
+      <sc-if value="{{dlgCross}}" hint-placeholder-val="{{false}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6 18 18"></path><path d="M18 6 6 18"></path></svg></sc-if>
+      <sc-if value="{{dlgDoc}}" hint-placeholder-val="{{false}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5h7l4 4v11H7z"></path><path d="M13.5 4.5v4.5H18"></path></svg></sc-if>
+    </span>
+    <div style="min-width: 0;">
+      <div style="font-size: 19px; line-height: 27px; font-weight: 600;">{{dlgTitle}}</div>
+      <p style="margin: 7px 0 0 0; font-size: 15px; line-height: 23px; color: #3B3B3B;">{{dlgBody}}</p>
+    </div>
+  </div>
+
+  <!-- the time picker, on confirm and suggest -->
+  <sc-if value="{{dlgHasTime}}" hint-placeholder-val="{{false}}">
+    <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+      <div>
+        <label for="d-day" style="display: block; font-size: 12px; font-weight: 600; color: #3B3B3B;">Day</label>
+        <div class="field" style="margin-top: 5px; border: 1px solid #D6D6D6; border-radius: 8px; background: rgba(255,255,255,0.72);"><input id="d-day" type="text" value="Tue 8 Dec 2026" style="width: 100%; box-sizing: border-box; height: 42px; padding: 0 12px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 15px; color: #111111;"></div>
+      </div>
+      <div>
+        <label for="d-time" style="display: block; font-size: 12px; font-weight: 600; color: {{clashC}};">Time</label>
+        <div class="field" style="margin-top: 5px; border: {{clashB}}; border-radius: 8px; background: rgba(255,255,255,0.72);"><input id="d-time" type="text" value="{{dlgTimeVal}}" style="width: 100%; box-sizing: border-box; height: 42px; padding: 0 12px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 15px; color: #111111;"></div>
+      </div>
+    </div>
+    <sc-if value="{{dlgHasRoom}}" hint-placeholder-val="{{false}}">
+      <div style="margin-top: 14px;">
+        <label for="d-room" style="display: block; font-size: 12px; font-weight: 600; color: #3B3B3B;">Staff or room</label>
+        <div class="field" style="margin-top: 5px; border: 1px solid #D6D6D6; border-radius: 8px; background: rgba(255,255,255,0.72); display: flex; align-items: center;">
+          <input id="d-room" type="text" value="[STAFF OR ROOM]" style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; height: 42px; padding: 0 12px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 15px; color: #111111;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: 0 0 auto; margin-right: 10px;" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>
+        </div>
+        <div style="margin-top: 6px; font-size: 12px; line-height: 18px; color: #6B6B6B;">The list comes from the staff and rooms you set up. The clash check runs against whichever you pick.</div>
+      </div>
+    </sc-if>
+    <sc-if value="{{dlgClash}}" hint-placeholder-val="{{false}}">
+      <div class="err" style="margin-top: 14px; padding: 13px 15px; border-radius: 8px; background: #F6E8E5; display: flex; gap: 10px; align-items: flex-start;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9E3B2E" stroke-width="1.8" stroke-linecap="round" style="flex: 0 0 auto; margin-top: 2px;" aria-hidden="true"><path d="M12 7v6"></path><path d="M12 16.5h.01"></path></svg>
+        <div style="font-size: 14px; line-height: 21px; color: #9E3B2E;"><strong style="font-weight: 600;">That time is already taken.</strong> <span style="color: #3B3B3B;">BKG-000041, Hydra Facial, 60 min, runs from 10.00 to 11.00 on that day. Pick another time, or open that appointment first.</span></div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <!-- the reason, on reject and cancel -->
+  <sc-if value="{{dlgHasReason}}" hint-placeholder-val="{{false}}">
+    <div style="margin-top: 20px;">
+      <label for="d-why" style="display: block; font-size: 12px; font-weight: 600; color: #3B3B3B;">{{dlgReasonLabel}}</label>
+      <div class="field" style="margin-top: 5px; border: 1px solid #D6D6D6; border-radius: 8px; padding: 10px 12px; background: rgba(255,255,255,0.72);"><textarea id="d-why" rows="3" placeholder="Optional" style="width: 100%; box-sizing: border-box; border: none; outline: none; resize: vertical; background: transparent; font-family: 'Manrope', sans-serif; font-size: 15px; line-height: 23px; color: #111111;"></textarea></div>
+    </div>
+  </sc-if>
+
+  <!-- the invoice summary, on create invoice -->
+  <sc-if value="{{dlgHasInvoice}}" hint-placeholder-val="{{false}}">
+    <div style="margin-top: 20px; border: 1px solid #E4E4E4; border-radius: 8px; padding: 14px 16px; background: rgba(255,255,255,0.64);">
+      <table style="width: 100%; font-size: 14px; line-height: 22px;"><tbody>
+        <tr><td style="color: #6B6B6B;">Invoice number</td><td style="text-align: right; font-family: 'IBM Plex Mono', monospace;">INV-000212</td></tr>
+        <tr><td style="color: #6B6B6B;">For</td><td style="text-align: right;">ORD-000123</td></tr>
+        <tr><td style="color: #6B6B6B;">Amount</td><td style="text-align: right; font-weight: 600;">Rs. 3,650</td></tr>
+        <tr><td style="color: #6B6B6B;">Starting status</td><td style="text-align: right;"><span style="height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 12px; font-weight: 600;">Unpaid</span></td></tr>
+      </tbody></table>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{dlgWarns}}" hint-placeholder-val="{{false}}">
+    <div style="margin-top: 18px; padding: 13px 15px; border-radius: 8px; background: #F6E8E5; font-size: 14px; line-height: 21px; color: #9E3B2E;">{{dlgWarnText}}</div>
+  </sc-if>
+
+  <div style="margin-top: 24px; display: flex; gap: 10px; justify-content: flex-end;">
+    <button type="button" class="press focusring" onClick="{{closeDlg}}" style="height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #D6D6D6; background: rgba(255,255,255,0.70); color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">{{dlgCancelLabel}}</button>
+    <button type="button" class="press focusring" onClick="{{confirmDlg}}" style="height: 44px; padding: 0 22px; border-radius: 999px; border: none; background: {{dlgGoBg}}; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">{{dlgGoLabel}}</button>
+  </div>
+    </div>
+  </div>
+  </sc-if>
+
+  </div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  state = { screen: 'overview', apf: 'Requested', orf: 'All', dlg: '', clash: false,
+            outcome: 'suitable', apState: 'list', adStatus: 'Requested', notice: '', noglass: false };
+  go = (p) => () => this.setState(p);
+
+  renderVals() {
+    const S = this.state;
+    const chip = (on) => ({ bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', fg: on ? '#111111' : '#FFFFFF', bd: on ? '#FFFFFF' : 'rgba(255,255,255,0.26)' });
+    const green = { bg: '#E7F0EA', fg: '#1F6B45' }, amber = { bg: '#F6EEDF', fg: '#8A5A12' }, clay = { bg: '#F6E8E5', fg: '#9E3B2E' }, grey = { bg: '#F5F5F5', fg: '#3B3B3B' };
+    const tone = (w) => ({ Placed: amber, Requested: amber, Unpaid: amber, 'Partially paid': amber,
+                           Confirmed: green, Ready: green, Dispatched: green, Completed: green, Paid: green, Suitable: green,
+                           Cancelled: clay, Rejected: clay, Void: clay, 'Not suitable': clay }[w] || grey);
+
+    const screenDefs = [['overview','Overview'],['appts','Appointments'],['apptDetail','Appointment detail'],
+                        ['orders','Orders'],['orderDetail','Order detail'],['404','Dashboard 404'],['down','Could not load']];
+    const screens = screenDefs.map(([id,label]) => Object.assign({ label, pick: this.go({ screen: id, dlg: '', notice: '' }) }, chip(S.screen === id)));
+
+    const stateDefs = {
+      overview:   [['ready','Ready'],['noglass','Reduced transparency']],
+      appts:      [['Requested','Requested'],['Confirmed','Confirmed'],['Completed','Completed'],['Rejected','Rejected'],['Cancelled','Cancelled'],['All','All'],['empty','Nothing in the filter']],
+      apptDetail: [['Requested','Requested'],['Confirmed','Confirmed'],['Completed','Completed, outcome open'],
+                   ['dlg:confirm','Dialog: confirm'],['dlg:clash','Dialog: the clash message'],['dlg:suggest','Dialog: reschedule'],
+                   ['dlg:complete','Dialog: mark completed'],['dlg:reject','Dialog: reject'],['dlg:cancel','Dialog: cancel'],['saved','Outcome saved']],
+      orders:     [['All','All'],['Placed','Placed'],['Confirmed','Confirmed'],['Ready','Ready'],['Dispatched','Dispatched'],['Completed','Completed'],['Cancelled','Cancelled']],
+      orderDetail:[['ready','Ready'],['dlg:ocancel','Dialog: cancel the order'],['dlg:invoice','Dialog: create an invoice']],
+      '404':      [['one','The page']],
+      down:       [['one','The state']]
+    };
+    const curState = {
+      overview: S.noglass ? 'noglass' : 'ready',
+      appts: S.apf,
+      apptDetail: S.dlg ? 'dlg:' + S.dlg : (S.notice ? 'saved' : S.adStatus),
+      orders: S.orf,
+      orderDetail: S.dlg ? 'dlg:' + S.dlg : 'ready',
+      '404': 'one', down: 'one'
+    }[S.screen];
+    const pickState = (id) => {
+      if (S.screen === 'overview') return this.go({ noglass: id === 'noglass' });
+      if (S.screen === 'appts') return this.go({ apf: id });
+      if (S.screen === 'orders') return this.go({ orf: id });
+      if (S.screen === 'apptDetail') {
+        if (id === 'dlg:clash') return this.go({ dlg: 'confirm', clash: true, notice: '' });
+        if (id.indexOf('dlg:') === 0) return this.go({ dlg: id.slice(4), clash: false, notice: '' });
+        if (id === 'saved') return this.go({ dlg: '', notice: 'Outcome saved. Hydra Facial and Facials are now open to this customer.', adStatus: 'Completed' });
+        return this.go({ dlg: '', notice: '', adStatus: id });
+      }
+      if (S.screen === 'orderDetail') {
+        if (id.indexOf('dlg:') === 0) return this.go({ dlg: id.slice(4) });
+        return this.go({ dlg: '' });
+      }
+      return this.go({});
+    };
+    const states = (stateDefs[S.screen] || []).map(([id,label]) =>
+      Object.assign({ label, pick: pickState(id) }, chip(curState === id)));
+
+    // ---------- the side menu and its gliding lens ----------
+    const menuDefs = [
+      ['Overview',      'overview', '<path d="M4.5 11 12 5l7.5 6v8h-15z"></path>'],
+      ['Appointments',  'appts',    '<path d="M5.5 7.5h13v12h-13z"></path><path d="M5.5 11h13"></path><path d="M9 5.5V8"></path><path d="M15 5.5V8"></path>'],
+      ['Calendar',      'cal',      '<path d="M4.5 6.5h15v13h-15z"></path><path d="M4.5 10.5h15"></path><path d="M9.5 14h2v2h-2z"></path>'],
+      ['Orders',        'orders',   '<path d="M5 8h14l-1 11H6z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path>'],
+      ['Products',      'prod',     '<path d="M5 8.5 12 5l7 3.5v7L12 19l-7-3.5z"></path><path d="M5 8.5 12 12l7-3.5"></path><path d="M12 12v7"></path>'],
+      ['Services',      'svc',      '<path d="M12 5.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z"></path><path d="M12 9v3.2l2.2 1.5"></path>'],
+      ['Raw materials', 'mat',      '<path d="M7 5.5h10v13H7z"></path><path d="M7 10h10"></path><path d="M7 14.5h10"></path>'],
+      ['Invoices',      'inv',      '<path d="M7 4.5h7l4 4v11H7z"></path><path d="M13.5 4.5v4.5H18"></path><path d="M9.5 14h5"></path>'],
+      ['Customers',     'cust',     '<path d="M12 5a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 5Z"></path><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"></path>']
+    ];
+    const activeKey = { overview: 'overview', appts: 'appts', apptDetail: 'appts',
+                        orders: 'orders', orderDetail: 'orders', '404': '', down: 'overview' }[S.screen];
+    let activeIndex = 0;
+    const menu = menuDefs.map(([label, key], i) => {
+      const on = key === activeKey;
+      if (on) activeIndex = i;
+      return { label, pick: key === 'overview' ? this.go({ screen: 'overview', dlg: '', notice: '' })
+                                        : key === 'appts' ? this.go({ screen: 'appts', dlg: '', notice: '' })
+                                        : key === 'orders' ? this.go({ screen: 'orders', dlg: '', notice: '' })
+                                        : this.go({ screen: '404', dlg: '' }),
+               fg: on ? '#FFFFFF' : 'rgba(255,255,255,0.68)', w: on ? '600' : '500',
+               op: on ? '1' : '0.72', cur: on ? 'page' : 'false' };
+    });
+
+    // ---------- page chrome ----------
+    const titles = {
+      overview: ['Overview', 'Tuesday 8 December 2026'],
+      appts: ['Appointments', 'Requests, confirmations and what has already happened'],
+      apptDetail: ['Appointment', 'BKG-000045'],
+      orders: ['Orders', 'Everything placed through the shop'],
+      orderDetail: ['Order', 'ORD-000123'],
+      '404': ['Not found', ''],
+      down: ['Overview', 'Tuesday 8 December 2026']
+    }[S.screen];
+
+    // ---------- overview ----------
+    const tiles = [
+      { label: 'Awaiting confirmation', n: '4',  unit: '', note: 'Oldest sent 3 days ago', fg: '#8A5A12' },
+      { label: 'Today',            n: '3',  unit: 'appointments', note: 'Next at 10.30', fg: '#111111' },
+      { label: 'Orders to pack',   n: '6',  unit: '', note: '2 are for collection', fg: '#111111' },
+      { label: 'Unpaid invoices',  n: '5',  unit: '', note: 'Rs. 48,200 outstanding', fg: '#8A5A12' },
+      { label: 'Raw materials low', n: '2', unit: '', note: 'Below the level you set', fg: '#9E3B2E' }
+    ];
+    const mk = (o) => Object.assign({}, o, tone(o.status));
+    const waiting = [
+      mk({ ref: 'BKG-000045', who: 'Nihan Kuruppu', svc: 'Consultation', when: 'Tue 8 Dec, 10.30', status: 'Requested' }),
+      mk({ ref: 'BKG-000044', who: '[CUSTOMER NAME]', svc: 'Hydra Facial', when: 'Wed 9 Dec, 14.00', status: 'Requested' }),
+      mk({ ref: 'BKG-000043', who: '[CUSTOMER NAME]', svc: 'Consultation', when: 'Wed 9 Dec, 15.30', status: 'Requested' }),
+      mk({ ref: 'BKG-000042', who: '[CUSTOMER NAME]', svc: 'Lip Blushing', when: 'Fri 11 Dec, 9.00', status: 'Requested' })
+    ].map((r) => Object.assign({ goApptDetail: this.go({ screen: 'apptDetail', adStatus: 'Requested', dlg: '', notice: '' }) }, r));
+    const today = [
+      mk({ time: '10.30', who: '[CUSTOMER NAME]', svc: 'Facials', status: 'Confirmed' }),
+      mk({ time: '12.00', who: '[CUSTOMER NAME]', svc: 'Hydra Facial', status: 'Confirmed' }),
+      mk({ time: '15.30', who: '[CUSTOMER NAME]', svc: 'Consultation', status: 'Confirmed' })
+    ];
+    const attention = [
+      { dot: '#9E3B2E', text: 'Kojic Soap base is below the level you set. 2 batches left.' },
+      { dot: '#8A5A12', text: 'INV-000198 has been unpaid for 21 days.' },
+      { dot: '#8A5A12', text: 'Coconut Body Butter is out of stock and still on the shop page.' }
+    ];
+
+    // ---------- appointments ----------
+    const apCounts = { Requested: 4, Confirmed: 9, Completed: 24, Rejected: 2, Cancelled: 2, All: 41 };
+    const pill = (on) => ({ bg: on ? '#111111' : '#FFFFFF', fg: on ? '#FFFFFF' : '#3B3B3B',
+                            bd: on ? '1px solid #111111' : '1px solid #D6D6D6',
+                            w: on ? '600' : '500', on: on ? 'true' : 'false' });
+    const apFilters = ['Requested','Confirmed','Completed','Rejected','Cancelled','All'].map((label) =>
+      Object.assign({ label, n: String(apCounts[label]), pick: this.go({ apf: label }) }, pill(S.apf === label)));
+    const allAppts = [
+      { ref: 'BKG-000045', who: 'Nihan Kuruppu', phone: '077 123 4567', svc: 'Consultation', asked: 'Tue 8 Dec, 10.30', conf: '', status: 'Requested' },
+      { ref: 'BKG-000044', who: '[CUSTOMER NAME]', phone: '[PHONE]', svc: 'Hydra Facial', asked: 'Wed 9 Dec, 14.00', conf: '', status: 'Requested' },
+      { ref: 'BKG-000043', who: '[CUSTOMER NAME]', phone: '[PHONE]', svc: 'Consultation', asked: 'Wed 9 Dec, 15.30', conf: '', status: 'Requested' },
+      { ref: 'BKG-000042', who: '[CUSTOMER NAME]', phone: '[PHONE]', svc: 'Lip Blushing', asked: 'Fri 11 Dec, 9.00', conf: '', status: 'Requested' },
+      { ref: 'BKG-000041', who: '[CUSTOMER NAME]', phone: '[PHONE]', svc: 'Hydra Facial', asked: 'Tue 8 Dec, 10.00', conf: 'Tue 8 Dec, 10.00', status: 'Confirmed' },
+      { ref: 'BKG-000038', who: '[CUSTOMER NAME]', phone: '[PHONE]', svc: 'Facials', asked: 'Fri 20 Nov, 14.00', conf: 'Fri 20 Nov, 14.00', status: 'Completed' },
+      { ref: 'BKG-000036', who: '[CUSTOMER NAME]', phone: '[PHONE]', svc: 'Consultation', asked: 'Thu 19 Nov, 9.00', conf: '', status: 'Rejected' }
+    ];
+    const shown = S.apf === 'All' ? allAppts : allAppts.filter((r) => r.status === S.apf);
+    const appts = shown.map((r) => Object.assign({}, r, tone(r.status), {
+      conf: r.conf || '—', confFg: r.conf ? '#111111' : '#9A9A9A',
+      goApptDetail: this.go({ screen: 'apptDetail', adStatus: r.status, dlg: '', notice: '' })
+    }));
+
+    // ---------- appointment detail ----------
+    const adStatus = S.adStatus === 'empty' ? 'Requested' : S.adStatus;
+    const adTone = tone(adStatus);
+    const outcomeDefs = [['suitable','Suitable'],['notsuitable','Not suitable'],['followup','Follow-up needed']];
+    const outcomes = outcomeDefs.map(([id,label]) => {
+      const on = S.outcome === id;
+      const t = tone(label);
+      return { label, onStr: on ? 'true' : 'false', pick: this.go({ outcome: id }),
+               bg: on ? t.bg : '#FFFFFF', fg: on ? t.fg : '#3B3B3B', bd: on ? t.fg : '#D6D6D6' };
+    });
+    const opens = S.outcome === 'suitable';
+    const treatChecks = ['Hydra Facial','Facials','Lip Blushing'].map((label, i) => ({
+      label, on: opens && i < 2,
+      bg: opens && i < 2 ? '#111111' : '#FFFFFF', bd: opens && i < 2 ? '#111111' : '#D6D6D6',
+      fg: opens ? '#111111' : '#9A9A9A', cur: opens ? 'pointer' : 'not-allowed'
+    }));
+    const adActionsByStatus = {
+      Requested: [['Confirm this appointment', 'confirm', 'dark'], ['Reject this request', 'reject', 'line'], ['Cancel this appointment', 'cancel', 'line']],
+      Confirmed: [['Reschedule', 'suggest', 'dark'], ['Mark as completed', 'complete', 'line'], ['Cancel this appointment', 'cancel', 'line']],
+      Completed: [], Rejected: [], Cancelled: []
+    }[adStatus] || [];
+    const adActions = adActionsByStatus.map(([label, id, kind]) => ({
+      label, pick: this.go({ dlg: id, clash: false, notice: '' }),
+      bg: kind === 'dark' ? '#111111' : '#FFFFFF',
+      fg: kind === 'dark' ? '#FFFFFF' : '#111111',
+      bd: kind === 'dark' ? 'none' : '1px solid #E4E4E4'
+    }));
+
+    // ---------- orders ----------
+    const orCounts = { All: 128, Placed: 6, Confirmed: 4, Ready: 2, Dispatched: 3, Completed: 110, Cancelled: 3 };
+    const orFilters = ['All','Placed','Confirmed','Ready','Dispatched','Completed','Cancelled'].map((label) =>
+      Object.assign({ label, n: String(orCounts[label]), pick: this.go({ orf: label }) }, pill(S.orf === label)));
+    const allOrders = [
+      { ref: 'ORD-000123', who: 'Nihan Kuruppu', phone: '077 123 4567', when: '08 Nov, 14.26', how: 'Delivery', pay: 'Unpaid', total: 'Rs. 3,650', status: 'Dispatched' },
+      { ref: 'ORD-000122', who: '[CUSTOMER NAME]', phone: '[PHONE]', when: '08 Nov, 11.04', how: 'Collection', pay: 'Paid', total: 'Rs. 1,900', status: 'Ready' },
+      { ref: 'ORD-000121', who: '[CUSTOMER NAME]', phone: '[PHONE]', when: '07 Nov, 19.40', how: 'Delivery', pay: 'Unpaid', total: 'Rs. 7,050', status: 'Placed' },
+      { ref: 'ORD-000120', who: '[CUSTOMER NAME]', phone: '[PHONE]', when: '06 Nov, 09.12', how: 'Delivery', pay: 'Partially paid', total: 'Rs. 12,400', status: 'Confirmed' },
+      { ref: 'ORD-000119', who: 'Nihan Kuruppu', phone: '077 123 4567', when: '02 Nov, 16.55', how: 'Delivery', pay: 'Paid', total: 'Rs. 5,400', status: 'Completed' },
+      { ref: 'ORD-000118', who: '[CUSTOMER NAME]', phone: '[PHONE]', when: '01 Nov, 10.30', how: 'Collection', pay: 'Paid', total: 'Rs. 2,750', status: 'Completed' },
+      { ref: 'ORD-000104', who: '[CUSTOMER NAME]', phone: '[PHONE]', when: '03 Oct, 13.18', how: 'Delivery', pay: 'Void', total: 'Rs. 7,050', status: 'Cancelled' }
+    ];
+    const ordersShown = S.orf === 'All' ? allOrders : allOrders.filter((o) => o.status === S.orf);
+    const orders = ordersShown.map((o) => Object.assign({}, o, tone(o.status), {
+      payBg: tone(o.pay).bg, payFg: tone(o.pay).fg,
+      goOrderDetail: this.go({ screen: 'orderDetail', dlg: '' })
+    }));
+    const odLines = [
+      { title: 'Vitamin C Serum', size: '15 ml', unit: 'Rs. 2,400', qty: '1', total: 'Rs. 2,400', isPhoto: true,  isPlate: false, type: 'dropper', tone: '#C9762A', bar: '#3B3B3B' },
+      { title: 'Kojic Soap',      size: '100 g', unit: 'Rs. 850',   qty: '1', total: 'Rs. 850',   isPhoto: false, isPlate: true,  type: 'soap',    tone: '#B8873A', bar: 'linear-gradient(112deg, #F2E2B4 0%, #D6BA72 100%)' }
+    ];
+    const odActions = [['Mark as completed','ocomplete','dark'],['Create an invoice','invoice','line'],['Cancel this order','ocancel','line']]
+      .map(([label,id,kind]) => ({ label, pick: this.go({ dlg: id === 'ocomplete' ? '' : id }),
+        bg: kind === 'dark' ? '#111111' : '#FFFFFF', fg: kind === 'dark' ? '#FFFFFF' : '#111111',
+        bd: kind === 'dark' ? 'none' : '1px solid #E4E4E4' }));
+
+    // ---------- dialogs ----------
+    const D = {
+      confirm:  { title: 'Confirm this appointment', icon: 'tick',  go: 'Confirm it', goBg: '#111111', time: true,
+                  body: 'The customer is told the time is theirs. This is the point at which a request becomes a booking.' },
+      suggest:  { title: 'Reschedule', icon: 'clock', go: 'Move it', goBg: '#111111', time: true, room: true,
+                  body: 'Pick a new day, time and staff or room. The status stays Confirmed and nothing is sent \u2014 tell the customer yourself with Message on WhatsApp.' },
+      complete: { title: 'Mark as completed', icon: 'tick', go: 'Mark it completed', goBg: '#111111',
+                  body: 'Use this once the appointment has happened. For a consultation it also opens the outcome panel, which is what unlocks treatments for this customer.' },
+      reject:   { title: 'Reject this request', icon: 'cross', go: 'Reject it', goBg: '#9E3B2E', reason: true, reasonLabel: 'Why, for your own records',
+                  body: 'The customer is told you cannot take this one. Nothing was booked, so nothing is being undone.',
+                  warn: 'A rejected request cannot be reopened. The customer would have to send a new one.' },
+      cancel:   { title: 'Cancel this appointment', icon: 'cross', go: 'Cancel it', goBg: '#9E3B2E', reason: true, reasonLabel: 'Why, for your own records',
+                  body: 'This was a confirmed booking, so the customer is told it is off. Call them as well if the time is close.',
+                  warn: 'Cancelling cannot be undone. The slot goes back on the calendar straight away.' },
+      ocancel:  { title: 'Cancel this order', icon: 'cross', go: 'Cancel the order', goBg: '#9E3B2E', reason: true, reasonLabel: 'Why, for your own records',
+                  body: 'The customer is told the order is cancelled. Stock goes back, and any invoice against it is voided.',
+                  warn: 'Cancelling cannot be undone.' },
+      invoice:  { title: 'Create an invoice', icon: 'doc', go: 'Create it', goBg: '#111111', invoice: true,
+                  body: 'This makes an invoice against the order at its current total. It starts unpaid; you record the payment when it arrives.' }
+    }[S.dlg] || null;
+
+    return {
+      screens, states, no: false,
+      m0: menu[0], m1: menu[1], m2: menu[2], m3: menu[3], m4: menu[4],
+      m5: menu[5], m6: menu[6], m7: menu[7], m8: menu[8],
+      lensT: 'translateY(' + (activeIndex * 44) + 'px)',
+      noglassCls: S.noglass ? 'noglass' : '',
+      pageTitle: titles[0], pageSub: titles[1],
+      hasInbox: S.screen !== '404',
+
+      isOverview: S.screen === 'overview', isAppts: S.screen === 'appts', isApptDetail: S.screen === 'apptDetail',
+      isOrders: S.screen === 'orders', isOrderDetail: S.screen === 'orderDetail',
+      is404: S.screen === '404', isDown: S.screen === 'down',
+      retry: this.go({ screen: 'overview' }), goOverview: this.go({ screen: 'overview' }),
+      goAppts: this.go({ screen: 'appts', dlg: '', notice: '' }), goOrders: this.go({ screen: 'orders', dlg: '', notice: '' }),
+      goApptDetail: this.go({ screen: 'apptDetail', dlg: '', notice: '' }),
+      goOrderDetail: this.go({ screen: 'orderDetail', dlg: '', notice: '' }),
+
+      dNotice: !!S.notice, noticeText: S.notice,
+      tiles, waiting, today, todayEmpty: false, attention,
+
+      apFilters, appts, apList: appts.length > 0, apEmpty: appts.length === 0,
+
+      adStatus, adBg: adTone.bg, adFg: adTone.fg,
+      adConf: adStatus === 'Requested' ? 'Not confirmed yet' : 'Tuesday 8 December 2026, 10.30',
+      adConfFg: adStatus === 'Requested' ? '#9A9A9A' : '#111111',
+      adIsConsult: true,
+      adOutcomeLocked: adStatus !== 'Completed',
+      adOutcomeOpen: adStatus === 'Completed',
+      outcomes, treatChecks,
+      outcomeHint: opens ? 'Tick only the treatments you are happy for this customer to request.'
+                         : 'Nothing opens on this outcome. The customer is told to talk to you.',
+      saveOutcome: this.go({ notice: 'Outcome saved. Hydra Facial and Facials are now open to this customer.' }),
+      adHistory: [
+        { when: '14 Nov 2026 09.12', what: 'Request sent by the customer.' },
+        { when: '14 Nov 2026 09.12', what: 'Confirmation email queued.' },
+        { when: '—', what: 'Nothing else yet.' }
+      ],
+      adActions,
+      adNoActions: adActions.length === 0,
+      adClosedNote: 'This appointment is ' + adStatus.toLowerCase() + '. Nothing more can be done to it from here.',
+      adActionNote: adStatus === 'Requested'
+        ? 'Confirming tells the customer the time is theirs. Nothing is sent until you press one of these.'
+        : (adStatus === 'Confirmed'
+            ? 'Rescheduling sends nothing. Marking completed and cancelling both tell the customer.'
+            : 'The record stays here for your own reference.'),
+
+      orFilters, orders,
+      odStatus: 'Dispatched', odBg: green.bg, odFg: green.fg,
+      odPay: 'Unpaid', odPayBg: amber.bg, odPayFg: amber.fg,
+      odLines, odActions,
+      odHistory: [
+        { when: '08 Nov 2026 14.26', what: 'Order placed through the shop.' },
+        { when: '09 Nov 2026 10.02', what: 'Confirmed by [OWNER NAME].' },
+        { when: '11 Nov 2026 16.40', what: 'Marked dispatched.' }
+      ],
+
+      dlgOpen: !!D,
+      dlgTitle: D ? D.title : '', dlgBody: D ? D.body : '',
+      dlgTick: !!(D && D.icon === 'tick'), dlgClock: !!(D && D.icon === 'clock'),
+      dlgCross: !!(D && D.icon === 'cross'), dlgDoc: !!(D && D.icon === 'doc'),
+      dlgIconBg: D ? (D.icon === 'cross' ? '#9E3B2E' : '#111111') : '#111111',
+      dlgHasTime: !!(D && D.time), dlgHasRoom: !!(D && D.room), dlgHasReason: !!(D && D.reason), dlgHasInvoice: !!(D && D.invoice),
+      dlgReasonLabel: D && D.reasonLabel ? D.reasonLabel : '',
+      dlgWarns: !!(D && D.warn), dlgWarnText: D && D.warn ? D.warn : '',
+      dlgTimeVal: S.clash ? '10.30' : '10.30',
+      dlgClash: S.clash,
+      clashC: S.clash ? '#9E3B2E' : '#3B3B3B',
+      clashB: S.clash ? '2px solid #9E3B2E' : '1px solid #D6D6D6',
+      dlgGoLabel: D ? D.go : '', dlgGoBg: D ? D.goBg : '#111111',
+      dlgCancelLabel: 'Leave it',
+      closeDlg: this.go({ dlg: '', clash: false }),
+      confirmDlg: this.go({ dlg: '', clash: false, notice: (D && D.room) ? 'Moved. Nothing was sent \u2014 message the customer yourself.' : 'Done. The customer has been told.' }),
+      noop: (e) => { if (e && e.preventDefault) e.preventDefault(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale dashboard — calendar</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+.focusring:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+.press { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.press:active { transform: scaleX(0.97) scaleY(0.985); }
+
+.pill .badge { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows { position: relative; width: 22px; height: 22px; overflow: hidden; display: block; }
+.pill .arrows svg { position: absolute; inset: 0; transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows .a2 { transform: translate(-120%, 120%); opacity: 0; }
+.pill:hover .badge { transform: rotate(45deg); }
+.pill:hover .arrows .a1 { transform: translate(120%, -120%); opacity: 0; }
+.pill:hover .arrows .a2 { transform: translate(0, 0); opacity: 1; }
+.ulink { position: relative; text-decoration: none; }
+.ulink::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ulink:hover::after, .ulink:focus-visible::after { transform: scaleX(1); }
+
+.pcard { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(17,17,17,0.08), 0 2px 6px rgba(17,17,17,0.05); }
+.pcard .pimg { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pimg { transform: scale(1.03); }
+.pcard .pbar { transform: translateY(110%); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pbar, .pcard:focus-within .pbar { transform: translateY(0); }
+@media (hover: none) { .pcard .pbar { transform: translateY(0); } }
+
+.field { position: relative; }
+.field::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #111111; transform: scaleX(0); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); border-radius: 2px; }
+.field:focus-within::after { transform: scaleX(1); }
+.row:hover { background: #FAFAFA; }
+
+@keyframes shimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+.sk { background: linear-gradient(90deg, #EFEFEF 0%, #F7F7F7 38%, #EFEFEF 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+.sk-cream { background: linear-gradient(90deg, #EFE7DA 0%, #F8F3EA 38%, #EFE7DA 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.tick path { stroke-dasharray: 44; stroke-dashoffset: 44; animation: draw 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes ring { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
+.ring { animation: ring 900ms cubic-bezier(0.22, 1, 0.36, 1) 600ms forwards; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes slidein { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.drawer { animation: slidein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes noticein { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.notice { animation: noticein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes fill { from { transform: scaleX(0); } }
+.fill { transform-origin: left center; animation: fill 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.err { animation: rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.morph { view-transition-name: hale-product; }
+::view-transition-old(hale-product), ::view-transition-new(hale-product) { animation-duration: 450ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.sticky { position: sticky; top: 104px; }
+.sum { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+@container page (max-width: 1140px) { .grid4 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+@container page (max-width: 900px) {
+  .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .two, .sum { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .sticky { position: static; }
+  .navlinks { display: none !important; }
+  .navmenu { display: inline-flex !important; }
+}
+@container page (max-width: 560px) {
+  .grid4 { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .drawer-bg { grid-template-columns: minmax(0, 1fr) !important; padding: 20px !important; }
+  .fields2 { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+  .wrapgap { gap: 10px !important; }
+  .cartword { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard:hover, .pcard:hover .pimg { transform: none; }
+  .pcard .pbar { transform: none; }
+  .pill:hover .badge, .press:active { transform: none; }
+  .sk, .sk-cream { animation: none; background: #EFEFEF; }
+  .tick path { stroke-dashoffset: 0; animation: none; }
+  .ring { animation: none; opacity: 0; }
+  .drawer, .notice, .fill, .err { animation: none; transform: none; opacity: 1; }
+  .spin { animation: spin 2400ms linear infinite; }
+}
+
+/* ===== dashboard shell ===== */
+.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 700px; min-height: 100dvh; background: #FAFAFA; }
+.side { background: #1A1A1A; padding: 22px 14px; position: relative; }
+.sidelist { position: relative; display: flex; flex-direction: column; gap: 2px; }
+.lens { position: absolute; left: 0; right: 0; height: 42px; border-radius: 8px;
+        background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
+        -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,0.20);
+        transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.noglass .lens { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,255,255,0.22); }
+.mitem { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; height: 42px; padding: 0 12px;
+         border: none; background: transparent; border-radius: 8px; width: 100%; text-align: left;
+         font-family: 'Manrope', sans-serif; font-size: 15px; cursor: pointer;
+         transition: color 180ms cubic-bezier(0.22,1,0.36,1); }
+.mitem:hover { color: #FFFFFF; }
+.topbar { height: 64px; background: #FFFFFF; border-bottom: 1px solid #E4E4E4; display: flex; align-items: center;
+          gap: 16px; padding: 0 28px; position: sticky; top: 0; z-index: 30; }
+.dpage { padding: 28px; box-sizing: border-box; }
+.card { background: #FFFFFF; border: 1px solid #E4E4E4; border-radius: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.cols2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.dtable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.dtable th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+             color: #6B6B6B; padding: 10px 14px; background: #F5F5F5; border-bottom: 1px solid #E4E4E4; white-space: nowrap; }
+.dtable td { padding: 12px 14px; border-bottom: 1px solid #EFEFEF; vertical-align: middle; }
+.dtable tbody tr { transition: background-color 140ms linear; cursor: pointer; }
+.dtable tbody tr:hover { background: #FAFAFA; }
+.scrollx { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.overlay { position: absolute; inset: 0; background: rgba(17,17,17,0.34); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; z-index: 40; }
+.dialog { width: 100%; max-width: 460px; box-sizing: border-box; border-radius: 16px; padding: 26px 26px 22px 26px;
+          background: rgba(255,255,255,0.86); border: 1px solid rgba(255,255,255,0.70);
+          -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
+          box-shadow: inset 0 1px 0 rgba(255,255,255,0.80), 0 28px 72px rgba(17,17,17,0.22);
+          animation: dialogin 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes dialogin { from { opacity: 0; transform: translateY(10px) scale(0.985); } to { opacity: 1; transform: none; } }
+.noglass .dialog { -webkit-backdrop-filter: none; backdrop-filter: none; background: #FFFFFF; }
+.dnotice { position: absolute; left: 50%; translate: -50% 0; top: 18px; z-index: 50; border-radius: 999px; padding: 12px 20px;
+           background: rgba(24,24,24,0.66); border: 1px solid rgba(255,255,255,0.20);
+           -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+           box-shadow: 0 14px 40px rgba(17,17,17,0.22); animation: rise 320ms cubic-bezier(0.22,1,0.36,1) both; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.segb { height: 34px; padding: 0 14px; border-radius: 999px; font-family: 'Manrope', sans-serif; font-size: 13px;
+        cursor: pointer; transition: border-color 160ms linear, background-color 160ms linear, color 160ms linear; }
+.segb[aria-pressed="false"]:hover { border-color: #111111; }
+@container page (max-width: 1240px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container page (max-width: 900px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { padding: 10px 12px; }
+  .sidelist { flex-direction: row; gap: 2px; overflow-x: auto; }
+  /* a row cannot glide to items of different widths, so the lens settles on the active item itself */
+  .lens { display: none; }
+  .mitem[aria-current="page"] { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.18);
+    -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20); }
+  .mitem { height: 38px; white-space: nowrap; width: auto; flex: 0 0 auto; }
+  .signout { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; position: absolute; right: 12px; top: 10px; }
+  .signout .mitem { padding: 0 10px; }
+  .cols2 { grid-template-columns: minmax(0, 1fr); }
+  .dpage { padding: 20px; }
+  .topbar { padding: 0 20px; }
+}
+@container page (max-width: 560px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dpage { padding: 14px; }
+}
+
+/* ===== calendar ===== */
+.cal { display: grid; grid-template-columns: 58px repeat(7, minmax(0, 1fr)); }
+.calday { display: grid; grid-template-columns: 58px minmax(0, 1fr); }
+.gridline { border-top: 1px solid #EFEFEF; height: 48px; }
+.gridhalf { border-top: 1px dashed #F3F3F3; height: 24px; }
+.ev { position: absolute; left: 3px; right: 3px; border-radius: 6px; padding: 5px 7px; overflow: hidden;
+      border-left: 3px solid; cursor: pointer; transition: transform 160ms cubic-bezier(0.22,1,0.36,1), box-shadow 160ms linear; }
+.ev:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(17,17,17,0.12); }
+.mcell { min-height: 108px; border-right: 1px solid #EFEFEF; border-bottom: 1px solid #EFEFEF; padding: 7px 8px; display: flex; flex-direction: column; gap: 4px; }
+.mchip { border-radius: 5px; padding: 3px 6px; font-size: 11px; line-height: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.agenda { display: none; }
+@container page (max-width: 900px) {
+  .calwrap { display: none; }
+  .agenda { display: block; }
+  .mcell { min-height: 72px; padding: 5px 5px; }
+  .mchip { font-size: 0; line-height: 0; padding: 0; width: 7px; height: 7px; border-radius: 999px; }
+  .mchips { display: flex; flex-wrap: wrap; gap: 3px; }
+}
+
+@container page (max-width: 560px) {
+  .topbar { height: auto; min-height: 54px; padding: 9px 14px; }
+  .topsub, .topwait, .topowner { display: none !important; }
+}
+</style>
+</helmet>
+
+
+<div style="width: 100%; box-sizing: border-box; container-type: inline-size; container-name: page; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif;">
+
+  <!-- ===================== SWITCHER (prototype chrome, not the site) ===================== -->
+  <div style="position: sticky; top: 0; z-index: 60; background: #111111; color: #FFFFFF; padding: 14px 0 14px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: rgba(255,255,255,0.56); margin-right: 8px;">Dashboard · calendar</span>
+        <sc-for list="{{screens}}" as="t" hint-placeholder-count="8">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 180ms cubic-bezier(0.22,1,0.36,1);">{{t.label}}</button>
+        </sc-for>
+      </div>
+      <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.56); margin-right: 8px;">State</span>
+        <sc-for list="{{states}}" as="t" hint-placeholder-count="4">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+    <div class="{{noglassCls}}" style="position: relative;">
+  <div class="shell">
+
+    <!-- ===================== SIDE MENU ===================== -->
+    <nav class="side" aria-label="Dashboard">
+      <div style="padding: 6px 12px 20px 12px;"><img src="./assets/5646a8b714d755b5ed5ed7f2a9479cb7.png" alt="Hale Cosmetics" style="height: 22px; width: auto; display: block;"></div>
+      <div class="sidelist">
+        <div class="lens" style="transform: {{lensT}};" aria-hidden="true"></div>
+        <button type="button" class="mitem focusring" onClick="{{m0.pick}}" aria-current="{{m0.cur}}" style="color: {{m0.fg}}; font-weight: {{m0.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m0.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11 12 5l7.5 6v8h-15z"></path></svg></span>Overview</button>
+        <button type="button" class="mitem focusring" onClick="{{m1.pick}}" aria-current="{{m1.cur}}" style="color: {{m1.fg}}; font-weight: {{m1.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m1.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 7.5h13v12h-13z"></path><path d="M5.5 11h13"></path><path d="M9 5.5V8"></path><path d="M15 5.5V8"></path></svg></span>Appointments</button>
+        <button type="button" class="mitem focusring" onClick="{{m2.pick}}" aria-current="{{m2.cur}}" style="color: {{m2.fg}}; font-weight: {{m2.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m2.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5h15v13h-15z"></path><path d="M4.5 10.5h15"></path><path d="M9.5 14h2v2h-2z"></path></svg></span>Calendar</button>
+        <button type="button" class="mitem focusring" onClick="{{m3.pick}}" aria-current="{{m3.cur}}" style="color: {{m3.fg}}; font-weight: {{m3.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m3.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 11H6z"></path><path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path></svg></span>Orders</button>
+        <button type="button" class="mitem focusring" onClick="{{m4.pick}}" aria-current="{{m4.cur}}" style="color: {{m4.fg}}; font-weight: {{m4.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m4.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8.5 12 5l7 3.5v7L12 19l-7-3.5z"></path><path d="M5 8.5 12 12l7-3.5"></path><path d="M12 12v7"></path></svg></span>Products</button>
+        <button type="button" class="mitem focusring" onClick="{{m5.pick}}" aria-current="{{m5.cur}}" style="color: {{m5.fg}}; font-weight: {{m5.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m5.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13Z"></path><path d="M12 9v3.2l2.2 1.5"></path></svg></span>Services</button>
+        <button type="button" class="mitem focusring" onClick="{{m6.pick}}" aria-current="{{m6.cur}}" style="color: {{m6.fg}}; font-weight: {{m6.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m6.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5h10v13H7z"></path><path d="M7 10h10"></path><path d="M7 14.5h10"></path></svg></span>Raw materials</button>
+        <button type="button" class="mitem focusring" onClick="{{m7.pick}}" aria-current="{{m7.cur}}" style="color: {{m7.fg}}; font-weight: {{m7.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m7.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5h7l4 4v11H7z"></path><path d="M13.5 4.5v4.5H18"></path><path d="M9.5 14h5"></path></svg></span>Invoices</button>
+        <button type="button" class="mitem focusring" onClick="{{m8.pick}}" aria-current="{{m8.cur}}" style="color: {{m8.fg}}; font-weight: {{m8.w}};"><span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: {{m8.op}};"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3.2 3.2 0 1 1 0 6.4A3.2 3.2 0 0 1 12 5Z"></path><path d="M5.5 19.5a6.5 6.5 0 0 1 13 0"></path></svg></span>Customers</button>
+      </div>
+      <div class="signout" style="margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12);">
+        <button type="button" class="mitem focusring" onClick="{{noop}}" style="color: rgba(255,255,255,0.64); font-weight: 500;">
+          <span style="flex: 0 0 auto; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; opacity: 0.7;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 19.5H6.5v-15H14"></path><path d="M11 12h8.5"></path><path d="m16.5 8.5 3.5 3.5-3.5 3.5"></path></svg></span>
+          Sign out
+        </button>
+      </div>
+    </nav>
+
+    <!-- ===================== PAGE ===================== -->
+    <div style="min-width: 0; position: relative;">
+      <div class="topbar">
+        <div style="min-width: 0; flex: 1 1 auto;">
+          <div style="font-size: 18px; font-weight: 600; letter-spacing: -0.01em;">{{pageTitle}}</div>
+          <div class="topsub" style="font-size: 13px; color: #6B6B6B;">{{pageSub}}</div>
+        </div>
+        <sc-if value="{{hasInbox}}" hint-placeholder-val="{{true}}">
+          <span class="topwait" style="flex: 0 0 auto; height: 28px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; border-radius: 999px; background: #F6EEDF; color: #8A5A12; font-size: 13px; font-weight: 600;"><span style="width: 6px; height: 6px; border-radius: 999px; background: #8A5A12;"></span>4 waiting</span>
+        </sc-if>
+        <span class="topowner" style="flex: 0 0 auto; font-size: 14px; color: #6B6B6B;">[OWNER NAME]</span>
+      </div>
+
+      <sc-if value="{{dNotice}}" hint-placeholder-val="{{false}}">
+        <div class="dnotice"><span style="font-size: 14px; font-weight: 500; color: #FFFFFF;">{{noticeText}}</span></div>
+      </sc-if>
+
+
+      <div class="dpage">
+        <!-- toolbar -->
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;">
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <div style="display: flex; gap: 4px;">
+              <button type="button" class="press focusring" onClick="{{noop}}" aria-label="Previous" style="width: 36px; height: 36px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6 8 12l6 6"></path></svg></button>
+              <button type="button" class="press focusring" onClick="{{noop}}" aria-label="Next" style="width: 36px; height: 36px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"></path></svg></button>
+            </div>
+            <button type="button" class="press focusring" onClick="{{noop}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #E4E4E4; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;">Today</button>
+            <div style="font-size: 17px; font-weight: 600; letter-spacing: -0.01em;">{{calRange}}</div>
+          </div>
+          <div class="seg">
+            <sc-for list="{{views}}" as="v" hint-placeholder-count="3">
+              <button type="button" class="segb focusring" onClick="{{v.pick}}" aria-pressed="{{v.on}}" style="background: {{v.bg}}; color: {{v.fg}}; font-weight: {{v.w}}; border: {{v.bd}};">{{v.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- legend -->
+        <div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: #6B6B6B;">
+          <sc-for list="{{legend}}" as="l" hint-placeholder-count="4">
+            <span style="display: inline-flex; align-items: center; gap: 7px;"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{l.bg}}; border-left: 3px solid {{l.fg}};"></span>{{l.label}}</span>
+          </sc-for>
+          <span style="display: inline-flex; align-items: center; gap: 7px;"><span style="width: 12px; height: 12px; border-radius: 3px; background: #FAFAFA; border: 1px solid #EFEFEF;"></span>Closed</span>
+        </div>
+
+        <!-- ===== LOADING ===== -->
+        <sc-if value="{{calLoading}}" hint-placeholder-val="{{false}}">
+          <div class="card" style="margin-top: 16px; padding: 18px;">
+            <div class="sk" style="height: 30px; border-radius: 6px;"></div>
+            <sc-for list="{{eight}}" as="n" hint-placeholder-count="8">
+              <div class="sk" style="margin-top: 10px; height: 44px; border-radius: 6px;"></div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- ===== COULD NOT LOAD ===== -->
+        <sc-if value="{{calDown}}" hint-placeholder-val="{{false}}">
+          <div class="card" style="margin-top: 16px; padding: 72px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+            <span style="width: 54px; height: 54px; border-radius: 999px; background: #F6E8E5; color: #9E3B2E; display: inline-flex; align-items: center; justify-content: center;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7.5v5.5"></path><path d="M12 16.4h.01"></path><path d="M12 4.2a7.8 7.8 0 1 1 0 15.6 7.8 7.8 0 0 1 0-15.6Z"></path></svg></span>
+            <div style="font-size: 19px; font-weight: 600;">We could not load the calendar</div>
+            <div style="font-size: 15px; line-height: 24px; color: #6B6B6B; max-width: 420px;">Nothing has been changed or lost. Appointments are safe; this page could not read them.</div>
+            <button type="button" class="press focusring" onClick="{{calRetry}}" style="margin-top: 8px; height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid #111111; background: #FFFFFF; color: #111111; font-family: 'Manrope', sans-serif; font-size: 15px; font-weight: 500; cursor: pointer;">Try again</button>
+          </div>
+        </sc-if>
+
+        <!-- ===== WEEK AND DAY, THE TIME GRID ===== -->
+        <sc-if value="{{calGrid}}" hint-placeholder-val="{{true}}">
+          <div class="card calwrap" style="margin-top: 16px; overflow: hidden;">
+            <!-- heads -->
+            <div class="{{gridCls}}" style="border-bottom: 1px solid #E4E4E4;">
+              <div style="padding: 10px 8px;"></div>
+              <sc-for list="{{cols}}" as="c" hint-placeholder-count="7">
+                <div style="padding: 10px 8px; text-align: center; background: {{c.headBg}}; border-left: 1px solid #EFEFEF;">
+                  <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #6B6B6B;">{{c.dow}}</div>
+                  <div style="margin-top: 2px; font-size: 18px; font-weight: {{c.numW}}; color: {{c.numFg}};">{{c.num}}</div>
+                  <sc-if value="{{c.closed}}" hint-placeholder-val="{{false}}"><div style="font-size: 10px; color: #9A9A9A;">closed</div></sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <!-- body -->
+            <div class="{{gridCls}}" style="position: relative;">
+              <div>
+                <sc-for list="{{hours}}" as="h" hint-placeholder-count="9">
+                  <div class="gridline" style="position: relative;"><span style="position: absolute; right: 8px; top: -8px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #9A9A9A;">{{h}}</span></div>
+                </sc-for>
+              </div>
+              <sc-for list="{{cols}}" as="c" hint-placeholder-count="7">
+                <div style="position: relative; border-left: 1px solid #EFEFEF; background: {{c.bodyBg}};">
+                  <sc-for list="{{hours}}" as="h" hint-placeholder-count="9">
+                    <div class="gridline"><div class="gridhalf" style="border-top: none;"></div><div class="gridhalf"></div></div>
+                  </sc-for>
+                  <sc-for list="{{c.items}}" as="e" hint-placeholder-count="2">
+                    <div class="ev focusring" onClick="{{e.open}}" style="top: {{e.top}}; height: {{e.h}}; background: {{e.bg}}; border-left-color: {{e.fg}};">
+                      <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; line-height: 14px; color: {{e.fg}};">{{e.time}}</div>
+                      <div style="font-size: 12px; line-height: 16px; font-weight: 600; color: #111111; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{e.svc}}</div>
+                      <div style="font-size: 11px; line-height: 15px; color: #3B3B3B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{e.who}}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+
+          <!-- the phone agenda, same data -->
+          <div class="agenda" style="margin-top: 16px;">
+            <sc-for list="{{cols}}" as="c" hint-placeholder-count="7">
+              <div class="card" style="margin-bottom: 12px;">
+                <div style="padding: 11px 16px; border-bottom: 1px solid #EFEFEF; display: flex; justify-content: space-between; align-items: baseline; background: {{c.headBg}};">
+                  <span style="font-size: 15px; font-weight: 600; color: {{c.numFg}};">{{c.dow}} {{c.num}}</span>
+                  <sc-if value="{{c.closed}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #9A9A9A;">closed</span></sc-if>
+                  <sc-if value="{{c.hasNone}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; color: #9A9A9A;">nothing booked</span></sc-if>
+                </div>
+                <div style="padding: 4px 0;">
+                  <sc-for list="{{c.items}}" as="e" hint-placeholder-count="2">
+                    <button type="button" class="focusring" onClick="{{e.open}}" style="width: 100%; text-align: left; border: none; background: transparent; display: flex; gap: 12px; align-items: center; padding: 10px 16px; cursor: pointer; font-family: 'Manrope', sans-serif;">
+                      <span style="flex: 0 0 auto; width: 4px; align-self: stretch; border-radius: 999px; background: {{e.fg}};"></span>
+                      <span style="flex: 0 0 auto; width: 46px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #3B3B3B;">{{e.start}}</span>
+                      <span style="flex: 1 1 auto; min-width: 0;"><span style="display: block; font-size: 14px; font-weight: 500; color: #111111;">{{e.svc}}</span><span style="display: block; font-size: 12px; color: #6B6B6B;">{{e.who}}</span></span>
+                      <span style="flex: 0 0 auto; height: 22px; display: inline-flex; align-items: center; padding: 0 9px; border-radius: 999px; background: {{e.bg}}; color: {{e.fg}}; font-size: 11px; font-weight: 600;">{{e.status}}</span>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+
+          <sc-if value="{{calEmpty}}" hint-placeholder-val="{{false}}">
+            <div class="card" style="margin-top: 16px; padding: 56px 32px; text-align: center;">
+              <div style="font-size: 17px; font-weight: 600;">{{emptyTitle}}</div>
+              <div style="margin-top: 8px; font-size: 14px; line-height: 22px; color: #6B6B6B;">Requests that are still waiting do not appear here until you confirm a time for them.</div>
+            </div>
+          </sc-if>
+        </sc-if>
+
+        <!-- ===== MONTH ===== -->
+        <sc-if value="{{calMonth}}" hint-placeholder-val="{{false}}">
+          <div class="card" style="margin-top: 16px; overflow: hidden;">
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid #E4E4E4;">
+              <sc-for list="{{dayNames}}" as="d" hint-placeholder-count="7">
+                <div style="padding: 9px 8px; text-align: center; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #6B6B6B; border-left: 1px solid #EFEFEF;">{{d}}</div>
+              </sc-for>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));">
+              <sc-for list="{{mdays}}" as="d" hint-placeholder-count="35">
+                <div class="mcell" style="background: {{d.bg}};">
+                  <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <span style="font-size: 13px; font-weight: {{d.w}}; color: {{d.fg}};">{{d.n}}</span>
+                    <sc-if value="{{d.closed}}" hint-placeholder-val="{{false}}"><span style="font-size: 10px; color: #9A9A9A;">closed</span></sc-if>
+                  </div>
+                  <div class="mchips" style="display: flex; flex-direction: column; gap: 3px;">
+                    <sc-for list="{{d.items}}" as="e" hint-placeholder-count="2">
+                      <div class="mchip" onClick="{{e.open}}" style="background: {{e.bg}}; color: {{e.fg}};">{{e.start}} {{e.svc}}</div>
+                    </sc-for>
+                  </div>
+                  <sc-if value="{{d.more}}" hint-placeholder-val="{{false}}"><span style="font-size: 11px; color: #6B6B6B;">{{d.moreText}}</span></sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+
+    </div>
+  </div>
+  </div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  state = { view: 'week', st: 'ready' };
+  go = (p) => () => this.setState(p);
+
+  renderVals() {
+    const S = this.state;
+    const chip = (on) => ({ bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', fg: on ? '#111111' : '#FFFFFF', bd: on ? '#FFFFFF' : 'rgba(255,255,255,0.26)' });
+    const green = { bg: '#E7F0EA', fg: '#1F6B45' }, amber = { bg: '#F6EEDF', fg: '#8A5A12' }, clay = { bg: '#F6E8E5', fg: '#9E3B2E' }, grey = { bg: '#F5F5F5', fg: '#3B3B3B' };
+    const tone = (w) => ({ Requested: amber, Confirmed: green, Completed: green, Rejected: clay, Cancelled: clay }[w] || grey);
+
+    const screens = [['week','Week'],['day','Day'],['month','Month']]
+      .map(([id,label]) => Object.assign({ label, pick: this.go({ view: id, st: 'ready' }) }, chip(S.view === id)));
+    const states = [['ready','With appointments'],['empty','Nothing booked'],['loading','Loading'],['down','Could not load']]
+      .map(([id,label]) => Object.assign({ label, pick: this.go({ st: id }) }, chip(S.st === id)));
+
+    // the owner's day runs 9 to 18; one hour is 48px
+    const HOURS = ['9.00','10.00','11.00','12.00','13.00','14.00','15.00','16.00','17.00'];
+    const PX = 48, START = 9;
+    const mk = (day, start, mins, svc, who, status) => ({ day, start, mins, svc, who, status });
+    const all = [
+      mk(0, 10.0,  60, 'Hydra Facial', '[CUSTOMER NAME]', 'Confirmed'),
+      mk(1, 10.5,  30, 'Consultation', 'Nihan Kuruppu',   'Confirmed'),
+      mk(1, 12.0,  60, 'Hydra Facial', '[CUSTOMER NAME]', 'Confirmed'),
+      mk(1, 15.5,  30, 'Consultation', '[CUSTOMER NAME]', 'Confirmed'),
+      mk(2, 14.0,  60, 'Hydra Facial', '[CUSTOMER NAME]', 'Requested'),
+      mk(2, 15.5,  30, 'Consultation', '[CUSTOMER NAME]', 'Requested'),
+      mk(3,  9.0,  45, 'Facials',      '[CUSTOMER NAME]', 'Confirmed'),
+      mk(4,  9.0,  90, 'Lip Blushing', '[CUSTOMER NAME]', 'Requested'),
+      mk(5, 11.0,  45, 'Facials',      '[CUSTOMER NAME]', 'Completed')
+    ];
+    const clock = (h) => { const hh = Math.floor(h); const mm = Math.round((h - hh) * 60); return hh + '.' + (mm === 0 ? '00' : String(mm)); };
+    const toEv = (e) => {
+      const t = tone(e.status);
+      return { top: ((e.start - START) * PX) + 'px', h: ((e.mins / 60) * PX) + 'px',
+               bg: t.bg, fg: t.fg, status: e.status, svc: e.svc, who: e.who,
+               start: clock(e.start), time: clock(e.start) + '–' + clock(e.start + e.mins / 60),
+               open: this.go({}) };
+    };
+
+    const dows = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const nums = ['7','8','9','10','11','12','13'];
+    const empty = S.st === 'empty';
+    const isDay = S.view === 'day';
+    const cols = (isDay ? [1] : [0,1,2,3,4,5,6]).map((i) => {
+      const closed = i === 6;
+      const items = (empty || closed) ? [] : all.filter((e) => e.day === i).map(toEv);
+      return { dow: dows[i], num: nums[i], closed, items,
+               hasNone: !closed && items.length === 0 && !empty,
+               headBg: closed ? '#FAFAFA' : (i === 1 ? '#F5F5F5' : '#FFFFFF'),
+               bodyBg: closed ? '#FAFAFA' : '#FFFFFF',
+               numFg: closed ? '#9A9A9A' : '#111111', numW: i === 1 ? '600' : '400' };
+    });
+
+    // month: December 2026, Monday first, Dec 1 is a Tuesday
+    const sundays = [6,13,20,27];
+    const byDate = { 7:[all[0]], 8:[all[1],all[2],all[3]], 9:[all[4],all[5]], 10:[all[6]], 11:[all[7]], 12:[all[8]] };
+    const mdays = [];
+    mdays.push({ n: '', bg: '#FAFAFA', fg: '#9A9A9A', w: '400', closed: false, items: [], more: false });
+    for (let n = 1; n <= 31; n++) {
+      const closed = sundays.indexOf(n) >= 0 || n === 25;
+      const list = (empty || closed) ? [] : (byDate[n] || []).map(toEv);
+      mdays.push({ n: String(n), closed, items: list.slice(0, 2), more: list.length > 2,
+                   moreText: '+' + (list.length - 2) + ' more',
+                   bg: closed ? '#FAFAFA' : (n === 8 ? '#F5F5F5' : '#FFFFFF'),
+                   fg: closed ? '#9A9A9A' : '#111111', w: n === 8 ? '700' : '500' });
+    }
+
+    const menuActive = 'cal';
+    const menuDefs = [['Overview','overview'],['Appointments','appts'],['Calendar','cal'],['Orders','orders'],
+                      ['Products','prod'],['Services','svc'],['Raw materials','mat'],['Invoices','inv'],['Customers','cust']];
+    let activeIndex = 0;
+    const menu = menuDefs.map(([label, key], i) => {
+      const on = key === menuActive; if (on) activeIndex = i;
+      return { label, pick: this.go({}), fg: on ? '#FFFFFF' : 'rgba(255,255,255,0.68)',
+               w: on ? '600' : '500', op: on ? '1' : '0.72', cur: on ? 'page' : 'false' };
+    });
+
+    return {
+      screens, states, eight: [1,2,3,4,5,6,7,8],
+      m0: menu[0], m1: menu[1], m2: menu[2], m3: menu[3], m4: menu[4],
+      m5: menu[5], m6: menu[6], m7: menu[7], m8: menu[8],
+      lensT: 'translateY(' + (activeIndex * 44) + 'px)',
+      noglassCls: '',
+      pageTitle: 'Calendar', pageSub: 'Confirmed appointments, and requests you have given a time',
+      hasInbox: true, dNotice: false, noticeText: '',
+
+      calRange: isDay ? 'Tuesday 8 December 2026' : (S.view === 'month' ? 'December 2026' : '7 – 13 December 2026'),
+      views: [['week','Week'],['day','Day'],['month','Month']].map(([id,label]) => {
+        const on = S.view === id;
+        return { label, pick: this.go({ view: id }),
+                 bg: on ? '#111111' : '#FFFFFF', fg: on ? '#FFFFFF' : '#3B3B3B',
+                 bd: on ? '1px solid #111111' : '1px solid #D6D6D6',
+                 w: on ? '600' : '500', on: on ? 'true' : 'false' }; }),
+      legend: [{ label: 'Confirmed', bg: green.bg, fg: green.fg },
+               { label: 'Requested, with a time you set', bg: amber.bg, fg: amber.fg },
+               { label: 'Completed', bg: green.bg, fg: green.fg },
+               { label: 'Cancelled or rejected', bg: clay.bg, fg: clay.fg }],
+
+      calLoading: S.st === 'loading', calDown: S.st === 'down',
+      calGrid: S.st !== 'loading' && S.st !== 'down' && S.view !== 'month',
+      calMonth: S.st !== 'loading' && S.st !== 'down' && S.view === 'month',
+      calEmpty: empty && S.view !== 'month',
+      emptyTitle: isDay ? 'Nothing booked on this day' : 'Nothing booked this week',
+      calRetry: this.go({ st: 'ready' }),
+      gridCls: isDay ? 'calday' : 'cal',
+      hours: HOURS, cols, mdays,
+      dayNames: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      noop: (e) => { if (e && e.preventDefault) e.preventDefault(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

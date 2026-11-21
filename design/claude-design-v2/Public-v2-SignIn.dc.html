@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hale public screens — log in and create an account</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body { margin: 0; background: #FFFFFF; font-family: 'Manrope', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: #111111; } a:hover { color: #3B3B3B; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+.focusring:focus-visible { outline: none; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 6px #111111; }
+.press { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.press:active { transform: scaleX(0.97) scaleY(0.985); }
+
+.pill .badge { transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows { position: relative; width: 22px; height: 22px; overflow: hidden; display: block; }
+.pill .arrows svg { position: absolute; inset: 0; transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pill .arrows .a2 { transform: translate(-120%, 120%); opacity: 0; }
+.pill:hover .badge { transform: rotate(45deg); }
+.pill:hover .arrows .a1 { transform: translate(120%, -120%); opacity: 0; }
+.pill:hover .arrows .a2 { transform: translate(0, 0); opacity: 1; }
+.ulink { position: relative; text-decoration: none; }
+.ulink::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left center; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ulink:hover::after, .ulink:focus-visible::after { transform: scaleX(1); }
+
+.pcard { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(17,17,17,0.08), 0 2px 6px rgba(17,17,17,0.05); }
+.pcard .pimg { transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pimg { transform: scale(1.03); }
+.pcard .pbar { transform: translateY(110%); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pcard:hover .pbar, .pcard:focus-within .pbar { transform: translateY(0); }
+@media (hover: none) { .pcard .pbar { transform: translateY(0); } }
+
+.field { position: relative; }
+.field::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #111111; transform: scaleX(0); transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); border-radius: 2px; }
+.field:focus-within::after { transform: scaleX(1); }
+.row:hover { background: #FAFAFA; }
+
+@keyframes shimmer { 0% { background-position: -140% 0; } 100% { background-position: 240% 0; } }
+.sk { background: linear-gradient(90deg, #EFEFEF 0%, #F7F7F7 38%, #EFEFEF 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+.sk-cream { background: linear-gradient(90deg, #EFE7DA 0%, #F8F3EA 38%, #EFE7DA 76%); background-size: 220% 100%; animation: shimmer 1900ms linear infinite; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.tick path { stroke-dasharray: 44; stroke-dashoffset: 44; animation: draw 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes ring { 0% { transform: scale(0.6); opacity: 0.5; } 100% { transform: scale(1.5); opacity: 0; } }
+.ring { animation: ring 900ms cubic-bezier(0.22, 1, 0.36, 1) 600ms forwards; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes slidein { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.drawer { animation: slidein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes noticein { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.notice { animation: noticein 450ms cubic-bezier(0.65, 0, 0.35, 1) both; }
+@keyframes fill { from { transform: scaleX(0); } }
+.fill { transform-origin: left center; animation: fill 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.err { animation: rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.morph { view-transition-name: hale-product; }
+::view-transition-old(hale-product), ::view-transition-new(hale-product) { animation-duration: 450ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.sticky { position: sticky; top: 104px; }
+.sum { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+@container page (max-width: 1140px) { .grid4 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+@container page (max-width: 900px) {
+  .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .two, .sum { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .sticky { position: static; }
+  .navlinks { display: none !important; }
+  .navmenu { display: inline-flex !important; }
+}
+@container page (max-width: 560px) {
+  .grid4 { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .drawer-bg { grid-template-columns: minmax(0, 1fr) !important; padding: 20px !important; }
+  .fields2 { grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+  .wrapgap { gap: 10px !important; }
+  .cartword { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pcard:hover, .pcard:hover .pimg { transform: none; }
+  .pcard .pbar { transform: none; }
+  .pill:hover .badge, .press:active { transform: none; }
+  .sk, .sk-cream { animation: none; background: #EFEFEF; }
+  .tick path { stroke-dashoffset: 0; animation: none; }
+  .ring { animation: none; opacity: 0; }
+  .drawer, .notice, .fill, .err { animation: none; transform: none; opacity: 1; }
+  .spin { animation: spin 2400ms linear infinite; }
+}
+
+/* --- added for the sign-in pages --- */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 760px; }
+.photoside { display: block; }
+.phonebanner { display: none; }
+@container page (max-width: 900px) {
+  .split { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .photoside { display: none; }
+  .phonebanner { display: block; }
+}
+.glasscap { -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); }
+.noglass .glasscap { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(24,24,24,0.86) !important; }
+@media (prefers-reduced-transparency: reduce) {
+  .glasscap { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(24,24,24,0.86) !important; }
+}
+</style>
+</helmet>
+
+
+<div style="width: 100%; box-sizing: border-box; container-type: inline-size; container-name: page; background: #FFFFFF; color: #111111; font-family: 'Manrope', system-ui, sans-serif;">
+
+  <!-- ===================== SWITCHER (prototype chrome, not the site) ===================== -->
+  <div style="position: sticky; top: 0; z-index: 60; background: #111111; color: #FFFFFF; padding: 14px 0 14px 0;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 0 24px; box-sizing: border-box;">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.01em; color: rgba(255,255,255,0.56); margin-right: 8px;">Public screens · sign in</span>
+        <sc-for list="{{screens}}" as="t" hint-placeholder-count="8">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 180ms cubic-bezier(0.22,1,0.36,1);">{{t.label}}</button>
+        </sc-for>
+      </div>
+      <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <span style="font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.56); margin-right: 8px;">State</span>
+        <sc-for list="{{states}}" as="t" hint-placeholder-count="4">
+          <button type="button" class="focusring" onClick="{{t.pick}}" style="height: 32px; padding: 0 14px; border-radius: 999px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-family: 'Manrope', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;">{{t.label}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="{{noglassCls}}">
+  <div class="split">
+
+    <!-- ===================== THE FORM SIDE ===================== -->
+    <div style="background: #FFFFFF; display: flex; flex-direction: column; justify-content: center; padding: 56px 24px 72px 24px; box-sizing: border-box;">
+
+      <!-- the phone banner, under 900 -->
+      <div class="phonebanner" style="position: relative; margin: -12px -24px 36px -24px; height: 190px; overflow: hidden;">
+        <img class="photo-tone" src="./assets/dfe6a8fa8f284f6d6ba93253816d0696.jpg" alt="Daylight falling through leaves onto a cream plaster wall." style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 46%; display: block;">
+        <div style="position: absolute; inset: 0; background: rgba(10,9,6,0.30);"></div>
+        <div class="glasscap" style="position: absolute; left: 24px; right: 24px; bottom: 20px; border-radius: 16px; padding: 14px 18px; background: rgba(24,24,24,0.58); border: 1px solid rgba(255,255,255,0.20); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 32px rgba(17,17,17,0.20);">
+          <span style="font-size: 14px; line-height: 20px; font-weight: 500; color: #FFFFFF;">{{capLine}}</span>
+        </div>
+      </div>
+
+      <div style="width: 100%; max-width: 420px; margin: 0 auto;">
+        <img src="./assets/cb57eac4c4dd5fe2f3d94b22da15edce.png" alt="Hale Cosmetics" style="height: 26px; width: auto; display: block;">
+        <h1 style="margin: 40px 0 0 0; font-size: clamp(32px, 3.4vw, 44px); line-height: 1.16; font-weight: 500; letter-spacing: -0.02em;">{{title}}</h1>
+        <p style="margin: 12px 0 0 0; font-size: 16px; line-height: 26px; color: #6B6B6B;">{{sub}}</p>
+
+        <!-- form-level messages -->
+        <sc-if value="{{msgWrong}}" hint-placeholder-val="{{false}}">
+          <div class="err" style="margin-top: 26px; padding: 15px 18px; border-radius: 8px; background: #F6E8E5; display: flex; gap: 11px; align-items: flex-start;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9E3B2E" stroke-width="1.8" stroke-linecap="round" style="flex: 0 0 auto; margin-top: 2px;" aria-hidden="true"><path d="M12 7v6"></path><path d="M12 16.5h.01"></path></svg>
+            <span style="font-size: 15px; line-height: 23px; color: #9E3B2E;">Email or password is incorrect.</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{msgThrottled}}" hint-placeholder-val="{{false}}">
+          <div class="err" style="margin-top: 26px; padding: 15px 18px; border-radius: 8px; background: #F6EEDF; display: flex; gap: 11px; align-items: flex-start;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#8A5A12" stroke-width="1.8" stroke-linecap="round" style="flex: 0 0 auto; margin-top: 2px;" aria-hidden="true"><path d="M12 7.5v5"></path><path d="M12 16.4h.01"></path></svg>
+            <span style="font-size: 15px; line-height: 23px; color: #8A5A12;">Too many attempts. Please wait 2 minutes and try again.</span>
+          </div>
+        </sc-if>
+        <sc-if value="{{msgServer}}" hint-placeholder-val="{{false}}">
+          <div class="err" style="margin-top: 26px; padding: 15px 18px; border-radius: 8px; background: #F6E8E5; display: flex; gap: 11px; align-items: flex-start;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9E3B2E" stroke-width="1.8" stroke-linecap="round" style="flex: 0 0 auto; margin-top: 2px;" aria-hidden="true"><path d="M12 7v6"></path><path d="M12 16.5h.01"></path></svg>
+            <span style="font-size: 15px; line-height: 23px; color: #9E3B2E;">Something went wrong at our end. Nothing was saved. Try again in a moment.</span>
+          </div>
+        </sc-if>
+
+        <form onSubmit="{{noop}}" style="margin-top: 30px;">
+          <!-- full name, register only -->
+          <sc-if value="{{isRegister}}" hint-placeholder-val="{{false}}">
+            <div style="margin-bottom: 22px;">
+              <label for="a-name" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: {{nameC}};">Full name</label>
+              <div class="field" style="margin-top: 6px; border-bottom: {{nameB}};"><input id="a-name" type="text" value="{{nameVal}}" style="width: 100%; box-sizing: border-box; height: 50px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+              <sc-if value="{{errFields}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 7px; font-size: 14px; line-height: 20px; color: #9E3B2E;">Enter your name.</div></sc-if>
+            </div>
+          </sc-if>
+
+          <div>
+            <label for="a-email" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: {{emailC}};">Email</label>
+            <div class="field" style="margin-top: 6px; border-bottom: {{emailB}};"><input id="a-email" type="email" value="{{emailVal}}" style="width: 100%; box-sizing: border-box; height: 50px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+            <sc-if value="{{errFields}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 7px; font-size: 14px; line-height: 20px; color: #9E3B2E;">Enter an email address.</div></sc-if>
+            <sc-if value="{{errTaken}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 7px; font-size: 14px; line-height: 20px; color: #9E3B2E;">An account with that email already exists. Try logging in instead.</div></sc-if>
+          </div>
+
+          <!-- phone, register only -->
+          <sc-if value="{{isRegister}}" hint-placeholder-val="{{false}}">
+            <div style="margin-top: 22px;">
+              <label for="a-phone" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: {{phoneC}};">Phone number</label>
+              <div class="field" style="margin-top: 6px; border-bottom: {{phoneB}};"><input id="a-phone" type="tel" value="{{phoneVal}}" placeholder="07x xxx xxxx" style="width: 100%; box-sizing: border-box; height: 50px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; color: #111111;"></div>
+              <sc-if value="{{errFields}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 7px; font-size: 14px; line-height: 20px; color: #9E3B2E;">Enter a 10 digit phone number.</div></sc-if>
+            </div>
+          </sc-if>
+
+          <div style="margin-top: 22px;">
+            <label for="a-pass" style="display: block; font-size: 13px; line-height: 18px; font-weight: 600; color: {{passC}};">Password</label>
+            <div class="field" style="margin-top: 6px; border-bottom: {{passB}}; display: flex; align-items: center;">
+              <input id="a-pass" type="password" value="{{passVal}}" style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; height: 50px; border: none; outline: none; background: transparent; font-family: 'Manrope', sans-serif; font-size: 16px; letter-spacing: 0.14em; color: #111111;">
+              <button type="button" class="focusring" aria-label="Show the password" style="flex: 0 0 auto; width: 40px; height: 40px; border: none; background: transparent; color: #6B6B6B; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12S6.5 6.2 12 6.2 21.2 12 21.2 12 17.5 17.8 12 17.8 2.8 12 2.8 12Z"></path><path d="M12 9.6a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8Z"></path></svg></button>
+            </div>
+            <sc-if value="{{isRegister}}" hint-placeholder-val="{{false}}"><div style="margin-top: 7px; font-size: 14px; line-height: 20px; color: {{passC}};">At least 10 characters.</div></sc-if>
+            <sc-if value="{{errPassLogin}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top: 7px; font-size: 14px; line-height: 20px; color: #9E3B2E;">Enter your password.</div></sc-if>
+          </div>
+
+          <div style="margin-top: 34px;">
+            <sc-if value="{{btnIdle}}" hint-placeholder-val="{{true}}">
+              <button type="button" class="pill press focusring" onClick="{{submit}}" style="width: 100%; height: 58px; padding: 0 4px 0 26px; border: none; border-radius: 999px; background: #111111; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: space-between; white-space: nowrap;">{{btnLabel}}<span class="badge" style="width: 50px; height: 50px; border-radius: 999px; background: #FFFFFF; color: #111111; display: inline-flex; align-items: center; justify-content: center;"><span class="arrows"><svg class="a1" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg><svg class="a2" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 16 16 8"></path><path d="M9.5 8H16v6.5"></path></svg></span></span></button>
+            </sc-if>
+            <sc-if value="{{btnBusy}}" hint-placeholder-val="{{false}}">
+              <button type="button" disabled="disabled" aria-disabled="true" style="width: 100%; height: 58px; padding: 0 4px 0 26px; border: none; border-radius: 999px; background: #3B3B3B; color: #FFFFFF; font-family: 'Manrope', sans-serif; font-size: 17px; font-weight: 500; cursor: wait; display: inline-flex; align-items: center; justify-content: space-between;">{{busyLabel}}<span style="width: 50px; height: 50px; border-radius: 999px; background: rgba(255,255,255,0.18); display: inline-flex; align-items: center; justify-content: center;"><span class="spin" style="width: 20px; height: 20px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.35); border-top-color: #FFFFFF; display: block;"></span></span></button>
+            </sc-if>
+          </div>
+
+          <p style="margin: 24px 0 0 0; font-size: 16px; line-height: 26px; color: #3B3B3B;">{{swapLead}} <a href="#top" class="ulink focusring" onClick="{{swap}}" style="font-weight: 600; color: #111111;">{{swapLink}}</a></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================== THE PHOTOGRAPH SIDE ===================== -->
+    <div class="photoside" style="position: relative; overflow: hidden; background: #EFE7DA;">
+      <img class="photo-tone" src="./assets/dfe6a8fa8f284f6d6ba93253816d0696.jpg" alt="Daylight falling through leaves onto a cream plaster wall." style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block;">
+      <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,9,6,0) 40%, rgba(10,9,6,0.34) 100%);"></div>
+      <div class="glasscap" style="position: absolute; left: 40px; right: 40px; bottom: 40px; border-radius: 16px; padding: 26px 28px; background: rgba(24,24,24,0.58); border: 1px solid rgba(255,255,255,0.20); box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 20px 56px rgba(17,17,17,0.24);">
+        <p style="margin: 0; font-size: 22px; line-height: 32px; font-weight: 300; color: #FFFFFF;">{{capLine}}</p>
+      </div>
+    </div>
+
+  </div>
+  </div>
+
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  state = { screen: 'login', st: 'empty' };
+  go = (p) => () => this.setState(p);
+
+  renderVals() {
+    const S = this.state;
+    const chip = (on) => ({ bg: on ? '#FFFFFF' : 'rgba(255,255,255,0.08)', fg: on ? '#111111' : '#FFFFFF', bd: on ? '#FFFFFF' : 'rgba(255,255,255,0.26)' });
+    const reg = S.screen === 'register';
+
+    const screens = [['login','Log in'],['register','Create an account']]
+      .map(([id,label]) => Object.assign({ label, pick: this.go({ screen: id, st: 'empty' }) }, chip(S.screen === id)));
+
+    const defs = [['empty','Empty'],['errors','Field errors'],['busy', reg ? 'Creating' : 'Signing in'],
+                  ['wrong','Wrong details'],['taken','Email already used'],['throttled','Too many attempts'],
+                  ['server','Server error'],['noglass','Reduced transparency']];
+    const states = defs
+      .filter(([id]) => (id !== 'taken' || reg) && (id !== 'wrong' || !reg))
+      .map(([id,label]) => Object.assign({ label, pick: this.go({ st: id }) }, chip(S.st === id)));
+
+    const err = S.st === 'errors';
+    const line = (bad) => bad ? '2px solid #9E3B2E' : '1px solid #D6D6D6';
+    const col  = (bad) => bad ? '#9E3B2E' : '#3B3B3B';
+
+    return {
+      screens, states,
+      isLogin: !reg, isRegister: reg,
+      noglassCls: S.st === 'noglass' ? 'noglass' : '',
+      title: reg ? 'Create an account' : 'Log in',
+      sub: reg ? 'It takes a minute, and it keeps your orders and your requests in one place.'
+               : 'For your orders and your treatment requests.',
+      capLine: reg ? 'Your orders and requests, in one place.'
+                   : 'A treatment request needs an account. A consultation does not.',
+
+      errFields: err,
+      errTaken: S.st === 'taken',
+      errPassLogin: err && !reg,
+      msgWrong: S.st === 'wrong', msgThrottled: S.st === 'throttled', msgServer: S.st === 'server',
+
+      nameVal: err ? '' : (reg ? 'Nihan Kuruppu' : ''),
+      emailVal: S.st === 'empty' || err ? (err ? '' : '') : 'nihan@example.com',
+      phoneVal: err ? '0771' : (reg ? '077 123 4567' : ''),
+      passVal: S.st === 'empty' || err ? '' : '••••••••••••',
+      nameC: col(err), emailC: col(err || S.st === 'taken'), phoneC: col(err), passC: col(err),
+      nameB: line(err), emailB: line(err || S.st === 'taken'), phoneB: line(err), passB: line(err),
+
+      btnIdle: S.st !== 'busy', btnBusy: S.st === 'busy',
+      btnLabel: reg ? 'Create account' : 'Sign in',
+      busyLabel: reg ? 'Creating your account' : 'Signing in',
+      swapLead: reg ? 'Already have an account?' : 'New here?',
+      swapLink: reg ? 'Log in' : 'Create an account',
+      swap: this.go({ screen: reg ? 'login' : 'register', st: 'empty' }),
+      submit: this.go({ st: 'busy' }),
+      noop: (e) => { if (e && e.preventDefault) e.preventDefault(); }
+    };
+  }
+}
+</script>
+</body>
+</html>
