@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CheckoutFormBody, collectionNote } from "@/components/checkout-form";
 import type { Cart } from "@/lib/cart";
+import type { QuoteState } from "@/lib/use-quote";
 
 // The form uses the router, and there is none outside Next.js, so these tests give it a stand-in.
 vi.mock("next/navigation", async (importOriginal) => ({
@@ -124,7 +125,10 @@ describe("CheckoutFormBody for a logged-in customer", () => {
 
 // What the green note under Collection says about the fee: only what the API's quote says, and nothing about the fee until it has.
 describe("collectionNote", () => {
-  const quote = (deliveryFee: string) => ({ status: "ready", quote: { fulfilmentType: "COLLECTION", items: [], subtotal: "3750.00", deliveryFee, total: "3750.00", canOrder: true } }) as const;
+  const quote = (deliveryFee: string): QuoteState => ({
+    status: "ready",
+    quote: { fulfilmentType: "COLLECTION", items: [], subtotal: "3750.00", deliveryFee, total: "3750.00", canOrder: true },
+  });
 
   it("says only that we will call, until the API has answered", () => {
     expect(collectionNote({ status: "loading", previous: null })).toBe("We will call you when it is ready to collect.");
