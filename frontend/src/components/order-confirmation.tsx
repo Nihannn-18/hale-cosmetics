@@ -1,67 +1,110 @@
-import Link from "next/link";
-
-import { primaryButton, textLink } from "@/components/button-styles";
-import { StatusBadge } from "@/components/status-badge";
+import { PillButton } from "@/components/ui/pill-button";
+import { StatusChip } from "@/components/ui/status-chip";
+import { Tick } from "@/components/ui/states";
+import { formatPrice } from "@/lib/money";
 import type { OrderResponse } from "@/lib/orders";
-import { formatLocalPhone } from "@/lib/phone";
 
+const ROW = "py-[6px]";
+const LABEL = `${ROW} w-2/5 text-left font-normal text-ink-3`;
+const VALUE = `${ROW} font-ref text-[14px]`;
+
+// What the owner has set up for a bank transfer, as a small table with the order number to quote. A transfer whose details are not set up
+// yet says we will give them when we call.
 function BankBox({ order }: { order: OrderResponse }) {
   const bank = order.bankTransferDetails;
+
   return (
-    <div className="mt-[22px] rounded-md border border-champagne-100 bg-sand-75 px-6 py-[22px]">
-      <div className="text-[11px] uppercase tracking-[0.18em] text-champagne-900">Bank transfer details</div>
+    <div className="mt-6 rounded-card border border-line-1 bg-paper-3 p-7">
       {bank ? (
-        <p className="mt-[10px] text-[14px] leading-[1.9]">
-          {bank.bank}
-          <br />
-          Account name: {bank.accountName}
-          <br />
-          Account no: {bank.accountNumber}
-          <br />
-          {bank.note}
-        </p>
+        <>
+          <h2 className="text-[17px] font-semibold leading-[25px]">Bank transfer details</h2>
+          <table className="mt-4 w-full text-[15px] leading-6">
+            <tbody>
+              <tr>
+                <th scope="row" className={LABEL}>
+                  Account name
+                </th>
+                <td className={VALUE}>{bank.accountName}</td>
+              </tr>
+              <tr>
+                <th scope="row" className={LABEL}>
+                  Account number
+                </th>
+                <td className={VALUE}>{bank.accountNumber}</td>
+              </tr>
+              <tr>
+                <th scope="row" className={LABEL}>
+                  Bank and branch
+                </th>
+                <td className={VALUE}>{bank.bank}</td>
+              </tr>
+              <tr>
+                <th scope="row" className={LABEL}>
+                  Reference to use
+                </th>
+                <td className={VALUE}>{order.orderNo}</td>
+              </tr>
+            </tbody>
+          </table>
+          {bank.note ? <p className="mt-4 t-small text-ink-3">{bank.note}</p> : null}
+        </>
       ) : (
-        <p className="mt-[10px] text-[14px] leading-[1.9]">We will give you the bank details when we call to confirm.</p>
+        <>
+          <h2 className="text-[17px] font-semibold leading-[25px]">Paying by bank transfer</h2>
+          <p className="mt-2.5 t-body text-ink-2">We will call you with the bank details.</p>
+        </>
       )}
     </div>
   );
 }
 
-// The page after an order is placed. Everything on it is what the API answered when the order was placed, including the
-// bank details (which only come once the owner has set them up).
+// The page after an order is placed (Public-v2-Shopping, "Order confirmed"). Everything on it is what the API answered when the order was
+// placed, including the bank details (which only come once the owner has set them up) and every price.
 export function OrderConfirmation({ order }: { order: OrderResponse }) {
-  const phone = formatLocalPhone(order.customerPhone);
-  const when = order.fulfilmentType === "DELIVERY" ? "before dispatch" : "before it is ready";
-
   return (
-    <div className="max-w-[720px]">
-      <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-hidden="true">
-        <circle cx="26" cy="26" r="25" className="stroke-champagne-500" strokeWidth="1" />
-        <path d="M15 27l8 8 15-16" className="stroke-champagne-500" strokeWidth="1.4" />
-      </svg>
-      <h1 className="mt-6 font-display text-[length:clamp(32px,4vw,50px)] font-light">Order placed</h1>
-      <p className="mt-4 text-[16px] font-light leading-[1.8] text-espresso-900/74">
-        We will call you on {phone} to confirm {when}. Keep your reference number.
-      </p>
+    <div className="mx-auto max-w-[760px] font-ui">
+      <div className="text-center">
+        <Tick large />
+        <h1 className="t-h2 mt-6">Order placed</h1>
+        <div className="mt-3.5 font-ref text-[18px] font-medium tracking-[0.02em]">{order.orderNo}</div>
+        <div className="mt-3.5">
+          <StatusChip kind="order" status={order.status} />
+        </div>
+        <p className="mx-auto mt-[18px] max-w-[480px] text-[17px] font-light leading-[27px] text-ink-2">
+          We will call you to confirm it. Keep the reference above — it is how you check where the order is.
+        </p>
+      </div>
 
-      <div className="mt-7 rounded-md border border-espresso-900/14 px-6 py-[22px]">
-        <div className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/68">Reference</div>
-        <div className="mt-2 font-mono text-[22px]">{order.orderNo}</div>
-        <div className="mt-[14px]">
-          <StatusBadge status={order.status} variant="dot" />
+      <div className="mt-10 rounded-card border border-line-1 p-7">
+        <h2 className="text-[17px] font-semibold leading-[25px]">What you ordered</h2>
+        <ul className="mt-4">
+          {order.items.map((item) => (
+            <li key={item.productName} className="flex justify-between gap-4 border-b border-line-1 py-2.5 text-[15px] leading-[23px]">
+              <span className="text-ink-2">
+                {item.quantity} × {item.productName}
+              </span>
+              <span className="font-medium whitespace-nowrap">{formatPrice(item.lineTotal)}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-3.5 flex justify-between text-[15px]">
+          <span className="text-ink-3">Delivery</span>
+          <span>{order.deliveryFee === "0.00" ? "No delivery fee" : formatPrice(order.deliveryFee)}</span>
+        </div>
+        <div className="mt-3 flex justify-between border-t border-line-1 pt-3 text-[20px] font-semibold">
+          <span>Total</span>
+          <span>{formatPrice(order.total)}</span>
         </div>
       </div>
 
       {order.paymentPreference === "BANK_TRANSFER" ? <BankBox order={order} /> : null}
 
       {/* Only the reference goes in the address, never the phone: the person types that on the track page. */}
-      <div className="mt-7 flex flex-wrap gap-4">
-        <Link href={`/track?ref=${encodeURIComponent(order.orderNo)}`} className={primaryButton}>
-          Track this order
-        </Link>
-        <Link href="/shop" className={textLink}>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <PillButton href={`/track?ref=${encodeURIComponent(order.orderNo)}`}>Track this order</PillButton>
+        <PillButton href="/shop" tone="inkOutline">
           Continue shopping
-        </Link>
+        </PillButton>
       </div>
     </div>
   );

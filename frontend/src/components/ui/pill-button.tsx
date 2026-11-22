@@ -10,8 +10,9 @@ import type { ComponentProps, ReactNode } from "react";
 //   onDark   white pill, ink badge: on a dark ground ("Shop skincare")
 //   glass    dark glass pill with no badge, for a photograph ("View treatments")
 //   outline  white pill with a hairline and no badge, a second action beside the primary one ("Track an order")
+//   inkOutline  the same, with an ink line ("Continue shopping")
 type Shared = {
-  tone?: "onLight" | "onDark" | "glass" | "outline";
+  tone?: "onLight" | "onDark" | "glass" | "outline" | "inkOutline";
   // Fills the width of its row and keeps the badge at the far end (the cart drawer's Checkout).
   fullWidth?: boolean;
   // 52 px high with a 44 px badge and 15 px words, for a button inside a tile (the treatments' dark tile).
@@ -87,7 +88,7 @@ function Badge({ look, loading, compact, crossed }: { look: string; loading: boo
 
 export function PillButton(props: AsButton | AsLink) {
   const { tone = "onLight", loading = false, fullWidth = false, compact = false, crossed = false, children, ...rest } = props;
-  const plain = tone === "glass" || tone === "outline";
+  const plain = tone === "glass" || tone === "outline" || tone === "inkOutline";
   const disabled = !plain && "disabled" in rest && Boolean(rest.disabled);
 
   let body: string;
@@ -97,6 +98,9 @@ export function PillButton(props: AsButton | AsLink) {
     badge = "";
   } else if (tone === "outline") {
     body = "border border-line-1 bg-paper px-6 text-ink hover:border-ink";
+    badge = "";
+  } else if (tone === "inkOutline") {
+    body = "border border-ink bg-paper px-6 text-ink hover:bg-paper-glint";
     badge = "";
   } else if (disabled) {
     body = "bg-line-1 text-ink-disabled cursor-not-allowed pl-7 pr-1";

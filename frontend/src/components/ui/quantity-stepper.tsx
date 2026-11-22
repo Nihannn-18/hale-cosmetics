@@ -7,13 +7,14 @@ type QuantityStepperProps = {
   label?: string;
   min?: number;
   max?: number;
-  // 48 px high by default; 56 px on the product page; 36 px in a cart line.
-  size?: "default" | "large" | "compact";
+  // 48 px high by default; 56 px on the product page; 44 px on a line of the cart page; 36 px in the drawer.
+  size?: "default" | "large" | "cart" | "compact";
 };
 
 const SIZES = {
   default: { box: "h-12", button: "size-12", value: "min-w-11 t-button" },
   large: { box: "h-14", button: "h-14 w-[52px]", value: "min-w-11 t-button" },
+  cart: { box: "h-11", button: "size-11", value: "min-w-7 text-[16px] font-medium" },
   compact: { box: "h-9", button: "size-9 pointer-coarse:size-11", value: "min-w-6 text-[15px] font-medium" },
 } as const;
 

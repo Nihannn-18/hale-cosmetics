@@ -25,17 +25,25 @@ function view(overrides: Partial<Props> = {}) {
   );
 }
 
-// The Track an order design: a reference and the phone the order was made with, "Find my order", and below the result.
+// The Track an order board (Public-v2-Shopping, "Track"): a box with the reference and the phone the order was made with, "Find my order", and below
+// the result.
 describe("TrackFormView", () => {
-  it("asks for the reference and the phone, and offers Find my order", () => {
+  it("asks for the reference and the phone, with the board's placeholders, and offers Find my order", () => {
     const html = view();
 
-    expect(html).toContain("Reference number");
-    expect(html).toContain("Phone number");
-    expect(html).toContain('placeholder="ORD-000000"');
-    expect(html).toContain('placeholder="07x xxx xxxx"');
+    expect(html).toContain(">Reference<");
+    expect(html).toContain(">Phone number<");
+    expect(html).toContain('placeholder="ORD-000123"');
+    expect(html).toContain('placeholder="07XXXXXXXX"');
     expect(html).toContain("Find my order");
-    expect(html).not.toContain("HAL-0000-0000");
+  });
+
+  it("is a bordered box of 28 px, the two fields in two columns (one on a narrow page), the reference in the mono face", () => {
+    const html = view();
+
+    expect(html).toMatch(/<form[^>]*rounded-card border border-line-1 p-7/);
+    expect(html).toContain("grid-cols-2 gap-6 @max-[560px]/page:grid-cols-1");
+    expect(html).toMatch(/<input[^>]*name="reference"[^>]*font-ref|<input[^>]*font-ref[^>]*name="reference"/);
   });
 
   it("is a form that would post, so a reference and a phone can never end up in the address", () => {
@@ -59,7 +67,7 @@ describe("TrackFormView", () => {
     expect(html).toContain("Enter the phone number you ordered or booked with.");
   });
 
-  it("holds the button and says it is working while it looks the order up", () => {
+  it("holds the button with a spinner and says it is working while it looks the order up", () => {
     const html = view({ searching: true });
 
     expect(html).toMatch(/<button[^>]*\sdisabled=""/);
@@ -68,27 +76,37 @@ describe("TrackFormView", () => {
     expect(html).toContain('aria-busy="true"');
   });
 
-  it("says, for an order that was not found, what the design says and gives the shop's phone number", () => {
+  it("says, for anything that was not found, what to check and where to ask, with the shop's WhatsApp number", () => {
     const html = view({ outcome: { status: "notfound", subject: "order" } });
 
-    expect(html).toContain("No order matches that reference and phone number.");
-    expect(html).toContain(`Check the reference on your confirmation, or call us on ${business.phone}.`);
-    expect(html).toContain("border-clay-500/40");
+    expect(html).toContain("We could not find that");
+    expect(html).toContain("Check the reference and the phone number. They have to be the ones on the order.");
+    expect(html).toMatch(new RegExp(`<a [^>]*href="${business.whatsappUrl.replace(/[.?]/g, "\\$&")}"[^>]*>${business.phone}</a>`));
+    expect(html).toContain("M15.4 15.4 20 20");
+  });
+
+  it("says the same for an order and for a booking, because the board does", () => {
+    const booking = view({ outcome: { status: "notfound", subject: "booking" } });
+    const order = view({ outcome: { status: "notfound", subject: "order" } });
+
+    expect(booking).toContain("We could not find that");
+    expect(order).toContain("We could not find that");
   });
 
   it("turns only the reference line clay for a miss, as the design does, and never says which part was wrong", () => {
     const html = view({ outcome: { status: "notfound", subject: "order" } });
 
     expect(html.match(/aria-invalid="true"/g)).toHaveLength(1);
-    expect(html).not.toContain("text-clay-500");
     expect(html).not.toMatch(/phone number is (wrong|incorrect)/i);
   });
 
-  it("shows a failure in the same kind of box, with its own words, and does not flag the reference", () => {
+  it("shows a failure in a clay box with its own words, as an alert, and does not call it a miss or flag the reference", () => {
     const html = view({ outcome: { status: "error", message: "We could not reach the server. Check your connection and try again." } });
 
     expect(html).toContain("We could not reach the server. Check your connection and try again.");
-    expect(html).not.toContain("No order matches");
+    expect(html).toContain("border-clay bg-clay-tint");
+    expect(html).toContain('role="alert"');
+    expect(html).not.toContain("We could not find that");
     expect(html).not.toContain("aria-invalid");
   });
 
@@ -97,18 +115,7 @@ describe("TrackFormView", () => {
 
     expect(html).toContain("ORD-000123");
     expect(html).toContain("Placed 20 Nov 2026 · Rs. 13,950");
-    expect(html).not.toContain("No order matches");
-  });
-
-  it("says, for a booking that was not found, that no booking matches, and keeps the order wording for an order", () => {
-    const booking = view({ outcome: { status: "notfound", subject: "booking" } });
-    const order = view({ outcome: { status: "notfound", subject: "order" } });
-
-    expect(booking).toContain("No booking matches that reference and phone number.");
-    expect(booking).not.toContain("No order matches");
-    expect(booking).toContain(`Check the reference on your confirmation, or call us on ${business.phone}.`);
-    expect(order).toContain("No order matches that reference and phone number.");
-    expect(order).not.toContain("No booking matches");
+    expect(html).not.toContain("We could not find that");
   });
 
   it("shows the booking card for a booking request that was found, and not the order card", () => {
@@ -116,12 +123,8 @@ describe("TrackFormView", () => {
 
     expect(html).toContain("BKG-000045");
     expect(html).toContain("Your request is pending. We will confirm it with you.");
-    expect(html).not.toContain("No booking matches");
+    expect(html).not.toContain("We could not find that");
     expect(html).not.toContain("Placed");
-  });
-
-  it("asks for the reference from an order or a booking confirmation, as the field says", () => {
-    expect(view()).toContain('placeholder="ORD-000000"');
   });
 
   it("leaves the button free to press when nothing is being looked up", () => {
@@ -131,6 +134,12 @@ describe("TrackFormView", () => {
   it("keeps a polite live region on the page at all times, so a result is announced when it arrives", () => {
     expect(view()).toContain('aria-live="polite"');
     expect(view({ outcome: { status: "notfound", subject: "order" } })).toContain('aria-live="polite"');
+  });
+
+  it("has no first-round tokens", () => {
+    const html = view({ outcome: { status: "notfound", subject: "order" } });
+
+    expect(html).not.toMatch(/espresso|champagne|clay-500|font-display|uppercase/);
   });
 });
 

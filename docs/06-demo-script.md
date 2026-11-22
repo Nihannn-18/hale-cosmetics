@@ -32,7 +32,7 @@ The home page opens with the **splash** (the bottle, the HALE logo, then the scr
 ## 2. A guest orders, and the owner processes the order
 
 1. **Customer:** open the product, **Add to cart** (a notice "Added to cart — ..." appears at the top right; on the home page the cards have an **Add to cart** bar too), press the bag icon to open the cart drawer (change a quantity and the subtotal follows the server's price), then **Checkout**.
-2. Fill Full name, Phone number (`077 123 4567`), Email, choose **Delivery** and an Address. The summary shows the product plus the delivery fee: the total is calculated by the server, not the page (R7). **Place order**.
+2. Fill Full name, Phone number (`077 123 4567`), Email, choose **Delivery** and write the Delivery address (the order can also carry a note under "Anything we should know?"). The summary shows the product plus the delivery fee: the total is calculated by the server, not the page (R7). **Place order**.
 3. The confirmation shows the **reference** (`ORD-000001`). Keep it.
 4. **Customer:** `/track`, enter the reference and the phone number, **Find my order**: status Placed.
 5. **Owner:** Orders. The new order is at the top. Open it: **Confirm order**, then **Mark dispatched**, then **Mark completed**. Each button changes the status line and the owner can also press **Message on WhatsApp**, which opens a pre-filled chat (the website sends no messages itself).

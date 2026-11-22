@@ -28,7 +28,7 @@ test("a guest orders a serum and the owner takes the order to Completed", async 
   await page.getByLabel("Full name").fill(`Journey Guest ${tag}`);
   await page.getByLabel("Phone number").fill(phone);
   await page.getByLabel("Email").fill(`guest-${tag}@example.test`);
-  await page.getByLabel("Address").fill("12 Galle Road, Panadura");
+  await page.getByLabel("Delivery address").fill("12 Galle Road, Panadura");
 
   // The total is the server's: Rs. 2,000 for the serum and Rs. 450 flat delivery (the fee the test API runs with).
   await expect(page.getByText("Rs. 2,450")).toBeVisible();
@@ -36,12 +36,12 @@ test("a guest orders a serum and the owner takes the order to Completed", async 
 
   await expect(page).toHaveURL(/\/checkout\/confirmed/);
   await expect(page.getByRole("heading", { name: "Order placed" })).toBeVisible();
-  const reference = (await page.locator("div.font-mono").first().innerText()).trim();
+  const reference = (await page.locator("div.font-ref").first().innerText()).trim();
   expect(reference).toMatch(/^ORD-/);
 
   // The guest finds the order again with the reference and the phone number.
   await page.goto("/track");
-  await page.getByLabel("Reference number").fill(reference);
+  await page.getByLabel("Reference", { exact: true }).fill(reference);
   await page.getByLabel("Phone number").fill(phone);
   await page.getByRole("button", { name: "Find my order" }).click();
   await expect(page.getByText(reference)).toBeVisible();
@@ -67,7 +67,7 @@ test("a guest orders a serum and the owner takes the order to Completed", async 
 
   // The guest sees the order has been completed.
   await page.goto("/track");
-  await page.getByLabel("Reference number").fill(reference);
+  await page.getByLabel("Reference", { exact: true }).fill(reference);
   await page.getByLabel("Phone number").fill(phone);
   await page.getByRole("button", { name: "Find my order" }).click();
   await expect(page.getByText("Status: Completed")).toBeVisible();

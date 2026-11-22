@@ -20,6 +20,7 @@ const VALID: CheckoutValues = {
   fulfilmentType: "COLLECTION",
   deliveryAddress: "",
   paymentPreference: "CASH",
+  notes: "",
 };
 
 function problems(values: Partial<CheckoutValues>, asGuest = true): Record<string, string> {
@@ -38,7 +39,7 @@ describe("checkoutSchema for a guest", () => {
   });
 
   it("asks for a name, and not more than the API allows", () => {
-    expect(problems({ fullName: "   " }).fullName).toBe("Enter your name.");
+    expect(problems({ fullName: "   " }).fullName).toBe("Enter the name we should ask for.");
     expect(problems({ fullName: "x".repeat(151) }).fullName).toBe("Use 150 characters or fewer.");
     expect(problems({ fullName: "x".repeat(150) }).fullName).toBeUndefined();
   });
@@ -61,6 +62,12 @@ describe("checkoutSchema for a guest", () => {
     // The edge itself: 255 characters is allowed and 256 is not ("@example.lk" is 11 characters).
     expect(problems({ email: `${"a".repeat(244)}@example.lk` }).email).toBeUndefined();
     expect(problems({ email: `${"a".repeat(245)}@example.lk` }).email).toBe("Use 255 characters or fewer.");
+  });
+
+  it("keeps the note to what the API allows, and does not need one", () => {
+    expect(problems({ notes: "" }).notes).toBeUndefined();
+    expect(problems({ notes: "x".repeat(1000) }).notes).toBeUndefined();
+    expect(problems({ notes: "x".repeat(1001) }).notes).toBe("Use 1000 characters or fewer.");
   });
 
   it("needs a delivery address for delivery, and none for collection", () => {
@@ -135,6 +142,14 @@ describe("buildOrderRequest", () => {
     const request = buildOrderRequest(VALID, items, false);
 
     expect("customer" in request).toBe(false);
+  });
+
+  it("sends the note for the order when there is one, trimmed, and nothing when there is not (the API takes up to 1000 characters)", () => {
+    const withNote = buildOrderRequest({ ...VALID, notes: "  Please call before delivery  " }, items, true);
+    const without = buildOrderRequest({ ...VALID, notes: "   " }, items, true);
+
+    expect(withNote.notes).toBe("Please call before delivery");
+    expect("notes" in without).toBe(false);
   });
 
   it("passes the payment choice on", () => {
