@@ -3,7 +3,7 @@ import { expect, test, type Browser, type Locator, type Page } from "@playwright
 import { SITE, skipSplash } from "./support";
 
 // The landing page's motion, from the design: the hero's text enters when the splash ends, the sections reveal as they scroll into
-// view, the prices count up, and the hero's dark button leans toward the pointer. All of it stays out of the way of reduced motion and
+// view, the prices count up, and the hero's white button leans toward the pointer. All of it stays out of the way of reduced motion and
 // of a browser without scripts. Opacity is read from the page's own computed styles, because a faded out element is still "visible"
 // to Playwright.
 const SPLASH = "#hale-splash";
@@ -39,24 +39,29 @@ async function visitor(browser: Browser, options: { reducedMotion?: "reduce"; ja
   return { context, page: await context.newPage() };
 }
 
-// The first line of the heading, and the one under the section that is far down the page (the WhatsApp band).
+// The part of the first line of the heading that slides up out of its mask, the chip above the heading (the part that fades), and the
+// section that is far down the page (the WhatsApp band).
 const firstLine = (page: import("@playwright/test").Page) => page.locator("h1 > span > span").first();
+const chip = (page: import("@playwright/test").Page) => page.getByText("Skincare and treatments", { exact: true }).locator("..");
+// The hero loads inside a Suspense boundary whose stand-in is the same hero without its caption; for a moment after the page has loaded
+// both can be in the document, so a check of the hero waits until the real one has taken the stand-in's place.
+const heroSettled = (page: import("@playwright/test").Page) => expect(page.locator("section#top")).toHaveCount(1, { timeout: 30_000 });
 const band = (page: import("@playwright/test").Page) => page.locator('[data-reveal][aria-labelledby="whatsapp-heading"]');
 
 test("the hero's text waits under the splash and enters when the splash goes", async ({ browser }) => {
   const { context, page } = await visitor(browser, { seen: false });
-  // Watch the page, all the time, for the text being held back while the cover is on it. The class that holds it back is read, not the
-  // computed opacity: how far a transition has got is only seen when the page happens to be sampled, and a slow machine can miss a
-  // state that lasts a few seconds.
+  // Watch the page, all the time, for the text being held back while the cover is on it. The classes that hold it back are read, not the
+  // computed styles: how far a transition has got is only seen when the page happens to be sampled, and a slow machine can miss a
+  // state that lasts a few seconds. The chip fades up (opacity-0); a line of the heading waits below its mask (translate-y-full).
   await page.addInitScript(() => {
-    const held = window as unknown as { __held: { eyebrow: boolean; line: boolean } };
-    held.__held = { eyebrow: false, line: false };
+    const held = window as unknown as { __held: { chip: boolean; line: boolean } };
+    held.__held = { chip: false, line: false };
     new MutationObserver(() => {
       if (!document.getElementById("hale-splash")) return;
       const line = document.querySelector("h1 > span > span");
-      const eyebrow = [...document.querySelectorAll("p")].find((element) => element.textContent === "Cosmetics & aesthetics");
-      if (line?.className.includes("opacity-0")) held.__held.line = true;
-      if (eyebrow?.className.includes("opacity-0")) held.__held.eyebrow = true;
+      const chip = [...document.querySelectorAll("span")].find((element) => element.textContent === "Skincare and treatments" && element.children.length === 0)?.parentElement;
+      if (line?.className.includes("translate-y-full")) held.__held.line = true;
+      if (chip?.className.includes("opacity-0")) held.__held.chip = true;
     }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
   });
 
@@ -67,10 +72,12 @@ test("the hero's text waits under the splash and enters when the splash goes", a
 
   await page.keyboard.press("Space");
   await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: HAPPENS });
-  expect(await page.evaluate(() => (window as unknown as { __held: unknown }).__held), "held back while the cover was up").toEqual({ eyebrow: true, line: true });
-  // And now it enters, one part after another.
-  await expect.poll(() => opacityOf(firstLine(page)), { timeout: HAPPENS }).toBe("1");
-  await expect.poll(() => opacityOf(page.getByText("Beauty inspired by real life").first()), { timeout: HAPPENS }).toBe("1");
+  await heroSettled(page);
+  expect(await page.evaluate(() => (window as unknown as { __held: unknown }).__held), "held back while the cover was up").toEqual({ chip: true, line: true });
+  // And now it enters, one part after another: the line slides into its place, the chip and the buttons fade up.
+  await expect(firstLine(page)).toHaveClass(/translate-y-0/, { timeout: HAPPENS });
+  await expect.poll(() => opacityOf(chip(page)), { timeout: HAPPENS }).toBe("1");
+  await expect.poll(() => opacityOf(page.getByRole("link", { name: /view treatments/i }).locator("..")), { timeout: HAPPENS }).toBe("1");
 
   await context.close();
 });
@@ -79,9 +86,12 @@ test("with no splash the hero is simply there", async ({ browser }) => {
   const { context, page } = await visitor(browser);
 
   await page.goto("/");
+  await heroSettled(page);
 
-  expect(await opacityOf(firstLine(page))).toBe("1");
-  expect(await opacityOf(page.getByText("Beauty inspired by real life").first())).toBe("1");
+  await expect(firstLine(page)).toHaveClass(/translate-y-0/);
+  await expect(firstLine(page)).not.toHaveClass(/translate-y-full/);
+  expect(await opacityOf(chip(page))).toBe("1");
+  expect(await opacityOf(page.getByRole("link", { name: /view treatments/i }).locator(".."))).toBe("1");
   await context.close();
 });
 
@@ -204,10 +214,12 @@ test("the prices count up from nothing to the API's price when they scroll into 
   await context.close();
 });
 
-test("the hero's dark button leans toward the pointer and comes back, and stays put for reduced motion", async ({ browser }) => {
+test("the hero's white button leans toward the pointer and comes back, and stays put for reduced motion", async ({ browser }) => {
   const { context, page } = await visitor(browser);
   await page.goto("/");
   await running(page);
+  // The hero loads inside a Suspense boundary: it is the real one, and has taken its handlers, only once the stand-in has gone.
+  await heroSettled(page);
   const button = page.getByRole("link", { name: /shop skincare/i }).first();
   // How far the button has leaned across, in pixels (0 when it has not).
   const leaning = () =>
@@ -218,10 +230,22 @@ test("the hero's dark button leans toward the pointer and comes back, and stays 
 
   // The button's width changes when the web font arrives, so it is measured after that, and just before the pointer goes to its edge.
   await page.evaluate(() => document.fonts.ready);
+  // The hero is taller than the window, so the button is brought into view first (the pointer has to be on it to lean it).
+  await button.scrollIntoViewIfNeeded();
   expect(await leaning()).toBe(0);
   const box = (await button.boundingBox())!;
-  await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2);
-  await expect.poll(leaning).toBeGreaterThan(2);
+  // The pointer is moved about its edge until the button answers: a move made before the page has taken hold of the button is lost.
+  let nudge = 0;
+  await expect
+    .poll(
+      async () => {
+        nudge = 1 - nudge;
+        await page.mouse.move(box.x + box.width - 1 - nudge, box.y + box.height / 2);
+        return leaning();
+      },
+      { timeout: HAPPENS },
+    )
+    .toBeGreaterThan(2);
   expect(await leaning()).toBeLessThanOrEqual(3.5);
 
   await page.mouse.move(box.x - 40, box.y - 40);
@@ -231,7 +255,9 @@ test("the hero's dark button leans toward the pointer and comes back, and stays 
   const calm = await visitor(browser, { reducedMotion: "reduce" });
   await calm.page.goto("/");
   await running(calm.page);
+  await heroSettled(calm.page);
   const still = calm.page.getByRole("link", { name: /shop skincare/i }).first();
+  await still.scrollIntoViewIfNeeded();
   const stillBox = (await still.boundingBox())!;
   await calm.page.mouse.move(stillBox.x + stillBox.width - 1, stillBox.y + stillBox.height / 2);
   await calm.page.waitForTimeout(400);

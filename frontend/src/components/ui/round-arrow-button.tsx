@@ -10,17 +10,25 @@ const CHEVRON = {
 export function RoundArrowButton({
   direction,
   label,
+  tone = "solid",
   ...button
-}: Omit<ComponentProps<"button">, "children" | "aria-label"> & { direction: "previous" | "next"; label: string }) {
+}: Omit<ComponentProps<"button">, "children" | "aria-label"> & {
+  direction: "previous" | "next";
+  label: string;
+  // The landing page's carousel arrows are light glass over the page.
+  tone?: "solid" | "glass";
+}) {
   const look = button.disabled
-    ? "border-line-soft text-ink-faint cursor-not-allowed"
-    : "border-line-1 text-ink shadow-elev-1";
+    ? "border-line-soft bg-paper text-ink-faint cursor-not-allowed"
+    : tone === "glass"
+      ? "glass-badge shadow-elev-1"
+      : "border-line-1 bg-paper text-ink shadow-elev-1";
 
   return (
     <button
       type="button"
       aria-label={label}
-      className={`press inline-flex size-12 min-h-11 items-center justify-center rounded-pill border bg-paper focus-visible:focus-ring ${look}`}
+      className={`press inline-flex size-12 min-h-11 items-center justify-center rounded-pill border focus-visible:focus-ring ${look}`}
       {...button}
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

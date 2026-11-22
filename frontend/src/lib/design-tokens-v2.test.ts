@@ -454,6 +454,76 @@ describe("utilities for the tokens", () => {
     expect(block).toContain("hale-fade 200ms linear both");
   });
 
+  it("slot-dark is the ground behind the landing page's dark photographs", () => {
+    expect(declared("--color-slot-dark")).toBe("#1A1713");
+  });
+
+  it("hero-scrim lays a foot, a wedge from the left and a flat layer over the hero, and band-scrim a wedge and a flat layer over the band", () => {
+    const hero = (cssBlock(css, "@utility hero-scrim {") ?? "").replace(/\s+/g, " ");
+    const band = (cssBlock(css, "@utility band-scrim {") ?? "").replace(/\s+/g, " ");
+
+    expect(hero).toContain("linear-gradient(180deg, rgba(10, 9, 6, 0) 48%, rgba(10, 9, 6, 0.42) 100%)");
+    expect(hero).toContain("linear-gradient(90deg, rgba(10, 9, 6, 0.30) 0%, rgba(10, 9, 6, 0) 58%)");
+    expect(hero).toContain("linear-gradient(rgba(10, 9, 6, 0.50), rgba(10, 9, 6, 0.50))");
+    expect(band).toContain("linear-gradient(90deg, rgba(10, 9, 6, 0.22) 0%, rgba(10, 9, 6, 0) 54%)");
+    expect(band).toContain("linear-gradient(rgba(10, 9, 6, 0.62), rgba(10, 9, 6, 0.62))");
+  });
+
+  it.each(["scroll-wipe", "scroll-word", "scroll-parallax", "scroll-settle"])(
+    "%s follows the scroll only where the browser can tie an animation to it, and is not there for reduced motion",
+    (name) => {
+      const block = (cssBlock(css, `@utility ${name} {`) ?? "").replace(/\s+/g, " ");
+
+      expect(block, `no @utility ${name}`).not.toBe("");
+      expect(block).toContain("@supports (animation-timeline: view())");
+      expect(block).toContain("@media (prefers-reduced-motion: no-preference)");
+      expect(block).toContain("animation-timeline: view();");
+    },
+  );
+
+  it("scroll-wipe opens a photograph from the top over 900 ms, from a 1.06 zoom", () => {
+    const block = (cssBlock(css, "@utility scroll-wipe {") ?? "").replace(/\s+/g, " ");
+    const frames = (cssBlock(css, "@keyframes hale-wipe {") ?? "").replace(/\s+/g, " ");
+
+    expect(block).toContain("animation: hale-wipe 900ms var(--ease-hale) both;");
+    expect(frames).toContain("clip-path: inset(0 0 100% 0); transform: scale(1.06);");
+    expect(frames).toContain("clip-path: inset(0 0 0 0); transform: scale(1);");
+  });
+
+  it("scroll-word lights a word from 30 to 100 percent", () => {
+    const block = (cssBlock(css, "@utility scroll-word {") ?? "").replace(/\s+/g, " ");
+    const frames = (cssBlock(css, "@keyframes hale-word {") ?? "").replace(/\s+/g, " ");
+
+    expect(block).toContain("opacity: 0.3;");
+    expect(frames).toContain("from { opacity: 0.3; }");
+    expect(frames).toContain("to { opacity: 1; }");
+  });
+
+  it("scroll-parallax drifts a photograph 6 percent either way, and scroll-settle takes its section back to 0.94 and 0.55 as it leaves", () => {
+    expect(cssBlock(css, "@keyframes hale-par {")).toMatch(/translateY\(-6%\)[\s\S]*translateY\(6%\)/);
+    expect((cssBlock(css, "@keyframes hale-settle {") ?? "").replace(/\s+/g, " ")).toContain("transform: scale(0.94); opacity: 0.55;");
+    expect(cssBlock(css, "@utility scroll-settle {")).toContain("animation-range: exit 0% exit 100%;");
+  });
+
+  it("back-top appears after 1500 px of scrolling and is simply there where the browser cannot tie it to the scroll", () => {
+    const block = (cssBlock(css, "@utility back-top {") ?? "").replace(/\s+/g, " ");
+
+    expect(block).toContain("@supports (animation-timeline: scroll())");
+    expect(block).toContain("@media (prefers-reduced-motion: no-preference)");
+    expect(block).toContain("animation-range: 1500px 1700px;");
+    expect(block.indexOf("opacity: 0;")).toBeGreaterThan(block.indexOf("@media (prefers-reduced-motion: no-preference)"));
+  });
+
+  it("back-top is hidden, not only transparent, until it appears, so a link nobody can see cannot be pressed or tabbed to", () => {
+    const block = (cssBlock(css, "@utility back-top {") ?? "").replace(/\s+/g, " ");
+    const frames = (cssBlock(css, "@keyframes hale-back {") ?? "").replace(/\s+/g, " ");
+
+    expect(block).toContain("animation: hale-back 320ms var(--ease-hale) both;");
+    expect(block).toContain("visibility: hidden;");
+    expect(frames).toContain("visibility: hidden;");
+    expect(frames).toContain("visibility: visible;");
+  });
+
   it("focus-ring draws the one focus ring", () => {
     expect(cssBlock(css, "@utility focus-ring {")).toContain("box-shadow: var(--focus);");
   });
@@ -543,6 +613,14 @@ describe("Tailwind compiles the v2 tokens into classes", () => {
     "glass-nav",
     "scroll-progress",
     "drawer-line",
+    "hero-scrim",
+    "band-scrim",
+    "scroll-wipe",
+    "scroll-word",
+    "scroll-parallax",
+    "scroll-settle",
+    "back-top",
+    "bg-slot-dark",
     "bg-paper-glint",
     "text-ink-disabled",
     "text-ink-faint",
