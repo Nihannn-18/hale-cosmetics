@@ -48,7 +48,7 @@ const chip = (page: import("@playwright/test").Page) => page.getByText("Skincare
 const heroSettled = (page: import("@playwright/test").Page) => expect(page.locator("section#top")).toHaveCount(1, { timeout: 30_000 });
 const band = (page: import("@playwright/test").Page) => page.locator('[data-reveal][aria-labelledby="whatsapp-heading"]');
 
-test("the hero's text waits under the splash and enters when the splash goes", async ({ browser }) => {
+test("the hero's text waits under the cover and enters as the cover opens", async ({ browser }) => {
   const { context, page } = await visitor(browser, { seen: false });
   // Watch the page, all the time, for the text being held back while the cover is on it. The classes that hold it back are read, not the
   // computed styles: how far a transition has got is only seen when the page happens to be sampled, and a slow machine can miss a
@@ -70,12 +70,19 @@ test("the hero's text waits under the splash and enters when the splash goes", a
   // The cover's own script has started when it has locked the page's scrolling; its key handler is on from then.
   await page.waitForFunction(() => document.documentElement.style.overflow === "hidden", null, { timeout: 30_000 });
 
+  // The hero is let go the moment the cover starts to open, so it is seen held while the cover is still closed before the cover is skipped.
+  await page.waitForFunction(() => {
+    const held = (window as unknown as { __held: { chip: boolean; line: boolean } }).__held;
+    return held.chip && held.line;
+  }, null, { timeout: 30_000 });
   await page.keyboard.press("Space");
   await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: HAPPENS });
   await heroSettled(page);
-  expect(await page.evaluate(() => (window as unknown as { __held: unknown }).__held), "held back while the cover was up").toEqual({ chip: true, line: true });
-  // And now it enters, one part after another: the line slides into its place, the chip and the buttons fade up.
+  expect(await page.evaluate(() => (window as unknown as { __held: unknown }).__held), "held back while the cover was closed").toEqual({ chip: true, line: true });
+  // And now it enters, one part after another: the line slides into its place, the chip and the buttons fade up. It arrives with the
+  // splash, so on the board's shorter delays (the headline from 100 ms after the cover opens, not 420 ms after the page loads).
   await expect(firstLine(page)).toHaveClass(/translate-y-0/, { timeout: HAPPENS });
+  await expect(firstLine(page)).toHaveClass(/delay-100/);
   await expect.poll(() => opacityOf(chip(page)), { timeout: HAPPENS }).toBe("1");
   await expect.poll(() => opacityOf(page.getByRole("link", { name: /view treatments/i }).locator("..")), { timeout: HAPPENS }).toBe("1");
 
@@ -90,6 +97,8 @@ test("with no splash the hero is simply there", async ({ browser }) => {
 
   await expect(firstLine(page)).toHaveClass(/translate-y-0/);
   await expect(firstLine(page)).not.toHaveClass(/translate-y-full/);
+  // On its own it has the page-load delays (the headline from 420 ms).
+  await expect(firstLine(page)).toHaveClass(/delay-420/);
   expect(await opacityOf(chip(page))).toBe("1");
   expect(await opacityOf(page.getByRole("link", { name: /view treatments/i }).locator(".."))).toBe("1");
   await context.close();
