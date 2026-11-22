@@ -16,3 +16,18 @@ export const scenePalette = {
   backdropMiddle: 0xf1e8da,
   backdropBottom: 0xe3d6c2,
 } as const;
+
+// The splash's cover is graphite (the v2 board's graphite halves, the graphite token), so the scene behind the bottle is graphite too: a wall that is the
+// cover's own colour at its middle and a little lighter above and darker below, a ground drawn unlit (a lit one reads as a grey table, lighter than the cover), as light as the top of the wall so that it reads as a surface, and a ripple
+// light enough to be seen on it. The bottle, its lights and its motion are the same as everywhere. The login pages' panel keeps the sand
+// scene above until the redesign reaches it (step 12).
+export const splashPalette = {
+  backdropTop: 0x2c2c2c,
+  backdropMiddle: 0x242424,
+  backdropBottom: 0x1d1d1d,
+  ground: 0x2c2c2c,
+  ripple: 0xcfc6b6,
+  // A soft pool of warm light on the wall where the bottle stands. The amber glass shows what is behind it, so on plain graphite it would
+  // read as black; this is the light it needs, and the wall stays graphite at its edges.
+  glow: "176, 130, 78",
+} as const;

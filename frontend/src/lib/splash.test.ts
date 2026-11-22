@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  arrivesWithSplash,
   browserSplashFlag,
   createSplashFlag,
   entranceWaits,
@@ -14,8 +15,8 @@ import {
   SPLASH_COOKIE,
 } from "@/lib/splash";
 
-// The design's splash (Hale Landing.dc.html): a full-screen intro with the 3D bottle, shown once a session. At 2.1 seconds the logo
-// is drawn in from the left, at 3.1 the screen splits open from the middle (900 ms), and at 4.0 it is gone.
+// The design's splash (Public-v2-Landing-1440.dc.html): a full-screen intro with the 3D bottle, shown once a session. At 2.1 seconds the
+// logo is drawn in from the left, at 3.1 the cover splits open from the middle (900 ms), and at 4.0 it is gone.
 describe("the splash's timeline", () => {
   it("has the design's times", () => {
     expect([LOGO_AT_MS, OPEN_AT_MS, END_AT_MS, OPEN_MS]).toEqual([2100, 3100, 4000, 900]);
@@ -59,20 +60,46 @@ describe("shouldShowSplash", () => {
   });
 });
 
-// While the splash is up the hero's own 3D scene waits (two scenes at once is a lot to ask of a phone), and once the splash has been
-// the hero does not play the same intro again.
+// What the splash tells the page: that it is up, that its cover has begun to open (the hero arrives then), and that it has been.
 describe("createSplashFlag", () => {
   it("starts with no splash having run", () => {
-    expect(createSplashFlag().getSnapshot()).toEqual({ active: false, played: false });
+    expect(createSplashFlag().getSnapshot()).toEqual({ active: false, played: false, opening: false });
   });
 
-  it("is active while the splash is up, and has played once it is over", () => {
+  it("is active while the splash is up, opening once the cover splits, and has played once it is over", () => {
     const flag = createSplashFlag();
 
     flag.start();
-    expect(flag.getSnapshot()).toEqual({ active: true, played: false });
+    expect(flag.getSnapshot()).toEqual({ active: true, played: false, opening: false });
+    flag.open();
+    expect(flag.getSnapshot()).toEqual({ active: true, played: false, opening: true });
     flag.end();
-    expect(flag.getSnapshot()).toEqual({ active: false, played: true });
+    expect(flag.getSnapshot()).toEqual({ active: false, played: true, opening: false });
+  });
+
+  it("does not open what is not up, and tells a listener once however often the cover opens", () => {
+    const flag = createSplashFlag();
+    const listener = vi.fn();
+    flag.subscribe(listener);
+
+    flag.open();
+    expect(listener).not.toHaveBeenCalled();
+    flag.start();
+    flag.open();
+    flag.open();
+
+    expect(listener).toHaveBeenCalledTimes(2);
+  });
+
+  it("starts the next splash closed again", () => {
+    const flag = createSplashFlag();
+
+    flag.start();
+    flag.open();
+    flag.end();
+    flag.start();
+
+    expect(flag.getSnapshot()).toEqual({ active: true, played: true, opening: false });
   });
 
   it("tells a listener for each change, and not for ending what has not started", () => {
@@ -95,7 +122,7 @@ describe("createSplashFlag", () => {
     flag.end();
     flag.start();
 
-    expect(flag.getSnapshot()).toEqual({ active: true, played: true });
+    expect(flag.getSnapshot()).toEqual({ active: true, played: true, opening: false });
   });
 
   it("gives back the same state until something changes", () => {
@@ -136,18 +163,36 @@ describe("browserSplashFlag", () => {
   });
 });
 
-// The hero's text enters after the splash (Hale Landing.dc.html: heroIn is set when the splash ends). With no splash there is no
-// entrance to wait for: the text is simply there.
+// The hero waits for the cover and arrives as it opens (the design's `with-splash`). With no splash there is no entrance to wait for: the
+// text is simply there.
 describe("entranceWaits", () => {
-  it("holds the hero's entrance back while the splash is up", () => {
-    expect(entranceWaits({ active: true, played: false })).toBe(true);
+  it("holds the hero's entrance back while the cover is closed", () => {
+    expect(entranceWaits({ active: true, played: false, opening: false })).toBe(true);
+  });
+
+  it("lets it go the moment the cover starts to split, 900 ms before the cover is gone", () => {
+    expect(entranceWaits({ active: true, played: false, opening: true })).toBe(false);
   });
 
   it("lets it play once the splash is over", () => {
-    expect(entranceWaits({ active: false, played: true })).toBe(false);
+    expect(entranceWaits({ active: false, played: true, opening: false })).toBe(false);
   });
 
   it("has nothing to wait for when there is no splash (seen already, or reduced motion, or before the page runs)", () => {
-    expect(entranceWaits({ active: false, played: false })).toBe(false);
+    expect(entranceWaits({ active: false, played: false, opening: false })).toBe(false);
+  });
+});
+
+// Which delays the hero uses: the short ones, measured from the cover opening, whenever a splash is or has been on this page; the
+// page-load ones when the hero loads on its own.
+describe("arrivesWithSplash", () => {
+  it("is true while the splash is up, opening or not, and once it has been", () => {
+    expect(arrivesWithSplash({ active: true, played: false, opening: false })).toBe(true);
+    expect(arrivesWithSplash({ active: true, played: false, opening: true })).toBe(true);
+    expect(arrivesWithSplash({ active: false, played: true, opening: false })).toBe(true);
+  });
+
+  it("is false when there is no splash, so the hero loads on its own timing", () => {
+    expect(arrivesWithSplash({ active: false, played: false, opening: false })).toBe(false);
   });
 });

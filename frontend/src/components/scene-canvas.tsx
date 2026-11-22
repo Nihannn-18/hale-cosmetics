@@ -61,7 +61,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
 export function SceneCanvas({ onReady, inSplash = false }: { onReady?: () => void; inSplash?: boolean }) {
   const mode = useSceneMode();
   const splash = useSplash();
-  const plan = scenePlan(mode, inSplash ? { active: false, played: false } : splash);
+  const plan = scenePlan(mode, inSplash ? { active: false, played: false, opening: false } : splash);
 
   if (!plan.draw || !mode) return null;
   return (

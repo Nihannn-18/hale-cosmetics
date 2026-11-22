@@ -2,8 +2,9 @@ import { expect, test } from "@playwright/test";
 
 import { SITE } from "./support";
 
-// The landing page's splash (the design's full-screen intro with the 3D bottle): once a session, never for someone who asked for
-// reduced motion, skipped by a click or any key, and out of the way of the rest of the site. The splash is `#hale-splash`.
+// The landing page's splash (the design's full-screen intro with the 3D bottle, a graphite cover of two halves that slide apart): once a
+// session, never for someone who asked for reduced motion, skipped by a click or any key, and out of the way of the rest of the site. The
+// hero arrives as the cover opens. The splash is `#hale-splash`.
 const SPLASH = "#hale-splash";
 
 // These waits are for "it does end", not for how fast: the timings are tested in lib/splash.test.ts. On a machine with no graphics
@@ -21,7 +22,8 @@ test("the splash covers the page on a first visit, any key skips it, and it is n
 
   await page.goto("/");
   await expect(page.locator(SPLASH)).toBeVisible();
-  await expect(page.locator(SPLASH)).toContainText("Click or press any key to skip");
+  // The board's cover is two graphite halves and the bottle (it has no caption).
+  await expect(page.locator(`${SPLASH} [data-splash-half]`)).toHaveCount(2);
 
   // It is decoration: hidden from a screen reader, and the page behind it does not scroll meanwhile.
   await expect(page.locator(SPLASH)).toHaveAttribute("aria-hidden", "true");
@@ -74,6 +76,33 @@ test("the splash goes by itself after four seconds, and a key or a click skips i
     expect(afterFiveSeconds, `gone by five seconds after ${how}`).toBe(0);
     await context.close();
   }
+});
+
+test("the hero arrives as the cover opens, not after the cover has gone", async ({ browser }) => {
+  const { context, page } = await visitor(browser);
+  // The page's clock is held and moved by hand (the cover opens at 3.1 s and is gone at 4.0 s), so the answer does not depend on how
+  // slowly this machine draws the 3D scene.
+  const start = Date.now();
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(start + 1000);
+  await page.goto("/");
+  await expect(page.locator(SPLASH)).toBeVisible();
+  await page.waitForFunction(() => document.documentElement.style.overflow === "hidden", null, { polling: 50, timeout: 30_000 });
+  const line = page.locator("h1 > span > span").first();
+
+  // Held below its mask while the cover is closed.
+  await page.clock.runFor(2000);
+  await expect(line).toHaveClass(/translate-y-full/);
+  await expect(page.locator(SPLASH)).toHaveCount(1);
+  // The cover starts to split at 3.1 s; the hero is let go with it, under the splash's last 900 ms, on the shorter delays of the board.
+  await page.clock.runFor(1300);
+  await expect(page.locator(SPLASH)).toHaveCount(1);
+  await expect(line).toHaveClass(/translate-y-0/);
+  await expect(line).toHaveClass(/delay-100/);
+  await page.clock.runFor(1000);
+  await expect(page.locator(SPLASH)).toHaveCount(0);
+
+  await context.close();
 });
 
 test("the hero is a photograph with no 3D scene of its own: the only scene is the cover's, and it goes with the cover", async ({ browser }) => {

@@ -19,7 +19,7 @@ import {
   seg,
   splashDrop,
 } from "@/lib/scene-motion";
-import { scenePalette } from "@/lib/scene-palette";
+import { scenePalette, splashPalette } from "@/lib/scene-palette";
 
 // The amber serum bottle from the design's hale-scene.js, drawn with React Three Fiber. The shapes and numbers
 // are the design's. This file is loaded lazily and only in the browser (see scene-panel.tsx), and it is never
@@ -91,23 +91,33 @@ function StudioLight() {
   return <primitive object={environment.texture} attach="environment" />;
 }
 
-// The soft wall behind the bottle: ivory at the top, sand at the bottom.
-function Backdrop() {
+// The soft wall behind the bottle: ivory at the top, sand at the bottom (in the splash, graphite like its cover).
+function Backdrop({ dark }: { dark: boolean }) {
+  const colours = dark ? splashPalette : scenePalette;
   const texture = useMemo(() => {
+    // The sand wall is a column of colour stretched across the wall. The splash's graphite wall is as wide as it is drawn, so that it can
+    // hold a round pool of warm light (the wall is 60 by 34, and the bottle's shoulders stand against it just above the floor).
     const canvas = document.createElement("canvas");
-    canvas.width = 8;
-    canvas.height = 256;
+    canvas.width = dark ? 512 : 8;
+    canvas.height = dark ? 290 : 256;
     const context = canvas.getContext("2d")!;
-    const gradient = context.createLinearGradient(0, 0, 0, 256);
-    gradient.addColorStop(0, new THREE.Color(scenePalette.backdropTop).getStyle());
-    gradient.addColorStop(0.62, new THREE.Color(scenePalette.backdropMiddle).getStyle());
-    gradient.addColorStop(1, new THREE.Color(scenePalette.backdropBottom).getStyle());
+    const gradient = context.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, new THREE.Color(colours.backdropTop).getStyle());
+    gradient.addColorStop(0.62, new THREE.Color(colours.backdropMiddle).getStyle());
+    gradient.addColorStop(1, new THREE.Color(colours.backdropBottom).getStyle());
     context.fillStyle = gradient;
-    context.fillRect(0, 0, 8, 256);
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    if (dark) {
+      const pool = context.createRadialGradient(258, 246, 0, 258, 246, 58);
+      pool.addColorStop(0, `rgba(${splashPalette.glow}, 0.8)`);
+      pool.addColorStop(1, `rgba(${splashPalette.glow}, 0)`);
+      context.fillStyle = pool;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
     const result = new THREE.CanvasTexture(canvas);
     result.colorSpace = THREE.SRGBColorSpace;
     return result;
-  }, []);
+  }, [colours, dark]);
 
   useEffect(() => () => texture.dispose(), [texture]);
 
@@ -117,6 +127,32 @@ function Backdrop() {
       <meshBasicMaterial map={texture} toneMapped={false} />
     </mesh>
   );
+}
+
+// The splash's floor: graphite, with a round pool of warm light under the bottle. It is drawn unlit (a lit floor takes the scene's light
+// and reads as a grey table, lighter than the cover around it) and the amber glass shows what is behind it, which from the camera's
+// height is the floor, so on plain graphite the bottle would read as black. The floor is 60 by 40 and the bottle stands in its middle.
+function SplashFloor() {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 600;
+    canvas.height = 400;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = new THREE.Color(splashPalette.ground).getStyle();
+    context.fillRect(0, 0, 600, 400);
+    const pool = context.createRadialGradient(301, 170, 0, 301, 170, 62);
+    pool.addColorStop(0, `rgba(${splashPalette.glow}, 1)`);
+    pool.addColorStop(1, `rgba(${splashPalette.glow}, 0)`);
+    context.fillStyle = pool;
+    context.fillRect(0, 0, 600, 400);
+    const result = new THREE.CanvasTexture(canvas);
+    result.colorSpace = THREE.SRGBColorSpace;
+    return result;
+  }, []);
+
+  useEffect(() => () => texture.dispose(), [texture]);
+
+  return <meshBasicMaterial map={texture} toneMapped={false} />;
 }
 
 // A blurred dark oval under the bottle, so it sits on the surface instead of floating.
@@ -290,7 +326,7 @@ function Bottle({ still, skipIntro, splash }: { still: boolean; skipIntro: boole
       <mesh ref={ripple} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.17, 0.195, 96]} />
         <meshBasicMaterial
-          color={scenePalette.ripple}
+          color={splash ? splashPalette.ripple : scenePalette.ripple}
           transparent
           opacity={0}
           side={THREE.DoubleSide}
@@ -331,10 +367,14 @@ export function BottleScene({ still, skipIntro = false, splash = false, onReady 
       <directionalLight color={scenePalette.keyLight} intensity={0.85} position={[2.4, 4.2, 3.2]} />
       <directionalLight color={scenePalette.fillLight} intensity={0.3} position={[-3, 1.6, 1.2]} />
 
-      <Backdrop />
+      <Backdrop dark={splash} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]}>
         <planeGeometry args={[60, 40]} />
-        <meshStandardMaterial color={scenePalette.ground} roughness={0.98} metalness={0} />
+        {splash ? (
+          <SplashFloor />
+        ) : (
+          <meshStandardMaterial color={scenePalette.ground} roughness={0.98} metalness={0} />
+        )}
       </mesh>
       <ContactShadow />
 
