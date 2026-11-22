@@ -3,13 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { ActionDialog } from "@/components/action-dialog";
-import { textLink } from "@/components/button-styles";
-import { SavedNotice, SelectField, TextAreaField } from "@/components/form-controls";
-import { TextField } from "@/components/text-field";
+import { ActionDialog } from "@/components/ui/dialog";
+import { SelectField, TextAreaField, TextField } from "@/components/ui/fields";
+import { Notice } from "@/components/ui/notice";
 import {
   actionButtonLabel,
+  actionNote,
   actionTone,
+  closedNote,
   orderedActions,
   type AdminAppointment,
   type AdminResource,
@@ -24,16 +25,19 @@ import {
   type ActionForm,
 } from "@/lib/appointment-actions";
 import { colomboClock, colomboDate } from "@/lib/booking-time";
-import { whatsAppLink } from "@/lib/order-actions";
+import type { AppointmentStatus } from "@/lib/booking";
+import { useTransientNotice } from "@/lib/use-transient-notice";
 
-const BUTTON = "inline-flex min-h-11 items-center justify-center rounded-md border px-5 text-[12px] uppercase tracking-[0.14em] transition-colors duration-(--motion-micro) ease-hale disabled:opacity-60";
+// The board's buttons: full-width 44 px pills with the words at the left. The first move of a status is the dark one; the others are white
+// with a hairline that turns ink when the pointer is on them.
+const BUTTON = "press h-action w-full rounded-pill px-[18px] text-left text-[15px] font-medium focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60";
 const TONES = {
-  primary: `${BUTTON} border-espresso-900 bg-espresso-900 text-ivory hover:bg-espresso-800`,
-  danger: `${BUTTON} border-clay-500/45 text-clay-700 hover:border-clay-500`,
-  plain: `${BUTTON} border-espresso-900/25 hover:border-espresso-900/60`,
+  primary: `${BUTTON} bg-ink text-paper hover:bg-graphite`,
+  plain: `${BUTTON} border border-line-1 bg-paper text-ink transition-colors duration-(--t-state) ease-linear hover:border-ink`,
 } as const;
 
 type ViewProps = {
+  status: AppointmentStatus;
   // What the API says the appointment may do next. The buttons are exactly these, so the lifecycle lives in one place.
   actions: AppointmentAction[];
   // The dialog that is open, if any.
@@ -45,37 +49,45 @@ type ViewProps = {
   busy: boolean;
   clash: string | null;
   error: string | null;
-  message: string | null;
-  whatsAppHref: string | null;
+  // The notice that says a move worked.
+  notice: { message: string; visible: boolean };
   onOpen: (action: AppointmentAction) => void;
   onClose: () => void;
   onField: (field: keyof ActionForm, value: string) => void;
   onConfirm: () => void;
 };
 
-// The fields of the dialog that is open: a date and a time (and which person or room) for a time, or a reason. The design's
-// "Staff" and "Room" are one choice here, because an appointment holds one resource.
-function Fields({ open, form, errors, resources, onField }: Pick<ViewProps, "form" | "errors" | "resources" | "onField"> & { open: AppointmentAction }) {
-  const fields = ACTION_DIALOGS[open].fields;
-  const reschedule = open === "RESCHEDULE";
+// The fields of the dialog that is open: a day and a time side by side (and which person or room) for a time, or a reason. The board's
+// "Staff" and "Room" are one choice here, because an appointment holds one resource. A clash (rule R3) turns the time's label and line
+// clay, as the board draws it.
+function Fields({ open, form, errors, resources, clash, onField }: Pick<ViewProps, "form" | "errors" | "resources" | "onField"> & { open: AppointmentAction; clash: boolean }) {
+  const dialog = ACTION_DIALOGS[open];
 
   return (
     <>
-      {fields.includes("when") ? (
-        <>
-          <TextField label={reschedule ? "New date" : "Date"} name="date" type="date" value={form.date} onChange={(event) => onField("date", event.target.value)} />
+      {dialog.fields.includes("when") ? (
+        <div className="grid gap-3.5 min-[420px]:grid-cols-2">
+          <TextField label="Day" name="date" type="date" value={form.date} onChange={(event) => onField("date", event.target.value)} />
           <TextField
-            label={reschedule ? "New time" : "Time"}
+            label="Time"
             name="time"
             type="time"
             value={form.time}
             onChange={(event) => onField("time", event.target.value)}
             error={errors.start}
+            flagged={clash}
           />
-        </>
+        </div>
       ) : null}
-      {fields.includes("resource") && resources.length > 0 ? (
-        <SelectField label="Staff or room" name="resourceId" value={form.resourceId} onChange={(event) => onField("resourceId", event.target.value)} error={errors.resourceId}>
+      {dialog.fields.includes("resource") && resources.length > 0 ? (
+        <SelectField
+          label="Staff or room"
+          name="resourceId"
+          value={form.resourceId}
+          onChange={(event) => onField("resourceId", event.target.value)}
+          error={errors.resourceId}
+          hint="The list comes from the staff and rooms you set up. The clash check runs against whichever you pick."
+        >
           {resources.map((resource) => (
             <option key={resource.id} value={String(resource.id)}>
               {`${resource.name} (${resource.type === "STAFF" ? "staff" : "room"})`}
@@ -83,10 +95,11 @@ function Fields({ open, form, errors, resources, onField }: Pick<ViewProps, "for
           ))}
         </SelectField>
       ) : null}
-      {fields.includes("reason") ? (
+      {dialog.fields.includes("reason") ? (
         <TextAreaField
-          label={open === "CANCEL" ? "Reason (required)" : "Reason"}
+          label={dialog.reasonLabel ?? "Reason"}
           name="reason"
+          rows={3}
           value={form.reason}
           onChange={(event) => onField("reason", event.target.value)}
           error={errors.reason}
@@ -96,41 +109,42 @@ function Fields({ open, form, errors, resources, onField }: Pick<ViewProps, "for
   );
 }
 
-// The owner's buttons on an appointment: the moves the API allows (Confirm dark, Reject and Cancel in clay), the pre-filled
-// WhatsApp chat, and the dialog of the move that was pressed. The part without hooks, so its handlers can be tested.
-export function AppointmentActionsView({ actions, open, form, errors, resources, busy, clash, error, message, whatsAppHref, onOpen, onClose, onField, onConfirm }: ViewProps) {
+// The owner's buttons on an appointment (the "What you can do" card of Admin-v2-Core): the moves the API allows, each a full-width pill,
+// or the board's sentence when there are none; the small print under them; the notice that says a move worked; and the dialog of the
+// move that was pressed. The part without hooks, so its handlers can be tested.
+export function AppointmentActionsView({ status, actions, open, form, errors, resources, busy, clash, error, notice, onOpen, onClose, onField, onConfirm }: ViewProps) {
   const dialog = open ? ACTION_DIALOGS[open] : null;
+  const moves = orderedActions(actions);
 
   return (
     <div>
-      {message ? <SavedNotice>{message}</SavedNotice> : null}
-      <div className="flex flex-wrap items-center gap-[10px]">
-        {orderedActions(actions).map((action) => (
+      <Notice message={notice.message} visible={notice.visible} tone="app" placement="top-center" />
+      <div className="flex flex-col gap-2.5">
+        {moves.map((action) => (
           <button key={action} type="button" disabled={busy} onClick={() => onOpen(action)} className={TONES[actionTone(action)]}>
             {actionButtonLabel(action)}
           </button>
         ))}
-        {whatsAppHref ? (
-          <a href={whatsAppHref} target="_blank" rel="noopener noreferrer" className={textLink}>
-            Message on WhatsApp
-          </a>
-        ) : null}
+        {moves.length === 0 ? <div className="rounded-card bg-paper-3 px-4 py-3.5 text-[14px] leading-[22px] text-ink-2">{closedNote(status)}</div> : null}
       </div>
+      <p className="mt-4 text-[13px] leading-5 text-ink-3">{actionNote(status)}</p>
       {open && dialog ? (
         <ActionDialog
           open
           title={dialog.title}
           body={dialog.body}
           confirmLabel={dialog.confirmLabel}
-          keepLabel={open === "CANCEL" ? "Keep appointment" : "Cancel"}
-          tone={dialog.tone}
+          keepLabel={dialog.keepLabel}
+          tone={dialog.tone === "clay" ? "clay" : "ink"}
+          icon={dialog.icon}
+          warn={dialog.warn}
           busy={busy}
           clash={clash}
           error={error}
           onConfirm={onConfirm}
           onCancel={onClose}
         >
-          <Fields open={open} form={form} errors={errors} resources={resources} onField={onField} />
+          <Fields open={open} form={form} errors={errors} resources={resources} clash={clash !== null} onField={onField} />
         </ActionDialog>
       ) : null}
     </div>
@@ -153,20 +167,19 @@ function startingForm(action: AppointmentAction, appointment: AdminAppointment, 
 // dialog open with the API's warning, so the owner can choose another time or resource.
 export function AppointmentActions({ appointment, resources }: { appointment: AdminAppointment; resources: AdminResource[] }) {
   const router = useRouter();
+  const notice = useTransientNotice();
   const [open, setOpen] = useState<AppointmentAction | null>(null);
   const [form, setForm] = useState<ActionForm>(EMPTY_FORM);
   const [errors, setErrors] = useState<ActionErrors>({});
   const [busy, setBusy] = useState(false);
   const [clash, setClash] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
 
   function openDialog(action: AppointmentAction) {
     setForm(startingForm(action, appointment, resources));
     setErrors({});
     setClash(null);
     setError(null);
-    setMessage(null);
     setOpen(action);
   }
 
@@ -186,7 +199,7 @@ export function AppointmentActions({ appointment, resources }: { appointment: Ad
     setBusy(false);
 
     if (result.ok) {
-      setMessage(actionDoneMessage(open));
+      notice.show(actionDoneMessage(open));
       setOpen(null);
       router.refresh();
       return;
@@ -205,6 +218,7 @@ export function AppointmentActions({ appointment, resources }: { appointment: Ad
 
   return (
     <AppointmentActionsView
+      status={appointment.status}
       actions={appointment.actions}
       open={open}
       form={form}
@@ -213,8 +227,7 @@ export function AppointmentActions({ appointment, resources }: { appointment: Ad
       busy={busy}
       clash={clash}
       error={error}
-      message={message}
-      whatsAppHref={whatsAppLink(appointment.customer.phone, appointment.customer.fullName, appointment.refNo, "booking request")}
+      notice={{ message: notice.message, visible: notice.visible }}
       onOpen={openDialog}
       onClose={() => setOpen(null)}
       onField={(field, value) => {

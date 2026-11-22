@@ -13,7 +13,8 @@ test("a guest reads the treatments, meets the gate, and is shown what the consul
   await expect(page.getByRole("heading", { level: 1, name: "Treatments" })).toBeVisible();
   const cards = await page.locator("article").count();
   expect(cards).toBeGreaterThan(1);
-  await expect(page.getByText(/, by appointment\. Every one of them starts the same way/)).toBeVisible();
+  // The loading page says the same words while the list streams in, so the last of them is the real one.
+  await expect(page.getByText(/, by appointment\. Every one of them starts the same way/).last()).toBeVisible();
   await expect(page.getByText("Open to you")).toHaveCount(1);
   await expect(page.getByText("Consultation first")).toHaveCount(cards - 1);
 

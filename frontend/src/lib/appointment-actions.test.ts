@@ -38,22 +38,39 @@ describe("ACTION_DIALOGS", () => {
     expect(Object.keys(ACTION_DIALOGS).sort()).toEqual(["CANCEL", "COMPLETE", "CONFIRM", "REJECT", "RESCHEDULE"]);
   });
 
-  it("titles and words them as the design does, and clay for the moves that say no", () => {
-    expect(ACTION_DIALOGS.CONFIRM).toMatchObject({ title: "Confirm this appointment", confirmLabel: "Confirm appointment", tone: "dark" });
-    expect(ACTION_DIALOGS.REJECT).toMatchObject({ title: "Reject this request", confirmLabel: "Reject request", tone: "clay" });
-    expect(ACTION_DIALOGS.RESCHEDULE).toMatchObject({ title: "Reschedule", confirmLabel: "Save new time", tone: "dark" });
-    expect(ACTION_DIALOGS.CANCEL).toMatchObject({ title: "Cancel this appointment", confirmLabel: "Cancel appointment", tone: "clay" });
-    expect(ACTION_DIALOGS.COMPLETE).toMatchObject({ title: "Mark as completed", confirmLabel: "Mark completed", tone: "dark" });
+  it("titles and words them as the board does, and clay for the moves that say no", () => {
+    expect(ACTION_DIALOGS.CONFIRM).toMatchObject({ title: "Confirm this appointment", confirmLabel: "Confirm it", tone: "dark", icon: "tick" });
+    expect(ACTION_DIALOGS.REJECT).toMatchObject({ title: "Reject this request", confirmLabel: "Reject it", tone: "clay", icon: "cross" });
+    expect(ACTION_DIALOGS.RESCHEDULE).toMatchObject({ title: "Reschedule", confirmLabel: "Move it", tone: "dark", icon: "clock" });
+    expect(ACTION_DIALOGS.CANCEL).toMatchObject({ title: "Cancel this appointment", confirmLabel: "Cancel it", tone: "clay", icon: "cross" });
+    expect(ACTION_DIALOGS.COMPLETE).toMatchObject({ title: "Mark as completed", confirmLabel: "Mark it completed", tone: "dark", icon: "tick" });
+  });
+
+  it("back out with the board's 'Leave it' in every dialog, so Cancel is never both the move and the way out", () => {
+    for (const dialog of Object.values(ACTION_DIALOGS)) expect(dialog.keepLabel).toBe("Leave it");
+  });
+
+  it("warn about a move that cannot be undone, in a rejection and a cancellation only", () => {
+    expect(ACTION_DIALOGS.REJECT.warn).toBe("A rejected request cannot be reopened. The customer would have to send a new one.");
+    expect(ACTION_DIALOGS.CANCEL.warn).toBe("Cancelling cannot be undone.");
+    expect(ACTION_DIALOGS.CONFIRM.warn).toBeUndefined();
+    expect(ACTION_DIALOGS.RESCHEDULE.warn).toBeUndefined();
+    expect(ACTION_DIALOGS.COMPLETE.warn).toBeUndefined();
+  });
+
+  it("label the reason as the board does, and say it is required where it is", () => {
+    expect(ACTION_DIALOGS.REJECT.reasonLabel).toBe("Why, for your own records");
+    expect(ACTION_DIALOGS.CANCEL.reasonLabel).toBe("Why, for your own records (required)");
   });
 
   it("never promise that the customer is told, because the website sends nothing in v1", () => {
     for (const dialog of Object.values(ACTION_DIALOGS)) expect(dialog.body).not.toMatch(/customer is told|is told once|included in the message/i);
-    expect(ACTION_DIALOGS.CONFIRM.body).toContain("Message on WhatsApp");
-    expect(ACTION_DIALOGS.REJECT.body).toContain("Message on WhatsApp");
+    for (const action of ["CONFIRM", "REJECT", "RESCHEDULE", "CANCEL"] as const) expect(ACTION_DIALOGS[action].body, action).toContain("Message on WhatsApp");
+    expect(ACTION_DIALOGS.CONFIRM.body).toContain("a request becomes a booking");
   });
 
   it("keep a rescheduled appointment Confirmed, and do not move it to a Rescheduled status", () => {
-    expect(ACTION_DIALOGS.RESCHEDULE.body).toContain("stays Confirmed");
+    expect(ACTION_DIALOGS.RESCHEDULE.body).toContain("status stays Confirmed");
     expect(ACTION_DIALOGS.RESCHEDULE.body).not.toMatch(/moves to Rescheduled/i);
   });
 

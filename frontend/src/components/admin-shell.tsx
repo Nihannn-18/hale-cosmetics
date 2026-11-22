@@ -13,7 +13,7 @@ import { LogoutButton } from "@/components/auth-forms";
 export function AdminShell({ today, owner, children }: { today: string; owner: string; children: ReactNode }) {
   return (
     <div className="@container/page min-h-dvh bg-paper-2 font-ui text-ink">
-      <div className="grid min-h-dvh grid-cols-[248px_minmax(0,1fr)] @max-[900px]/page:grid-cols-1">
+      <div className="grid min-h-dvh grid-cols-[248px_minmax(0,1fr)] @max-[900px]/page:grid-cols-1 @max-[900px]/page:grid-rows-[auto_minmax(0,1fr)]">
         <aside className="relative bg-menu px-3.5 py-[22px] @min-[900px]/page:sticky @min-[900px]/page:top-0 @min-[900px]/page:h-dvh @min-[900px]/page:overflow-y-auto @max-[900px]/page:px-3 @max-[900px]/page:py-2.5">
           <div className="px-3 pb-5 pt-1.5">
             <Image src="/logo-white.png" alt="Hale Cosmetics" width={368} height={138} className="h-[22px] w-auto" />

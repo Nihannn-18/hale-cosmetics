@@ -44,8 +44,8 @@ The home page opens with the **splash** (the bottle, the HALE logo, then the scr
 
 1. **Customer:** `/consultation`. Fill in the name, phone and email, a line about their skin, choose a day and a time, **Send the request**. The page says the request is **not a booking yet** (R2), shows the **Requested** status and a reference (`BKG-000001`).
 2. **Customer:** `/account/register`: create an account with **the same email and phone** (this takes over the guest request). Open `/treatments` and a treatment: the box says **A consultation comes first** and offers no request button (R1: booking a consultation never unlocks treatment).
-3. **Owner:** Appointments: the request is **Requested**. Open it: **Confirm**, choose the Date and Time, the staff member, **Confirm appointment**. Then **Mark completed**.
-4. **Owner:** in the **Consultation outcome** panel choose **Suitable**, add a note, **Save outcome**.
+3. **Owner:** Appointments: the request is **Requested**. Open it: **Confirm this appointment**, choose the Day and Time, the staff member, **Confirm it**. Then **Mark as completed**, **Mark it completed**.
+4. **Owner:** in the **Consultation outcome** panel choose **Suitable**, add a note for the record, **Save the outcome**.
 
 *Shows:* R1 (the gate) and R2 (a request is not a booking), and that a guest's request joins the account only when email and phone both match.
 

@@ -18,11 +18,11 @@ async function chooseTimeAndSend(page: Page) {
 
 // Confirms the appointment open in the dashboard for a date and a time.
 async function confirmAt(page: Page, date: string, time: string) {
-  await page.getByRole("button", { name: "Confirm", exact: true }).click();
+  await page.getByRole("button", { name: "Confirm this appointment" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Date").fill(date);
+  await dialog.getByLabel("Day").fill(date);
   await dialog.getByLabel("Time").fill(time);
-  await dialog.getByRole("button", { name: "Confirm appointment" }).click();
+  await dialog.getByRole("button", { name: "Confirm it" }).click();
   return dialog;
 }
 
@@ -92,14 +92,14 @@ test("a Suitable consultation unlocks a treatment, and the owner cannot double b
 
   // Confirm, complete, and record the outcome: Suitable.
   const confirmed = await confirmAt(dash, day, "10:00");
-  await expect(dash.getByText("Appointment confirmed")).toBeVisible();
+  await expect(dash.getByRole("status").filter({ hasText: "Appointment confirmed" })).toBeVisible();
   await expect(confirmed).toBeHidden();
-  await dash.getByRole("button", { name: "Mark completed" }).click();
-  await dash.getByRole("dialog").getByRole("button", { name: "Mark completed" }).click();
-  await expect(dash.getByText("Appointment marked completed")).toBeVisible();
+  await dash.getByRole("button", { name: "Mark as completed" }).click();
+  await dash.getByRole("dialog").getByRole("button", { name: "Mark it completed" }).click();
+  await expect(dash.getByRole("status").filter({ hasText: "Appointment marked completed" })).toBeVisible();
   await dash.getByRole("radio", { name: /Suitable/ }).first().click();
-  await dash.getByRole("button", { name: "Save outcome" }).click();
-  await expect(dash.getByText(/outcome/i).filter({ hasText: /suitable/i }).first()).toBeVisible();
+  await dash.getByRole("button", { name: "Save the outcome" }).click();
+  await expect(dash.getByRole("status").filter({ hasText: "Outcome saved" })).toBeVisible();
 
   // The treatment is now open to the customer, who requests it.
   await page.reload();
@@ -114,19 +114,21 @@ test("a Suitable consultation unlocks a treatment, and the owner cannot double b
   await dash.goto("/admin/appointments");
   await dash.getByRole("link", { name: treatment }).click();
   await confirmAt(dash, day, "11:00");
-  await expect(dash.getByText("Appointment confirmed")).toBeVisible();
+  await expect(dash.getByRole("status").filter({ hasText: "Appointment confirmed" })).toBeVisible();
 
   // A second request cannot be confirmed on top of it: 11:30 overlaps the treatment, and the appointment stays Requested.
   const second = await requestConsultationAsGuest(tag);
   await dash.goto("/admin/appointments");
   await dash.getByRole("link", { name: second.reference }).click();
   const dialog = await confirmAt(dash, day, "11:30");
+  await expect(dialog.getByText("That time is already taken.")).toBeVisible();
   await expect(dialog.getByText(/is already booked/)).toBeVisible();
+  await expect(dialog.getByLabel("Time")).toHaveAttribute("aria-invalid", "true");
 
   // 12:00 starts exactly when the treatment ends, so it is accepted.
   await dialog.getByLabel("Time").fill("12:00");
-  await dialog.getByRole("button", { name: "Confirm appointment" }).click();
-  await expect(dash.getByText("Appointment confirmed")).toBeVisible();
+  await dialog.getByRole("button", { name: "Confirm it" }).click();
+  await expect(dash.getByRole("status").filter({ hasText: "Appointment confirmed" })).toBeVisible();
 
   await customer.close();
   await owner.close();

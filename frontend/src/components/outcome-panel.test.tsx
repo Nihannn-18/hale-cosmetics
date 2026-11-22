@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { ActionDialog } from "@/components/action-dialog";
 import { OutcomePanelView } from "@/components/outcome-panel";
+import { ActionDialog } from "@/components/ui/dialog";
 import type { ConsultationRecord } from "@/lib/admin-appointments";
 import { findAll } from "@/lib/test-tree";
 
@@ -29,7 +29,7 @@ function props(overrides: Partial<Props> = {}): Props {
     notes: "",
     errors: {},
     busy: false,
-    message: null,
+    notice: { message: "", visible: false },
     error: null,
     revokeOpen: false,
     revokeReason: "",
@@ -37,6 +37,7 @@ function props(overrides: Partial<Props> = {}): Props {
     onChoose: () => {},
     onNotes: () => {},
     onSave: () => {},
+    onDiscard: () => {},
     onOpenRevoke: () => {},
     onCloseRevoke: () => {},
     onRevokeReason: () => {},
@@ -47,38 +48,66 @@ function props(overrides: Partial<Props> = {}): Props {
 
 const panel = (overrides: Partial<Props> = {}) => renderToStaticMarkup(<OutcomePanelView {...props(overrides)} />);
 
-// The Consultation outcome column of the Appointment detail design: three outcomes to choose from, Notes, Save outcome and a
-// clay link to revoke. Only a consultation has an outcome; a treatment shows whether the customer may request one (rule R1).
+// The Consultation outcome card of the Appointment detail board (Admin-v2-Core): three outcomes to choose from, a note for the record, Save
+// the outcome and Discard, and a clay link to revoke. Only a consultation has an outcome; a treatment shows whether the customer may
+// request one (rule R1).
 describe("OutcomePanelView, recording an outcome", () => {
-  it("offers the design's three outcomes, as a group of choices none of which is chosen yet", () => {
+  it("is a card headed Consultation outcome, saying what it is for", () => {
     const html = panel();
 
-    expect(html).toContain("Consultation outcome");
+    expect(html).toMatch(/<h2[^>]*>Consultation outcome<\/h2>/);
+    expect(html).toContain("This is what opens or closes the treatment pages for this customer.");
+    expect(html).toContain("rounded-card border border-line-1 bg-paper");
+  });
+
+  it("offers the board's three outcomes, as a group of choices none of which is chosen yet, each a 44 px pill", () => {
+    const html = panel();
+
     expect(html).toContain('role="radiogroup"');
-    for (const label of ["Suitable", "Not suitable", "Follow-up needed"]) expect(html, label).toContain(label);
+    expect(html).toContain('aria-labelledby="outcome-label"');
+    expect(html).toContain('id="outcome-label"');
+    for (const label of ["Suitable", "Not suitable", "Follow-up needed"]) expect(html, label).toContain(`>${label}</button>`);
     expect(html.match(/role="radio"/g)).toHaveLength(3);
+    expect(html.match(/<button[^>]*role="radio"[^>]*class="[^"]*h-action rounded-pill/g)).toHaveLength(3);
     expect(html).not.toContain('aria-checked="true"');
   });
 
-  it("marks the chosen outcome, in the design's gold, and only that one", () => {
-    const html = panel({ chosen: "NOT_SUITABLE" });
+  it("marks the chosen outcome in its own colour (green, clay, grey), and only that one", () => {
+    const colours = [
+      ["SUITABLE", "border-green bg-green-tint text-green"],
+      ["NOT_SUITABLE", "border-clay bg-clay-tint text-clay"],
+      ["FOLLOW_UP", "border-ink-2 bg-paper-3 text-ink-2"],
+    ] as const;
 
-    expect(html.match(/aria-checked="true"/g)).toHaveLength(1);
-    expect(html).toMatch(/aria-checked="true"[^>]*>[\s\S]*?Not suitable/);
-    expect(html).toContain("border-champagne-500");
+    for (const [outcome, classes] of colours) {
+      const html = panel({ chosen: outcome });
+
+      expect(html.match(/aria-checked="true"/g), outcome).toHaveLength(1);
+      expect(html, outcome).toContain(classes);
+    }
+    expect(panel({ chosen: "NOT_SUITABLE" })).toMatch(/aria-checked="true"[^>]*>[\s\S]*?Not suitable/);
   });
 
-  it("asks for Notes, as the design does, and says Save outcome", () => {
+  it("says what the chosen outcome does to the treatment pages, and nothing before one is chosen", () => {
+    expect(panel()).not.toContain("treatment pages open");
+    expect(panel({ chosen: "SUITABLE" })).toContain("The treatment pages open for this customer, and they can request a treatment.");
+    expect(panel({ chosen: "NOT_SUITABLE" })).toContain("The treatment pages stay closed for this customer.");
+    expect(panel({ chosen: "FOLLOW_UP" })).toContain("A new consultation is needed before the treatment pages open.");
+  });
+
+  it("asks for a note for the record, which is not shown to the customer", () => {
     const html = panel({ notes: "Dry skin" });
 
-    expect(html).toContain("Notes");
-    expect(html).toContain('placeholder="What you observed and advised"');
+    expect(html).toContain(">Note for the record<");
+    expect(html).toContain('placeholder="Not shown to the customer"');
     expect(html).toContain(">Dry skin</textarea>");
-    expect(html).toContain("Save outcome");
   });
 
-  it("says the notes are for the owner only", () => {
-    expect(panel()).toContain("Only you can see these notes.");
+  it("has Save the outcome and Discard, as the board does", () => {
+    const html = panel();
+
+    expect(html).toMatch(/<button[^>]*class="[^"]*bg-ink[^"]*"[^>]*>Save the outcome<\/button>/);
+    expect(html).toMatch(/<button[^>]*class="[^"]*border-line-1[^"]*"[^>]*>Discard<\/button>/);
   });
 
   it("shows what is wrong with the choice or the notes", () => {
@@ -88,16 +117,20 @@ describe("OutcomePanelView, recording an outcome", () => {
     expect(html).toContain("Use 4000 characters or fewer.");
   });
 
-  it("holds the button and says it is saving while the outcome is on its way", () => {
+  it("holds both buttons and says it is saving while the outcome is on its way", () => {
     const html = panel({ busy: true });
 
     expect(html).toMatch(/<button[^>]*\sdisabled=""[^>]*>Saving…/);
-    expect(html).not.toContain(">Save outcome<");
+    expect(html).toMatch(/<button[^>]*\sdisabled=""[^>]*>Discard/);
+    expect(html).not.toContain(">Save the outcome<");
   });
 
-  it("says what happened after it worked, or why it did not", () => {
-    expect(panel({ message: "Outcome saved — Suitable" })).toContain("Outcome saved — Suitable");
+  it("says why it did not work, and carries the notice that says it did", () => {
     expect(panel({ error: "An outcome has already been recorded for this consultation." })).toContain("An outcome has already been recorded");
+    const shown = panel({ notice: { message: "Outcome saved — Suitable", visible: true } });
+
+    expect(shown).toContain("Outcome saved — Suitable");
+    expect(shown).toContain("glass-app");
   });
 
   it("offers no revoke link while there is nothing to revoke", () => {
@@ -114,15 +147,14 @@ describe("OutcomePanelView, an outcome that is recorded", () => {
     expect(html).toContain("Suitable");
     expect(html).toContain("28 Oct 2026");
     expect(html).toContain("Skin assessment, no contraindications.");
-    expect(html).not.toContain("Save outcome");
+    expect(html).not.toContain("Save the outcome");
     expect(html).not.toContain('role="radiogroup"');
   });
 
-  it("offers to revoke it, in clay, as the design does", () => {
+  it("offers to revoke it, in clay", () => {
     const html = recorded();
 
-    expect(html).toContain("Revoke consultation eligibility");
-    expect(html).toContain("text-clay-700");
+    expect(html).toMatch(/<button[^>]*class="[^"]*text-clay[^"]*"[^>]*>Revoke consultation eligibility<\/button>/);
   });
 
   it("shows a revoked outcome as revoked, with the reason, and offers no second revoke", () => {
@@ -147,11 +179,11 @@ describe("OutcomePanelView, an outcome that is recorded", () => {
 });
 
 describe("OutcomePanelView, before an outcome can be recorded", () => {
-  it("says an outcome can be recorded once a requested consultation is confirmed, and shows no form", () => {
+  it("says, in a grey box, that the outcome can be recorded once the appointment is confirmed, and shows no form", () => {
     const html = panel({ canRecord: false, status: "REQUESTED" });
 
-    expect(html).toContain("An outcome can be recorded once the consultation is confirmed.");
-    expect(html).not.toContain("Save outcome");
+    expect(html).toMatch(/<div class="[^"]*bg-paper-3[^"]*">The outcome can be recorded once the appointment is confirmed\. Until then the customer&#x27;s treatment pages stay locked\.<\/div>/);
+    expect(html).not.toContain("Save the outcome");
   });
 
   it("says there is none for a consultation that was rejected or cancelled", () => {
@@ -165,11 +197,11 @@ describe("OutcomePanelView, a treatment", () => {
   it("shows whether the customer may request treatments, from the API, and has no form to record an outcome", () => {
     const html = panel({ type: "TREATMENT", canRecord: false, eligibility: { eligible: true, reason: null, decidedAt: "2026-10-28T10:28:00Z" } });
 
-    expect(html).toContain("Treatment eligibility");
+    expect(html).toMatch(/<h2[^>]*>Treatment eligibility<\/h2>/);
     expect(html).toContain("May request treatments");
     expect(html).toContain("28 Oct 2026");
     expect(html).toContain("Outcomes are recorded on the customer&#x27;s consultation.");
-    expect(html).not.toContain("Save outcome");
+    expect(html).not.toContain("Save the outcome");
     expect(html).not.toContain("Consultation outcome");
   });
 
@@ -183,16 +215,17 @@ describe("OutcomePanelView, the revoke dialog", () => {
     expect(panel({ record: RECORD, canRecord: false })).not.toContain("<dialog");
   });
 
-  it("asks for a reason, in the design's words, and revokes in clay", () => {
+  it("asks for a reason, in the design's words, and revokes in clay with a cross", () => {
     const html = panel({ record: RECORD, canRecord: false, revokeOpen: true, revokeReason: "Skin changed" });
 
     expect(html).toContain("<dialog");
     expect(html).toContain("Revoke consultation eligibility");
     expect(html).toContain("The customer will need a new consultation before requesting treatments. A reason is required.");
-    expect(html).toContain("Reason (required)");
+    expect(html).toContain("Why, for your own records (required)");
     expect(html).toContain(">Skin changed</textarea>");
-    expect(html).toContain("Revoke eligibility");
-    expect(html).toContain("bg-clay-500");
+    expect(html).toMatch(/<button[^>]*bg-clay[^>]*>Revoke eligibility<\/button>/);
+    expect(html).toMatch(/size-\[38px\][^"]*bg-clay/);
+    expect(html).toContain(">Leave it<");
   });
 
   it("shows what is wrong with the reason, or why the API refused", () => {
@@ -206,22 +239,26 @@ function tree(overrides: Partial<Props> = {}) {
 }
 
 describe("OutcomePanelView handlers", () => {
-  it("passes the chosen outcome, the notes and the save press to the page", () => {
+  it("passes the chosen outcome, the notes, the save and the discard to the page", () => {
     const onChoose = vi.fn();
     const onNotes = vi.fn();
     const onSave = vi.fn();
-    const root = tree({ onChoose, onNotes, onSave });
+    const onDiscard = vi.fn();
+    const root = tree({ onChoose, onNotes, onSave, onDiscard });
     const radios = findAll(root, (element) => element.props.role === "radio");
     const notes = findAll(root, (element) => element.props.name === "notes")[0];
-    const save = findAll(root, (element) => element.type === "button" && element.props.children === "Save outcome")[0];
+    const save = findAll(root, (element) => element.type === "button" && element.props.children === "Save the outcome")[0];
+    const discard = findAll(root, (element) => element.type === "button" && element.props.children === "Discard")[0];
 
     for (const radio of radios) (radio.props.onClick as () => void)();
     (notes.props.onChange as (event: { target: { value: string } }) => void)({ target: { value: "Dry skin" } });
     (save.props.onClick as () => void)();
+    (discard.props.onClick as () => void)();
 
     expect(onChoose.mock.calls.map((call) => call[0])).toEqual(["SUITABLE", "NOT_SUITABLE", "FOLLOW_UP"]);
     expect(onNotes).toHaveBeenCalledWith("Dry skin");
     expect(onSave).toHaveBeenCalledOnce();
+    expect(onDiscard).toHaveBeenCalledOnce();
   });
 
   it("opens the revoke dialog from the clay link", () => {

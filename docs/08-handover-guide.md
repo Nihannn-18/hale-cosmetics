@@ -56,21 +56,21 @@ Customers ask for two kinds of appointment on the website: a **consultation** (a
 **A new request**
 
 1. **Appointments** lists them; **Requested** is the filter for the ones waiting for you. Open one to see who it is, what they asked for and the time they would like.
-2. Press **Confirm**, choose the **Date** and **Time** (you can choose a different time from the one they asked for), and who or what it uses (**Staff or room**), then **Confirm appointment**. It is now **Confirmed**, and on the **Calendar**.
+2. Press **Confirm this appointment**, choose the **Day** and **Time** (you can choose a different time from the one they asked for), and who or what it uses (**Staff or room**), then **Confirm it**. It is now **Confirmed**, and on the **Calendar**.
 3. Tell the customer with **Message on WhatsApp**.
-4. If you cannot do it, press **Reject** and give a short reason. The reason is for your records and is not shown to the customer.
+4. If you cannot do it, press **Reject this request** and give a short reason (**Why, for your own records**), then **Reject it**. The reason is for your records and is not shown to the customer.
 
-**The system will not double book.** If the time overlaps another confirmed appointment of the same person or room, the dialog says something like "is already booked from 11:00 to 12:00" and nothing changes. Choose another time. A time that starts exactly when the other ends is fine.
+**The system will not double book.** If the time overlaps another confirmed appointment of the same person or room, the dialog says "That time is already taken." and says what is there, for example "is already booked from 11:00 to 12:00", and nothing changes. Choose another time. **Leave it** closes the dialog. A time that starts exactly when the other ends is fine.
 
 **Changing a confirmed appointment**
 
-- **Reschedule** picks a new date and time; it stays Confirmed (and the same overlap check applies).
-- **Cancel** needs a reason, which is kept on the record.
-- **Mark completed** closes it once it has happened.
+- **Reschedule** picks a new day and time (and **Move it** saves them); it stays Confirmed, and the same overlap check applies.
+- **Cancel this appointment** needs a reason, which is kept on the record, then **Cancel it**.
+- **Mark as completed** closes it once it has happened.
 
 **After a consultation: record the outcome.** This is what lets a customer request treatments.
 
-1. Open the consultation (it must be Confirmed or Completed). In the **Consultation outcome** panel choose **Suitable**, **Not suitable** or **Follow-up needed**, add notes if you like (customers never see them), and press **Save outcome**.
+1. Open the consultation (it must be Confirmed or Completed). In the **Consultation outcome** panel choose **Suitable**, **Not suitable** or **Follow-up needed**, add a **Note for the record** if you like (customers never see it), and press **Save the outcome** (**Discard** clears what you chose).
 2. **Suitable**: the customer can now request treatments (they must be signed in to their account). The page shows "May request treatments".
 3. **Not suitable** or **Follow-up needed**: they cannot request a treatment until a new consultation ends **Suitable**. A later outcome always replaces an earlier one.
 4. If you recorded the wrong outcome, press **Revoke consultation eligibility** and give a reason; the customer's treatment access ends until a new Suitable outcome.

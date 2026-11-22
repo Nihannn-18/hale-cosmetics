@@ -9,7 +9,7 @@ type Common = { label: string; error?: string; hint?: string };
 // clay that holds 4.5 to 1 on the glass.
 type Dark = { onDark?: boolean };
 
-function labelClass(error: string | undefined, disabled: boolean | undefined, onDark = false): string {
+function labelClass(error: unknown, disabled: boolean | undefined, onDark = false): string {
   if (onDark) return `block text-[13px] leading-[18px] font-semibold ${error ? "text-clay-glass" : "text-paper/80"}`;
   const colour = error ? "text-clay" : disabled ? "text-ink-disabled" : "text-ink-2";
   return `block t-label ${colour}`;
@@ -65,7 +65,7 @@ export function TextField({
 
   return (
     <div>
-      <label htmlFor={inputId} className={labelClass(error, input.disabled, onDark)}>
+      <label htmlFor={inputId} className={labelClass(invalid, input.disabled, onDark)}>
         {label}
       </label>
       <div className={`field-line mt-1.5 ${line}`}>
