@@ -6,15 +6,15 @@ For the owner of Hale Cosmetics. It shows, in plain steps, how to run the shop a
 
 Go to your website's address followed by `/admin/login` (for example `https://yourshop.lk/admin/login`) and sign in with the email and password you chose when the system was set up. You stay signed in for about two hours; after that, sign in again.
 
-The first page is **Overview**, headed "Needs your attention". It shows, in boxes you can click:
+The first page is **Overview**. It shows, in boxes you can click:
 
 - **Awaiting confirmation**: customers who asked for an appointment and are waiting for you
+- **Today**: how many appointments you have confirmed for today
 - **New orders**: orders nobody has confirmed yet
-- **Low stock**: raw materials at or below their minimum
 - **Unpaid invoices**: how many, and how much they owe in all
-- **Today's appointments**: what you have confirmed for today
+- **Raw materials low**: raw materials at or below their minimum
 
-Below that are today's appointments and the materials that are running low. Start every day here.
+Below the boxes are **Awaiting confirmation** (the requests waiting for you, with **All appointments** to see the rest), **Today** (what you have confirmed for today) and **Needs attention** (the materials that are running low). Start every day here.
 
 The menu has: **Overview, Appointments, Calendar, Orders, Products, Services, Raw materials, Invoices, Customers**.
 
@@ -113,7 +113,7 @@ You can invoice an order and a completed appointment (a consultation or treatmen
 **Every day**
 
 - Open **Overview**. Answer what is under **Awaiting confirmation** and **New orders**.
-- Check **Today's appointments**, and **Message on WhatsApp** customers who need to know about changes.
+- Check **Today**, and **Message on WhatsApp** customers who need to know about changes.
 - Mark finished orders and appointments **Completed**, and record payments you have received.
 
 **When you buy materials:** **Record purchase** the same day.

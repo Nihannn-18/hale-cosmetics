@@ -39,6 +39,16 @@ describe("LoginForm", () => {
     expect(owner).not.toContain("/account/register");
   });
 
+  it("draws the owner's form on dark glass (white fields, a white button) and the customer's on white", () => {
+    const owner = renderToStaticMarkup(<LoginForm variant="owner" next="/admin" />);
+    const customer = renderToStaticMarkup(<LoginForm variant="customer" next="/account" />);
+
+    expect(owner.match(/text-paper\/80/g)).toHaveLength(2);
+    expect(owner).toMatch(/<button[^>]*type="submit"[^>]*class="[^"]*bg-paper text-ink/);
+    expect(customer).not.toContain("text-paper/80");
+    expect(customer).toMatch(/<button[^>]*type="submit"[^>]*class="[^"]*bg-ink text-paper/);
+  });
+
   it("shows no message above the form until something goes wrong", () => {
     expect(renderToStaticMarkup(<LoginForm variant="customer" next="/account" />)).not.toContain('role="alert"');
   });

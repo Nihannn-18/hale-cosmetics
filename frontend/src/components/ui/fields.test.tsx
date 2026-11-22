@@ -154,3 +154,34 @@ describe("every field", () => {
     expect(html).toContain("field-line");
   });
 });
+
+// A field on dark glass (the owner's sign in card, Admin-v2-SignIn): white label, line and text, the pale clay for a problem, and a white
+// line that grows on focus.
+describe("TextField on dark glass", () => {
+  it("has a white label at 80 percent, a white line at 34 percent, white text, and a white focus line", () => {
+    const html = renderToStaticMarkup(<TextField label="Email" name="email" onDark />);
+
+    expect(html).toMatch(/<label[^>]*class="[^"]*text-paper\/80[^"]*"/);
+    expect(html).toContain("border-b border-paper/34");
+    expect(html).toContain("[--field-line-focus:var(--color-paper)]");
+    expect(html).toMatch(/<input[^>]*class="[^"]*text-paper[^"]*"/);
+    expect(html).not.toMatch(/ text-ink[ "]/);
+  });
+
+  it("turns the label and the message the pale clay, and the line the soft clay at 2 px, for a problem", () => {
+    const html = renderToStaticMarkup(<TextField label="Email" name="email" onDark error="Enter an email address." />);
+
+    expect(html).toMatch(/<label[^>]*class="[^"]*text-clay-glass[^"]*"/);
+    expect(html).toMatch(/<p id="email-message" role="alert"[^>]*text-clay-glass[^>]*>Enter an email address\.<\/p>/);
+    expect(html).toContain("border-b-2 border-clay-soft");
+    expect(html).toContain('aria-invalid="true"');
+  });
+
+  it("is the ink-on-white field it always was when it is not asked to be dark", () => {
+    const html = renderToStaticMarkup(<TextField label="Email" name="email" />);
+
+    expect(html).toMatch(/ text-ink[ "]/);
+    expect(html).not.toContain("text-paper");
+    expect(html).not.toContain("field-line-focus");
+  });
+});

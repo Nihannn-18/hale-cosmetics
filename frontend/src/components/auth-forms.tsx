@@ -49,20 +49,25 @@ export function LoginForm({ variant, next }: { variant: "owner" | "customer"; ne
     router.refresh();
   }
 
+  // The owner's sign in is a card of dark glass over a photograph (Admin-v2-SignIn), so its fields, messages and button are the on-dark ones.
+  const onDark = variant === "owner";
+
   return (
     <>
       {formError ? (
         <div className="mb-[26px]">
-          <FormMessage tone={toneFor(formError)}>{formError}</FormMessage>
+          <FormMessage tone={toneFor(formError)} onDark={onDark}>
+            {formError}
+          </FormMessage>
         </div>
       ) : null}
       <form onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={isSubmitting || undefined}>
-        <div className="grid gap-[22px]">
-          <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
-          <PasswordField label="Password" autoComplete="current-password" error={errors.password?.message} {...register("password")} />
+        <div className={`grid ${onDark ? "gap-6" : "gap-[22px]"}`}>
+          <TextField label="Email" type="email" autoComplete="email" onDark={onDark} error={errors.email?.message} {...register("email")} />
+          <PasswordField label="Password" autoComplete="current-password" onDark={onDark} error={errors.password?.message} {...register("password")} />
         </div>
         <div className="mt-[34px]">
-          <PillButton type="submit" fullWidth loading={isSubmitting}>
+          <PillButton type="submit" fullWidth tone={onDark ? "onDark" : "onLight"} loading={isSubmitting}>
             {isSubmitting ? "Signing in" : "Sign in"}
           </PillButton>
         </div>

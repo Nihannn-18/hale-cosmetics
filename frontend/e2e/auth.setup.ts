@@ -6,6 +6,6 @@ import { OWNER_STATE, signInAsOwner } from "./support";
 // signed in instead of repeating this.
 setup("the owner can sign in", async ({ page }) => {
   await signInAsOwner(page);
-  await expect(page.getByRole("heading", { name: "Needs your attention" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
   await page.context().storageState({ path: OWNER_STATE });
 });

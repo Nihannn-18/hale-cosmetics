@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { adminNav, adminTitle, formatToday, isAdminNavActive } from "@/lib/admin-nav";
+import { adminNav, adminSubtitle, adminTitle, formatToday, isAdminNavActive } from "@/lib/admin-nav";
 
 // Only pages that exist are listed, in the design's order.
 describe("adminNav", () => {
@@ -91,8 +91,8 @@ describe("adminTitle", () => {
   });
 
   it("titles the appointment pages as the design does", () => {
-    expect(adminTitle("/admin/appointments")).toBe("Appointment inbox");
-    expect(adminTitle("/admin/appointments/17")).toBe("Appointment detail");
+    expect(adminTitle("/admin/appointments")).toBe("Appointments");
+    expect(adminTitle("/admin/appointments/17")).toBe("Appointment");
   });
 
   it("titles the calendar as the design does", () => {
@@ -104,8 +104,27 @@ describe("adminTitle", () => {
     expect(adminTitle("/admin/orders/12")).toBe("Order");
   });
 
-  it("falls back to Overview for a page it does not know", () => {
-    expect(adminTitle("/admin/somewhere-new")).toBe("Overview");
+  it("titles a page it does not know Not found, as the board titles the dashboard's 404", () => {
+    expect(adminTitle("/admin/somewhere-new")).toBe("Not found");
+    expect(adminTitle("/admin")).toBe("Overview");
+  });
+});
+
+// The grey line under the title in the top bar: the board draws one on the Overview and on the two lists, and none elsewhere yet.
+describe("adminSubtitle", () => {
+  it("is today's date on the Overview", () => {
+    expect(adminSubtitle("/admin", "Tuesday 8 December 2026")).toBe("Tuesday 8 December 2026");
+  });
+
+  it("says what the Appointments and Orders lists hold", () => {
+    expect(adminSubtitle("/admin/appointments", "x")).toBe("Requests, confirmations and what has already happened");
+    expect(adminSubtitle("/admin/orders", "x")).toBe("Everything placed through the shop");
+  });
+
+  it("is empty on a page whose board has none, and on the 404", () => {
+    expect(adminSubtitle("/admin/products", "x")).toBe("");
+    expect(adminSubtitle("/admin/appointments/17", "x")).toBe("");
+    expect(adminSubtitle("/admin/nowhere", "x")).toBe("");
   });
 });
 

@@ -5,23 +5,27 @@ import type { ComponentProps, ReactNode } from "react";
 // fades in beneath the field and rises 4 px; nothing ever shakes. Each field takes the props of its HTML element, plus a label, an
 // optional hint and an error. A problem turns the label and the line clay, and a screen reader hears the message with the field.
 type Common = { label: string; error?: string; hint?: string };
+// `onDark` is for a field on dark glass (the owner's sign in card, Admin-v2-SignIn): white label, line and text, and the error in the pale
+// clay that holds 4.5 to 1 on the glass.
+type Dark = { onDark?: boolean };
 
-function labelClass(error: string | undefined, disabled: boolean | undefined): string {
+function labelClass(error: string | undefined, disabled: boolean | undefined, onDark = false): string {
+  if (onDark) return `block text-[13px] leading-[18px] font-semibold ${error ? "text-clay-glass" : "text-paper/80"}`;
   const colour = error ? "text-clay" : disabled ? "text-ink-disabled" : "text-ink-2";
   return `block t-label ${colour}`;
 }
 
-function Message({ id, error, hint, aside }: { id: string; error?: string; hint?: string; aside?: ReactNode }) {
+function Message({ id, error, hint, aside, onDark = false }: { id: string; error?: string; hint?: string; aside?: ReactNode; onDark?: boolean }) {
   if (error) {
     return (
-      <p id={id} role="alert" className="animate-rise mt-2 t-small text-clay">
+      <p id={id} role="alert" className={`animate-rise mt-2 t-small ${onDark ? "text-clay-glass" : "text-clay"}`}>
         {error}
       </p>
     );
   }
   if (!aside) {
     return hint ? (
-      <p id={id} className="mt-2 t-small text-ink-3">
+      <p id={id} className={`mt-2 t-small ${onDark ? "text-paper/74" : "text-ink-3"}`}>
         {hint}
       </p>
     ) : null;
@@ -47,27 +51,35 @@ export function TextField({
   hint,
   flagged,
   mono = false,
+  onDark = false,
   id,
   ...input
-}: ComponentProps<"input"> & Common & { flagged?: boolean; mono?: boolean }) {
+}: ComponentProps<"input"> & Common & Dark & { flagged?: boolean; mono?: boolean }) {
   const inputId = id ?? input.name;
   const invalid = Boolean(error) || Boolean(flagged);
+  const line = onDark
+    ? `[--field-line-focus:var(--color-paper)] ${invalid ? "border-b-2 border-clay-soft" : "border-b border-paper/34"}`
+    : invalid
+      ? "border-b-2 border-clay"
+      : "border-b border-line-2";
 
   return (
     <div>
-      <label htmlFor={inputId} className={labelClass(error, input.disabled)}>
+      <label htmlFor={inputId} className={labelClass(error, input.disabled, onDark)}>
         {label}
       </label>
-      <div className={`field-line mt-1.5 ${invalid ? "border-b-2 border-clay" : "border-b border-line-2"}`}>
+      <div className={`field-line mt-1.5 ${line}`}>
         <input
           id={inputId}
           aria-invalid={invalid ? true : undefined}
           aria-describedby={describedBy(inputId ?? "", error, hint)}
-          className={`h-12 w-full bg-transparent t-body text-ink outline-none placeholder:text-ink-3 disabled:text-ink-disabled ${mono ? "font-ref [letter-spacing:0.02em]" : ""}`}
+          className={`h-12 w-full bg-transparent t-body outline-none disabled:text-ink-disabled ${
+            onDark ? "text-paper placeholder:text-paper/60" : "text-ink placeholder:text-ink-3"
+          } ${mono ? "font-ref [letter-spacing:0.02em]" : ""}`}
           {...input}
         />
       </div>
-      <Message id={`${inputId}-message`} error={error} hint={hint} />
+      <Message id={`${inputId}-message`} error={error} hint={hint} onDark={onDark} />
     </div>
   );
 }

@@ -14,72 +14,131 @@ vi.mock("next/navigation", async (importOriginal) => ({
 function render(path = "/admin") {
   pathname = path;
   return renderToStaticMarkup(
-    <AdminShell today="Sunday 8 November 2026">
+    <AdminShell today="Tuesday 8 December 2026" owner="owner@halecosmetics.lk">
       <p>The page</p>
     </AdminShell>,
   );
 }
 
+const MENU = ["Overview", "Appointments", "Calendar", "Orders", "Products", "Services", "Raw materials", "Invoices", "Customers"];
+
+// The dashboard's frame (Admin-v2-Core): a dark side menu with a gliding lens, a white top bar and the page on a near-white ground.
 describe("AdminShell", () => {
-  it("frames the page with a menu, a top bar and a way to sign out", () => {
+  it("frames the page with a menu, a top bar, who is signed in and a way to sign out", () => {
     const html = render();
 
     expect(html).toContain("The page");
     expect(html).toContain('aria-label="Dashboard"');
-    expect(html).toContain(">Owner<");
-    expect(html).toContain("Sunday 8 November 2026");
-    expect(html).toContain(">Sign out<");
+    expect(html).toContain("owner@halecosmetics.lk");
+    expect(html).toContain("Tuesday 8 December 2026");
+    expect(html).toMatch(/<button [^>]*type="button"[^>]*>[\s\S]*?Sign out<\/button>/);
   });
 
-  it("lists only the pages that exist", () => {
+  it("lists the nine pages in the board's order, each with an icon", () => {
+    const html = render();
+    const labels = [...html.matchAll(/<a [^>]*href="\/admin[^"]*"[^>]*>[\s\S]*?<\/svg><\/span>([^<]+)<\/a>/g)].map((match) => match[1]);
+
+    expect(labels).toEqual(MENU);
+  });
+
+  it("draws the menu dark, with the white logo, and the page on near-white under a white top bar", () => {
     const html = render();
 
-    expect(html).toContain(">Overview<");
-    expect(html).toContain(">Appointments<");
-    expect(html).toContain(">Calendar<");
-    expect(html).toContain(">Orders<");
-    expect(html).toContain(">Raw materials<");
-    expect(html).toContain(">Invoices<");
-    expect(html).toContain(">Customers<");
+    expect(html).toContain("bg-menu");
+    expect(html).toContain('src="/_next/image?url=%2Flogo-white.png');
+    expect(html).toContain("bg-paper-2");
+    expect(html).toMatch(/<header class="[^"]*border-b border-line-1 bg-paper /);
   });
 
-  it("marks the current page in the menu and titles the top bar after it", () => {
-    const html = render("/admin");
+  it("marks the current page in the menu in white and bolder, and the others at 68 percent", () => {
+    const html = render("/admin/orders");
 
-    expect(html).toContain('aria-current="page"');
-    expect(html).toContain("bg-sand-250");
-    expect(html.match(/>Overview</g)).toHaveLength(2);
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toMatch(/aria-current="page"[^>]*class="[^"]*font-semibold text-paper"[^>]*>|class="[^"]*font-semibold text-paper"[^>]*aria-current="page"/);
+    expect(html.match(/font-medium text-paper\/68/g)).toHaveLength(MENU.length - 1);
+  });
+
+  it("holds the lens behind the current page: one 42 px row and 2 px of gap for each place down the menu", () => {
+    for (const [path, index] of [["/admin", 0], ["/admin/appointments/17", 1], ["/admin/orders", 3], ["/admin/customers", 8]] as const) {
+      expect(render(path), path).toContain(`transform:translateY(${index * 44}px)`);
+    }
+  });
+
+  it("makes the lens glass, and gives it no opacity on a page that is not in the menu (the dashboard's 404)", () => {
+    const found = render("/admin/orders");
+    const lost = render("/admin/nowhere");
+
+    expect(found).toMatch(/<div aria-hidden="true" data-lens="" class="glass-lens[^"]*opacity-100/);
+    expect(lost).toMatch(/<div aria-hidden="true" data-lens="" class="glass-lens[^"]*opacity-0/);
+    expect(lost).not.toContain('aria-current="page"');
+  });
+
+  it("glides the lens in 420 ms and not at all for reduced motion", () => {
+    const html = render();
+
+    expect(html).toContain("duration-[420ms]");
+    expect(html).toContain("motion-reduce:transition-none");
+  });
+
+  it("is a strip above the page below 900 px of the page, where the lens settles on the active item itself", () => {
+    const html = render();
+
+    expect(html).toContain("@max-[900px]/page:grid-cols-1");
+    expect(html).toContain("@max-[900px]/page:flex-row");
+    expect(html).toContain("@max-[900px]/page:hidden");
+    expect(html).toContain("@max-[900px]/page:aria-[current=page]:glass-lens");
+  });
+
+  it("puts Sign out at the right end of the strip on a narrow page, and keeps it a 44 px target on a touch screen", () => {
+    const html = render();
+
+    expect(html).toContain("@max-[900px]/page:absolute @max-[900px]/page:z-20 @max-[900px]/page:right-3");
+    expect(html).toMatch(/<button [^>]*class="[^"]*pointer-coarse:min-h-11[^"]*"[^>]*>[\s\S]*?Sign out/);
+  });
+
+  it("keeps the logo above the strip on a narrow page too, where Sign out sits at its right", () => {
+    const html = render();
+
+    expect(html).toMatch(/<div class="px-3 pb-5 pt-1\.5"><img [^>]*alt="Hale Cosmetics"/);
+  });
+
+  it("keeps every menu link 44 px high on a touch screen", () => {
+    expect(render().match(/pointer-coarse:min-h-11/g)?.length).toBeGreaterThanOrEqual(MENU.length + 1);
   });
 
   // The page's one h1 is the top bar's title, the heading a screen reader jumps to first. (The pages' own headings are h2.)
   it("has exactly one h1, the page's title in the top bar", () => {
-    for (const [path, title] of [["/admin", "Overview"], ["/admin/orders", "Orders"], ["/admin/invoices/7", "Invoice detail"], ["/admin/customers", "Customers"]]) {
+    for (const [path, title] of [["/admin", "Overview"], ["/admin/appointments", "Appointments"], ["/admin/orders", "Orders"], ["/admin/invoices/7", "Invoice detail"], ["/admin/nowhere", "Not found"]]) {
       const html = render(path);
 
       expect(html.match(/<h1[ >]/g), path).toHaveLength(1);
-      expect(html, path).toMatch(new RegExp(`<h1 [^>]*font-display[^>]*>${title}</h1>`));
+      expect(html, path).toMatch(new RegExp(`<h1 [^>]*text-\\[18px\\][^>]*font-semibold[^>]*>${title}</h1>`));
     }
   });
 
-  // From 768 px a side menu; on a phone it would take half the width and the page would scroll sideways, so the menu goes above the
-  // page in a row that scrolls inside itself.
-  it("is one column on a phone and a side menu from 768 px", () => {
-    const html = render();
-
-    expect(html).toMatch(/<div class="[^"]*grid-cols-1[^"]*md:grid-cols-\[184px_minmax\(0,1fr\)\]/);
-    expect(html).toMatch(/<aside class="[^"]*border-b[^"]*md:sticky[^"]*md:h-screen[^"]*md:border-r/);
+  it("shows the grey line under the title where the board has one, and hides it on a phone", () => {
+    expect(render("/admin")).toMatch(/<p class="[^"]*@max-\[560px\]\/page:hidden[^"]*">Tuesday 8 December 2026<\/p>/);
+    expect(render("/admin/orders")).toContain("Everything placed through the shop");
+    expect(render("/admin/products")).not.toMatch(/<p class="text-\[13px\] text-ink-3/);
   });
 
-  it("lays the menu out as a row that scrolls inside itself on a phone, and as a column from 768 px", () => {
-    const html = render();
-
-    expect(html).toMatch(/<nav aria-label="Dashboard" class="[^"]*overflow-x-auto[^"]*md:flex-col[^"]*md:overflow-visible/);
-    expect(html).toMatch(/<a [^>]*class="[^"]*min-h-11[^"]*flex-none[^"]*md:min-h-10/);
+  it("draws no 'N waiting' chip: the frame is a layout, so a count here would go stale after every Confirm", () => {
+    expect(render()).not.toMatch(/waiting</);
   });
 
-  it("keeps Sign out a 44 px target on a phone and puts it under the menu from 768 px", () => {
+  it("pads the page 28 px, 20 below 900 px of the page and 14 below 560", () => {
     const html = render();
 
-    expect(html).toMatch(/<button [^>]*class="[^"]*min-h-11[^"]*md:order-last[^"]*md:min-h-10[^"]*">Sign out/);
+    expect(html).toContain("p-7 @max-[900px]/page:p-5 @max-[560px]/page:p-3.5");
+  });
+
+  it("is its own page container, which the tables and the cards' columns measure", () => {
+    expect(render()).toContain("@container/page");
+  });
+
+  it("uses only the v2 look: no first-round token, font or capitals", () => {
+    const html = render();
+
+    for (const old of ["espresso", "champagne", "ivory", "sand-", "font-display", "uppercase", "hairline"]) expect(html, old).not.toContain(old);
   });
 });

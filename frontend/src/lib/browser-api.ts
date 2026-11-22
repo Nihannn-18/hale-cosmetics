@@ -42,7 +42,7 @@ function isErrorBody(value: unknown): value is ApiErrorBody {
   );
 }
 
-const UNKNOWN: ApiErrorBody = { code: "UNKNOWN", message: "Something went wrong. Please try again.", fieldErrors: [] };
+const UNKNOWN: ApiErrorBody = { code: "UNKNOWN", message: "Something went wrong at our end. Nothing was saved. Try again in a moment.", fieldErrors: [] };
 const NETWORK: ApiErrorBody = {
   code: "NETWORK_ERROR",
   message: "We could not reach the server. Check your connection and try again.",

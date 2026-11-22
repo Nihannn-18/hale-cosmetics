@@ -161,3 +161,14 @@ export function toStartInstant(date: string, time: string): string | null {
   }
   return `${date}T${time}:00${OFFSET}`;
 }
+
+// "Tue 8 Dec": a day of the dashboard's lists and headings (the Overview's "Asked for" and "Today"), from a Colombo date
+// ("2026-12-08"). It is worked out in UTC from the date itself, so the server's own time zone never moves it. en-US is asked for the
+// parts because it always abbreviates September to "Sep" (en-GB says "Sept"), as the rest of the app's dates do.
+export function shortDay(date: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).formatToParts(
+    new Date(`${date}T12:00:00Z`),
+  );
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${part("weekday")} ${part("day")} ${part("month")}`;
+}

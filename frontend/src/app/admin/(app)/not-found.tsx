@@ -1,23 +1,21 @@
 import Link from "next/link";
 
-import { outlineButton } from "@/components/button-styles";
-
-// Inside the dashboard: a product or service that does not exist (an old link, or a mistyped number).
+// The dashboard's 404 (Admin-v2-Core): a page, product, service or record that is not there (an old link, a mistyped number, a record that
+// was deleted). It sits inside the dashboard's frame, so the menu is still there to leave by.
 export default function DashboardNotFound() {
   return (
-    <div className="max-w-[52ch]">
-      <h2 className="font-display text-[length:clamp(26px,3vw,36px)] font-light">That page is not here</h2>
-      <p className="mt-3 text-[15px] leading-[1.7] text-espresso-900/68">
-        The link may be old, or the product or service may not exist. Go back to a list and choose from there.
+    <div className="flex flex-col items-center gap-3 rounded-card border border-line-1 bg-paper px-8 py-18 text-center">
+      <div className="font-ref text-[14px] font-medium tracking-[0.08em] text-ink-3">404</div>
+      <h2 className="text-[22px] font-semibold">That page is not in the dashboard</h2>
+      <p className="max-w-[420px] text-[15px] leading-6 text-ink-3">
+        The link may be from an older version of the dashboard, or the record may have been deleted.
       </p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/admin/products" className={outlineButton}>
-          Products
-        </Link>
-        <Link href="/admin/services" className={outlineButton}>
-          Services
-        </Link>
-      </div>
+      <Link
+        href="/admin"
+        className="press mt-2 inline-flex h-action items-center rounded-pill border border-ink bg-paper px-5 text-[15px] font-medium text-ink transition-colors duration-(--t-state) ease-linear hover:bg-paper-glint focus-visible:focus-ring"
+      >
+        Back to Overview
+      </Link>
     </div>
   );
 }

@@ -48,6 +48,26 @@ describe("PasswordField", () => {
   });
 });
 
+describe("PasswordField on dark glass", () => {
+  it("has the white label, line, text and eye, and a white focus line", () => {
+    const html = renderToStaticMarkup(<PasswordField label="Password" name="password" onDark />);
+
+    expect(html).toMatch(/<label[^>]*class="[^"]*text-paper\/80[^"]*"/);
+    expect(html).toContain("border-b border-paper/34");
+    expect(html).toContain("[--field-line-focus:var(--color-paper)]");
+    expect(html).toMatch(/<input[^>]*class="[^"]*text-paper[^"]*"/);
+    expect(html).toContain("text-paper/72");
+    expect(html).not.toContain("text-ink");
+  });
+
+  it("says a problem in the pale clay with the soft clay line", () => {
+    const html = renderToStaticMarkup(<PasswordField label="Password" name="password" onDark error="Enter your password." />);
+
+    expect(html).toContain("text-clay-glass");
+    expect(html).toContain("border-b-2 border-clay-soft");
+  });
+});
+
 describe("FormMessage", () => {
   it("is an alert in clay by default, with an icon and its words", () => {
     const html = renderToStaticMarkup(<FormMessage>Email or password is incorrect.</FormMessage>);
@@ -65,6 +85,25 @@ describe("FormMessage", () => {
     expect(html).toContain("bg-amber-tint");
     expect(html).toContain("text-amber");
     expect(html).not.toContain("clay");
+  });
+
+  it("is a wash over the glass on the owner's card: clay at 30 percent with pale text, amber at 34 with pale amber text", () => {
+    const wrong = renderToStaticMarkup(<FormMessage onDark>Email or password is incorrect.</FormMessage>);
+    const wait = renderToStaticMarkup(
+      <FormMessage tone="amber" onDark>
+        Too many attempts. Please wait 2 minutes and try again.
+      </FormMessage>,
+    );
+
+    expect(wrong).toContain("bg-clay/30");
+    expect(wrong).toContain("text-clay-wash-ink");
+    expect(wrong).toContain("border-clay-glass-line/34");
+    expect(wrong).toContain("text-clay-glass");
+    expect(wait).toContain("bg-amber/34");
+    expect(wait).toContain("text-amber-wash-ink");
+    expect(wait).toContain("border-amber-glass-line/32");
+    expect(wait).toContain("text-amber-glass");
+    expect(wrong).not.toContain("bg-clay-tint");
   });
 
   it("is chosen by the words: too many attempts waits (amber), anything else stopped something (clay)", () => {

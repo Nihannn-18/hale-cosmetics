@@ -58,6 +58,14 @@
   --color-clay: #9E3B2E;
   --color-clay-tint: #F6E8E5;
   --color-clay-soft: #F49A8C;
+  /* The owner sign-in card's messages and field errors on dark glass (Admin-v2-SignIn): text on the glass, text on a clay or amber wash over the
+     glass, and the lines round those washes. Each is measured on the Handover's contrast table. */
+  --color-clay-glass: #FFC9C0;
+  --color-clay-wash-ink: #FFD9D3;
+  --color-clay-glass-line: #FFA496;
+  --color-amber-glass: #FFDFA8;
+  --color-amber-wash-ink: #FFE8C4;
+  --color-amber-glass-line: #FFD68C;
   --color-amber: #8A5A12;
   --color-amber-tint: #F6EEDF;
   --color-green: #1F6B45;
@@ -625,6 +633,8 @@
 @utility glass-lens {
   background: var(--glass-lens);
   backdrop-filter: var(--glass-lens-filter);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 
   @media (prefers-reduced-transparency: reduce) {
     backdrop-filter: none;
@@ -707,7 +717,7 @@
     right: 0;
     bottom: 0;
     height: 2px;
-    background: var(--color-ink);
+    background: var(--field-line-focus, var(--color-ink));
     border-radius: var(--radius-hair);
     transform: scaleX(0);
     transition: transform var(--t-move) var(--ease-hale);
