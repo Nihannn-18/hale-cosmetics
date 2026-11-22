@@ -7,6 +7,8 @@ description: Use when showing, uploading or generating product, treatment or her
 
 The rules are in `docs/04-design-and-brand.md` section 3; the pictures are in `design/claude-design-v2/DS-v2-Pictures.dc.html`; file names, sources and photographers are in `design/claude-design-v2/photo-credits.md`. This replaces the first round's white square frame, `object-fit: contain` and "no faces" rules.
 
+In code: `ProductFrame` (the picture and its crops, thumbnails and states), `ProductPlate` (the plate), `Photo` (a stock photograph in a slot) and `lib/photos.ts` (the stock photographs, their alt text, focal points and credits), all in `frontend/src/components/ui/`.
+
 ## Why this exists
 The owner's old product pictures are AI-generated posters with baked-in text and a different colour theme per product: do not use them. Her first sample (Alpha Arbutin Serum on white) is withdrawn. The standard is her Vitamin C Serum photograph: a styled cream set, not a packshot.
 

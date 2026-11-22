@@ -73,6 +73,8 @@
   --color-ink-disabled: #8A8A8A; /* the label and text of a disabled button or field */
   --color-ink-faint: #C4C4C4; /* the arrow of a disabled round arrow button */
   --color-paper-glint: #F7F7F7; /* the light band that sweeps across a loading skeleton */
+  --color-cream: #EFE7DA; /* the ground of a product frame while its photograph loads */
+  --color-cream-glint: #F8F3EA; /* the light band that sweeps across a product frame's cream skeleton */
 
   /* Type scale. Sizes, weights and tracking are the design system's; heading line height is the specimen's 1.15,
      lead and body are 1.7 and 1.75 as specified, and small copy uses 1.7 (the screens use 1.6 to 1.8).
@@ -884,5 +886,36 @@
   @media (prefers-reduced-motion: reduce) {
     animation: none;
     opacity: 0;
+  }
+}
+
+/* ===== v2 product pictures (DS-v2-Components.dc.html, "Product pictures") ===== */
+
+/* A product frame that is still loading shimmers in cream, not grey, so the skeleton already looks like the set it is loading. */
+@utility skeleton-cream {
+  background: linear-gradient(90deg, var(--color-cream) 0%, var(--color-cream-glint) 38%, var(--color-cream) 76%);
+  background-size: 220% 100%;
+  animation: hale-shimmer var(--motion-shimmer) linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background: var(--color-cream);
+  }
+}
+
+/* A card's picture morphs into the product page's picture (520 ms). Only a real photograph has anything to morph, so only a photograph
+   carries the name; a plate just jumps. The page that starts the transition is wired up with the shop (step 9). */
+@utility product-morph {
+  view-transition-name: hale-product;
+}
+
+::view-transition-group(hale-product) {
+  animation-duration: var(--t-morph);
+  animation-timing-function: var(--ease-hale);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(hale-product) {
+    animation: none;
   }
 }
