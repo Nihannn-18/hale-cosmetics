@@ -75,6 +75,16 @@ describe("ConsultationFormView", () => {
     expect(html).toContain(">Optional<");
   });
 
+  it("lets a note of exactly 1000 characters through: it is only over at 1001", () => {
+    const exact = view({ values: { ...EMPTY, concern: "x".repeat(1000) } });
+    const over = view({ values: { ...EMPTY, concern: "x".repeat(1001) } });
+
+    expect(exact).toContain("1,000 / 1,000");
+    expect(exact).not.toContain("Over the limit");
+    expect(over).toContain("Over the limit");
+    expect(over).toContain("Take out 1 and it will send.");
+  });
+
   it("keeps a note that is too long, and says by how much it is over, in clay, without cutting it", () => {
     const long = "x".repeat(1060);
     const html = view({ values: { ...EMPTY, concern: long } });

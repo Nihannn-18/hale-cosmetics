@@ -60,16 +60,19 @@ describe("touch targets", () => {
   it("make each day of the date picker 44 px square on a touch screen, with the gap between them closed up to make room at 360 px", () => {
     const html = renderToStaticMarkup(<DateTimePicker now={{ date: "2026-11-25", minutes: 12 * 60 }} date="" slot="" onDate={() => {}} onSlot={() => {}} />);
 
-    // 28 days and 6 times
-    expect(html.match(/pointer-coarse:min-h-11/g)?.length).toBeGreaterThanOrEqual(34);
+    // 28 days ask for 44 px; the 6 times are 54 px high already
+    expect(html.match(/pointer-coarse:min-h-11/g)?.length).toBeGreaterThanOrEqual(28);
+    expect(html).toContain("h-[54px]");
     expect(html).toContain("pointer-coarse:gap-px");
+    // and on a narrow page the calendar's box gives up its frame and side padding, or the days would be 40 px across
+    expect(html).toContain("@max-[560px]/page:border-0 @max-[560px]/page:px-0");
   });
 
   it("make the treatment page's back link 44 px high on a touch screen", () => {
     // the component writes its own back link at the top of a treatment's page
     const text = readFileSync(join(__dirname, "treatment-detail.tsx"), "utf8");
 
-    expect(text).toMatch(/className="inline-flex items-center pointer-coarse:min-h-11[^"]*"\s*>\s*← All treatments/);
+    expect(text).toMatch(/className="link-draw inline-flex items-center[^"]*pointer-coarse:min-h-11[^"]*"[\s\S]*?Treatments\s*<\/Link>/);
   });
 
   it("make the email in Visit us 44 px high on a touch screen", () => {

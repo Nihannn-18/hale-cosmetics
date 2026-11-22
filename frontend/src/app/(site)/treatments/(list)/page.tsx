@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { TreatmentList, TreatmentListSkeleton } from "@/components/treatment-list";
+import { TreatmentList } from "@/components/treatment-list";
 import { Photo } from "@/components/ui/photo";
 import { ErrorState } from "@/components/ui/states";
 import { RetryButton } from "@/components/ui/retry-button";

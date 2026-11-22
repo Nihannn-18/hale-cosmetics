@@ -52,9 +52,11 @@ export function DateTimePicker({ now, date, slot, onDate, onSlot, dateError, slo
         <p className={`mt-1.5 text-[15px] leading-[23px] ${dateError ? "text-clay" : "text-ink-3"}`}>
           {date === "" && dateError ? "Nothing is chosen yet." : "The day you pick is a preference, not a booking."}
         </p>
-        <div className={`mt-4 rounded-card border p-5 ${dateError ? "border-clay" : "border-line-1"}`}>
+        {/* Below 560 px of the page the box gives up its frame and its side padding, so that on a phone the days are 44 px across (the board's box
+            would leave them 40). */}
+        <div className={`mt-4 rounded-card border p-5 @max-[560px]/page:border-0 @max-[560px]/page:px-0 ${dateError ? "border-clay" : "border-line-1"}`}>
           <div className="text-[17px] font-semibold">{monthCaption(days)}</div>
-          <div className="mt-[18px] grid grid-cols-7 gap-1.5 @max-[560px]/page:gap-1">
+          <div className="mt-[18px] grid grid-cols-7 gap-1.5 @max-[560px]/page:gap-1 pointer-coarse:gap-px">
             {WEEKDAYS.map((letter, index) => (
               <div key={index} aria-hidden="true" className="pb-1.5 text-center text-[12px] font-semibold text-ink-3">
                 {letter}

@@ -11,9 +11,9 @@ import { guestContext, ownerContext, phoneFor, requestConsultationAsGuest, runTa
 // Picks a day a week ahead (today's slots may all have passed, whatever time the test runs) and the first time the page offers
 // that day, then sends the request.
 async function chooseTimeAndSend(page: Page) {
-  await page.locator('[aria-labelledby="consultation-date-label"] button:not([disabled])').nth(7).click();
-  await page.locator('[aria-labelledby="consultation-slot-label"] button:not([disabled])').first().click();
-  await page.getByRole("button", { name: "Send request" }).click();
+  await page.locator('[aria-labelledby="request-date-label"] button:not([disabled])').nth(7).click();
+  await page.locator('[aria-labelledby="request-slot-label"] button:not([disabled])').first().click();
+  await page.getByRole("button", { name: "Send the request" }).click();
 }
 
 // Confirms the appointment open in the dashboard for a date and a time.
@@ -79,7 +79,7 @@ test("a Suitable consultation unlocks a treatment, and the owner cannot double b
 
   // The treatment is now open to the customer, who requests it.
   await page.reload();
-  await expect(page.getByText("You are eligible for this treatment")).toBeVisible();
+  await expect(page.getByText("Your consultation is done")).toBeVisible();
   await page.getByRole("link", { name: "Request this treatment" }).click();
   await chooseTimeAndSend(page);
   await expect(page).toHaveURL(/\/consultation\/sent/);

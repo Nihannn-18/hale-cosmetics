@@ -181,7 +181,7 @@ describe("DateTimePicker", () => {
   it("turns the calendar's box and its line clay when the day is missing, and says nothing is chosen yet", () => {
     const missing = html({ dateError: "Choose a preferred date." });
 
-    expect(missing).toContain("rounded-card border p-5 border-clay");
+    expect(missing).toMatch(/rounded-card border p-5 [^"]*border-clay/);
     expect(missing).toContain("Nothing is chosen yet.");
     expect(html()).not.toContain("border-clay");
     expect(html()).not.toContain("Nothing is chosen yet.");
