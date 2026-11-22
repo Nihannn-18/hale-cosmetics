@@ -5,31 +5,26 @@ import type { ReactNode } from "react";
 import { entranceWaits } from "@/lib/splash";
 import { useSplash } from "@/lib/use-splash";
 
-export type HeroStepName = "eyebrow" | "lineOne" | "lineTwo" | "paragraph" | "actions" | "script";
+export type HeroStepName = "chip" | "lineOne" | "lineTwo" | "lineThree" | "caption" | "paragraph" | "actions";
 
-// The hero's entrance, from Hale Landing.dc.html: when the splash ends each part fades and rises into place, one after another.
-// The eyebrow takes 700 ms. The two heading lines slide up out of their own line's mask (800 ms, the second 110 ms later). The sentence
-// follows 220 ms later and the buttons 330 ms later (800 ms each). The script line only fades (900 ms, after 700 ms). Class names are
-// written out whole because Tailwind finds them by reading the source. The classes are the design's numbers; a test checks each.
-const MOVE = "transition-[opacity,translate] ease-hale motion-reduce:transition-none";
-const RISE_HIDDEN = "opacity-0 translate-y-[14px]";
+// The hero's entrance of the v2 design (DS-v2-Motion.dc.html, "Page load"): the chip fades up at 300 ms; the three headline lines slide up
+// out of their own masks (900 ms, 110 ms apart from 420 ms); the caption, the paragraph and the buttons follow. The photograph settles
+// from a 1.08 zoom over 1.8 s. When the splash ends each part is let go in the same order. Class names are written out whole because
+// Tailwind finds them by reading the source; a test checks each against the design's numbers.
+const RISE = "transition-[opacity,translate] ease-hale motion-reduce:transition-none";
+const RISE_HIDDEN = "opacity-0 translate-y-4";
 const SHOWN = "opacity-100 translate-y-0";
 
-type Spec = { tag: "p" | "div" | "span"; motion: string; timing: string; hidden: string; shown: string; mask?: boolean };
+type Spec = { tag: "span" | "p" | "div"; motion: string; timing: string; hidden: string; shown: string; mask?: boolean };
 
 const STEPS: Record<HeroStepName, Spec> = {
-  eyebrow: { tag: "p", motion: MOVE, timing: "duration-700", hidden: RISE_HIDDEN, shown: SHOWN },
-  lineOne: { tag: "span", motion: `block ${MOVE}`, timing: "duration-800", hidden: "opacity-0 translate-y-full", shown: SHOWN, mask: true },
-  lineTwo: { tag: "span", motion: `block ${MOVE}`, timing: "duration-800 delay-110", hidden: "opacity-0 translate-y-full", shown: SHOWN, mask: true },
-  paragraph: { tag: "p", motion: MOVE, timing: "duration-800 delay-220", hidden: RISE_HIDDEN, shown: SHOWN },
-  actions: { tag: "div", motion: MOVE, timing: "duration-800 delay-330", hidden: RISE_HIDDEN, shown: SHOWN },
-  script: {
-    tag: "p",
-    motion: "transition-opacity ease-hale motion-reduce:transition-none",
-    timing: "duration-900 delay-700",
-    hidden: "opacity-0",
-    shown: "opacity-100",
-  },
+  chip: { tag: "span", motion: `inline-flex ${RISE}`, timing: "duration-600 delay-300", hidden: RISE_HIDDEN, shown: SHOWN },
+  lineOne: { tag: "span", motion: "block transition-[translate] ease-hale motion-reduce:transition-none", timing: "duration-900 delay-420", hidden: "translate-y-full", shown: "translate-y-0", mask: true },
+  lineTwo: { tag: "span", motion: "block transition-[translate] ease-hale motion-reduce:transition-none", timing: "duration-900 delay-530", hidden: "translate-y-full", shown: "translate-y-0", mask: true },
+  lineThree: { tag: "span", motion: "block transition-[translate] ease-hale motion-reduce:transition-none", timing: "duration-900 delay-640", hidden: "translate-y-full", shown: "translate-y-0", mask: true },
+  paragraph: { tag: "p", motion: RISE, timing: "duration-600 delay-900", hidden: RISE_HIDDEN, shown: SHOWN },
+  actions: { tag: "div", motion: RISE, timing: "duration-600 delay-1020", hidden: RISE_HIDDEN, shown: SHOWN },
+  caption: { tag: "div", motion: RISE, timing: "duration-600 delay-1140", hidden: RISE_HIDDEN, shown: SHOWN },
 };
 
 type ViewProps = { step: HeroStepName; hidden: boolean; className?: string; children: ReactNode };
@@ -49,4 +44,22 @@ export function HeroStepView({ step, hidden, className = "", children }: ViewPro
 export function HeroStep(props: Omit<ViewProps, "hidden">) {
   const splash = useSplash();
   return <HeroStepView {...props} hidden={entranceWaits(splash)} />;
+}
+
+// The photograph behind the hero settles from a 1.08 zoom to 1 over 1.8 s when the splash ends (still at 1 for reduced motion).
+export function HeroSettleView({ hidden, children }: { hidden: boolean; children: ReactNode }) {
+  return (
+    <div
+      className={`absolute inset-0 overflow-hidden transition-transform duration-1800 ease-hale motion-reduce:transition-none ${
+        hidden ? "scale-[1.08]" : "scale-100"
+      }`}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function HeroSettle({ children }: { children: ReactNode }) {
+  const splash = useSplash();
+  return <HeroSettleView hidden={entranceWaits(splash)}>{children}</HeroSettleView>;
 }

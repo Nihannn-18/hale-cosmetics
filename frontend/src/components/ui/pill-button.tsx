@@ -14,6 +14,8 @@ type Shared = {
   tone?: "onLight" | "onDark" | "glass" | "outline";
   // Fills the width of its row and keeps the badge at the far end (the cart drawer's Checkout).
   fullWidth?: boolean;
+  // 52 px high with a 44 px badge and 15 px words, for a button inside a tile (the treatments' dark tile).
+  compact?: boolean;
   // The button holds while it works: a spinner in the badge, aria-busy, and it cannot be pressed twice.
   loading?: boolean;
   children: ReactNode;
@@ -23,6 +25,7 @@ type AsButton = Shared & Omit<ComponentProps<"button">, "children"> & { href?: u
 type AsLink = Shared & Omit<ComponentProps<typeof Link>, "children"> & { href: string };
 
 const HEIGHT = "h-12 min-[900px]:h-primary";
+const COMPACT = "h-[52px] text-[15px]";
 const ARROW = "absolute inset-0 transition-[transform,opacity] duration-400 ease-hale motion-reduce:transition-opacity motion-reduce:duration-200 motion-reduce:ease-linear";
 
 function Arrow({ className }: { className: string }) {
@@ -45,12 +48,12 @@ function Arrow({ className }: { className: string }) {
   );
 }
 
-function Badge({ look, loading }: { look: string; loading: boolean }) {
+function Badge({ look, loading, compact }: { look: string; loading: boolean; compact: boolean }) {
   return (
     <span
       data-badge=""
       aria-hidden="true"
-      className={`inline-flex size-10 min-[900px]:size-12 shrink-0 items-center justify-center rounded-pill transition-transform duration-400 ease-hale group-hover/pill:rotate-45 motion-reduce:group-hover/pill:rotate-0 ${look}`}
+      className={`inline-flex ${compact ? "size-11" : "size-10 min-[900px]:size-12"} shrink-0 items-center justify-center rounded-pill transition-transform duration-400 ease-hale group-hover/pill:rotate-45 motion-reduce:group-hover/pill:rotate-0 ${look}`}
     >
       {loading ? (
         <svg
@@ -76,7 +79,7 @@ function Badge({ look, loading }: { look: string; loading: boolean }) {
 }
 
 export function PillButton(props: AsButton | AsLink) {
-  const { tone = "onLight", loading = false, fullWidth = false, children, ...rest } = props;
+  const { tone = "onLight", loading = false, fullWidth = false, compact = false, children, ...rest } = props;
   const plain = tone === "glass" || tone === "outline";
   const disabled = !plain && "disabled" in rest && Boolean(rest.disabled);
 
@@ -92,20 +95,20 @@ export function PillButton(props: AsButton | AsLink) {
     body = "bg-line-1 text-ink-disabled cursor-not-allowed pl-7 pr-1";
     badge = "bg-line-2 text-ink-disabled";
   } else if (tone === "onDark") {
-    body = `bg-paper text-ink pl-7 pr-1 ${loading ? "cursor-progress" : ""}`;
+    body = `bg-paper text-ink ${compact ? "pl-4" : "pl-7"} pr-1 ${loading ? "cursor-progress" : ""}`;
     badge = "bg-ink text-paper";
   } else {
-    body = `bg-ink text-paper hover:bg-graphite pl-7 pr-1 ${loading ? "cursor-progress" : ""}`;
+    body = `bg-ink text-paper hover:bg-graphite ${compact ? "pl-4" : "pl-7"} pr-1 ${loading ? "cursor-progress" : ""}`;
     badge = "bg-paper text-ink";
   }
 
-  const className = `group/pill press inline-flex ${HEIGHT} items-center gap-[18px] whitespace-nowrap rounded-pill t-button focus-visible:focus-ring ${
+  const className = `group/pill press inline-flex ${compact ? COMPACT : HEIGHT} items-center gap-[18px] whitespace-nowrap rounded-pill t-button focus-visible:focus-ring ${
     fullWidth ? "w-full justify-between" : ""
   } ${body}`;
   const content = (
     <>
       {children}
-      {plain ? null : <Badge look={badge} loading={loading} />}
+      {plain ? null : <Badge look={badge} loading={loading} compact={compact} />}
     </>
   );
 

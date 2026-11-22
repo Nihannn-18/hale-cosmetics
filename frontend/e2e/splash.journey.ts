@@ -76,20 +76,18 @@ test("the splash goes by itself after four seconds, and a key or a click skips i
   }
 });
 
-test("the hero's own scene waits for the splash to be over", async ({ browser }) => {
+test("the hero is a photograph with no 3D scene of its own: the only scene is the cover's, and it goes with the cover", async ({ browser }) => {
   const { context, page } = await visitor(browser);
-  // Watch the page itself, all the time, for the one thing that must never happen: the hero panel holding a scene while the cover is
-  // still on the page. A check made at one moment would pass or fail by how slowly the page loads (a slow runner can have the whole
-  // splash over before the check is made). It also notes that the cover drew its own scene, so the watch is never an empty one.
+  // Watch the page itself, all the time, for the one thing that must never happen: a scene outside the cover. A check made at one moment
+  // would pass or fail by how slowly the page loads. It also notes that the cover drew its own scene, so the watch is never an empty one.
   await page.addInitScript(() => {
-    const seen = window as unknown as { __both: boolean; __coverScene: boolean };
-    seen.__both = false;
+    const seen = window as unknown as { __outside: boolean; __coverScene: boolean };
+    seen.__outside = false;
     seen.__coverScene = false;
     new MutationObserver(() => {
       const cover = document.getElementById("hale-splash");
-      if (!cover) return;
-      if (cover.querySelector("canvas")) seen.__coverScene = true;
-      if (document.querySelector("[data-scene-panel] canvas")) seen.__both = true;
+      if (cover?.querySelector("canvas")) seen.__coverScene = true;
+      for (const canvas of document.querySelectorAll("canvas")) if (!cover?.contains(canvas)) seen.__outside = true;
     }).observe(document, { childList: true, subtree: true });
   });
 
@@ -99,9 +97,10 @@ test("the hero's own scene waits for the splash to be over", async ({ browser })
 
   await page.keyboard.press("Enter");
   await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: ENDS });
-  expect(await page.evaluate(() => (window as unknown as { __both: boolean }).__both), "a scene in the hero while the cover was up").toBe(false);
-  // Then it is the hero's turn.
-  await expect(page.locator("[data-scene-panel] canvas")).toHaveCount(1, { timeout: ENDS });
+  expect(await page.evaluate(() => (window as unknown as { __outside: boolean }).__outside), "a scene outside the cover").toBe(false);
+  // The hero's photograph is what is left, and nothing is drawn with WebGL.
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.locator("section#top img")).toHaveCount(1);
 
   await context.close();
 });

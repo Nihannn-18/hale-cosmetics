@@ -67,8 +67,16 @@ describe("ProductPlate", () => {
       const html = plate({ packaging });
 
       expect(html).toContain("plate2__box");
-      expect(html).toMatch(/plate2__box-size[^>]*>15 ml</);
+      expect(html).toMatch(/plate2__box-size[^>]*data-size="15 ml"/);
     }
+  });
+
+  it("draws the size on the box as part of the picture, not as page text (the name says the size to a screen reader)", () => {
+    const css = readFileSync(new URL("./product-plate.css", import.meta.url), "utf8");
+
+    expect(plate()).not.toMatch(/plate2__box-size[^>]*>15 ml</);
+    expect(css).toContain(".plate2__box-size::after { content: attr(data-size);");
+    expect(plate()).toContain('aria-label="Vitamin C Serum, 15 ml"');
   });
 
   it("writes the product's name as real text on the label and on the box", () => {

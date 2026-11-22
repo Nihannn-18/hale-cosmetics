@@ -27,12 +27,12 @@ Sizes: S under a day of work, M about a day, L two days or more. Old tokens, old
 | 4 | `feature/v2-surfaces` | Glass dialog, notice, tables that stack under 900 px, empty, error, loading and skeleton states. | M |
 | 5 | `feature/v2-pictures` | Photographs and logos into `frontend/public`, product frame (3:4, 1:1 and 4:5 trims, 40/48/64 px thumbnails), plate redrawn on the cream set, states (shimmer, broken, out of stock, no photo), card to product morph, photo tone. | M |
 | 6 | `feature/v2-site-chrome` | Glass navigation pill and phone menu, footer, cart link, cart drawer and "Added to cart" notice, 404. | M |
-| 7 | `feature/v2-landing` | Photograph hero, introduction, treatments mosaic, product carousel, trust badges, Visit us (on and off), WhatsApp and closing bands. Removes the hero's 3D scene, its loop code and tests. | L |
+| 7 | `feature/v2-landing` | Photograph hero, introduction, treatments mosaic, product carousel, trust badges, Visit us (on and off), WhatsApp and closing bands. Removes the hero's 3D scene and its tests; the scene's loop code stays until step 12, because the log in pages still use the scene panel. | L |
 | 8 | `feature/v2-splash-handover` | The splash keeps its bottle and now opens onto the photograph hero; motion and splash journeys updated. | S |
 | 9 | `feature/v2-shop` | Shop grid, filters, search, pager, product page and its states. | M |
 | 10 | `feature/v2-checkout` | Cart page, checkout (delivery and collection), order confirmed, track an order. | M |
 | 11 | `feature/v2-booking` | Treatments, treatment detail with the seven gate states (R1), treatment request, consultation request, request received. | L |
-| 12 | `feature/v2-account` | Log in and Create an account (split photograph with glass caption, phone banner), account overview, order detail. | M |
+| 12 | `feature/v2-account` | Log in and Create an account (split photograph with glass caption, phone banner), account overview, order detail. Removes the scene panel and the 3D loop code (`dropCycle`, `dropClock`, `scene-mode`). | M |
 | 13 | `feature/v2-admin-shell` | Owner sign in (dark fern photograph, dark glass card), dark side menu with the gliding lens and the phone row, top bar, Overview, dashboard 404 and could-not-load. Removes the plates and lotus panel. | L |
 | 14 | `feature/v2-admin-appointments` | Inbox, detail, outcome panel, the five dialogs with the clash message (R3). A test checks the buttons per status against `AppointmentStatus.actions()`. | L |
 | 15 | `feature/v2-admin-calendar` | Week, day and month, and the day-by-day list under 900 px. | L |

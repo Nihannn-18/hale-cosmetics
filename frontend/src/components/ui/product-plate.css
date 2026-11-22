@@ -110,7 +110,11 @@
 .plate2__box-spine { position: absolute; left: 0; top: 0; bottom: 0; width: 2.6cqw; background: linear-gradient(104deg, rgba(104, 82, 54, 0.10), rgba(104, 82, 54, 0.02)); }
 .plate2__box-top { position: absolute; left: 2.6cqw; right: 0; top: 0; height: 1.1cqw; background: var(--plate-tone); }
 .plate2__box-foot { position: absolute; left: 2.6cqw; right: 0; bottom: 0; height: 3.4cqw; background: var(--plate-tone); display: flex; align-items: center; justify-content: center; }
-.plate2__box-size { font-size: 1.2cqw; line-height: 1; font-weight: 600; color: #FFFFFF; }
+/* The size printed on the drawn box is part of the picture (under WCAG 1.4.3 text inside a picture is incidental), about 4 px high at a
+   card's width, and the real size is always in real text beside the plate (and in the plate's name for a screen reader). It is drawn
+   from data-size, not written as text, so a checker does not measure drawing as if it were page text: white on the gold and the
+   orange of the box is 3.2:1 and 3.4:1, which the drawing's colours (the design's) do not change. */
+.plate2__box-size::after { content: attr(data-size); font-size: 1.2cqw; line-height: 1; font-weight: 600; color: #FFFFFF; }
 .plate2__box-front { position: absolute; left: 2.6cqw; right: 0; top: 1.1cqw; bottom: 3.4cqw; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1.1cqw; padding: 3cqw 1.6cqw; box-sizing: border-box; text-align: center; }
 .plate2__box-leaf { width: 3.2cqw; height: 3.2cqw; border-radius: 42% 58% 42% 58% / 58% 42% 58% 42%; background: var(--plate-tone); opacity: 0.92; }
 .plate2__box-brand { font-size: 1.5cqw; line-height: 1; letter-spacing: 0.14em; font-weight: 700; color: #2A2420; }

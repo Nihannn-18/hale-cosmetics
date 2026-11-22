@@ -1,100 +1,71 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { HeroStep, HeroStepView, type HeroStepName } from "@/components/hero-step";
+import { HeroSettleView, HeroStepView, type HeroStepName } from "@/components/hero-step";
 
-let splash = { active: false, played: false };
-vi.mock("@/lib/use-splash", () => ({ useSplash: () => splash }));
+// The hero's entrance of the v2 design (DS-v2-Motion.dc.html, "Page load"): the chip at 300 ms, the three headline lines out of their own
+// masks (900 ms, 110 ms apart from 420 ms), then the paragraph, the buttons and the caption; and the photograph settling from a 1.08 zoom
+// over 1.8 s. Each is held back while the splash is up and let go when it ends.
+const view = (step: HeroStepName, hidden: boolean) => renderToStaticMarkup(<HeroStepView step={step} hidden={hidden}>words</HeroStepView>);
 
-const view = (step: HeroStepName, hidden: boolean, className = "") =>
-  renderToStaticMarkup(
-    <HeroStepView step={step} hidden={hidden} className={className}>
-      words
-    </HeroStepView>,
-  );
-
-const TRANSITION = "transition-[opacity,translate] ease-hale motion-reduce:transition-none";
-
-// The hero's entrance, from Hale Landing.dc.html: each part fades and rises into place, one after another, when the splash ends.
-// Eyebrow 700 ms; the two heading lines slide up out of their own line's mask (800 ms, the second 110 ms later); the sentence, 220 ms
-// later; the buttons, 330 ms later; the script line only fades (900 ms, after 700 ms).
 describe("HeroStepView", () => {
-  const TIMINGS: Array<[HeroStepName, string, string | null]> = [
-    ["eyebrow", "duration-700", null],
-    ["lineOne", "duration-800", null],
-    ["lineTwo", "duration-800", "delay-110"],
-    ["paragraph", "duration-800", "delay-220"],
-    ["actions", "duration-800", "delay-330"],
-    ["script", "duration-900", "delay-700"],
-  ];
-
-  it.each(TIMINGS)("%s takes its time and waits its turn", (step, duration, delay) => {
-    const markup = view(step, false);
-
-    expect(markup).toContain(duration);
-    if (delay) expect(markup).toContain(delay);
-    else expect(markup).not.toMatch(/delay-/);
-    // The script line only fades, so only its opacity takes time.
-    expect(markup).toContain(step === "script" ? "transition-opacity ease-hale motion-reduce:transition-none" : TRANSITION);
+  it.each([
+    ["chip", "duration-600 delay-300"],
+    ["lineOne", "duration-900 delay-420"],
+    ["lineTwo", "duration-900 delay-530"],
+    ["lineThree", "duration-900 delay-640"],
+    ["paragraph", "duration-600 delay-900"],
+    ["actions", "duration-600 delay-1020"],
+    ["caption", "duration-600 delay-1140"],
+  ] as const)("%s takes %s, the design's numbers", (step, timing) => {
+    expect(view(step, false)).toContain(timing);
   });
 
-  it("is the right kind of element for what it holds", () => {
-    expect(view("eyebrow", false)).toMatch(/^<p /);
-    expect(view("paragraph", false)).toMatch(/^<p /);
-    expect(view("actions", false)).toMatch(/^<div /);
-    expect(view("script", false)).toMatch(/^<p /);
-  });
+  it("slides each headline line up out of its own mask, with only the line's own space showing", () => {
+    for (const line of ["lineOne", "lineTwo", "lineThree"] as const) {
+      const html = view(line, true);
 
-  it("starts a little low and invisible, and ends in place and clear", () => {
-    expect(view("eyebrow", true)).toContain("opacity-0 translate-y-[14px]");
-    expect(view("eyebrow", false)).toContain("opacity-100 translate-y-0");
-    expect(view("paragraph", true)).toContain("opacity-0 translate-y-[14px]");
-    expect(view("actions", true)).toContain("opacity-0 translate-y-[14px]");
-  });
-
-  it("slides a heading line up from below its own line, inside a mask that hides it until then", () => {
-    for (const step of ["lineOne", "lineTwo"] as const) {
-      const hidden = view(step, true);
-
-      expect(hidden, step).toMatch(/^<span class="block overflow-hidden"><span class="[^"]*translate-y-full[^"]*opacity-0|^<span class="block overflow-hidden"><span class="[^"]*opacity-0[^"]*translate-y-full/);
-      expect(view(step, false), step).toContain("translate-y-0");
-      expect(view(step, false), step).not.toContain("translate-y-full");
+      expect(html).toMatch(/^<span class="block overflow-hidden">/);
+      expect(html).toContain("translate-y-full");
+      expect(view(line, false)).toContain("translate-y-0");
+      expect(html).not.toContain("opacity-0");
     }
   });
 
-  it("only fades the script line, with no movement", () => {
-    expect(view("script", true)).toContain("opacity-0");
-    expect(view("script", false)).toContain("opacity-100");
-    expect(view("script", true)).not.toContain("translate");
-    expect(view("script", false)).not.toContain("translate-y");
+  it("fades the other parts up from 16 px below, and puts them in place when it is let go", () => {
+    for (const step of ["chip", "paragraph", "actions", "caption"] as const) {
+      expect(view(step, true)).toContain("opacity-0 translate-y-4");
+      expect(view(step, false)).toContain("opacity-100 translate-y-0");
+    }
   });
 
-  it("keeps the page's own classes on the moving element, and its words", () => {
-    const markup = view("paragraph", false, "mt-7 text-[17px]");
+  it("uses the design's curve and does not move for reduced motion", () => {
+    for (const step of ["chip", "lineOne", "caption"] as const) {
+      const html = view(step, false);
 
-    expect(markup).toContain("mt-7 text-[17px]");
-    expect(markup).toContain(">words<");
+      expect(html).toContain("ease-hale");
+      expect(html).toContain("motion-reduce:transition-none");
+    }
+  });
+
+  it("has nothing left of the first round: no eyebrow, no script line, no capitals", () => {
+    expect(view("chip", false)).not.toMatch(/uppercase|tracking-|font-script|font-display|champagne|espresso/);
   });
 });
 
-describe("HeroStep", () => {
-  beforeEach(() => {
-    splash = { active: false, played: false };
+describe("HeroSettleView", () => {
+  it("holds the photograph at a 1.08 zoom while the splash is up and settles it to 1 over 1.8 s", () => {
+    const held = renderToStaticMarkup(<HeroSettleView hidden>x</HeroSettleView>);
+    const free = renderToStaticMarkup(<HeroSettleView hidden={false}>x</HeroSettleView>);
+
+    expect(held).toContain("scale-[1.08]");
+    expect(free).toContain("scale-100");
+    expect(free).toContain("duration-1800");
+    expect(free).toContain("ease-hale");
+    expect(free).toContain("motion-reduce:transition-none");
   });
 
-  it("is in place when there is no splash (and for the server, and before the page runs)", () => {
-    expect(renderToStaticMarkup(<HeroStep step="eyebrow">words</HeroStep>)).toContain("opacity-100");
-  });
-
-  it("is held back while the splash is up, so that it can enter when the splash goes", () => {
-    splash = { active: true, played: false };
-
-    expect(renderToStaticMarkup(<HeroStep step="eyebrow">words</HeroStep>)).toContain("opacity-0");
-  });
-
-  it("enters once the splash is over", () => {
-    splash = { active: false, played: true };
-
-    expect(renderToStaticMarkup(<HeroStep step="eyebrow">words</HeroStep>)).toContain("opacity-100");
+  it("clips the zoom to the hero", () => {
+    expect(renderToStaticMarkup(<HeroSettleView hidden>x</HeroSettleView>)).toContain("overflow-hidden");
   });
 });

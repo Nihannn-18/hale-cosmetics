@@ -30,9 +30,8 @@ const SERUM: Product = {
 
 const view = (onAdd = () => {}) => renderToStaticMarkup(<FeaturedProductCardView product={SERUM} onAdd={onAdd} />);
 
-// A card of the landing page's "From the shop": the picture and the name open the product, and a bar slides up over the picture with
-// the design's "Add to cart" (Hale Landing.dc.html). The button is its own control beside the links, because a button cannot sit
-// inside a link.
+// A card of the landing page's "Shop our favourites" (Public-v2-Landing-1440): the picture and the name open the product, and a bar slides
+// up over the picture with "Add to cart". The button is its own control beside the links, because a button cannot sit inside a link.
 describe("FeaturedProductCardView", () => {
   it("shows the product's name, size and category, and the price the API sent", () => {
     const html = view();
@@ -60,16 +59,38 @@ describe("FeaturedProductCardView", () => {
   it("hides the bar until the card is hovered or has the keyboard in it, and always shows it on a touch screen, which cannot hover", () => {
     const html = view();
 
-    expect(html).toContain("translate-y-full");
+    expect(html).toContain("translate-y-[110%]");
     expect(html).toContain("group-hover/card:translate-y-0");
     expect(html).toContain("group-focus-within/card:translate-y-0");
+    expect(html).toContain("focus-visible:translate-y-0");
     expect(html).toContain("pointer-coarse:translate-y-0");
-    // and it does not slide for a person who asked for reduced motion (the bar's own classes, not the name's underline)
-    expect(html).toMatch(/<div class="[^"]*translate-y-full[^"]*motion-reduce:transition-none[^"]*">/);
   });
 
-  it("keeps the button big enough to press with a finger", () => {
-    expect(view()).toMatch(/<button [^>]*class="[^"]*min-h-\[46px\][^"]*w-full/);
+  it("keeps the name, which is the link, 44 px high for a finger", () => {
+    expect(view()).toMatch(/<a class="[^"]*pointer-coarse:min-h-11[^"]*" href="\/shop\/4">Alpha Arbutin Serum</);
+  });
+
+  it("clips the bar to the picture, so that waiting below it the bar never covers the name", () => {
+    const html = view();
+
+    expect(html).toMatch(/<div class="relative overflow-hidden"><a [^>]*aria-hidden="true"/);
+  });
+
+  it("keeps the bar big enough to press with a finger, across the whole picture", () => {
+    expect(view()).toMatch(/<button [^>]*class="[^"]*inset-x-0[^"]*min-h-12/);
+  });
+
+  it("is a 328 px card on the rail that snaps to its left edge, and lifts 4 px on hover, still for reduced motion", () => {
+    const html = view();
+
+    expect(html).toMatch(/^<li class="w-\[328px\] flex-none snap-start">/);
+    expect(html).toContain("hover:-translate-y-1");
+    expect(html).toContain("motion-reduce:hover:translate-y-0");
+    expect(html).toContain("rounded-card");
+  });
+
+  it("has no first-round tokens", () => {
+    expect(view()).not.toMatch(/champagne|espresso|font-display|hairline|uppercase|sand-/);
   });
 
   it("is not a link inside a link, or a button inside a link", () => {
@@ -96,7 +117,7 @@ describe("FeaturedProductCardView and the price", () => {
     const [price] = findAll(tree, (element) => element.type === AnimatedPrice);
 
     expect(price.props.price).toBe(SERUM.price);
-    expect(price.props.className).toBe("whitespace-nowrap text-[15px]");
+    expect(price.props.className).toBe("mt-2 text-[18px] font-medium leading-[26px]");
   });
 });
 

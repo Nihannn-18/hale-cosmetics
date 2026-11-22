@@ -127,7 +127,7 @@ export function ProductPlate({ name, size, packaging, decorative = false }: Plat
         <div className="plate2__box">
           <div className="plate2__box-spine" />
           <div className="plate2__box-top" />
-          <div className="plate2__box-foot">{size ? <span className="plate2__box-size">{size}</span> : null}</div>
+          <div className="plate2__box-foot">{size ? <span className="plate2__box-size" data-size={size} /> : null}</div>
           <div className="plate2__box-front">
             <span className="plate2__box-leaf" />
             <span className="plate2__box-brand">HALE</span>

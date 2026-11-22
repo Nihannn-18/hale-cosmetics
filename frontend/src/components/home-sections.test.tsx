@@ -1,17 +1,18 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { HeroStep } from "@/components/hero-step";
-import { MagneticLink } from "@/components/magnetic-link";
+import { HeroSettle, HeroStep } from "@/components/hero-step";
+import { MagneticPill } from "@/components/magnetic-pill";
 import { Reveal } from "@/components/reveal";
 import { findAll } from "@/lib/test-tree";
 
-import { primaryButton, textLink } from "@/components/button-styles";
 import {
+  BackToTop,
+  ConsultationBand,
   FeaturedProducts,
   HomeHero,
+  Introduction,
   TreatmentsSection,
-  TrustPoints,
   VisitUs,
   WhatsAppBand,
 } from "@/components/home-sections";
@@ -42,62 +43,131 @@ function service(id: number, overrides: Partial<Service> = {}): Service {
 
 const NOTHING: BusinessDetails = { email: null, addressLines: [], openingHours: [] };
 
-const text = (html: string) => html.replace(/<[^>]+>/g, "");
+const text = (html: string) => html.replace(/<br\/?>/g, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 
-// The designed landing page at "/" (design/claude-design/.../Hale Landing.dc.html). The designs' placeholders (address, hours,
-// testimonials, trust wording, "Rs. 0" prices) are never written into a section: they come from the API or are left out.
+// The landing page of the v2 design (Public-v2-Landing-1440 and -390). The designs' placeholders (address, hours, testimonials, trust
+// wording, sample prices) are never written into a section: they come from the API or are left out.
 describe("HomeHero", () => {
   const html = renderToStaticMarkup(<HomeHero />);
 
-  it("is the page's one heading and says what Hale is, in the design's two lines", () => {
-    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
-    expect(html).toContain("Elevating your");
-    expect(html).toContain("natural beauty.");
-  });
-
-  it("reads as one sentence, not two words run together", () => {
+  it("is the page's one heading, in three lines that read as one sentence", () => {
     const heading = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
 
-    expect(text(heading)).toBe("Elevating your natural beauty.");
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(text(heading)).toBe("Elevating your natural beauty with expert care");
+    expect(heading.match(/t-display/g)).toHaveLength(3);
   });
 
-  it("has the design's small line above the heading and the sentence under it", () => {
-    expect(html).toContain("Cosmetics &amp; aesthetics");
-    expect(html).toContain("Advanced, personalized aesthetic treatments and expert skincare.");
+  it("has the chip above the heading and the paragraph under it, and says that a treatment begins with a consultation", () => {
+    expect(html).toMatch(/<span[^>]*glass-photo[^>]*>Skincare and treatments</);
+    expect(text(html)).toContain(
+      "Advanced, personalised aesthetic treatments and expert skincare, made for your skin. Every treatment begins with a consultation, so the plan fits you.",
+    );
   });
 
-  it("links to the shop and to the treatments", () => {
-    expect(html).toMatch(/<a [^>]*href="\/shop"[^>]*>[\s\S]*?Shop skincare/);
-    expect(html).toMatch(/<a [^>]*href="\/treatments"[^>]*>View treatments</);
+  it("links to the shop with the white pill and to the treatments with the glass one", () => {
+    const shop = html.match(/<a [^>]*href="\/shop"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
+    const treatments = html.match(/<a [^>]*href="\/treatments"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
+
+    expect(shop).toContain("Shop skincare");
+    expect(shop).toContain("data-badge");
+    expect(shop).toContain("bg-paper text-ink");
+    expect(treatments).toContain("View treatments");
+    expect(treatments).toContain("glass-photo");
+    expect(treatments).not.toContain("data-badge");
   });
 
-  it("has one primary button, the shop, and the treatments link is the quieter underlined one", () => {
-    const shopLink = html.match(/<a [^>]*href="\/shop"[^>]*>/)?.[0] ?? "";
-    const treatmentsLink = html.match(/<a [^>]*href="\/treatments"[^>]*>/)?.[0] ?? "";
-
-    expect(html.split(primaryButton).length - 1).toBe(1);
-    expect(shopLink).toContain(primaryButton);
-    expect(treatmentsLink).not.toContain(primaryButton);
-    expect(treatmentsLink).toContain(textLink);
+  it("is a photograph behind a scrim, with no 3D scene and no drawn product in it", () => {
+    expect(html).toContain("bg-slot-dark");
+    expect(html).toContain("min-h-[880px]");
+    expect(html).toMatch(/<img[^>]*alt=""/);
+    expect(html).toMatch(/<div aria-hidden="true" class="hero-scrim absolute inset-0">/);
+    expect(html).not.toMatch(/data-scene|<canvas|font-script|champagne|espresso|uppercase/);
   });
 
-  it("draws the design's arrow in the shop button, hidden from screen readers", () => {
-    const button = html.match(/<a [^>]*href="\/shop"[^>]*>([\s\S]*?)<\/a>/)?.[1] ?? "";
-
-    expect(button).toContain("<svg");
-    expect(button).toContain('aria-hidden="true"');
+  it("is named for the business, as the landing section the 'Back to the top' button goes to", () => {
+    expect(html).toMatch(/<section id="top" aria-label="Hale Cosmetics"/);
   });
 
-  it("has the script line exactly once on the page: the panel beside it does not add a second", () => {
-    expect(html.split("Beauty inspired by real life")).toHaveLength(2);
-    expect(html.split("font-script")).toHaveLength(2);
+  it("has no caption without a count, as when the API cannot be reached", () => {
+    expect(html).not.toContain("in the shop now");
+    expect(renderToStaticMarkup(<HomeHero productCount={0} products={[]} />)).not.toContain("in the shop now");
   });
 
-  it("has the 3D panel beside the text, square-ish at every width as in the design", () => {
-    expect(html).toContain("data-scene-panel");
-    expect(html).toMatch(/data-scene-panel[^>]*class="[^"]*(?<![:\w-])aspect-\[1\/1\.06\]/);
-    expect(html).not.toContain("h-[220px]");
-    expect(html).not.toContain("<canvas");
+  it("has a caption with the API's count and the pictures of the first three products when it has them", () => {
+    const withCaption = renderToStaticMarkup(<HomeHero productCount={12} products={[1, 2, 3, 4, 5].map(product)} />);
+
+    expect(text(withCaption)).toContain("12 products in the shop now");
+    expect(withCaption.match(/rounded-pill border-2 border-paper/g)).toHaveLength(4); // three pictures and the plus
+    expect(withCaption).toMatch(/aria-hidden="true" class="[^"]*border-2 border-paper[^"]*">\+</);
+    expect(text(renderToStaticMarkup(<HomeHero productCount={1} products={[product(1)]} />))).toContain("1 product in the shop now");
+  });
+
+  it("enters in the design's order, the caption after the buttons", () => {
+    const steps = findAll(HomeHero({ productCount: 2, products: [product(1)] }), (element) => element.type === HeroStep).map((element) => element.props.step);
+
+    expect(steps).toEqual(["chip", "lineOne", "lineTwo", "lineThree", "paragraph", "actions"]);
+    expect(renderToStaticMarkup(<HomeHero productCount={2} products={[product(1)]} />).indexOf("delay-1140")).toBeGreaterThan(-1);
+  });
+
+  it("settles the photograph from a zoom when the splash ends", () => {
+    expect(findAll(HomeHero({}), (element) => element.type === HeroSettle)).toHaveLength(1);
+  });
+
+  it("makes the white Shop skincare pill the one that leans toward the pointer, and not the glass one beside it", () => {
+    const magnetic = findAll(HomeHero({}), (element) => element.type === MagneticPill);
+
+    expect(magnetic).toHaveLength(1);
+    expect(magnetic[0].props.href).toBe("/shop");
+  });
+
+  it("does not reveal the hero on scroll (it enters with the splash instead)", () => {
+    expect(findAll(HomeHero({}), (element) => element.type === Reveal)).toHaveLength(0);
+  });
+});
+
+describe("BackToTop", () => {
+  const html = renderToStaticMarkup(<BackToTop />);
+
+  it("is a named link back to the hero, in glass, 48 px round", () => {
+    expect(html).toMatch(/<a [^>]*href="#top"[^>]*aria-label="Back to the top"|<a [^>]*aria-label="Back to the top"[^>]*href="#top"/);
+    expect(html).toContain("glass-badge");
+    expect(html).toContain("size-12");
+    expect(html).toContain("back-top");
+  });
+
+  it("sits at the bottom right of the screen without taking any room", () => {
+    expect(html).toMatch(/^<div class="[^"]*sticky bottom-6[^"]*h-0[^"]*justify-end/);
+  });
+});
+
+describe("Introduction", () => {
+  const html = renderToStaticMarkup(<Introduction />);
+
+  it("says what Hale is in one sentence, whose words light up one after another as it crosses the screen", () => {
+    const statement = html.match(/<p class="t-statement[^"]*">([\s\S]*?)<\/p>/)?.[1] ?? "";
+
+    expect(text(statement)).toBe(
+      "Hale makes skincare for everyday use and offers aesthetic treatments by appointment. Every treatment begins with a consultation, so what we suggest suits your skin.",
+    );
+    expect(statement.match(/class="scroll-word"/g)).toHaveLength(text(statement).split(" ").length);
+    expect(statement).toContain("animation-range:entry");
+  });
+
+  it("starts with the portrait and ends with a tile whose heading says the consultation comes first", () => {
+    expect(html).toContain("scroll-wipe");
+    expect(html).toMatch(/<h2[^>]*>A consultation comes first\.</);
+    expect(html).toContain("We talk through your skin and what you would like help with, then confirm the time by phone. Nothing is reserved until we confirm it.");
+    expect(html).toMatch(/<a [^>]*href="\/consultation"[^>]*>Request a consultation</);
+  });
+
+  it("has two photographs, both with their own alternative text", () => {
+    expect(html.match(/<img/g)).toHaveLength(2);
+    expect(html).not.toMatch(/<img[^>]*alt=""/);
+  });
+
+  it("is one column from 900 px down, measured on the page", () => {
+    expect(html).toContain("@max-[900px]/page:grid-cols-1");
   });
 });
 
@@ -106,16 +176,26 @@ describe("FeaturedProducts", () => {
     expect(renderToStaticMarkup(<FeaturedProducts products={[]} />)).toBe("");
   });
 
-  it("has a heading, a link to the whole shop and each product as a link to its page", () => {
+  it("has the design's heading and each product as a link to its page", () => {
     const html = renderToStaticMarkup(<FeaturedProducts products={[product(1), product(2)]} />);
 
-    expect(html).toMatch(/<h2[^>]*>From the shop</);
-    expect(html).toMatch(/<a [^>]*href="\/shop"[^>]*>All products</);
+    expect(html).toContain("Shop our favourites");
+    expect(html).toMatch(/<h2[^>]*>Skincare for every day</);
     expect(html).toMatch(/<a [^>]*href="\/shop\/1"/);
     expect(html).toMatch(/<a [^>]*href="\/shop\/2"/);
+    expect(html).toContain('id="shop"');
   });
 
-  it("gives each card the design's Add to cart bar", () => {
+  it("puts the cards on the rail, with its named arrows", () => {
+    const html = renderToStaticMarkup(<FeaturedProducts products={[product(1), product(2)]} />);
+
+    expect(html).toMatch(/<ul[^>]*snap-x/);
+    expect(html.match(/<li class="w-\[328px\]/g)).toHaveLength(2);
+    expect(html).toContain('aria-label="Previous products"');
+    expect(html).toContain('aria-label="More products"');
+  });
+
+  it("gives each card the Add to cart bar", () => {
     const html = renderToStaticMarkup(<FeaturedProducts products={[product(1), product(2)]} />);
 
     expect(html.match(/>Add to cart<\/button>/g)).toHaveLength(2);
@@ -129,10 +209,11 @@ describe("FeaturedProducts", () => {
     expect(html).not.toContain("Rs. 0");
   });
 
-  it("separates the heading from the row with the design's line", () => {
+  it("is the pale grey band of the design, with no first-round tokens", () => {
     const html = renderToStaticMarkup(<FeaturedProducts products={[product(1)]} />);
 
-    expect(html).toMatch(/<div class="[^"]*border-b border-hairline[^"]*">[\s\S]*?<h2/);
+    expect(html).toContain("bg-paper-3");
+    expect(html).not.toMatch(/uppercase|champagne|espresso|font-display|hairline/);
   });
 });
 
@@ -143,12 +224,13 @@ describe("TreatmentsSection", () => {
     service(3, { name: "Lip Blushing", price: "10000.00", durationMinutes: 90 }),
   ];
 
-  it("says that every treatment begins with a consultation, in the design's words", () => {
+  it("has the design's heading and says that you ask for a time and nothing is reserved until the owner confirms it (rule R2)", () => {
     const html = renderToStaticMarkup(<TreatmentsSection services={services} />);
 
-    expect(html).toMatch(/<h2[^>]*>Every treatment begins with a consultation\.</);
-    expect(html).toContain("We assess your skin first, then recommend what suits it. A requested time is not a booking until we confirm it.");
     expect(html).toContain("Hale Aesthetic");
+    expect(html).toMatch(/<h2[^>]*>Treatments, by appointment</);
+    expect(html).toContain("You ask for a time. We check the diary and confirm it by phone. Nothing is reserved until we do.");
+    expect(html).toMatch(/<h3[^>]*>Nothing is booked until we confirm it</);
   });
 
   it("lists each service with how long it takes and its price from the API", () => {
@@ -158,10 +240,18 @@ describe("TreatmentsSection", () => {
     expect(html).toContain("30 min");
     expect(html).toContain("Rs. 2,500");
     expect(html).toContain("Hydra Facial");
-    expect(html).toContain("60 min");
     expect(html).toContain("Rs. 15,000");
     expect(html).toContain("90 min");
     expect(html).toContain("Rs. 10,000");
+  });
+
+  it("counts the services the API sent, and names the consultation only when there is one", () => {
+    const withConsultation = text(renderToStaticMarkup(<TreatmentsSection services={services} />));
+    const without = text(renderToStaticMarkup(<TreatmentsSection services={[service(2), service(3)]} />));
+
+    expect(withConsultation).toContain("3things you can ask for, including the consultation. Each one is confirmed by us before it is booked.");
+    expect(without).toContain("2things you can ask for. Each one is confirmed by us before it is booked.");
+    expect(text(renderToStaticMarkup(<TreatmentsSection services={[service(2)]} />))).toContain("1thing you can ask for.");
   });
 
   it("opens a treatment's own page, and the consultation's request form", () => {
@@ -173,10 +263,11 @@ describe("TreatmentsSection", () => {
     expect(html).toMatch(/<a [^>]*href="\/consultation"[^>]*>[\s\S]*?Consultation[\s\S]*?30 min/);
   });
 
-  it("ends with a link to request a consultation", () => {
+  it("has a dark tile with a button to request a consultation", () => {
     const html = renderToStaticMarkup(<TreatmentsSection services={services} />);
 
     expect(html).toMatch(/<a [^>]*href="\/consultation"[^>]*>Request a consultation</);
+    expect(html).toContain("bg-ink-2");
   });
 
   it("shows at most six services", () => {
@@ -184,7 +275,6 @@ describe("TreatmentsSection", () => {
     const html = renderToStaticMarkup(<TreatmentsSection services={many} />);
 
     expect(html.match(/Treatment number \d+/g)).toHaveLength(6);
-    expect(html).toContain("Treatment number 10");
     expect(html).toContain("Treatment number 15");
     expect(html).not.toContain("Treatment number 16");
   });
@@ -192,70 +282,100 @@ describe("TreatmentsSection", () => {
   it("still says what it says, with no list, when the services could not be loaded", () => {
     const html = renderToStaticMarkup(<TreatmentsSection services={[]} />);
 
-    expect(html).toMatch(/<h2[^>]*>Every treatment begins with a consultation\./);
+    expect(html).toMatch(/<h2[^>]*>Treatments, by appointment</);
     expect(html).toMatch(/href="\/consultation"[^>]*>Request a consultation</);
     expect(html).not.toContain("<ul");
+    expect(html).toContain("grid-cols-3");
   });
 
-  it("has the design's tonal panel as decoration only, with no caption and no text", () => {
+  it("has two photographs, the second left out on a phone", () => {
     const html = renderToStaticMarkup(<TreatmentsSection services={services} />);
 
-    expect(html).toMatch(/<div aria-hidden="true"[^>]*class="[^"]*aspect-\[4\/5\]/);
-    expect(html.toLowerCase()).not.toContain("placeholder");
-  });
-});
-
-// The design's four trust points are marked "placeholder wording, to confirm with the owner". Only the two the shop itself
-// guarantees are shown: the consultation comes first (rule R1) and checkout takes cash or a bank transfer. "Made in small batches"
-// and "dispatch within two working days" are claims only the owner can confirm, so they are not here.
-describe("TrustPoints", () => {
-  const html = renderToStaticMarkup(<TrustPoints />);
-
-  it("says the consultation comes first and that payment is cash or a bank transfer", () => {
-    expect(html).toContain("Consultation first");
-    expect(html).toContain("Treatments follow an assessment.");
-    expect(html).toContain("Cash or bank transfer");
-    expect(html).toContain("Pay the courier or at collection, or by bank transfer.");
+    expect(html.match(/<img/g)).toHaveLength(2);
+    expect(html).toContain("@max-[560px]/page:hidden");
+    expect(html).toContain("glass-badge");
   });
 
-  it("makes no claim that the owner has not confirmed", () => {
-    const said = text(html).toLowerCase();
+  it("places the tiles as the design does: the photograph on the left, the dark tile over the small photograph, and the list down the right", () => {
+    const html = renderToStaticMarkup(<TreatmentsSection services={services} />);
+    const tile = (marker: string) => html.match(new RegExp(`<div class="[^"]*${marker}[^"]*"`))?.[0] ?? "";
 
-    for (const claim of ["small batch", "island-wide", "two working days", "certif", "award", "dermatolog", "placeholder"]) {
-      expect(said).not.toContain(claim);
+    expect(tile("col-span-2 row-span-2")).not.toBe("");
+    expect(tile("bg-ink-2")).toContain("col-start-3 row-start-1");
+    expect(tile("scroll-wipe relative col-start-3")).toContain("col-start-3 row-start-2");
+    expect(tile("bg-paper-3 p-7")).toContain("col-start-4 row-span-2 row-start-1");
+    // Below 1140 px of the page they take their places in turn again.
+    for (const marker of ["bg-ink-2", "scroll-wipe relative col-start-3", "bg-paper-3 p-7"]) {
+      expect(tile(marker), marker).toContain("@max-[1140px]/page:col-start-auto @max-[1140px]/page:row-start-auto");
     }
   });
 
-  it("is a list of points", () => {
-    expect(html.match(/<li[ >]/g)).toHaveLength(2);
+  it("takes the one column of a phone with every tile, the wide photograph too, or the grid grows a column that squeezes the rest to nothing", () => {
+    const html = renderToStaticMarkup(<TreatmentsSection services={services} />);
+    const wide = html.match(/<div class="[^"]*col-span-2 row-span-2[^"]*"/)?.[0] ?? "";
+
+    expect(html).toContain("@max-[560px]/page:grid-cols-1");
+    expect(wide).toContain("@max-[560px]/page:col-span-1");
+  });
+
+  it("reveals its heading and its tiles as they scroll into view", () => {
+    expect(findAll(TreatmentsSection({ services }), (element) => element.type === Reveal).length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("ConsultationBand", () => {
+  const html = renderToStaticMarkup(<ConsultationBand />);
+
+  it("says that every treatment starts with a consultation, and links to the request (rule R1)", () => {
+    expect(text(html)).toContain("Every treatment starts with a consultation");
+    expect(html).toMatch(/<a [^>]*href="\/consultation"[^>]*>Request a consultation</);
+    expect(html).toContain('aria-labelledby="consultation-heading"');
+  });
+
+  it("states only what the shop itself guarantees: a reference, cash or bank transfer with no card payment, delivery or collection", () => {
+    const said = text(html);
+
+    expect(said).toContain("You get a reference to follow it");
+    expect(said).toContain("Every request carries a reference you can use to check where it is.");
+    expect(said).toContain("Cash or bank transfer");
+    expect(said).toContain("There is no card payment on this site.");
+    expect(said).toContain("Delivery or collection");
+    expect(html.match(/<li[ >]/g)).toHaveLength(3);
+  });
+
+  it("makes no claim that the owner has not confirmed", () => {
+    for (const claim of ["small batch", "island-wide", "working days", "certif", "award", "dermatolog", "placeholder"]) {
+      expect(text(html).toLowerCase()).not.toContain(claim);
+    }
+  });
+
+  it("slides over the section above it, over a photograph behind a scrim", () => {
+    expect(html).toContain("-mt-10");
+    expect(html).toContain("bg-slot-dark");
+    expect(html).toContain("band-scrim");
+    expect(html).toContain("scroll-parallax");
+    expect(html).toMatch(/<img[^>]*alt=""/);
   });
 });
 
 describe("WhatsAppBand", () => {
   const html = renderToStaticMarkup(<WhatsAppBand />);
 
-  it("asks the design's question and invites a WhatsApp message", () => {
-    expect(html).toContain("Questions about your skin?");
-    expect(html).toMatch(/<h2[^>]*>Message us on WhatsApp\.</);
+  it("asks the design's question and invites a message", () => {
+    expect(html).toMatch(/<h2[^>]*>Ask on WhatsApp</);
+    expect(text(html)).toContain("A question about a product or a treatment? Send us a message.");
   });
 
-  it("links to the owner's WhatsApp chat and shows the phone number as text", () => {
-    expect(html).toMatch(new RegExp(`<a [^>]*href="${business.whatsappUrl.replace(/[.?]/g, "\\$&")}"[^>]*>[\\s\\S]*?Ask on WhatsApp`));
-    expect(text(html)).toContain(business.phone);
+  it("links to the owner's WhatsApp chat with the phone number as its words", () => {
+    expect(html).toMatch(new RegExp(`<a [^>]*href="${business.whatsappUrl.replace(/[.?]/g, "\\$&")}"[^>]*>${business.phone}`));
   });
 
-  it("is the dark band of the design, with the champagne button", () => {
-    expect(html).toContain("bg-espresso-900");
-    expect(html).toMatch(/<a [^>]*class="[^"]*bg-champagne-500[^"]*"/);
+  it("does not promise a reply time, which the owner has not confirmed", () => {
+    expect(text(html).toLowerCase()).not.toMatch(/opening hours|within|minutes|hours/);
   });
 
-  it("does not promise to reply during opening hours, which the owner has not confirmed", () => {
-    expect(text(html).toLowerCase()).not.toContain("opening hours");
-  });
-
-  it("draws the design's arrow, hidden from screen readers", () => {
-    expect(html).toContain("<svg");
-    expect(html).toContain('aria-hidden="true"');
+  it("has no first-round tokens", () => {
+    expect(html).not.toMatch(/bg-espresso|champagne|font-display|uppercase/);
   });
 });
 
@@ -277,104 +397,61 @@ describe("VisitUs", () => {
     expect(renderToStaticMarkup(<VisitUs details={{ ...NOTHING, email: "hello@example.lk" }} />)).toBe("");
   });
 
-  it("shows the address, the contact details and the opening hours the owner has set", () => {
+  it("shows the address, the opening hours and the email the owner has set, each under its own label", () => {
     const html = renderToStaticMarkup(<VisitUs details={full} />);
 
-    expect(html).toMatch(/<h2[^>]*>Visit us</);
-    expect(html).toContain("No. 12, Galle Road");
+    expect(html).toMatch(/<h2[^>]*>Where to find Hale</);
+    expect(html).toMatch(/>Address<\/div><div[^>]*>No\. 12, Galle Road/);
+    expect(html).toMatch(/>Opening hours<\/div>/);
+    expect(html).toMatch(/>Email<\/div>/);
     expect(html).toContain("Colombo 03");
-    expect(html).toContain("hello@example.lk");
-    expect(html).toContain(business.phone);
-    expect(html).toContain("Monday - Friday");
-    expect(html).toContain("9.00 - 18.00");
-    expect(html).toContain("Sunday");
-    expect(html).toContain("Closed");
   });
 
   it("puts each address line on its own line", () => {
-    const html = renderToStaticMarkup(<VisitUs details={full} />);
-
-    expect(html).toMatch(/No\. 12, Galle Road<br\/>Colombo 03/);
+    expect(renderToStaticMarkup(<VisitUs details={full} />)).toMatch(/No\. 12, Galle Road<br\/>Colombo 03/);
   });
 
-  it("shows the opening hours as rows in the order the owner wrote them", () => {
+  it("shows the opening hours as rows, in the order the owner wrote them, the days first", () => {
     const html = renderToStaticMarkup(<VisitUs details={full} />);
 
+    expect(html).toContain("Monday - Friday, 9.00 - 18.00");
+    expect(html).toContain("Sunday, Closed");
     expect(html.indexOf("Monday - Friday")).toBeLessThan(html.indexOf("Sunday"));
-    expect(html).toContain("Opening hours");
   });
 
-  it("puts the days first and the hours after them in each row", () => {
-    const html = renderToStaticMarkup(<VisitUs details={full} />);
-
-    expect(html).toMatch(/<dt[^>]*>Monday - Friday<\/dt><dd>9\.00 - 18\.00<\/dd>/);
-    expect(html).toMatch(/<dt[^>]*>Sunday<\/dt><dd>Closed<\/dd>/);
-  });
-
-  it("names the address and the contact details by their headings", () => {
-    const html = renderToStaticMarkup(<VisitUs details={full} />);
-
-    expect(html).toMatch(/>Address<\/div><div[^>]*>No\. 12, Galle Road/);
-    expect(html).toMatch(new RegExp(`>Contact</div><div[^>]*>${business.phone}`));
-  });
-
-  it("shows only the hours when there is no address, with no empty Address heading", () => {
+  it("shows only the hours when there is no address, with no empty Address label", () => {
     const html = renderToStaticMarkup(<VisitUs details={{ ...NOTHING, openingHours: full.openingHours }} />);
 
     expect(html).toContain("Opening hours");
     expect(html).not.toContain("Address");
-    expect(html).toContain(business.phone);
   });
 
-  it("shows only the address when there are no hours, with no empty Opening hours heading", () => {
+  it("shows only the address when there are no hours, with no empty Opening hours label", () => {
     const html = renderToStaticMarkup(<VisitUs details={{ ...NOTHING, addressLines: ["No. 12, Galle Road"] }} />);
 
     expect(html).toContain("Address");
     expect(html).not.toContain("Opening hours");
   });
 
-  it("has no email line when the owner has not set one", () => {
-    const html = renderToStaticMarkup(<VisitUs details={{ ...full, email: null }} />);
-
-    expect(html).not.toContain("mailto:");
-    expect(html).not.toContain("@");
+  it("has no email line when the owner has not set one, and makes it a link that opens a message when they have", () => {
+    expect(renderToStaticMarkup(<VisitUs details={{ ...full, email: null }} />)).not.toContain("mailto:");
+    expect(renderToStaticMarkup(<VisitUs details={full} />)).toMatch(/<a [^>]*href="mailto:hello@example\.lk"[^>]*>hello@example\.lk</);
   });
 
-  it("makes the email a link that opens a message", () => {
-    const html = renderToStaticMarkup(<VisitUs details={full} />);
-
-    expect(html).toMatch(/<a [^>]*href="mailto:hello@example\.lk"[^>]*>hello@example\.lk</);
-  });
-
-  it("never shows the designs' placeholders", () => {
+  it("never shows the designs' placeholders, nor a claim the owner has not confirmed", () => {
     const html = renderToStaticMarkup(<VisitUs details={full} />).toLowerCase();
 
-    for (const placeholder of ["placeholder", "no. 00", "colombo 00", "hello@placeholder"]) {
+    for (const placeholder of ["placeholder", "no. 00", "colombo 00", "hello@placeholder", "same address", "clinic"]) {
       expect(html).not.toContain(placeholder);
     }
   });
 });
 
-// The motion from the landing design, as it is attached to the sections (the rules and the looks have their own tests).
+// How the sections after the hero meet the scroll (the rules and the looks have their own tests).
 describe("the landing page's motion", () => {
-  it("enters the hero's text in the design's order, with the heading as two lines", () => {
-    const steps = findAll(HomeHero(), (element) => element.type === HeroStep).map((element) => element.props.step);
-
-    expect(steps).toEqual(["eyebrow", "lineOne", "lineTwo", "paragraph", "actions", "script"]);
-  });
-
-  it("makes the dark Shop skincare button the one that leans toward the pointer, and not the text link beside it", () => {
-    const magnetic = findAll(HomeHero(), (element) => element.type === MagneticLink);
-
-    expect(magnetic).toHaveLength(1);
-    expect(magnetic[0].props.href).toBe("/shop");
-  });
-
-  it("reveals each section after the hero as it scrolls into view", () => {
+  it("reveals each section that is a single block as it scrolls into view", () => {
     const sections = [
       FeaturedProducts({ products: [product(1)] }),
-      TreatmentsSection({ services: [service(1)] }),
-      TrustPoints(),
       WhatsAppBand(),
       VisitUs({ details: { ...NOTHING, addressLines: ["No. 12, Galle Road"] } }),
     ];
@@ -385,7 +462,9 @@ describe("the landing page's motion", () => {
     }
   });
 
-  it("does not reveal the hero (it enters with the splash instead)", () => {
-    expect(findAll(HomeHero(), (element) => element.type === Reveal)).toHaveLength(0);
+  it("reveals the introduction's tiles, the treatments' tiles and the band's content too", () => {
+    for (const tree of [Introduction(), TreatmentsSection({ services: [service(1)] }), ConsultationBand()]) {
+      expect(findAll(tree, (element) => element.type === Reveal).length).toBeGreaterThanOrEqual(1);
+    }
   });
 });

@@ -75,6 +75,7 @@
   --color-paper-glint: #F7F7F7; /* the light band that sweeps across a loading skeleton */
   --color-cream: #EFE7DA; /* the ground of a product frame while its photograph loads */
   --color-cream-glint: #F8F3EA; /* the light band that sweeps across a product frame's cream skeleton */
+  --color-slot-dark: #1A1713; /* the ground behind the landing page's dark photographs (the hero and the closing band) */
 
   /* Type scale. Sizes, weights and tracking are the design system's; heading line height is the specimen's 1.15,
      lead and body are 1.7 and 1.75 as specified, and small copy uses 1.7 (the screens use 1.6 to 1.8).
@@ -1011,5 +1012,133 @@
   @media (prefers-reduced-motion: reduce) {
     animation: hale-fade 200ms linear both;
     animation-delay: 0ms;
+  }
+}
+
+/* ===== v2 landing page (Public-v2-Landing-1440.dc.html) ===== */
+
+/* The scrims over the landing page's two dark photographs (a flat layer, a wedge from the left that keeps the headline readable and,
+   for the hero, a foot that grounds the buttons); the glass and the text above them are measured against these. */
+@utility hero-scrim {
+  background:
+    linear-gradient(180deg, rgba(10, 9, 6, 0) 48%, rgba(10, 9, 6, 0.42) 100%),
+    linear-gradient(90deg, rgba(10, 9, 6, 0.30) 0%, rgba(10, 9, 6, 0) 58%),
+    linear-gradient(rgba(10, 9, 6, 0.50), rgba(10, 9, 6, 0.50));
+}
+
+@utility band-scrim {
+  background:
+    linear-gradient(90deg, rgba(10, 9, 6, 0.22) 0%, rgba(10, 9, 6, 0) 54%),
+    linear-gradient(rgba(10, 9, 6, 0.62), rgba(10, 9, 6, 0.62));
+}
+
+/* Scroll effects, all native scrolling and all CSS (animation-timeline: view() and scroll()). They are drawn only where the browser can
+   tie an animation to the scroll and the person has not asked for reduced motion; everywhere else the content is simply there. */
+@keyframes hale-wipe {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: scale(1.06);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+}
+
+@keyframes hale-word {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hale-par {
+  from {
+    transform: translateY(-6%);
+  }
+  to {
+    transform: translateY(6%);
+  }
+}
+
+@keyframes hale-settle {
+  to {
+    transform: scale(0.94);
+    opacity: 0.55;
+  }
+}
+
+/* The button is not only transparent before it appears but hidden (visibility flips as the animation starts), so a link that cannot be
+   seen cannot be pressed, tabbed to or read out: it would otherwise sit over whatever is in the corner of the first screens. */
+@keyframes hale-back {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+}
+
+/* A photograph wipes in with a rounded clip as it enters the screen. */
+@utility scroll-wipe {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hale-wipe 900ms var(--ease-hale) both;
+      animation-timeline: view();
+      animation-range: entry 4% cover 38%;
+    }
+  }
+}
+
+/* A word of the introduction's statement lights up from 30 to 100 percent as it crosses the screen. Each word sets its own
+   animation-range. */
+@utility scroll-word {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      opacity: 0.3;
+      animation: hale-word linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+/* A photograph drifts a few percent inside its clipped frame (put it in a box taller than the frame). */
+@utility scroll-parallax {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hale-par linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+/* The section the closing band slides up over settles back a little as it leaves. */
+@utility scroll-settle {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: hale-settle linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+/* The back-to-top button appears after two screens of scrolling. Where the browser cannot tie it to the scroll it is simply there. */
+@utility back-top {
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      opacity: 0;
+      visibility: hidden;
+      animation: hale-back 320ms var(--ease-hale) both;
+      animation-timeline: scroll(nearest);
+      animation-range: 1500px 1700px;
+    }
   }
 }
