@@ -27,6 +27,14 @@ describe("QuantityStepper", () => {
     expect(stepper({ size: "large" })).toContain("h-14");
   });
 
+  it("can be 36 px high in a cart line", () => {
+    const html = stepper({ size: "compact" });
+
+    expect(html).toContain("h-9");
+    expect(html).toContain("size-9");
+    expect(html).toContain("min-w-6");
+  });
+
   it("names its buttons after the product, so a screen reader knows which one it changes", () => {
     const html = stepper();
 

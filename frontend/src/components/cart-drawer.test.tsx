@@ -2,7 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { CartDrawerPanel, DrawerLine } from "@/components/cart-drawer";
-import { QuantityStepper } from "@/components/quantity-stepper";
+import { RetryButtonView } from "@/components/ui/retry-button";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import type { Cart } from "@/lib/cart";
 import type { Quote } from "@/lib/quote";
 import { findAll } from "@/lib/test-tree";
@@ -37,35 +38,44 @@ function props(overrides: Partial<Parameters<typeof CartDrawerPanel>[0]> = {}) {
 
 const html = (overrides: Partial<Parameters<typeof CartDrawerPanel>[0]> = {}) => renderToStaticMarkup(<CartDrawerPanel {...props(overrides)} />);
 
-// The design's cart drawer (Hale Landing.dc.html): "Your cart" with a close button, the lines, then the subtotal, a note about
-// delivery and a dark Checkout button.
+// The v2 cart drawer (Public-v2-Shopping, "Cart drawer"): a glass panel with "Your cart" and a close button, the lines, then the subtotal,
+// a note about delivery and the Checkout button.
 describe("CartDrawerPanel", () => {
   it("has the design's header: Your cart, and a close button with a name", () => {
     const markup = html();
 
     expect(markup).toContain("Your cart");
-    expect(markup).toMatch(/<button [^>]*aria-label="Close cart"/);
+    expect(markup).toMatch(/<button [^>]*aria-label="Close the cart"/);
   });
 
   it("closes when the close button is pressed", () => {
     const onClose = vi.fn();
     const tree = CartDrawerPanel(props({ onClose }));
-    const [close] = findAll(tree, (element) => element.type === "button" && element.props["aria-label"] === "Close cart");
+    const [close] = findAll(tree, (element) => element.type === "button" && element.props["aria-label"] === "Close the cart");
 
     (close.props.onClick as () => void)();
 
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("shows each product with its picture, name, size and unit price, and its line total, all from the quote", () => {
+  it("shows each product with its 64 px picture, name and size, and its line total from the quote", () => {
     const markup = html();
 
     expect(markup).toContain("Alpha Arbutin Serum");
-    expect(markup).toContain("15 ml · Rs. 2,000");
+    expect(markup).toContain("15 ml");
     expect(markup).toContain("Rs. 4,000");
-    expect(markup).toContain("SPF 50 PA+++ · Rs. 1,750");
+    expect(markup).toContain("SPF 50 PA+++");
     expect(markup).toContain("Rs. 1,750");
-    expect(markup).toContain("plate");
+    expect(markup).toContain("plate2");
+    expect(markup).toContain("size-16");
+  });
+
+  it("brings the lines in one after another, 70 ms apart", () => {
+    const markup = html();
+
+    expect(markup).toContain("drawer-line");
+    expect(markup).toContain("--line:0");
+    expect(markup).toContain("--line:1");
   });
 
   it("shows the API's subtotal as it is and adds nothing up (rule R7)", () => {
@@ -99,7 +109,7 @@ describe("CartDrawerPanel", () => {
 
     expect(steppers).toHaveLength(2);
     expect(steppers[0].props.min).toBe(0);
-    expect(steppers[0].props.size).toBe("small");
+    expect(steppers[0].props.size).toBe("compact");
     (steppers[0].props.onChange as (value: number) => void)(0);
     expect(onQuantity).toHaveBeenCalledWith(4, 0);
     (steppers[1].props.onChange as (value: number) => void)(3);
@@ -113,8 +123,8 @@ describe("CartDrawerPanel", () => {
   it("is the design's empty state for an empty cart, with no subtotal and no Checkout", () => {
     const markup = html({ cart: { lines: [] }, quote: { status: "empty" } });
 
-    expect(markup).toContain("Your cart is empty");
     expect(markup).toContain("Add a serum to get started.");
+    expect(markup).toMatch(/<a [^>]*href="\/shop"[^>]*>Shop skincare</);
     expect(markup).not.toContain("Subtotal");
     expect(markup).not.toContain("Checkout");
   });
@@ -122,7 +132,7 @@ describe("CartDrawerPanel", () => {
   it("draws placeholders, not numbers, while the prices are on their way, and has no Checkout yet", () => {
     const markup = html({ quote: { status: "loading", previous: null } });
 
-    expect(markup).toContain("shimmer");
+    expect(markup).toContain("skeleton");
     expect(markup).not.toContain("Rs. ");
     expect(markup).toMatch(/<button [^>]*\sdisabled=""[^>]*>Checkout</);
     expect(markup).toContain('aria-busy="true"');
@@ -139,9 +149,9 @@ describe("CartDrawerPanel", () => {
     const onRetry = vi.fn();
     const tree = CartDrawerPanel(props({ quote: { status: "error", message: "We could not price your cart. Please try again." }, onRetry }));
     const markup = renderToStaticMarkup(tree);
-    const [retry] = findAll(tree, (element) => element.type === "button" && element.props.children === "Try again");
+    const [retry] = findAll(tree, (element) => element.type === RetryButtonView);
 
-    expect(markup).toContain("We could not price your cart. Please try again.");
+    expect(markup).toContain("Prices could not load. Your items are safe; try again in a moment.");
     expect(markup).toContain('role="alert"');
     expect(markup).not.toContain("Rs. ");
     expect(markup).toMatch(/<button [^>]*\sdisabled=""[^>]*>Checkout</);
@@ -160,6 +170,14 @@ describe("CartDrawerPanel", () => {
     expect(markup).toContain("Not available right now");
     expect(markup).toContain("Remove the products that are not available to go on.");
     expect(markup).toMatch(/<button [^>]*\sdisabled=""[^>]*>Checkout</);
+  });
+
+  it("has the Checkout button across the whole row, with its arrow at the far end", () => {
+    expect(html()).toMatch(/<a [^>]*w-full justify-between[^>]*href="\/checkout"|<a [^>]*href="\/checkout"[^>]*w-full justify-between/);
+  });
+
+  it("is glass-free inside: no first-round token, no capitals", () => {
+    expect(html()).not.toMatch(/espresso|ivory|champagne|font-display|uppercase|tracking-|shimmer/);
   });
 
   it("holds its own scroll: the lines scroll and the header and the total stay put", () => {

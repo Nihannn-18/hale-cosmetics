@@ -24,6 +24,13 @@ describe("CartIcon", () => {
     expect(html).not.toMatch(/opacity-0/);
   });
 
+  it("keeps its visible words inside its name, with a space between the word and the count (WCAG 2.5.3, found by axe)", () => {
+    const html = renderToStaticMarkup(<CartIcon count={1} />);
+
+    expect(html).toMatch(/Cart<\/span> <span/);
+    expect(html).toContain('aria-label="Cart, 1 item"');
+  });
+
   it("says one item in the singular", () => {
     expect(renderToStaticMarkup(<CartIcon count={1} />)).toContain('aria-label="Cart, 1 item"');
   });

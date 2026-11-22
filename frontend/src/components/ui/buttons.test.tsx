@@ -106,6 +106,31 @@ describe("PillButton as glass", () => {
   });
 });
 
+describe("PillButton as an outline", () => {
+  it("is a white pill with a hairline and no badge, for a second action beside the primary one", () => {
+    const html = renderToStaticMarkup(<PillButton tone="outline">Track an order</PillButton>);
+
+    expect(html).toContain("border border-line-1");
+    expect(html).toContain("bg-paper");
+    expect(html).toContain("text-ink");
+    expect(html).toContain("px-6");
+    expect(html).not.toContain("data-badge");
+    expect(html).toContain("min-[900px]:h-primary");
+  });
+});
+
+describe("PillButton across a whole row", () => {
+  it("fills the width and keeps the badge at the far end (the cart drawer's Checkout)", () => {
+    const html = renderToStaticMarkup(<PillButton fullWidth>Checkout</PillButton>);
+
+    expect(html).toContain("w-full justify-between");
+  });
+
+  it("is only as wide as its words otherwise", () => {
+    expect(renderToStaticMarkup(<PillButton>Checkout</PillButton>)).not.toContain("w-full");
+  });
+});
+
 describe("RoundArrowButton", () => {
   it("is a 48 px white circle with a hairline, a soft shadow and a chevron, named for a screen reader", () => {
     const html = renderToStaticMarkup(<RoundArrowButton direction="previous" label="Previous product" />);

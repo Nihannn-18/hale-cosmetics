@@ -21,19 +21,24 @@ export function CartIcon({ count, drawer = false, onOpen }: { count: number | nu
       aria-label={label}
       aria-haspopup={drawer ? "dialog" : undefined}
       onClick={onOpen}
-      className="relative grid size-11 place-items-center transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
+      className="inline-flex h-11 shrink-0 items-center gap-2.5 rounded-pill pl-3 pr-1.5 text-[18px] font-medium text-paper focus-visible:focus-ring pointer-coarse:min-w-11"
     >
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
-        <path d="M5 7.5h14l-1.1 12.2a1.4 1.4 0 0 1-1.4 1.3H7.5a1.4 1.4 0 0 1-1.4-1.3Z" />
-        <path d="M8.8 7.5V6a3.2 3.2 0 0 1 6.4 0v1.5" />
-      </svg>
-      <span
-        aria-hidden="true"
-        className={`absolute right-[5px] top-[6px] grid h-[15px] min-w-[15px] place-items-center rounded-full bg-champagne-500 px-1 text-[9px] text-espresso-900 transition-opacity duration-(--motion-slow) ease-hale ${
-          items > 0 ? "" : "opacity-0"
-        }`}
-      >
-        {items > 0 ? (items > 99 ? "99+" : items) : ""}
+      <span className="hidden min-[900px]:inline">Cart</span>
+      {/* A space between the word and the count, so the visible text ("Cart 1") is part of the name ("Cart, 1 item"). */}
+      {" "}
+      <span className="relative inline-flex">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M5 8h14l-1.1 12.1a2 2 0 0 1-2 1.9H8.1a2 2 0 0 1-2-1.9Z" />
+          <path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" />
+        </svg>
+        <span
+          aria-hidden="true"
+          className={`absolute -right-2 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-pill bg-paper px-[5px] text-[11px] font-semibold text-ink transition-opacity duration-(--t-state) ease-linear ${
+            items > 0 ? "" : "opacity-0"
+          }`}
+        >
+          {items > 0 ? (items > 99 ? "99+" : items) : ""}
+        </span>
       </span>
     </Link>
   );
