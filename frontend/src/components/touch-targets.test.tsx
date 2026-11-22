@@ -22,7 +22,7 @@ function tagsWith(html: string, tag: string, text: string): string[] {
 
 describe("touch targets", () => {
   it("make the footer's links 44 px high on a touch screen", () => {
-    const html = renderToStaticMarkup(<SiteFooter categories={[{ id: 1, name: "Serums" }]} year={2026} />);
+    const html = renderToStaticMarkup(<SiteFooter categories={[{ id: 1, name: "Serums" }]} year={2026} details={{ email: null, addressLines: [], openingHours: [] }} />);
 
     for (const text of ["Serums", "Treatments", "Track an order", "Owner sign in"]) {
       const link = tagsWith(html, "a", text)[0];

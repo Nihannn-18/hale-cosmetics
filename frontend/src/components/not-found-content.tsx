@@ -1,24 +1,21 @@
-import Link from "next/link";
+import { PillButton } from "@/components/ui/pill-button";
+import { TextLink } from "@/components/ui/text-link";
 
-import { primaryButton, textLink } from "@/components/button-styles";
-import { business } from "@/lib/business";
-
-// The designed 404 screen.
+// The 404 of the v2 design (Public-v2-Shopping, "404"): centred and quiet, with the shop first, then Home, then Track an order.
 export function NotFoundContent() {
   return (
-    <div className="max-w-[560px] py-[clamp(40px,8vw,110px)]">
-      <p className="font-display text-[length:clamp(64px,11vw,140px)] font-light leading-none text-champagne-700">404</p>
-      <h1 className="mt-5 font-display text-[length:clamp(28px,3.6vw,44px)] font-light">This page is not here</h1>
-      <p className="mt-[14px] text-[16px] font-light leading-[1.8] text-espresso-900/74">
-        The link may be old, or the product may have been retired. Everything we sell is on the shop page.
+    <div className="mx-auto max-w-[760px] px-6 py-[72px] text-center font-ui">
+      <div className="text-[15px] font-medium tracking-[0.08em] text-ink-3">404</div>
+      <h1 className="mt-[18px] text-[clamp(34px,4.1vw,58px)] font-medium leading-[1.14] tracking-[-0.02em]">This page does not exist</h1>
+      <p className="mx-auto mt-[18px] max-w-[440px] text-[17px] font-light leading-[27px] text-ink-2">
+        The link may be old, or the page may have been taken down. Everything we sell and every treatment we offer is one click away.
       </p>
-      <div className="mt-7 flex flex-wrap gap-4">
-        <Link href="/shop" className={primaryButton}>
-          Go to the shop
-        </Link>
-        <a href={business.whatsappUrl} className={textLink}>
-          Ask on WhatsApp
-        </a>
+      <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <PillButton href="/shop">Shop skincare</PillButton>
+        <TextLink href="/">Home</TextLink>
+        <PillButton href="/track" tone="outline">
+          Track an order
+        </PillButton>
       </div>
     </div>
   );

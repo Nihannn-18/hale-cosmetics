@@ -9,8 +9,11 @@ import type { ComponentProps, ReactNode } from "react";
 //   onLight  ink pill, white badge: on a light ground ("Request a consultation")
 //   onDark   white pill, ink badge: on a dark ground ("Shop skincare")
 //   glass    dark glass pill with no badge, for a photograph ("View treatments")
+//   outline  white pill with a hairline and no badge, a second action beside the primary one ("Track an order")
 type Shared = {
-  tone?: "onLight" | "onDark" | "glass";
+  tone?: "onLight" | "onDark" | "glass" | "outline";
+  // Fills the width of its row and keeps the badge at the far end (the cart drawer's Checkout).
+  fullWidth?: boolean;
   // The button holds while it works: a spinner in the badge, aria-busy, and it cannot be pressed twice.
   loading?: boolean;
   children: ReactNode;
@@ -73,13 +76,17 @@ function Badge({ look, loading }: { look: string; loading: boolean }) {
 }
 
 export function PillButton(props: AsButton | AsLink) {
-  const { tone = "onLight", loading = false, children, ...rest } = props;
-  const disabled = tone !== "glass" && "disabled" in rest && Boolean(rest.disabled);
+  const { tone = "onLight", loading = false, fullWidth = false, children, ...rest } = props;
+  const plain = tone === "glass" || tone === "outline";
+  const disabled = !plain && "disabled" in rest && Boolean(rest.disabled);
 
   let body: string;
   let badge: string;
   if (tone === "glass") {
     body = "glass-photo px-7 hover:border-paper/30";
+    badge = "";
+  } else if (tone === "outline") {
+    body = "border border-line-1 bg-paper px-6 text-ink hover:border-ink";
     badge = "";
   } else if (disabled) {
     body = "bg-line-1 text-ink-disabled cursor-not-allowed pl-7 pr-1";
@@ -92,11 +99,13 @@ export function PillButton(props: AsButton | AsLink) {
     badge = "bg-paper text-ink";
   }
 
-  const className = `group/pill press inline-flex ${HEIGHT} items-center gap-[18px] whitespace-nowrap rounded-pill t-button focus-visible:focus-ring ${body}`;
+  const className = `group/pill press inline-flex ${HEIGHT} items-center gap-[18px] whitespace-nowrap rounded-pill t-button focus-visible:focus-ring ${
+    fullWidth ? "w-full justify-between" : ""
+  } ${body}`;
   const content = (
     <>
       {children}
-      {tone === "glass" ? null : <Badge look={badge} loading={loading} />}
+      {plain ? null : <Badge look={badge} loading={loading} />}
     </>
   );
 

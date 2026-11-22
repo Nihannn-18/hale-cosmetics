@@ -116,6 +116,22 @@ describe("text on glass, in the worst case", () => {
     expect(contrast(colour("ink"), over(rgba("--glass-badge"), DARKEST))).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("white on the navigation pill over the hero's photograph, at the top of the landing page, over the lightest slot", () => {
+    expect(contrast(WHITE, over(rgba("--glass-photo"), LIGHTEST))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // Over a white page the hero's lighter glass is not enough (white text gets 4.4 to 1), which the accessibility journey found; so over
+  // a page the pill is the denser glass, and the quieter links (white at 82 percent) pass over pure white too.
+  it("white, and white at 82 percent, on the navigation pill over a pure white page", () => {
+    const page: Rgb = [255, 255, 255];
+    const pill = over(rgba("--glass-nav"), page);
+    const quiet = over([255, 255, 255, 0.82], pill);
+
+    expect(contrast(WHITE, over(rgba("--glass-photo"), page))).toBeLessThan(4.5);
+    expect(contrast(WHITE, pill)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(quiet, pill)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("white on the lens over the dark side menu is at least 4.5 to 1", () => {
     expect(contrast(WHITE, over(rgba("--glass-lens"), colour("menu")))).toBeGreaterThanOrEqual(4.5);
   });

@@ -32,7 +32,7 @@ test("a guest fills the cart from the landing page, changes it in the drawer and
   await expect(drawer.getByText("Rs. 4,000").first()).toBeVisible();
   await drawer.getByRole("button", { name: "Decrease quantity of Alpha Arbutin Serum" }).click();
   await drawer.getByRole("button", { name: "Decrease quantity of Alpha Arbutin Serum" }).click();
-  await expect(drawer.getByText("Your cart is empty")).toBeVisible();
+  await expect(drawer.getByText("Add a serum to get started.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Cart", exact: true })).toBeVisible();
 
   // Escape closes it and the keyboard goes back to the bag.

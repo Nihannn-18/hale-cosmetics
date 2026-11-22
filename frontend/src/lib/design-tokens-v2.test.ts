@@ -419,6 +419,41 @@ describe("utilities for the tokens", () => {
     expect(group).toContain("animation-timing-function: var(--ease-hale);");
   });
 
+  // The site chrome (Public-v2-Landing-1440.dc.html): the pill is dark glass, denser once the page has scrolled (0.72 and 28 px), with the
+  // same fallbacks as every glass surface; a progress line follows the scroll where the browser can; the drawer's lines stagger 70 ms.
+  it("glass-nav is dense over a page and the hero's lighter glass only over a photograph at the top, with every fallback", () => {
+    const block = (cssBlock(css, "@utility glass-nav {") ?? "").replace(/\s+/g, " ");
+
+    expect(block).toContain("background: var(--glass-nav);");
+    expect(block).toContain("backdrop-filter: var(--glass-nav-filter);");
+    expect(block).toContain('&[data-photo="true"]:not([data-scrolled="true"]) { background: var(--glass-photo);');
+    expect(block).toContain("@media (prefers-reduced-transparency: reduce)");
+    expect(block).toContain("@supports not (backdrop-filter: blur(1px))");
+    // .noglass takes both looks to the opaque fill.
+    expect(block).toContain(':where(.noglass) &, :where(.noglass) &[data-photo="true"]:not([data-scrolled="true"]) { background: var(--glass-photo-off);');
+    expect(block).toContain("@media (forced-colors: active)");
+    expect(declared("--glass-nav")).toBe("rgba(24, 24, 24, 0.72)");
+    expect(declared("--glass-nav-filter")).toBe("blur(28px) saturate(1.1)");
+  });
+
+  it("scroll-progress follows the page's scroll where the browser can, and is not there for reduced motion", () => {
+    const block = (cssBlock(css, "@utility scroll-progress {") ?? "").replace(/\s+/g, " ");
+
+    expect(block).toContain("display: none;");
+    expect(block).toContain("@supports (animation-timeline: scroll())");
+    expect(block).toContain("@media (prefers-reduced-motion: no-preference)");
+    expect(block).toContain("animation-timeline: scroll(nearest);");
+    expect(cssBlock(css, "@keyframes hale-progress {")).toContain("scaleX(1)");
+  });
+
+  it("drawer-line brings each line in 70 ms after the one before, and only fades for reduced motion", () => {
+    const block = (cssBlock(css, "@utility drawer-line {") ?? "").replace(/\s+/g, " ");
+
+    expect(block).toContain("animation-delay: calc(var(--line, 0) * 70ms);");
+    expect(block).toContain("@media (prefers-reduced-motion: reduce)");
+    expect(block).toContain("hale-fade 200ms linear both");
+  });
+
   it("focus-ring draws the one focus ring", () => {
     expect(cssBlock(css, "@utility focus-ring {")).toContain("box-shadow: var(--focus);");
   });
@@ -505,6 +540,9 @@ describe("Tailwind compiles the v2 tokens into classes", () => {
     "skeleton-cream",
     "product-morph",
     "bg-cream",
+    "glass-nav",
+    "scroll-progress",
+    "drawer-line",
     "bg-paper-glint",
     "text-ink-disabled",
     "text-ink-faint",

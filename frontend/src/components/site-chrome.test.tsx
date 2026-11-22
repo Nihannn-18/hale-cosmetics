@@ -25,6 +25,27 @@ describe("SiteChrome", () => {
     expect(findAll(main, (element) => String(element.props.className ?? "").includes("max-w-content"))).toHaveLength(1);
   });
 
+  it("is the page container the v2 layouts are measured against, so a table or the footer reflows by the page's width", () => {
+    const [root] = findAll(SiteChrome({ children: child }), (element) => String(element.props.className ?? "").includes("@container/page"));
+
+    expect(root).toBeDefined();
+    expect(String(root.props.className)).toContain("flex-1");
+  });
+
+  it("keeps an ordinary page clear of the floating navigation pill above it", () => {
+    const main = mainOf(SiteChrome({ children: child }));
+
+    expect(String(main.props.className)).toContain("pt-[clamp(112px,12vw,150px)]");
+  });
+
+  it("tells the pill when there is a photograph behind it, and never otherwise", () => {
+    const header = (overPhoto?: boolean) => findAll(SiteChrome({ children: child, overPhoto }), (element) => element.type === SiteHeader)[0];
+
+    expect(header(true).props.overPhoto).toBe(true);
+    expect(header(false).props.overPhoto).toBe(false);
+    expect(header().props.overPhoto).toBe(false);
+  });
+
   it("gives a bare page the whole width: no padding and no column around it", () => {
     const main = mainOf(SiteChrome({ children: child, bare: true }));
 
