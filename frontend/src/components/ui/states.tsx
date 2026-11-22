@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { TextLink } from "@/components/ui/text-link";
@@ -5,27 +6,79 @@ import { TextLink } from "@/components/ui/text-link";
 // Empty, error, loading and confirmed (DS-v2-Components.dc.html, "Empty, error, loading, confirmed"). Calm boxes that say what happened
 // and what to do, never a mood: an empty screen is an invitation to act, and an error explains and offers a way out.
 const BOX = "flex min-h-[260px] flex-col items-center justify-center gap-3.5 rounded-card border border-line-1 p-8 text-center";
+// A state that is the whole page's content (the shop's "Nothing matches that"): roomier, with the title at 20 px and the words at 16.
+const PAGE_BOX = "flex flex-col items-center gap-3.5 rounded-card border border-line-1 px-8 py-18 text-center";
 const ICON = "inline-flex size-[60px] items-center justify-center rounded-pill";
 
-export function EmptyState({ title, action }: { title: string; action?: { href: string; label: string } }) {
+const ICONS = {
+  bag: (
+    <>
+      <path d="M5 8h14l-1.1 12.1a2 2 0 0 1-2 1.9H8.1a2 2 0 0 1-2-1.9Z" />
+      <path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" />
+    </>
+  ),
+  search: (
+    <>
+      <path d="M11 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z" />
+      <path d="M15.4 15.4 20 20" />
+    </>
+  ),
+} as const;
+
+// `children` says more under the title, `icon` is the bag or the magnifying glass, and an action is a quiet link, or, with
+// `button`, the ink-outlined round button the shop's "Clear the filter" is.
+export function EmptyState({
+  title,
+  children,
+  icon = "bag",
+  action,
+  page = false,
+}: {
+  title: string;
+  children?: ReactNode;
+  icon?: keyof typeof ICONS;
+  action?: { href: string; label: string; button?: boolean };
+  page?: boolean;
+}) {
   return (
-    <div className={BOX}>
+    <div className={page ? PAGE_BOX : BOX}>
       <span className={`${ICON} bg-paper-3 text-ink-3`}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M5 8h14l-1.1 12.1a2 2 0 0 1-2 1.9H8.1a2 2 0 0 1-2-1.9Z" />
-          <path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8" />
+          {ICONS[icon]}
         </svg>
       </span>
-      <div className="text-[18px] font-semibold">{title}</div>
-      {action ? <TextLink href={action.href}>{action.label}</TextLink> : null}
+      <div className={`${page ? "text-[20px]" : "text-[18px]"} font-semibold`}>{title}</div>
+      {children ? <div className={`max-w-[420px] ${page ? "t-body" : "t-small"} text-ink-3`}>{children}</div> : null}
+      {action ? (
+        action.button ? (
+          <Link
+            href={action.href}
+            className="press inline-flex h-12 items-center rounded-pill border border-ink bg-paper px-[22px] text-[16px] font-medium text-ink focus-visible:focus-ring pointer-coarse:min-h-11"
+          >
+            {action.label}
+          </Link>
+        ) : (
+          <TextLink href={action.href}>{action.label}</TextLink>
+        )
+      ) : null}
     </div>
   );
 }
 
 // children is what to tell the person; the default is the reassurance the design gives. retry is the "Try again" button.
-export function ErrorState({ title, children = "Nothing was lost.", retry }: { title: string; children?: ReactNode; retry?: ReactNode }) {
+export function ErrorState({
+  title,
+  children = "Nothing was lost.",
+  retry,
+  page = false,
+}: {
+  title: string;
+  children?: ReactNode;
+  retry?: ReactNode;
+  page?: boolean;
+}) {
   return (
-    <div role="alert" className={BOX}>
+    <div role="alert" className={page ? PAGE_BOX : BOX}>
       <span className={`${ICON} bg-clay-tint text-clay`}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
           <path d="M12 7v6" />
@@ -33,8 +86,8 @@ export function ErrorState({ title, children = "Nothing was lost.", retry }: { t
           <path d="M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z" />
         </svg>
       </span>
-      <div className="text-[18px] font-semibold">{title}</div>
-      <div className="t-small text-ink-3">{children}</div>
+      <div className={`${page ? "text-[20px]" : "text-[18px]"} font-semibold`}>{title}</div>
+      <div className={`max-w-[420px] ${page ? "t-body" : "t-small"} text-ink-3`}>{children}</div>
       {retry}
     </div>
   );

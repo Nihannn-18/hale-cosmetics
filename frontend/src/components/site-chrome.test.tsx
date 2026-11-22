@@ -36,6 +36,9 @@ describe("SiteChrome", () => {
     const main = mainOf(SiteChrome({ children: child }));
 
     expect(String(main.props.className)).toContain("pt-[clamp(112px,12vw,150px)]");
+    // The boards' pages are white with ink text; the first round's ivory is only what the body falls back to.
+    expect(String(main.props.className)).toContain("bg-paper");
+    expect(String(main.props.className)).toContain("text-ink");
   });
 
   it("tells the pill when there is a photograph behind it, and never otherwise", () => {

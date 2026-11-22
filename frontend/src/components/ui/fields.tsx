@@ -153,16 +153,24 @@ export function SelectField({
   );
 }
 
-// A search field: fully round, with the search icon inside.
-export function SearchField({ label, error, hint, id, ...input }: Omit<ComponentProps<"input">, "type"> & Common) {
+// A search field: fully round, with the search icon inside. `hideLabel` keeps the label for a screen reader only.
+export function SearchField({
+  label,
+  error,
+  hint,
+  hideLabel = false,
+  id,
+  ...input
+}: Omit<ComponentProps<"input">, "type"> & Common & { hideLabel?: boolean }) {
   const inputId = id ?? input.name;
 
   return (
     <div>
-      <label htmlFor={inputId} className={labelClass(error, input.disabled)}>
+      {/* hideLabel keeps the label for a screen reader when the page's own words say what the field is (the shop's search). */}
+      <label htmlFor={inputId} className={hideLabel ? "sr-only" : labelClass(error, input.disabled)}>
         {label}
       </label>
-      <div className="field-line mt-1.5 flex h-12 items-center gap-2.5 rounded-pill border border-line-2 px-[18px]">
+      <div className={`field-line ${hideLabel ? "" : "mt-1.5"} flex h-12 items-center gap-2.5 rounded-pill border border-line-2 px-[18px]`}>
         <svg
           className="shrink-0 text-ink-3"
           width="20"
@@ -182,7 +190,7 @@ export function SearchField({ label, error, hint, id, ...input }: Omit<Component
           type="search"
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(inputId ?? "", error, hint)}
-          className="min-w-0 flex-1 bg-transparent t-body text-ink outline-none placeholder:text-ink-3"
+          className="h-full min-w-0 flex-1 bg-transparent t-body text-ink outline-none placeholder:text-ink-3"
           {...input}
         />
       </div>

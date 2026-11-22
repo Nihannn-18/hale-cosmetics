@@ -8,7 +8,7 @@ import { CartContent } from "@/components/cart-content";
 import { DateTimePicker } from "@/components/date-time-picker";
 import { VisitUs } from "@/components/home-sections";
 import { QuantityStepper } from "@/components/quantity-stepper";
-import { ShopFilterBar } from "@/components/shop-filter-bar";
+import { ShopCategories, ShopSearch } from "@/components/shop-filter-bar";
 import { SiteFooter } from "@/components/site-footer";
 
 // On a touch screen every control pressed with a finger is at least 44 px (WCAG's own minimum is 24; this project asks for 44). The
@@ -78,12 +78,13 @@ describe("touch targets", () => {
     expect(tagsWith(html, "a", "hello@example.lk")[0]).toContain(TOUCH);
   });
 
-  it("make the shop's category chips and its search box 44 px high on a touch screen", () => {
-    const html = renderToStaticMarkup(<ShopFilterBar categories={[{ id: 1, name: "Serums" }]} filters={{}} />);
+  it("make the shop's category pills 44 px high on a touch screen, and its search box 48 px high already", () => {
+    const pills = renderToStaticMarkup(<ShopCategories categories={[{ id: 1, name: "Serums" }]} filters={{}} />);
+    const search = renderToStaticMarkup(<ShopSearch filters={{}} />);
 
-    expect(tagsWith(html, "a", "Serums")[0]).toContain(TOUCH);
-    expect(tagsWith(html, "a", ">All")[0] ?? tagsWith(html, "a", "All")[0]).toContain(TOUCH);
-    expect(html).toMatch(/<label[^>]*pointer-coarse:min-h-11/);
-    expect(html).toMatch(/<input[^>]*type="search"[^>]*pointer-coarse:min-h-11/);
+    expect(tagsWith(pills, "a", "Serums")[0]).toContain(TOUCH);
+    expect(tagsWith(pills, "a", ">All")[0] ?? tagsWith(pills, "a", "All")[0]).toContain(TOUCH);
+    expect(search).toMatch(/<input[^>]*type="search"/);
+    expect(search).toContain("h-12");
   });
 });

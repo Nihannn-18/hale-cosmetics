@@ -19,7 +19,7 @@ const SERUM: Product = {
   inStock: true,
 };
 
-// On the product page, between the product's details and "Ask on WhatsApp".
+// On the product page (Public-v2-Shopping, "Product"): a 56 px stepper and a 56 px pill, and the problem, if there is one, in amber beside them.
 describe("AddToCart", () => {
   it("has a quantity stepper starting at one and an Add to cart button", () => {
     const html = renderToStaticMarkup(<AddToCart product={SERUM} />);
@@ -29,39 +29,34 @@ describe("AddToCart", () => {
     expect(html).toMatch(/<button[^>]*type="button"[^>]*>Add to cart</);
   });
 
-  it("puts whatever it is given in the same row as the button, as the design puts Ask on WhatsApp", () => {
-    const html = renderToStaticMarkup(
-      <AddToCart product={SERUM}>
-        <a href="https://wa.me/94777654756">Ask on WhatsApp</a>
-      </AddToCart>,
-    );
+  it("is the large stepper, 56 px, and the primary pill, with the arrow badge", () => {
+    const html = renderToStaticMarkup(<AddToCart product={SERUM} />);
 
-    expect(html).toMatch(/Add to cart<\/button><a href="https:\/\/wa.me\/94777654756">Ask on WhatsApp<\/a>/);
+    expect(html).toContain("h-14");
+    expect(html).toMatch(/<button[^>]*bg-ink[^>]*>Add to cart<span data-badge/);
   });
 
-  it("says nothing about an add that has not happened", () => {
+  it("says nothing about an add that has not happened, and keeps a polite live place for what it will say", () => {
     const html = renderToStaticMarkup(<AddToCart product={SERUM} />);
 
     expect(html).not.toContain("Added to cart");
-    expect(html).toMatch(/role="status"/);
+    expect(html).toMatch(/<p role="status" aria-live="polite" class="[^"]*text-amber[^"]*empty:hidden"><\/p>/);
   });
 
-  it("offers no way to order a product that is out of stock", () => {
+  it("offers no way to order a product that is out of stock, and says why beside the grey button", () => {
     const html = renderToStaticMarkup(<AddToCart product={{ ...SERUM, inStock: false }} />);
 
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>Out of stock</);
+    expect(html).toContain("M6 6 18 18");
+    expect(html).toContain("We are out of this one. Ask on WhatsApp and we will tell you when it is back.");
     expect(html).not.toContain(">Add to cart<");
     expect(html).not.toContain("Increase quantity");
   });
 
-  it("still shows what it is given when the product is out of stock", () => {
-    const html = renderToStaticMarkup(
-      <AddToCart product={{ ...SERUM, inStock: false }}>
-        <a href="https://wa.me/94777654756">Ask on WhatsApp</a>
-      </AddToCart>,
-    );
+  it("has no first-round tokens", () => {
+    const html = renderToStaticMarkup(<AddToCart product={SERUM} />);
 
-    expect(html).toContain("Ask on WhatsApp");
+    expect(html).not.toMatch(/espresso|champagne|uppercase|font-display/);
   });
 });
 
@@ -77,6 +72,7 @@ describe("AddAnswer", () => {
 
     expect(html).toContain("Your cart now has the most you can order of this product (20).");
     expect(html).toMatch(/<a [^>]*href="\/cart"/);
+    expect(html).toContain("link-draw");
   });
 
   it("says the cart is full, with the number of different products, and has no link to the cart", () => {
