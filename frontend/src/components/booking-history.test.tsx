@@ -12,20 +12,23 @@ const ROWS: AppointmentSummary[] = [
 
 const list = (bookings: AppointmentSummary[] = ROWS) => renderToStaticMarkup(<BookingHistory bookings={bookings} />);
 
-// The Bookings tab of the Account design: the service in the display face, "14 Nov 2026, 11.00 · BKG-…" under it, and the
-// status chip on the right. A request is shown as Requested until the owner confirms it (rule R2).
+// The Bookings tab of the Account board (Public-v2-Booking): the reference in the mono face, the service, when, and the status chip on the
+// right. A request is shown as Requested until the owner confirms it (rule R2), and the page says so under the list.
 describe("BookingHistory", () => {
-  it("shows each booking's service, when and reference, as the design's row does", () => {
+  it("shows each booking's reference in the mono face, then its service, then when, as the board's row does", () => {
     const html = list();
 
+    expect(html).toMatch(/font-ref[^"]*"[^>]*>BKG-000045</);
     expect(html).toContain("Hydra Facial");
-    expect(html).toContain("14 Nov 2026, 11.00 · BKG-000045");
-    expect(html).toContain("28 Oct 2026, 15.30 · BKG-000031");
+    expect(html).toContain("14 Nov 2026, 11.00");
+    expect(html).toContain("28 Oct 2026, 15.30");
+    expect(html.indexOf("BKG-000045")).toBeLessThan(html.indexOf("Hydra Facial"));
+    expect(html.indexOf("Hydra Facial")).toBeLessThan(html.indexOf("14 Nov 2026, 11.00"));
   });
 
   it("names a booking with no service as a consultation", () => {
-    expect(list()).toContain("02 Oct 2026, 10.00 · BKG-000020");
-    expect(renderToStaticMarkup(<BookingHistory bookings={[ROWS[2]]} />)).toContain("Consultation");
+    expect(list()).toContain("02 Oct 2026, 10.00");
+    expect(renderToStaticMarkup(<BookingHistory bookings={[ROWS[2]]} />)).toContain(">Consultation<");
   });
 
   it("shows each status in the lifecycle's words with the design's colours", () => {
@@ -34,9 +37,9 @@ describe("BookingHistory", () => {
     expect(html).toContain("Requested");
     expect(html).toContain("Completed");
     expect(html).toContain("Cancelled");
-    expect(html).toContain("border-champagne-500");
-    expect(html).toContain("text-forest-700");
-    expect(html).toContain("text-clay-700");
+    expect(html).toContain("text-green");
+    expect(html).toContain("text-clay");
+    for (const old of ["champagne", "forest-", "clay-700"]) expect(html).not.toContain(old);
   });
 
   it("is a list of rows, in the order the API gave them (newest first)", () => {
@@ -52,15 +55,23 @@ describe("BookingHistory", () => {
       <BookingHistory bookings={[{ ...ROWS[0], status: "CONFIRMED", confirmedStart: "2026-11-15T08:30:00Z" }]} />,
     );
 
-    expect(html).toContain("15 Nov 2026, 14.00 · BKG-000045");
+    expect(html).toContain("15 Nov 2026, 14.00");
     expect(html).not.toContain("14 Nov 2026");
+  });
+
+  it("says under the list that a request is not a booking until the status reads Confirmed (rule R2)", () => {
+    const html = list();
+
+    expect(html).toContain("A request is not a booking. Until the status reads Confirmed, the time beside it is the one you asked for, not one we have agreed.");
+    expect(html.indexOf("</ul>")).toBeLessThan(html.indexOf("A request is not a booking."));
+    expect(list([])).not.toContain("A request is not a booking.");
   });
 
   it("says there are no bookings yet, and offers to request a consultation", () => {
     const html = list([]);
 
     expect(html).toContain("No bookings yet");
-    expect(html).toContain("Consultations and treatments you request while you are logged in will show here.");
+    expect(html).toContain("Consultations and treatments you have asked for appear here, with the time once we have confirmed it.");
     expect(html).toContain("Request a consultation");
     expect(html).toContain('href="/consultation"');
     expect(html).not.toContain("<li");

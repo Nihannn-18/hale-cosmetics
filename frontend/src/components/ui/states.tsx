@@ -24,6 +24,14 @@ const ICONS = {
       <path d="M15.4 15.4 20 20" />
     </>
   ),
+  calendar: (
+    <>
+      <path d="M5.5 7.5h13v12h-13z" />
+      <path d="M5.5 11h13" />
+      <path d="M9 5.5V8" />
+      <path d="M15 5.5V8" />
+    </>
+  ),
 } as const;
 
 // `children` says more under the title, `icon` is the bag or the magnifying glass, and an action is a quiet link, or, with

@@ -1,9 +1,17 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { AccountOverview } from "@/components/account-overview";
+import { LogoutButton } from "@/components/auth-forms";
 import { OrderHistory, OrderPager } from "@/components/order-history";
+import { findAll } from "@/lib/test-tree";
 import type { OrderSummary } from "@/lib/orders";
+
+// The overview's Sign out button uses the router, and there is none outside Next.js, so this test file gives it a stand-in.
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ replace: () => {}, refresh: () => {} }),
+}));
 
 const rows: OrderSummary[] = [
   {
@@ -32,7 +40,7 @@ const rows: OrderSummary[] = [
   },
 ];
 
-// The Orders list of the Account design: reference, the items, the date, the total and the status.
+// The Orders list of the Account board (Public-v2-Booking): reference, the date and items, the total, the status chip and a chevron.
 describe("OrderHistory", () => {
   it("lists every order, in the order the API gave them", () => {
     const html = renderToStaticMarkup(<OrderHistory orders={rows} />);
@@ -45,11 +53,11 @@ describe("OrderHistory", () => {
   it("shows the reference in the monospace face, the items as the API worded them, and the date in Colombo time", () => {
     const html = renderToStaticMarkup(<OrderHistory orders={rows} />);
 
-    expect(html).toMatch(/font-mono[^"]*"[^>]*>ORD-000124</);
+    expect(html).toMatch(/font-ref[^"]*"[^>]*>ORD-000124</);
     expect(html).toContain("Alpha Arbutin Serum ×2, SPF Cream");
-    expect(html).toContain("08 Nov 2026");
-    expect(html).toContain("19 Oct 2026");
-    expect(html).toContain("27 Sep 2026");
+    expect(html).toContain("08 Nov 2026 · Alpha Arbutin Serum ×2, SPF Cream");
+    expect(html).toContain("19 Oct 2026 · Charcoal Soap, Kojic Soap");
+    expect(html).toContain("27 Sep 2026 · Coconut Body Butter");
   });
 
   it("shows the total from the API, formatted, and never adds anything up", () => {
@@ -67,8 +75,16 @@ describe("OrderHistory", () => {
     expect(html).toContain(">Placed<");
     expect(html).toContain(">Completed<");
     expect(html).toContain(">Cancelled<");
-    expect(html).toContain("text-forest-700");
-    expect(html).toContain("text-clay-700");
+    expect(html).toContain("text-green");
+    expect(html).toContain("text-clay");
+  });
+
+  it("draws each row as a bordered card that darkens its edge on hover, with a chevron at its end", () => {
+    const html = renderToStaticMarkup(<OrderHistory orders={rows} />);
+
+    expect(html.match(/rounded-card border border-line-1/g)).toHaveLength(3);
+    expect(html.match(/hover:border-ink/g)).toHaveLength(3);
+    expect(html.match(/d="m10 6 6 6-6 6"/g)).toHaveLength(3);
   });
 
   it("links each row to its own order page", () => {
@@ -78,11 +94,13 @@ describe("OrderHistory", () => {
     expect(html.match(/href="\/account\/orders\//g)).toHaveLength(3);
   });
 
-  it("invites the customer to the shop when there are no orders", () => {
+  it("invites the customer to the shop when there are no orders, in the board's words", () => {
     const html = renderToStaticMarkup(<OrderHistory orders={[]} />);
 
     expect(html).toContain("No orders yet");
+    expect(html).toContain("When you order something it appears here, with where it has got to.");
     expect(html).toContain('href="/shop"');
+    expect(html).toContain("Shop skincare");
     expect(html).not.toContain("<li");
   });
 });
@@ -136,6 +154,14 @@ describe("OrderPager", () => {
     expect(html).not.toContain("bookings");
   });
 
+  it("draws its links as quiet round buttons in the middle, 44 px high", () => {
+    const html = renderToStaticMarkup(<OrderPager newer="/account" older="/account?page=3" />);
+
+    expect(html.match(/rounded-pill border border-line-1/g)).toHaveLength(2);
+    expect(html.match(/h-action/g)).toHaveLength(2);
+    expect(html).toContain("justify-center");
+  });
+
   it("names itself the order pages for orders", () => {
     expect(renderToStaticMarkup(<OrderPager newer="/account" older={null} />)).toContain('aria-label="Order pages"');
   });
@@ -151,31 +177,41 @@ describe("OrderPager", () => {
   });
 });
 
-// The top of the account page: who is logged in, the two tabs of the design (Orders and Bookings), then the list.
+// The top of the account page (Public-v2-Booking, "Account"): the heading, who is signed in with a way to sign out, the two tabs (Orders and
+// Bookings) on a line, then the list.
 describe("AccountOverview", () => {
   const overview = (tab: "orders" | "bookings") =>
     renderToStaticMarkup(
-      <AccountOverview name="Nethmi Perera" email="nethmi@example.lk" tab={tab}>
+      <AccountOverview email="nethmi@example.lk" tab={tab}>
         <p>the list</p>
       </AccountOverview>,
     );
 
-  it("shows the name as the heading and the email under it", () => {
+  it("has the board's heading, and says who is signed in with a way to sign out", () => {
     const html = overview("orders");
 
-    expect(html).toMatch(/<h1[^>]*>Nethmi Perera<\/h1>/);
-    expect(html).toContain("nethmi@example.lk");
+    expect(html).toMatch(/<h1[^>]*>Your account<\/h1>/);
+    expect(html).toContain("Signed in as nethmi@example.lk");
+    expect(html).toMatch(/<button[^>]*>Sign out<\/button>/);
   });
 
-  it("has the design's two tabs, Orders and Bookings, as links to each list", () => {
+  it("signs out to the shop, not to a page that would send the customer straight back to log in", () => {
+    const tree = AccountOverview({ email: "nethmi@example.lk", tab: "orders", children: null });
+    const [button] = findAll(tree, (element) => element.type === LogoutButton);
+
+    expect(button.props.redirectTo).toBe("/shop");
+  });
+
+  it("has the board's two tabs, Orders and Bookings, as links to each list, with no count the page could not know", () => {
     const html = overview("orders");
 
     expect(html).toContain('aria-label="Account sections"');
     expect(html).toMatch(/<a[^>]*href="\/account"[^>]*>Orders<\/a>/);
     expect(html).toMatch(/<a[^>]*href="\/account\?tab=bookings"[^>]*>Bookings<\/a>/);
+    expect(html).not.toMatch(/Orders<span/);
   });
 
-  it("marks the tab that is showing, and only that one, in the design's style", () => {
+  it("marks the tab that is showing, and only that one, with an ink line and a bolder word", () => {
     const orders = overview("orders");
     const bookings = overview("bookings");
 
@@ -183,9 +219,15 @@ describe("AccountOverview", () => {
     expect(orders).toMatch(/aria-current="page"[^>]*>Orders</);
     expect(bookings.match(/aria-current="page"/g)).toHaveLength(1);
     expect(bookings).toMatch(/aria-current="page"[^>]*>Bookings</);
-    expect(orders).toContain("border-champagne-500");
-    expect(orders.match(/border-champagne-500/g)).toHaveLength(1);
+    expect(orders.match(/border-ink font-semibold/g)).toHaveLength(1);
     expect(orders).toContain("border-transparent");
+  });
+
+  it("keeps each tab 44 px high, and uses no first-round colour", () => {
+    const html = overview("orders");
+
+    expect(html.match(/min-h-11/g)?.length).toBeGreaterThanOrEqual(3);
+    for (const old of ["champagne", "espresso", "ivory", "sand-"]) expect(html).not.toContain(old);
   });
 
   it("shows what it is given under the tabs", () => {

@@ -1,47 +1,42 @@
 import Link from "next/link";
 
-import { outlineButton } from "@/components/button-styles";
-import { StatusBadge } from "@/components/status-badge";
+import { StatusChip } from "@/components/ui/status-chip";
+import { EmptyState } from "@/components/ui/states";
 import { formatPrice } from "@/lib/money";
 import { formatDate } from "@/lib/order-status";
 import type { OrderSummary } from "@/lib/orders";
 
-function EmptyOrders() {
-  return (
-    <div className="mt-[26px] rounded-md border border-hairline px-7 py-18 text-center">
-      <div aria-hidden="true" className="mx-auto mb-[18px] size-[30px] rounded-full border border-espresso-900/25" />
-      <p className="font-display text-[26px]">No orders yet</p>
-      <p className="mt-2 text-[14px] text-espresso-900/68">Orders you place while you are logged in will show here.</p>
-      <Link href="/shop" className={`${outlineButton} mt-5`}>
-        Go to the shop
-      </Link>
-    </div>
-  );
-}
-
-// The Orders list of the Account design: reference, the items, the date, the total and the status. Each row opens that order.
-// The total is the API's own figure, shown and never added up (rule R7).
+// The Orders list of the account (Public-v2-Booking, "Account"): a row for each order, a card that opens it: the reference in the mono face,
+// when it was placed and what was in it, the total (the API's own figure, never added up here, rule R7), the status chip and a chevron.
 export function OrderHistory({ orders }: { orders: OrderSummary[] }) {
-  if (orders.length === 0) return <EmptyOrders />;
+  if (orders.length === 0) {
+    return (
+      <div className="mt-10">
+        <EmptyState page title="No orders yet" action={{ href: "/shop", label: "Shop skincare", button: true }}>
+          When you order something it appears here, with where it has got to.
+        </EmptyState>
+      </div>
+    );
+  }
 
   return (
-    <ul className="mt-[26px]">
+    <ul className="mt-8 flex flex-col gap-3.5">
       {orders.map((order) => (
         <li key={order.orderNo}>
           <Link
             href={`/account/orders/${order.orderNo}`}
-            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-5 border-b border-espresso-900/10 py-5 transition-colors duration-(--motion-micro) ease-hale hover:bg-champagne-500/7"
+            className="press flex flex-wrap items-center justify-between gap-4 rounded-card border border-line-1 bg-paper px-6 py-[22px] transition-colors duration-(--t-state) ease-linear hover:border-ink focus-visible:focus-ring"
           >
             <div className="min-w-0">
-              <div className="font-mono text-[13px]">{order.orderNo}</div>
-              <div className="mt-[6px] text-[14px] text-espresso-900/70">{order.itemsSummary}</div>
-              <div className="mt-[5px] text-[12px] text-espresso-900/68">{formatDate(order.createdAt)}</div>
+              <div className="font-ref text-[16px] font-medium tracking-[0.02em] text-ink">{order.orderNo}</div>
+              <div className="mt-[5px] text-[15px] text-ink-3">{`${formatDate(order.createdAt)} · ${order.itemsSummary}`}</div>
             </div>
-            <div className="text-right">
-              <div className="text-[16px]">{formatPrice(order.total)}</div>
-              <div className="mt-2">
-                <StatusBadge status={order.status} />
-              </div>
+            <div className="flex items-center gap-[18px]">
+              <span className="text-[17px] font-medium">{formatPrice(order.total)}</span>
+              <StatusChip kind="order" status={order.status} />
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="text-ink-3" aria-hidden="true">
+                <path d="m10 6 6 6-6 6" />
+              </svg>
             </div>
           </Link>
         </li>
@@ -58,8 +53,9 @@ const PAGER_WORDS = {
   customers: { newer: "Previous customers", older: "Next customers", label: "Customer pages" },
 } as const;
 
-// Links to the next and previous page of a list (orders, bookings on the account's other tab, stock movements, invoices or customers). The designs have no pager (the
-// list is short), so this is the least that keeps an old row reachable: it only appears once there is more than one page.
+// Links to the next and previous page of a list (orders, bookings on the account's other tab, stock movements, invoices or customers), as
+// round quiet buttons in the middle (Public-v2-Booking, "Account"). The board's "Page 1 of 3" is not drawn: it only appears once there is
+// more than one page, and the two links are the least that keeps an old row reachable.
 export function OrderPager({
   newer,
   older,
@@ -71,16 +67,18 @@ export function OrderPager({
 }) {
   if (!newer && !older) return null;
   const words = PAGER_WORDS[noun];
+  const button =
+    "press inline-flex h-action items-center rounded-pill border border-line-1 bg-paper px-5 text-[15px] font-medium text-ink transition-colors duration-(--t-state) ease-linear hover:border-ink focus-visible:focus-ring";
 
   return (
-    <nav aria-label={words.label} className="mt-8 flex flex-wrap gap-3">
+    <nav aria-label={words.label} className="mt-9 flex flex-wrap items-center justify-center gap-3">
       {newer ? (
-        <Link href={newer} className={outlineButton}>
+        <Link href={newer} className={button}>
           {words.newer}
         </Link>
       ) : null}
       {older ? (
-        <Link href={older} className={outlineButton}>
+        <Link href={older} className={button}>
           {words.older}
         </Link>
       ) : null}

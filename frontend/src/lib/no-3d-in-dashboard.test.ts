@@ -13,7 +13,6 @@ const adminDir = join(srcDir, "app", "admin");
 const FORBIDDEN_PACKAGES = ["three", "@react-three/fiber", "@react-three/drei"];
 const FORBIDDEN_FILES = [
   "components/bottle-scene",
-  "components/scene-panel",
   "components/scene-canvas",
   "components/splash",
   "components/splash-gate",

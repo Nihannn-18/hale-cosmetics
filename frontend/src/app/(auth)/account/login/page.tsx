@@ -8,14 +8,13 @@ import { safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = { title: "Log in" };
 
-// Not in the approved designs, which show only the owner's sign in. Built from the same form pieces, in the
-// split layout the Landing hero uses (see AuthSplit); the team can replace the layout when a design exists.
+// The customer's log in (Public-v2-SignIn): the form beside a photograph, with no navigation or footer.
 export default async function CustomerLoginPage({ searchParams }: PageProps<"/account/login">) {
   const next = safeNext((await searchParams).next, "/account");
   if (await currentSession()) redirect(next);
 
   return (
-    <AuthSplit title="Log in">
+    <AuthSplit title="Log in" sub="For your orders and your treatment requests." caption="A treatment request needs an account. A consultation does not.">
       <LoginForm variant="customer" next={next} />
     </AuthSplit>
   );

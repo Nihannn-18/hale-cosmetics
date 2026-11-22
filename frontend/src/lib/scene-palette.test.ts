@@ -21,15 +21,10 @@ describe("scene palette", () => {
     expect(Object.keys(scenePalette).sort()).toEqual(
       [
         "amberGlass",
-        "backdropBottom",
-        "backdropMiddle",
-        "backdropTop",
         "fillLight",
         "gold",
-        "ground",
         "keyLight",
         "liquid",
-        "ripple",
         "rubber",
       ].sort(),
     );
@@ -46,17 +41,15 @@ describe("scene palette", () => {
 describe("splash palette", () => {
   const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
 
-  it("has a colour for each thing the sand scene colours that the cover's graphite replaces", () => {
+  it("has a colour for the wall (three), the ground, the ripple and the warm pool of light", () => {
     expect(Object.keys(splashPalette).sort()).toEqual(["backdropBottom", "backdropMiddle", "backdropTop", "glow", "ground", "ripple"]);
-    for (const key of Object.keys(splashPalette).filter((name) => name !== "glow")) expect(key in scenePalette, key).toBe(true);
   });
 
-  it("has a pool of warm light (red above green above blue) for the amber glass to show, which the sand scene does not need", () => {
+  it("has a pool of warm light (red above green above blue) for the amber glass to show", () => {
     const [red, green, blue] = splashPalette.glow.split(",").map(Number);
 
     expect(red).toBeGreaterThan(green);
     expect(green).toBeGreaterThan(blue);
-    expect("glow" in scenePalette).toBe(false);
   });
 
   it("has a wall that is the graphite token in the middle, lighter above and darker below", () => {

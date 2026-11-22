@@ -5,24 +5,11 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
-import {
-  cameraScale,
-  dropClock,
-  dropCycle,
-  dropperPose,
-  inQuad,
-  introPose,
-  lookAtY,
-  outCubic,
-  rippleSize,
-  sceneTime,
-  seg,
-  splashDrop,
-} from "@/lib/scene-motion";
+import { SPLASH_LOOK_Y, SPLASH_RIPPLE_SIZE, cameraScale, dropperPose, inQuad, introPose, outCubic, seg, splashDrop } from "@/lib/scene-motion";
 import { scenePalette, splashPalette } from "@/lib/scene-palette";
 
 // The amber serum bottle from the design's hale-scene.js, drawn with React Three Fiber. The shapes and numbers
-// are the design's. This file is loaded lazily and only in the browser (see scene-panel.tsx), and it is never
+// are the design's. This file is loaded lazily and only in the browser (see scene-canvas.tsx), and it is never
 // imported by the owner dashboard, which has no 3D (a test checks that).
 
 // Side view of the bottle, from the base up to the neck, turned into a solid by a lathe.
@@ -91,33 +78,29 @@ function StudioLight() {
   return <primitive object={environment.texture} attach="environment" />;
 }
 
-// The soft wall behind the bottle: ivory at the top, sand at the bottom (in the splash, graphite like its cover).
-function Backdrop({ dark }: { dark: boolean }) {
-  const colours = dark ? splashPalette : scenePalette;
+// The graphite wall behind the bottle, the cover's own colour at its middle and a little lighter above and darker below, with a round pool of
+// warm light where the bottle stands (the wall is 60 by 34, and the bottle's shoulders stand against it just above the floor).
+function Backdrop() {
   const texture = useMemo(() => {
-    // The sand wall is a column of colour stretched across the wall. The splash's graphite wall is as wide as it is drawn, so that it can
-    // hold a round pool of warm light (the wall is 60 by 34, and the bottle's shoulders stand against it just above the floor).
     const canvas = document.createElement("canvas");
-    canvas.width = dark ? 512 : 8;
-    canvas.height = dark ? 290 : 256;
+    canvas.width = 512;
+    canvas.height = 290;
     const context = canvas.getContext("2d")!;
     const gradient = context.createLinearGradient(0, 0, 0, canvas.height);
-    gradient.addColorStop(0, new THREE.Color(colours.backdropTop).getStyle());
-    gradient.addColorStop(0.62, new THREE.Color(colours.backdropMiddle).getStyle());
-    gradient.addColorStop(1, new THREE.Color(colours.backdropBottom).getStyle());
+    gradient.addColorStop(0, new THREE.Color(splashPalette.backdropTop).getStyle());
+    gradient.addColorStop(0.62, new THREE.Color(splashPalette.backdropMiddle).getStyle());
+    gradient.addColorStop(1, new THREE.Color(splashPalette.backdropBottom).getStyle());
     context.fillStyle = gradient;
     context.fillRect(0, 0, canvas.width, canvas.height);
-    if (dark) {
-      const pool = context.createRadialGradient(258, 246, 0, 258, 246, 58);
-      pool.addColorStop(0, `rgba(${splashPalette.glow}, 0.8)`);
-      pool.addColorStop(1, `rgba(${splashPalette.glow}, 0)`);
-      context.fillStyle = pool;
-      context.fillRect(0, 0, canvas.width, canvas.height);
-    }
+    const pool = context.createRadialGradient(258, 246, 0, 258, 246, 58);
+    pool.addColorStop(0, `rgba(${splashPalette.glow}, 0.8)`);
+    pool.addColorStop(1, `rgba(${splashPalette.glow}, 0)`);
+    context.fillStyle = pool;
+    context.fillRect(0, 0, canvas.width, canvas.height);
     const result = new THREE.CanvasTexture(canvas);
     result.colorSpace = THREE.SRGBColorSpace;
     return result;
-  }, [colours, dark]);
+  }, []);
 
   useEffect(() => () => texture.dispose(), [texture]);
 
@@ -184,7 +167,7 @@ function ContactShadow() {
 
 type Pointer = { x: number; y: number; targetX: number; targetY: number };
 
-function Bottle({ still, skipIntro, splash }: { still: boolean; skipIntro: boolean; splash: boolean }) {
+function Bottle({ still }: { still: boolean }) {
   const bottle = useRef<THREE.Group>(null);
   const dropper = useRef<THREE.Group>(null);
   const tip = useRef<THREE.Object3D>(null);
@@ -217,7 +200,7 @@ function Bottle({ still, skipIntro, splash }: { still: boolean; skipIntro: boole
     const camera = state.camera;
     const scale = cameraScale(state.size.width / state.size.height);
 
-    // One frame, no motion: the bottle intact, turned a little, in the hero's still framing.
+    // One frame, no motion: the bottle intact, turned a little, with the dropper seated.
     if (still) {
       bottleGroup.rotation.set(0, -0.35, 0);
       dropperGroup.position.set(0, 1.45, 0);
@@ -229,8 +212,7 @@ function Bottle({ still, skipIntro, splash }: { still: boolean; skipIntro: boole
       return;
     }
 
-    // After the splash has played the intro, the hero starts where it ends instead of turning and lifting a second time.
-    const t = sceneTime(state.clock.elapsedTime, skipIntro);
+    const t = state.clock.elapsedTime;
     const intro = introPose(t);
     // After the intro, a slow sway and the cursor ease in, so nothing jumps.
     const settled = seg(t, 2.0, 4.0);
@@ -244,17 +226,15 @@ function Bottle({ still, skipIntro, splash }: { still: boolean; skipIntro: boole
     bottleGroup.rotation.x = settled * p.y * 0.09;
 
     camera.position.set(0.15 + settled * p.x * 0.12, intro.cameraY, intro.cameraZ * scale);
-    // The splash looks where the design does; the hero looks a little lower (see lookAtY), so the bottle sits higher in the
-    // frame and the script line under it never crosses the bottle's base on a short panel.
-    camera.lookAt(0.3, lookAtY(splash), 0);
+    camera.lookAt(0.3, SPLASH_LOOK_Y, 0);
 
     const lifted = dropperPose(intro.lift);
     dropperGroup.position.set(lifted.x, lifted.y, 0);
     dropperGroup.rotation.z = lifted.rotationZ;
     bottleGroup.updateWorldMatrix(true, true);
 
-    // The splash plays one drop with the design's timing; the hero loops a calmer one (see dropClock for where it starts).
-    const cycle = splash ? splashDrop(t) : dropCycle(dropClock(state.clock.elapsedTime, skipIntro));
+    // One drop, with the design's timing: it swells, falls and ripples before the cover opens.
+    const cycle = splashDrop(t);
     // While the drop swells it follows the pipette's tip; once it lets go it falls straight down.
     if (cycle.fall === 0) tipPoint.getWorldPosition(release.current);
 
@@ -272,7 +252,7 @@ function Bottle({ still, skipIntro, splash }: { still: boolean; skipIntro: boole
     rippleMesh.visible = cycle.ripple > 0 && cycle.ripple < 1;
     if (rippleMesh.visible) {
       rippleMesh.position.set(release.current.x, RIPPLE_Y, release.current.z);
-      rippleMesh.scale.setScalar(0.35 + outCubic(cycle.ripple) * rippleSize(splash));
+      rippleMesh.scale.setScalar(0.35 + outCubic(cycle.ripple) * SPLASH_RIPPLE_SIZE);
       (rippleMesh.material as THREE.MeshBasicMaterial).opacity = (1 - cycle.ripple) * 0.5;
     }
   });
@@ -326,7 +306,7 @@ function Bottle({ still, skipIntro, splash }: { still: boolean; skipIntro: boole
       <mesh ref={ripple} visible={false} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.17, 0.195, 96]} />
         <meshBasicMaterial
-          color={splash ? splashPalette.ripple : scenePalette.ripple}
+          color={splashPalette.ripple}
           transparent
           opacity={0}
           side={THREE.DoubleSide}
@@ -340,15 +320,11 @@ function Bottle({ still, skipIntro, splash }: { still: boolean; skipIntro: boole
 type BottleSceneProps = {
   // Draw one frame and stop (reduced motion, low power) instead of animating.
   still: boolean;
-  // The splash has just played the intro, so start settled.
-  skipIntro?: boolean;
-  // This is the splash: the design's framing, and its one drop, which falls and ripples before the cover opens.
-  splash?: boolean;
-  // Called once the first frame is on screen, so the panel can fade the scene in.
+  // Called once the first frame is on screen, so the splash can fade the scene in.
   onReady?: () => void;
 };
 
-export function BottleScene({ still, skipIntro = false, splash = false, onReady }: BottleSceneProps) {
+export function BottleScene({ still, onReady }: BottleSceneProps) {
   return (
     <Canvas
       // Pixel ratio is capped at 2: sharper than that costs a lot and nobody can see it.
@@ -367,18 +343,14 @@ export function BottleScene({ still, skipIntro = false, splash = false, onReady 
       <directionalLight color={scenePalette.keyLight} intensity={0.85} position={[2.4, 4.2, 3.2]} />
       <directionalLight color={scenePalette.fillLight} intensity={0.3} position={[-3, 1.6, 1.2]} />
 
-      <Backdrop dark={splash} />
+      <Backdrop />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]}>
         <planeGeometry args={[60, 40]} />
-        {splash ? (
-          <SplashFloor />
-        ) : (
-          <meshStandardMaterial color={scenePalette.ground} roughness={0.98} metalness={0} />
-        )}
+        <SplashFloor />
       </mesh>
       <ContactShadow />
 
-      <Bottle still={still} skipIntro={skipIntro} splash={splash} />
+      <Bottle still={still} />
     </Canvas>
   );
 }

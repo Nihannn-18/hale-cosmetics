@@ -132,7 +132,7 @@ describe("the components' text colours", () => {
 
   // champagne-700 is the design's gold for display type: the script line (24 to 28 px), the big 404. Anything smaller, and the colour a
   // link turns on hover or focus, uses champagne-900, which passes.
-  const LARGE_TYPE_ONLY = ["components/home-sections.tsx", "components/scene-panel.tsx", "components/not-found-content.tsx"];
+  const LARGE_TYPE_ONLY = ["components/home-sections.tsx", "components/not-found-content.tsx"];
 
   it("use champagne-700 only for large type", () => {
     const small: string[] = [];

@@ -32,7 +32,7 @@ Sizes: S under a day of work, M about a day, L two days or more. Old tokens, old
 | 9 | `feature/v2-shop` | Shop grid, filters, search, pager, product page and its states. | M |
 | 10 | `feature/v2-checkout` | Cart page, checkout (delivery and collection), order confirmed, track an order. | M |
 | 11 | `feature/v2-booking` | Treatments, treatment detail with the seven gate states (R1), treatment request, consultation request, request received. | L |
-| 12 | `feature/v2-account` | Log in and Create an account (split photograph with glass caption, phone banner), account overview, order detail. Removes the scene panel and the 3D loop code (`dropCycle`, `dropClock`, `scene-mode`). | M |
+| 12 | `feature/v2-account` | Log in and Create an account (split photograph with glass caption, phone banner), account overview, order detail. Removes the scene panel and the 3D loop code (`dropCycle`, `dropClock`, `scenePlan`, the sand palette); `chooseSceneMode` stays, because the splash still draws one still frame on a phone. | M |
 | 13 | `feature/v2-admin-shell` | Owner sign in (dark fern photograph, dark glass card), dark side menu with the gliding lens and the phone row, top bar, Overview, dashboard 404 and could-not-load. Removes the plates and lotus panel. | L |
 | 14 | `feature/v2-admin-appointments` | Inbox, detail, outcome panel, the five dialogs with the clash message (R3). A test checks the buttons per status against `AppointmentStatus.actions()`. | L |
 | 15 | `feature/v2-admin-calendar` | Week, day and month, and the day-by-day list under 900 px. | L |
