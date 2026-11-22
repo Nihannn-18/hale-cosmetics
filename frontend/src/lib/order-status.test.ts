@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { anOrder, stepsReached } from "@/lib/order-fixtures";
-import { formatDate, formatDay, statusTone, statusWord, trackSteps } from "@/lib/order-status";
+import { formatDate, formatDay, formatLongDate, statusTone, statusWord, trackSteps } from "@/lib/order-status";
 import type { OrderStatus } from "@/lib/orders";
 
 describe("statusWord", () => {
@@ -155,3 +155,16 @@ describe("formatDay and formatDate", () => {
     expect(formatDate("")).toBe("—");
   });
 });
+
+describe("formatLongDate", () => {
+  it("writes the day in words, in Colombo time, whatever the zone of the machine", () => {
+    expect(formatLongDate("2026-11-14T04:30:00Z")).toBe("14 November 2026");
+    // 20:00 UTC is already the next morning in Colombo.
+    expect(formatLongDate("2026-12-31T20:00:00Z")).toBe("1 January 2027");
+  });
+
+  it("is a dash for something that is not a time", () => {
+    expect(formatLongDate("not a date")).toBe("—");
+  });
+});
+

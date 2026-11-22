@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 
 import { BookingReceived } from "@/components/booking-received";
+import { Skeleton } from "@/components/ui/states";
 import { describeLastBooking, readLastBookingText } from "@/lib/last-booking";
 import { browserSessionStorage } from "@/lib/last-order";
 
@@ -15,10 +16,10 @@ function subscribe(): () => void {
 // A quiet placeholder for the moment before the page has read the request.
 function ReceivedSkeleton() {
   return (
-    <div role="status" aria-label="Loading your request" className="max-w-[720px]">
-      <div aria-hidden="true" className="shimmer size-[52px] rounded-full" />
-      <div aria-hidden="true" className="shimmer mt-6 h-[40px] w-[50%] rounded-[2px]" />
-      <div aria-hidden="true" className="shimmer mt-4 h-[16px] w-[80%] rounded-[2px]" />
+    <div role="status" aria-label="Loading your request" className="mx-auto flex max-w-[760px] flex-col items-center">
+      <Skeleton className="size-[84px] rounded-pill" />
+      <Skeleton className="mt-[26px] h-10 w-1/2" />
+      <Skeleton className="mt-4 h-[22px] w-[30%]" />
     </div>
   );
 }

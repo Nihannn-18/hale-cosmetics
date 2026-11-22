@@ -1,9 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { TreatmentDetail } from "@/components/treatment-detail";
 import type { Service } from "@/lib/catalogue";
 import type { GateView } from "@/lib/eligibility";
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/navigation")>()),
+  useRouter: () => ({ refresh: () => {}, push: () => {} }),
+}));
 
 const HYDRA: Service = {
   id: 2,
@@ -17,55 +22,62 @@ const HYDRA: Service = {
 const view = (service: Service = HYDRA, gate: GateView = { kind: "locked", reason: "NO_CONSULTATION" }) =>
   renderToStaticMarkup(<TreatmentDetail service={service} gate={gate} />);
 
-// The Treatment detail design: a way back, a picture, the name, the price and how long it takes, a few blocks of words, and the
-// consultation gate. Nothing the owner has not written is invented: the design's "who it suits" is a placeholder and is left out.
+// The treatment page (Public-v2-Booking, "Treatment detail"): a way back, the photograph, the name, how long and what it costs, the owner's
+// description, and the consultation gate beside it. Nothing the owner has not written is invented: the board's "What happens on the day"
+// and "Afterwards" are placeholders for words that do not exist, and are left out.
 describe("TreatmentDetail", () => {
-  it("has a way back to all treatments", () => {
+  it("has a way back to the treatments", () => {
     const html = view();
 
-    expect(html).toContain("← All treatments");
-    expect(html).toContain('href="/treatments"');
+    expect(html).toMatch(/<a [^>]*href="\/treatments"[^>]*>[\s\S]*?Treatments</);
   });
 
-  it("shows the name, the price the API sent and how long it takes", () => {
+  it("shows the name as the page's one heading, and the API's length and price in the mono face", () => {
     const html = view();
 
-    expect(html).toContain("Hydra Facial");
-    expect(html).toContain("Rs. 15,000");
-    expect(html).toContain("60 min");
-    expect(html).toContain("<h1");
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(html).toMatch(/<h1[^>]*>Hydra Facial<\/h1>/);
+    expect(html).toMatch(/class="[^"]*font-ref[^"]*">60 min · Rs. 15,000</);
   });
 
-  it("shows the owner's description under 'What it is'", () => {
+  it("shows the owner's description, and nothing in its place when there is none", () => {
+    expect(view()).toContain("A cleansing, extraction and hydration treatment for dull, congested skin.");
+    expect(view({ ...HYDRA, description: null })).not.toContain("font-light leading-7");
+  });
+
+  it("shows a 4:5 photograph with its own alternative text", () => {
     const html = view();
 
-    expect(html).toContain("What it is");
-    expect(html).toContain("A cleansing, extraction and hydration treatment for dull, congested skin.");
+    expect(html).toContain("aspect-[4/5]");
+    expect(html).toMatch(/<img[^>]*alt="[^"]+"/);
   });
 
-  it("leaves 'What it is' out when there is no description", () => {
-    expect(view({ ...HYDRA, description: null })).not.toContain("What it is");
-  });
-
-  it("says what happens next, as the design does, without a promise about payment", () => {
+  it("does not show the board's placeholders for words the owner has not written", () => {
     const html = view();
 
-    expect(html).toContain("What happens next");
-    expect(html).toContain("You request a time. We check the diary and confirm by phone.");
-    expect(html).not.toMatch(/payment|clinic/i);
+    expect(html).not.toContain("What happens on the day");
+    expect(html).not.toContain("Afterwards");
+    expect(html).not.toMatch(/\[[A-Z ]+/);
   });
 
-  it("leaves out the design's placeholder text: who it suits, and the picture's caption", () => {
+  it("puts the gate beside the words, in view as they scroll, and above them below 900 px of the page", () => {
     const html = view();
 
-    expect(html).not.toContain("Who it suits");
-    expect(html).not.toMatch(/placeholder|pregnan/i);
-    expect(html).toContain("sand-panel");
+    expect(html).toContain("sticky top-[104px]");
+    expect(html).toContain("@max-[900px]/page:static");
+    expect(html).toContain("A consultation comes first");
   });
 
-  it("shows the gate it was given, locked or open", () => {
-    expect(view(HYDRA, { kind: "locked", reason: "NO_CONSULTATION" })).toContain("A consultation comes first");
-    expect(view(HYDRA, { kind: "open", decidedAt: "2026-10-28T09:30:00Z" })).toContain("You are eligible for this treatment");
-    expect(view(HYDRA, { kind: "open" })).toContain('href="/treatments/2/request"');
+  it("draws the gate for whoever is looking: open for an eligible customer", () => {
+    expect(view(HYDRA, { kind: "open" })).toContain("Your consultation is done");
+    expect(view(HYDRA, { kind: "guest" })).toContain("Log in to see where you stand");
+  });
+
+  it("says that a consultation comes first no more than twice on the page", () => {
+    expect((view().match(/consultation comes first/gi) ?? []).length).toBeLessThanOrEqual(2);
+  });
+
+  it("has no first-round tokens", () => {
+    expect(view()).not.toMatch(/espresso|champagne|sand-panel|font-display|uppercase|tracking-\[0\.18em\]/);
   });
 });

@@ -42,7 +42,7 @@ The home page opens with the **splash** (the bottle, the HALE logo, then the scr
 
 ## 3. A consultation request is confirmed and ends Suitable
 
-1. **Customer:** `/consultation`. Fill in the name, phone and email, a line about their skin, choose a day and a time, **Send request**. The page says the request is **not a booking until the salon confirms it** (R2) and shows a reference (`BKG-000001`).
+1. **Customer:** `/consultation`. Fill in the name, phone and email, a line about their skin, choose a day and a time, **Send the request**. The page says the request is **not a booking yet** (R2), shows the **Requested** status and a reference (`BKG-000001`).
 2. **Customer:** `/account/register`: create an account with **the same email and phone** (this takes over the guest request). Open `/treatments` and a treatment: the box says **A consultation comes first** and offers no request button (R1: booking a consultation never unlocks treatment).
 3. **Owner:** Appointments: the request is **Requested**. Open it: **Confirm**, choose the Date and Time, the staff member, **Confirm appointment**. Then **Mark completed**.
 4. **Owner:** in the **Consultation outcome** panel choose **Suitable**, add a note, **Save outcome**.
@@ -51,7 +51,7 @@ The home page opens with the **splash** (the bottle, the HALE logo, then the scr
 
 ## 4. The treatment unlocks, and the clash check refuses a double booking
 
-1. **Customer:** reload the treatment page. It now says **You are eligible for this treatment**. **Request this treatment**, choose a day and time, **Send request**.
+1. **Customer:** reload the treatment page. It now says **Your consultation is done**. **Request this treatment**, choose a day and time, **Send the request**.
 2. **Owner:** Appointments, open the treatment request, **Confirm** for 11:00 on a day (the treatment is an hour long).
 3. **Owner:** open another request (make a second consultation request on the website if there is none) and try to **Confirm** it for 11:30 with the same staff member. The dialog refuses: **"... is already booked from 11:00 to 12:00"**. The appointment stays Requested (R3).
 4. Change the time to **12:00**, which starts exactly when the treatment ends, and confirm: it is accepted.

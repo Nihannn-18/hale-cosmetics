@@ -1,53 +1,72 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { TreatmentList } from "@/components/treatment-list";
+import { TreatmentList, TreatmentListSkeleton } from "@/components/treatment-list";
 import type { Service } from "@/lib/catalogue";
 
 const SERVICES: Service[] = [
-  { id: 1, name: "Consultation", description: "A skin assessment.", price: "2500.00", durationMinutes: 30, kind: "CONSULTATION" },
-  { id: 2, name: "Hydra Facial", description: "A hydration treatment.", price: "15000.00", durationMinutes: 60, kind: "TREATMENT" },
+  { id: 1, name: "Consultation", description: "A skin assessment with the practitioner.", price: "2500.00", durationMinutes: 30, kind: "CONSULTATION" },
+  { id: 2, name: "Hydra Facial", description: "A cleansing, extraction and hydration treatment.", price: "15000.00", durationMinutes: 60, kind: "TREATMENT" },
   { id: 3, name: "Lip Blushing", description: null, price: "10000.00", durationMinutes: 90, kind: "TREATMENT" },
 ];
 
-const list = () => renderToStaticMarkup(<TreatmentList services={SERVICES} />);
+const view = (services: Service[] = SERVICES) => renderToStaticMarkup(<TreatmentList services={services} />);
 
-// The Treatments design: a row for each service with its name, how long, what it is, the price and what comes first. Each row
-// opens that service. A treatment opens its own page, where the consultation gate is; the consultation opens the request form.
+// The treatments (Public-v2-Booking, "Treatments"): a card for each service the API sent.
 describe("TreatmentList", () => {
-  it("shows every service with its duration, its description and the price the API sent", () => {
-    const html = list();
+  it("is a card for each service, two across and one on a narrow page, with the API's own length and price in the mono face", () => {
+    const html = view();
 
-    for (const text of ["Consultation", "Hydra Facial", "Lip Blushing", "30 min", "60 min", "90 min", "A hydration treatment.", "Rs. 2,500", "Rs. 15,000", "Rs. 10,000"]) {
-      expect(html, text).toContain(text);
-    }
+    expect(html.match(/<article/g)).toHaveLength(3);
+    expect(html).toContain("grid-cols-2 gap-7 @max-[900px]/page:grid-cols-1");
+    expect(html).toContain("30 min · Rs. 2,500");
+    expect(html).toContain("60 min · Rs. 15,000");
+    expect(html).toMatch(/class="[^"]*font-ref[^"]*">90 min · Rs. 10,000</);
   });
 
-  it("says a treatment needs a consultation first and the consultation has no gate, in gold for the locked ones", () => {
-    const html = list();
+  it("shows the service's own description, and leaves the line out when it has none", () => {
+    const html = view();
 
-    expect(html.match(/Consultation first/g)).toHaveLength(2);
-    expect(html.match(/No gate/g)).toHaveLength(1);
-    expect(html.match(/text-champagne-900[^>]*>Consultation first/g)).toHaveLength(2);
-    expect(html).toMatch(/text-espresso-900\/68[^>]*>No gate/);
-    expect(html).not.toMatch(/text-champagne-900[^>]*>No gate/);
+    expect(html).toContain("A cleansing, extraction and hydration treatment.");
+    expect(html.match(/<p class="mt-\[18px\]/g)).toHaveLength(2);
   });
 
-  it("opens a treatment's own page from its row", () => {
-    const html = list();
+  it("says what comes first with a chip: the consultation is open to anyone, a treatment needs a consultation first (rule R1)", () => {
+    const html = view();
 
-    expect(html).toContain('href="/treatments/2"');
-    expect(html).toContain('href="/treatments/3"');
+    expect(html.match(/>Open to you</g)).toHaveLength(1);
+    expect(html.match(/>Consultation first</g)).toHaveLength(2);
+    expect(html).toMatch(/bg-green-tint text-green[^"]*">Open to you</);
+    expect(html).toMatch(/bg-paper-3 text-ink-2[^"]*">Consultation first</);
   });
 
-  it("opens the consultation request form from the consultation's row, not a page of its own", () => {
-    const html = list();
+  it("opens a treatment's own page, and the consultation's request form, from a button named for the service", () => {
+    const html = view();
 
+    expect(html).toMatch(/<a [^>]*aria-label="See this treatment: Hydra Facial"[^>]*href="\/treatments\/2"|<a [^>]*href="\/treatments\/2"[^>]*aria-label="See this treatment: Hydra Facial"/);
+    expect(html).toMatch(/aria-label="See this treatment: Consultation"[^>]*>See this treatment</);
     expect(html).toContain('href="/consultation"');
     expect(html).not.toContain('href="/treatments/1"');
   });
 
-  it("copes with a service that has no description", () => {
-    expect(list()).toContain("Lip Blushing");
+  it("says the consultation is the one that needs nothing else, and no other card does", () => {
+    const html = view();
+
+    expect(html.match(/This is the one you can book without anything else\./g)).toHaveLength(1);
+  });
+
+  it("has no first-round tokens or capitals", () => {
+    expect(view()).not.toMatch(/espresso|champagne|hairline|font-display|uppercase|tracking-/);
+  });
+});
+
+describe("TreatmentListSkeleton", () => {
+  it("is four cards in the grid's shape, and tells a screen reader that the treatments are loading", () => {
+    const html = renderToStaticMarkup(<TreatmentListSkeleton />);
+
+    expect(html).toContain('aria-label="Loading the treatments"');
+    expect(html).toContain('role="status"');
+    expect(html.match(/rounded-card border border-line-1 p-7/g)).toHaveLength(4);
+    expect(html).toContain("grid-cols-2");
   });
 });

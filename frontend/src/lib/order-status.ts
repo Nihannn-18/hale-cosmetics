@@ -60,3 +60,11 @@ export function formatDate(iso: string): string {
   const parts = dateParts(iso);
   return parts ? `${parts.day} ${parts.month} ${parts.year}` : "—";
 }
+
+// "14 November 2026": the day in words, in Colombo time, for a sentence ("We saw you on 14 November 2026 ...").
+const COLOMBO_LONG = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Colombo" });
+
+export function formatLongDate(iso: string): string {
+  const time = new Date(iso);
+  return Number.isNaN(time.getTime()) ? "—" : COLOMBO_LONG.format(time);
+}

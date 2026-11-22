@@ -30,28 +30,30 @@ function buttons(overrides: Partial<Props> = {}) {
 const days = (overrides: Partial<Props> = {}) => buttons(overrides).filter((button) => button.label !== undefined && /day \d/.test(button.label));
 const slots = (overrides: Partial<Props> = {}) => buttons(overrides).filter((button) => button.label === undefined || !/day \d/.test(button.label));
 
-// The design's "Preferred date" and "Preferred time": a grid of 28 days with the early ones greyed out, and six times.
+// "Pick a day" and "Pick a time" (Public-v2-Booking, "Consultation request"): a grid of 28 days with the early ones greyed out, and six times.
 describe("DateTimePicker", () => {
   it("shows a placeholder, and no day to press, until it knows today's date (the server and hydration)", () => {
     const markup = html({ now: null });
 
     expect(markup).toContain('aria-busy="true"');
-    expect(markup).toContain("shimmer");
+    expect(markup).toContain("skeleton");
     expect(markup).not.toMatch(/<button/);
   });
 
-  it("labels the two groups as the design does", () => {
+  it("labels the two groups as the board does, and says that what is picked is a preference, not a booking (rule R2)", () => {
     const markup = html();
 
-    expect(markup).toContain("Preferred date");
-    expect(markup).toContain("Preferred time");
+    expect(markup).toMatch(/<h2[^>]*>Pick a day<\/h2>/);
+    expect(markup).toMatch(/<h2[^>]*>Pick a time<\/h2>/);
     expect(markup.match(/role="group"/g)).toHaveLength(2);
+    expect(markup).toContain("The day you pick is a preference, not a booking.");
+    expect(markup).toContain("Six slots a day. The one you pick is a preference, not a booking.");
   });
 
   it("draws the design's weekday headings, Monday first, hidden from a screen reader because every day is labelled in full", () => {
     const markup = html();
 
-    const headings = [...markup.matchAll(/aria-hidden="true">([A-Z])<\/div>/g)].map((match) => match[1]);
+    const headings = [...markup.matchAll(/aria-hidden="true" class="[^"]*">([A-Z])<\/div>/g)].map((match) => match[1]);
 
     expect(headings).toEqual(["M", "T", "W", "T", "F", "S", "S"]);
   });
@@ -76,8 +78,8 @@ describe("DateTimePicker", () => {
     expect(markup).toMatch(/data-month="Dec"[^>]*>1<\/span>/);
     expect(markup).not.toMatch(/>Dec</);
     expect(markup).toContain("before:content-[attr(data-month)]");
-    // small and quiet above the number, as in the design (9 px, at the quiet text level that passes contrast)
-    expect(markup).toContain("before:text-[9px] before:text-espresso-900/68");
+    // small and quiet above the number
+    expect(markup).toContain("before:text-[10px] before:font-medium before:opacity-70");
   });
 
   it("offers 28 days and six times", () => {
@@ -98,7 +100,7 @@ describe("DateTimePicker", () => {
 
     expect(grid.filter((day) => day.disabled).map((day) => day.label)).toEqual(["23, Monday 23 November 2026", "24, Tuesday 24 November 2026"]);
     expect(grid[2].disabled).toBe(false);
-    expect(html()).toContain("text-espresso-900/28");
+    expect(html()).toContain("bg-paper-glint font-medium text-ink-faint");
   });
 
   it("numbers the days by their day of the month, and names the month on the first", () => {
@@ -114,12 +116,12 @@ describe("DateTimePicker", () => {
     expect(html()).toContain("November to December 2026");
   });
 
-  it("marks the chosen day as pressed, with the champagne outline, and no other", () => {
+  it("marks the chosen day as pressed, in ink, and no other", () => {
     const grid = days({ date: "2026-11-27" });
 
     expect(grid.filter((day) => day.pressed === true).map((day) => day.label)).toEqual(["27, Friday 27 November 2026"]);
-    expect(html({ date: "2026-11-27" })).toContain("border-champagne-500");
-    expect(html()).not.toContain("border-champagne-500");
+    expect(html({ date: "2026-11-27" })).toContain("border-ink bg-ink font-semibold text-paper");
+    expect(html()).not.toContain("border-ink bg-ink");
   });
 
   it("tells the page which day was pressed", () => {
@@ -172,19 +174,37 @@ describe("DateTimePicker", () => {
     expect(markup).toContain("Choose a preferred time.");
     expect(markup.match(/role="alert"/g)).toHaveLength(2);
     expect(markup.match(/aria-describedby="[^"]+"/g)).toHaveLength(2);
-    expect(markup).toContain('id="consultation-date-message"');
-    expect(markup).toContain('id="consultation-slot-message"');
+    expect(markup).toContain('id="request-date-message"');
+    expect(markup).toContain('id="request-slot-message"');
   });
 
-  it("turns the label of a group with a problem clay, as the other fields do, and only that group's", () => {
-    const dateLabel = /id="consultation-date-label" class="[^"]*text-clay-500/;
-    const slotLabel = /id="consultation-slot-label" class="[^"]*text-clay-500/;
+  it("turns the calendar's box and its line clay when the day is missing, and says nothing is chosen yet", () => {
+    const missing = html({ dateError: "Choose a preferred date." });
 
-    expect(html({ dateError: "x" })).toMatch(dateLabel);
-    expect(html({ dateError: "x" })).not.toMatch(slotLabel);
-    expect(html({ slotError: "x" })).toMatch(slotLabel);
-    expect(html({ slotError: "x" })).not.toMatch(dateLabel);
-    expect(html()).not.toContain("text-clay-500");
+    expect(missing).toMatch(/rounded-card border p-5 [^"]*border-clay/);
+    expect(missing).toContain("Nothing is chosen yet.");
+    expect(html()).not.toContain("border-clay");
+    expect(html()).not.toContain("Nothing is chosen yet.");
+  });
+
+  it("closes a time that has passed today and says so, in words as well as in grey", () => {
+    const markup = html({ date: "2026-11-25" });
+
+    expect(markup.match(/>passed</g)).toHaveLength(2);
+    expect(html({ date: "2026-11-26" })).not.toContain("passed");
+  });
+
+  it("draws the times as round pills, three across and two on a narrow page, and a legend under the days", () => {
+    const markup = html();
+
+    expect(markup).toContain("grid-cols-3 gap-2.5 @max-[560px]/page:grid-cols-2");
+    expect(markup).toContain("h-[54px]");
+    expect(markup).toContain("rounded-pill");
+    for (const word of ["Chosen", "Open", "Past"]) expect(markup).toContain(`${word}</span>`);
+  });
+
+  it("has no first-round tokens", () => {
+    expect(html({ date: "2026-11-27" })).not.toMatch(/espresso|champagne|uppercase|tracking-/);
   });
 
   it("shows no alert when nothing is wrong", () => {
