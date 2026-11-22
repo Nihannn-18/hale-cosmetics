@@ -116,6 +116,18 @@ describe("SearchField", () => {
     expect(html).toContain("h-12");
     expect(html).toContain("M15.4 15.4 20 20");
   });
+
+  it("is the whole 48 px field that is typed in, so a finger has the full height to hit", () => {
+    expect(renderToStaticMarkup(<SearchField label="Search the shop" name="q" />)).toMatch(/<input [^>]*class="h-full min-w-0 flex-1/);
+  });
+
+  it("can keep its label for a screen reader only, when the page's own words say what the field is", () => {
+    const hidden = renderToStaticMarkup(<SearchField label="Search the shop" name="q" hideLabel />);
+
+    expect(hidden).toMatch(/<label for="q" class="sr-only">Search the shop<\/label>/);
+    expect(hidden).not.toContain("mt-1.5");
+    expect(renderToStaticMarkup(<SearchField label="Search the shop" name="q" />)).not.toContain("sr-only");
+  });
 });
 
 describe("every field", () => {

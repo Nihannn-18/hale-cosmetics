@@ -18,6 +18,8 @@ type Shared = {
   compact?: boolean;
   // The button holds while it works: a spinner in the badge, aria-busy, and it cannot be pressed twice.
   loading?: boolean;
+  // A cross in the badge instead of the arrow, for a button that says why it cannot be pressed ("Out of stock").
+  crossed?: boolean;
   children: ReactNode;
 };
 
@@ -48,7 +50,7 @@ function Arrow({ className }: { className: string }) {
   );
 }
 
-function Badge({ look, loading, compact }: { look: string; loading: boolean; compact: boolean }) {
+function Badge({ look, loading, compact, crossed }: { look: string; loading: boolean; compact: boolean; crossed: boolean }) {
   return (
     <span
       data-badge=""
@@ -68,6 +70,11 @@ function Badge({ look, loading, compact }: { look: string; loading: boolean; com
         >
           <path d="M12 4a8 8 0 0 1 8 8" />
         </svg>
+      ) : crossed ? (
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+          <path d="M6 6 18 18" />
+          <path d="M18 6 6 18" />
+        </svg>
       ) : (
         <span className="relative block size-[22px] overflow-hidden">
           <Arrow className="group-hover/pill:-translate-y-[120%] group-hover/pill:translate-x-[120%] group-hover/pill:opacity-0 motion-reduce:group-hover/pill:translate-x-0 motion-reduce:group-hover/pill:translate-y-0" />
@@ -79,7 +86,7 @@ function Badge({ look, loading, compact }: { look: string; loading: boolean; com
 }
 
 export function PillButton(props: AsButton | AsLink) {
-  const { tone = "onLight", loading = false, fullWidth = false, compact = false, children, ...rest } = props;
+  const { tone = "onLight", loading = false, fullWidth = false, compact = false, crossed = false, children, ...rest } = props;
   const plain = tone === "glass" || tone === "outline";
   const disabled = !plain && "disabled" in rest && Boolean(rest.disabled);
 
@@ -108,7 +115,7 @@ export function PillButton(props: AsButton | AsLink) {
   const content = (
     <>
       {children}
-      {plain ? null : <Badge look={badge} loading={loading} compact={compact} />}
+      {plain ? null : <Badge look={badge} loading={loading} compact={compact} crossed={crossed} />}
     </>
   );
 

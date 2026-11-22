@@ -1,74 +1,61 @@
-import Link from "next/link";
+import { ProductGridSkeleton, ShopGrid } from "@/components/shop-grid";
+import { ShopCard } from "@/components/shop-card";
+import { EmptyState, ErrorState } from "@/components/ui/states";
+import { RetryButton } from "@/components/ui/retry-button";
+import { shopProductsFor } from "@/lib/shop";
+import { shopHref, type ShopFilters } from "@/lib/shop-filters";
+import type { Category } from "@/lib/catalogue";
 
-import { outlineButton } from "@/components/button-styles";
-import { LoadError } from "@/components/load-error";
-import { ProductCard } from "@/components/product-card";
-import { loadShopProducts } from "@/lib/shop";
-import type { ShopFilters } from "@/lib/shop-filters";
+export { ProductGridSkeleton };
 
-const GRID =
-  "mt-9 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-[clamp(18px,2.2vw,32px)]";
+// Says what was searched for, in the customer's own words: "No products in Soaps match “retinol”." The category's name comes from the
+// categories the page already has; if they could not be loaded the sentence simply leaves the category out.
+export function noMatchText(filters: ShopFilters, categories: Category[]): string {
+  const category = categories.find((candidate) => candidate.id === filters.category)?.name;
 
-// The loading state: eight grey squares with a sweeping highlight, in the grid's own shape.
-export function ProductGridSkeleton() {
-  return (
-    <div className={GRID} role="status" aria-label="Loading products">
-      {Array.from({ length: 8 }, (_, index) => (
-        <div key={index} aria-hidden="true">
-          <div className="shimmer aspect-square rounded-sm" />
-          <div className="shimmer mt-4 h-[13px] w-[70%] rounded-[2px]" />
-          <div className="shimmer mt-[9px] h-[11px] w-[40%] rounded-[2px]" />
-        </div>
-      ))}
-    </div>
-  );
+  if (filters.q && category) return `No products in ${category} match “${filters.q}”. Try another word, or clear the filter to see the whole shop.`;
+  if (filters.q) return `No products match “${filters.q}”. Try another word, or clear the filter to see the whole shop.`;
+  return `There are no products in ${category ?? "this category"} yet. Clear the filter to see the whole shop.`;
 }
 
-function EmptyState({ filtered }: { filtered: boolean }) {
-  return (
-    <div className="mt-10 rounded-md border border-hairline px-7 py-18 text-center">
-      <div aria-hidden="true" className="mx-auto mb-[18px] size-[30px] rounded-full border border-espresso-900/25" />
-      {filtered ? (
-        <>
-          <p className="font-display text-[26px]">No products match that</p>
-          <p className="mt-2 text-[14px] text-espresso-900/68">Try another word, or clear the category filter.</p>
-          <Link href="/shop" className={`${outlineButton} mt-5`}>
-            Clear filters
-          </Link>
-        </>
-      ) : (
-        <>
-          <p className="font-display text-[26px]">No products yet</p>
-          <p className="mt-2 text-[14px] text-espresso-900/68">Please check back soon.</p>
-        </>
-      )}
-    </div>
-  );
-}
-
-// The products for the current filters, or one of the two states that replace them.
-export async function ProductGrid({ filters }: { filters: ShopFilters }) {
-  const result = await loadShopProducts(filters);
+// The products for the current filters, or one of the states that replace them: nothing matches the filters, nothing is for sale yet, or
+// the shop could not be reached.
+export async function ProductGrid({ filters, categories }: { filters: ShopFilters; categories: Category[] }) {
+  const result = await shopProductsFor(filters.category, filters.q);
 
   if (result.status === "error") {
     return (
-      <LoadError title="We could not load the products.">
-        Check your connection and try again.
-      </LoadError>
+      <div className="mt-10">
+        <ErrorState page title="We could not load the shop" retry={<RetryButton />}>
+          Nothing was lost. Your cart is still here.
+        </ErrorState>
+      </div>
     );
   }
 
   if (result.products.length === 0) {
-    return <EmptyState filtered={filters.category !== undefined || filters.q !== undefined} />;
+    const filtered = filters.category !== undefined || filters.q !== undefined;
+
+    return (
+      <div className="mt-10">
+        {filtered ? (
+          <EmptyState page icon="search" title="Nothing matches that" action={{ href: shopHref({}), label: "Clear the filter", button: true }}>
+            {noMatchText(filters, categories)}
+          </EmptyState>
+        ) : (
+          <EmptyState page title="No products yet">
+            Please check back soon.
+          </EmptyState>
+        )}
+      </div>
+    );
   }
 
   return (
-    <ul className={GRID}>
+    <ShopGrid>
       {result.products.map((product) => (
-        <li key={product.id} className="min-w-0">
-          <ProductCard product={product} />
-        </li>
+        <ShopCard key={product.id} product={product} />
       ))}
-    </ul>
+    </ShopGrid>
   );
 }

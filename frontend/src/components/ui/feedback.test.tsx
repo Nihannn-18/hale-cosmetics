@@ -152,3 +152,53 @@ describe("RetryButtonView", () => {
     expect(html).toContain("disabled");
   });
 });
+
+// A state that is the whole page's content (the shop's "Nothing matches that"): roomier, with the title at 20 px and the words at 16.
+describe("a state that fills the page", () => {
+  it("is roomier than the box, with a 20 px title and 16 px words, and the magnifying glass when it is told so", () => {
+    const html = renderToStaticMarkup(
+      <EmptyState page icon="search" title="Nothing matches that">
+        No products match “retinol”.
+      </EmptyState>,
+    );
+
+    expect(html).toContain("px-8 py-18");
+    expect(html).not.toContain("min-h-[260px]");
+    expect(html).toContain("text-[20px] font-semibold");
+    expect(html).toContain("t-body text-ink-3");
+    expect(html).toContain("M15.4 15.4 20 20");
+    expect(html).toContain("No products match “retinol”.");
+  });
+
+  it("keeps the box, the bag and the 18 px title by default", () => {
+    const html = renderToStaticMarkup(<EmptyState title="Your cart is empty" />);
+
+    expect(html).toContain("min-h-[260px]");
+    expect(html).toContain("text-[18px] font-semibold");
+    expect(html).toContain("M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8");
+  });
+
+  it("offers its action as a quiet link, or as the ink-outlined round button", () => {
+    const link = renderToStaticMarkup(<EmptyState title="Empty" action={{ href: "/shop", label: "Go to the shop" }} />);
+    const button = renderToStaticMarkup(<EmptyState title="Empty" action={{ href: "/shop", label: "Clear the filter", button: true }} />);
+
+    expect(link).toContain("link-draw");
+    expect(button).toMatch(/<a class="[^"]*border-ink[^"]*" href="\/shop">Clear the filter</);
+    expect(button).toContain("h-12");
+    expect(button).not.toContain("link-draw");
+  });
+
+  it("is the same for an error, which also says so to a screen reader", () => {
+    const html = renderToStaticMarkup(
+      <ErrorState page title="We could not load the shop">
+        Nothing was lost. Your cart is still here.
+      </ErrorState>,
+    );
+
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("px-8 py-18");
+    expect(html).toContain("text-[20px] font-semibold");
+    expect(html).toContain("Nothing was lost. Your cart is still here.");
+  });
+});
+

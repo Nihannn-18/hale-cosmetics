@@ -79,6 +79,15 @@ describe("PillButton", () => {
     expect(html).toContain("Sending");
   });
 
+  it("can show a cross in its badge instead of the arrow, for a button that says why it cannot be pressed", () => {
+    const html = renderToStaticMarkup(<PillButton disabled crossed>Out of stock</PillButton>);
+
+    expect(html).toContain("M6 6 18 18");
+    expect(html).toContain("M18 6 6 18");
+    expect(html).not.toContain("M8 16 16 8");
+    expect(renderToStaticMarkup(<PillButton disabled>Out of stock</PillButton>)).toContain("M8 16 16 8");
+  });
+
   it("goes grey when it is disabled, and says so", () => {
     const html = renderToStaticMarkup(<PillButton disabled>Out of stock</PillButton>);
 

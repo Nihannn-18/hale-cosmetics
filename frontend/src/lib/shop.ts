@@ -1,4 +1,5 @@
 import { unstable_rethrow } from "next/navigation";
+import { cache } from "react";
 
 import {
   getCategories,
@@ -30,6 +31,10 @@ export async function loadShopProducts(filters: ShopFilters): Promise<ShopProduc
     return { status: "error" };
   }
 }
+
+// The shop page asks for its products twice, once for the count beside the search and once for the grid. cache() makes them share one
+// request while the page is drawn; its arguments are plain values because cache() tells calls apart by what they are given.
+export const shopProductsFor = cache((category: number | undefined, q: string | undefined) => loadShopProducts({ category, q }));
 
 // The category chips and the footer links need the categories, but the shop still works without them.
 export async function loadCategories(): Promise<Category[]> {

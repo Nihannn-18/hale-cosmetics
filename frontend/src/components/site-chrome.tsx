@@ -19,7 +19,8 @@ const NO_DETAILS = { email: null, addressLines: [], openingHours: [] };
 // The public site's frame: header, page, footer. The (site) layout wraps every public page in it, and
 // the app-wide 404 page uses it too, because an unknown address is not inside any route group.
 //
-// An ordinary page sits in a padded, centred column, clear of the floating navigation pill above it. A "bare" page (the landing page)
+// An ordinary page sits in a padded, centred column, clear of the floating navigation pill above it, on the v2 white (the boards' pages are
+// white, not the first round's ivory, which the body keeps until the redesign's last step). A "bare" page (the landing page)
 // gets the whole width and sets its own padding, because its hero runs up behind the pill and its dark WhatsApp band runs from edge to
 // edge. overPhoto says there is a photograph behind the pill at the top of the page (the landing page, once it has its photograph hero), so
 // the pill is the hero's lighter glass there and the denser glass everywhere else. The whole frame is the "page" container the v2 layouts are measured against (@container/page): a table or a footer reflows by
@@ -35,7 +36,7 @@ export function SiteChrome({ children, bare = false, overPhoto = false }: { chil
       {bare ? (
         <main className="flex-1">{children}</main>
       ) : (
-        <main className="flex-1 px-[clamp(18px,4vw,56px)] pb-30 pt-[clamp(112px,12vw,150px)]">
+        <main className="flex-1 bg-paper px-[clamp(18px,4vw,56px)] pb-30 pt-[clamp(112px,12vw,150px)] text-ink">
           <div className="mx-auto max-w-content">{children}</div>
         </main>
       )}
