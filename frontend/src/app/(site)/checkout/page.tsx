@@ -9,9 +9,12 @@ export default async function CheckoutPage() {
   const account = await currentCustomerOrNull();
 
   return (
-    <div className="max-w-[980px]">
-      <h1 className="font-display text-[length:clamp(32px,4vw,52px)] font-light">Checkout</h1>
-      <div className="mt-[34px]">
+    <div className="font-ui">
+      <h1 className="t-h1">Checkout</h1>
+      <p className="mt-3.5 max-w-[560px] text-[17px] font-light leading-[27px] text-ink-2">
+        No account needed. We call you to confirm the order and, if you are paying by transfer, to give you the bank details.
+      </p>
+      <div className="mt-9">
         <CheckoutForm account={account} />
       </div>
     </div>

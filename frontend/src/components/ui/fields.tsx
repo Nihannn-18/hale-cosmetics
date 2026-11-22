@@ -40,15 +40,16 @@ function describedBy(id: string, error?: string, hint?: string): string | undefi
 }
 
 // A labelled input with a single line under it. "flagged" marks it invalid (clay line, aria-invalid) without a message of its own,
-// for when the explanation is elsewhere.
+// for when the explanation is elsewhere. "mono" sets what is typed in the reference face (an order or booking reference).
 export function TextField({
   label,
   error,
   hint,
   flagged,
+  mono = false,
   id,
   ...input
-}: ComponentProps<"input"> & Common & { flagged?: boolean }) {
+}: ComponentProps<"input"> & Common & { flagged?: boolean; mono?: boolean }) {
   const inputId = id ?? input.name;
   const invalid = Boolean(error) || Boolean(flagged);
 
@@ -62,7 +63,7 @@ export function TextField({
           id={inputId}
           aria-invalid={invalid ? true : undefined}
           aria-describedby={describedBy(inputId ?? "", error, hint)}
-          className="h-12 w-full bg-transparent t-body text-ink outline-none placeholder:text-ink-3 disabled:text-ink-disabled"
+          className={`h-12 w-full bg-transparent t-body text-ink outline-none placeholder:text-ink-3 disabled:text-ink-disabled ${mono ? "font-ref [letter-spacing:0.02em]" : ""}`}
           {...input}
         />
       </div>

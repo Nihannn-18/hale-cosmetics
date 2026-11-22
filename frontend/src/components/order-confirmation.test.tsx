@@ -28,78 +28,74 @@ const BANK_DETAILS = {
 };
 
 describe("OrderConfirmation", () => {
-  it("says the order is placed and shows the reference and its status", () => {
-    const html = renderToStaticMarkup(<OrderConfirmation order={DELIVERY} />);
+  const html = renderToStaticMarkup(<OrderConfirmation order={DELIVERY} />);
 
+  it("says the order is placed, with the tick, the reference in the mono face, and the status as a chip", () => {
     expect(html).toMatch(/<h1[^>]*>Order placed</);
-    expect(html).toContain("Reference");
-    expect(html).toContain("ORD-000123");
-    expect(html).toContain(">Placed<");
+    expect(html).toContain("size-[84px]");
+    expect(html).toMatch(/<div class="[^"]*font-ref[^"]*">ORD-000123</);
+    expect(html).toMatch(/<span class="[^"]*bg-amber-tint text-amber[^"]*">Placed</);
   });
 
-  it("says we will call, on the number as people dial it", () => {
-    const html = renderToStaticMarkup(<OrderConfirmation order={DELIVERY} />);
-
-    expect(html).toContain("We will call you on 0771234567 to confirm before dispatch. Keep your reference number.");
-    expect(html).not.toContain("94771234567");
+  it("says we will call to confirm, in the board's words, and where to find the reference", () => {
+    expect(html).toContain("We will call you to confirm it. Keep the reference above — it is how you check where the order is.");
   });
 
-  it("does not talk about dispatch for an order that will be collected", () => {
-    const html = renderToStaticMarkup(<OrderConfirmation order={{ ...DELIVERY, fulfilmentType: "COLLECTION" }} />);
-
-    expect(html).toContain("We will call you on 0771234567 to confirm before it is ready. Keep your reference number.");
-    expect(html).not.toContain("dispatch");
+  it("lists what was ordered with the API's line totals, the delivery fee and the API's total", () => {
+    expect(html).toContain("What you ordered");
+    expect(html).toContain("2 × Alpha Arbutin Serum");
+    expect(html).toContain("Rs. 4,000");
+    expect(html).toContain("Rs. 450");
+    expect(html).toContain("Rs. 4,450");
   });
 
-  it("shows the bank details, and the order number as the reference, for a bank transfer once the owner has set them up", () => {
-    const html = renderToStaticMarkup(
+  it("says No delivery fee for a collection order", () => {
+    const collection = renderToStaticMarkup(<OrderConfirmation order={{ ...DELIVERY, fulfilmentType: "COLLECTION", deliveryFee: "0.00", total: "4000.00" }} />);
+
+    expect(collection).toContain("No delivery fee");
+  });
+
+  it("shows the bank details as a table, with the order number to quote, for a bank transfer once the owner has set them up", () => {
+    const bank = renderToStaticMarkup(
       <OrderConfirmation order={{ ...DELIVERY, paymentPreference: "BANK_TRANSFER", bankTransferDetails: BANK_DETAILS }} />,
     );
 
-    expect(html).toContain("Bank transfer details");
-    expect(html).toContain("Test Bank PLC");
-    expect(html).toContain("Account name: Hale Test Account");
-    expect(html).toContain("Account no: 000123456");
-    expect(html).toContain("Use ORD-000123 as the payment reference.");
+    expect(bank).toContain("Bank transfer details");
+    expect(bank).toMatch(/Account name<\/th><td[^>]*>Hale Test Account/);
+    expect(bank).toMatch(/Account number<\/th><td[^>]*>000123456/);
+    expect(bank).toMatch(/Bank and branch<\/th><td[^>]*>Test Bank PLC/);
+    expect(bank).toMatch(/Reference to use<\/th><td[^>]*>ORD-000123/);
+    expect(bank).toContain("Use ORD-000123 as the payment reference.");
+    expect(bank).toContain("bg-paper-3");
   });
 
-  it("says we will give the bank details when we call, if they are not set up yet", () => {
-    const html = renderToStaticMarkup(<OrderConfirmation order={{ ...DELIVERY, paymentPreference: "BANK_TRANSFER" }} />);
+  it("says we will call with the bank details, if they are not set up yet", () => {
+    const none = renderToStaticMarkup(<OrderConfirmation order={{ ...DELIVERY, paymentPreference: "BANK_TRANSFER" }} />);
 
-    expect(html).toContain("Bank transfer details");
-    expect(html).toContain("We will give you the bank details when we call to confirm.");
+    expect(none).toContain("Paying by bank transfer");
+    expect(none).toContain("We will call you with the bank details.");
+    expect(none).not.toContain("Account name");
   });
 
   it("shows no bank box for a cash order", () => {
-    const html = renderToStaticMarkup(<OrderConfirmation order={DELIVERY} />);
-
-    expect(html).not.toContain("Bank transfer details");
+    expect(html).not.toContain("Bank transfer");
+    expect(html).not.toContain("Paying by bank transfer");
   });
 
-  it("leads back to the shop", () => {
-    const html = renderToStaticMarkup(<OrderConfirmation order={DELIVERY} />);
-
-    expect(html).toMatch(/<a [^>]*href="\/shop"[^>]*>Continue shopping</);
-  });
-
-  it("offers Track this order as the main button, which opens the track page with the reference already in", () => {
-    const html = renderToStaticMarkup(<OrderConfirmation order={DELIVERY} />);
-
+  it("offers Track this order first, which opens the track page with the reference already in, then Continue shopping", () => {
     expect(html).toMatch(/<a [^>]*href="\/track\?ref=ORD-000123"[^>]*>Track this order</);
+    expect(html).toMatch(/<a [^>]*href="\/shop"[^>]*>Continue shopping</);
     expect(html.indexOf("Track this order")).toBeLessThan(html.indexOf("Continue shopping"));
-    expect(html).toMatch(/<a [^>]*class="[^"]*bg-espresso-900[^"]*"[^>]*>Track this order</);
-  });
-
-  it("shows the status as the designed chip with its dot", () => {
-    const html = renderToStaticMarkup(<OrderConfirmation order={DELIVERY} />);
-
-    expect(html).toContain("size-[5px]");
-    expect(html).toContain("h-[26px]");
+    expect(html).toMatch(/<a [^>]*class="[^"]*border-ink[^"]*"[^>]*>Continue shopping/);
   });
 
   it("does not repeat anything private in the address of any link", () => {
-    const html = renderToStaticMarkup(<OrderConfirmation order={DELIVERY} />);
-
     expect(html).not.toMatch(/href="[^"]*(0771234567|94771234567|Galle)/);
+    expect(html).not.toContain("94771234567");
+  });
+
+  it("is centred in a column of 760 px, with no first-round tokens", () => {
+    expect(html).toContain("max-w-[760px]");
+    expect(html).not.toMatch(/espresso|champagne|font-display|uppercase|sand-/);
   });
 });

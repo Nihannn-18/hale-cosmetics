@@ -1,60 +1,47 @@
-import Link from "next/link";
-
-import { formButton, outlineButton, primaryButton } from "@/components/button-styles";
-import { ProductPlate } from "@/components/product-plate";
-import { QuantityStepper } from "@/components/quantity-stepper";
+import { PillButton } from "@/components/ui/pill-button";
+import { ProductFrame } from "@/components/ui/product-frame";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { EmptyState, Skeleton } from "@/components/ui/states";
+import { TextLink } from "@/components/ui/text-link";
 import type { Cart, CartLine } from "@/lib/cart";
 import { formatPrice } from "@/lib/money";
 import type { Quote, QuoteLine } from "@/lib/quote";
 import type { QuoteState } from "@/lib/use-quote";
 
+// The cart page of the v2 design (Public-v2-Shopping, "Cart page"): the lines on the left, in a list ruled above and below each one, and
+// the summary on the right (below the lines under 900 px of the page). Every price and the subtotal are the API's answer (rule R7), shown
+// as they came: the page adds nothing up.
 const COLUMNS =
-  "grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] items-start gap-[clamp(28px,4vw,64px)]";
-const BOX = "min-w-0 rounded-md border border-hairline p-6";
-const BOX_LABEL = "text-[11px] uppercase tracking-[0.18em] text-espresso-900/68";
+  "grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-start gap-14 @max-[900px]/page:grid-cols-[minmax(0,1fr)] @max-[900px]/page:gap-8";
 
-function Bar({ width, height = "h-[14px]" }: { width: string; height?: string }) {
-  return <div aria-hidden="true" className={`shimmer ${height} ${width} rounded-[2px]`} />;
-}
-
-// The moment before the page has read the cart from the browser. It is not an empty cart: a person with a full cart
-// must never see "Your cart is empty" flash up.
+// The moment before the page has read the cart from the browser. It is not an empty cart: a person with a full cart must never see
+// the empty state flash up.
 export function CartSkeleton() {
   return (
     <div role="status" aria-label="Loading your cart" className={COLUMNS}>
-      <div className="min-w-0 border-t border-hairline">
+      <div aria-hidden="true" className="min-w-0 border-t border-line-1">
         {[0, 1].map((row) => (
-          <div key={row} className="flex items-start gap-[18px] border-b border-espresso-900/10 py-5">
-            <div aria-hidden="true" className="shimmer size-[92px] flex-none rounded-sm" />
+          <div key={row} className="flex items-start gap-5 border-b border-line-1 px-2 py-6">
+            <Skeleton block className="size-16 flex-none" />
             <div className="min-w-0 flex-1">
-              <Bar width="w-[60%]" height="h-[18px]" />
-              <div className="mt-3">
-                <Bar width="w-[35%]" height="h-[12px]" />
-              </div>
+              <Skeleton className="h-[18px] w-3/5" />
+              <Skeleton className="mt-2.5 h-3.5 w-[35%]" />
             </div>
           </div>
         ))}
       </div>
-      <div className={BOX}>
-        <Bar width="w-[40%]" height="h-[11px]" />
-        <div className="mt-[18px]">
-          <Bar width="w-full" height="h-[15px]" />
-        </div>
+      <div aria-hidden="true" className="rounded-card bg-paper-3 p-7">
+        <Skeleton className="h-[19px] w-2/5" />
+        <Skeleton className="mt-[18px] h-[17px] w-full" />
       </div>
     </div>
   );
 }
 
+// The empty cart is the whole page (the design's "Add a serum to get started."), with a way to the shop.
 export function EmptyCart() {
   return (
-    <div className="rounded-md border border-hairline px-7 py-20 text-center">
-      <div aria-hidden="true" className="mx-auto mb-[18px] size-[30px] rounded-full border border-espresso-900/25" />
-      <p className="font-display text-[26px]">Your cart is empty</p>
-      <p className="mt-2 text-[14px] text-espresso-900/68">Nothing added yet.</p>
-      <Link href="/shop" className={`${primaryButton} mt-[22px]`}>
-        Browse products
-      </Link>
-    </div>
+    <EmptyState tall title="Add a serum to get started." action={{ href: "/shop", label: "Shop skincare", button: true }} />
   );
 }
 
@@ -64,128 +51,132 @@ type LineProps = {
   // "waiting": prices are on their way. "failed": they could not be had. "shown": use the quote line.
   pricing: "waiting" | "failed" | "shown";
   onQuantity: (productId: number, quantity: number) => void;
-  onRemove: (productId: number) => void;
 };
 
-function Line({ line, priced, pricing, onQuantity, onRemove }: LineProps) {
+function Line({ line, priced, pricing, onQuantity }: LineProps) {
   const name = priced?.productName ?? line.product.name;
   const unavailable = priced?.available === false;
-  const unit = priced?.unitPrice ? formatPrice(priced.unitPrice) : null;
+  const unit = priced?.unitPrice ? `${formatPrice(priced.unitPrice)} each` : null;
   const detail = [line.product.sizeLabel, unit].filter(Boolean).join(" · ");
 
   return (
-    <li className="flex items-start gap-[18px] border-b border-espresso-900/10 py-5">
-      <div className="w-[92px] flex-none overflow-hidden rounded-sm">
-        <ProductPlate product={line.product} decorative tilt={false} />
-      </div>
+    <li className="flex items-start gap-5 border-b border-line-1 px-2 py-6 transition-colors duration-(--t-state) ease-linear hover:bg-paper-glint">
+      <span className={`flex-none ${unavailable ? "opacity-50" : ""}`}>
+        <ProductFrame
+          thumb={64}
+          name={line.product.name}
+          size={line.product.sizeLabel}
+          packaging={line.product.packagingType}
+          imageUrl={line.product.imageUrl}
+          imageAlt={line.product.imageAlt}
+          decorative
+        />
+      </span>
       <div className="min-w-0 flex-1">
-        <div className="font-display text-[20px]">{name}</div>
+        <div className="text-[18px] font-medium">{name}</div>
+        {detail ? <div className="mt-0.5 t-small text-ink-3">{detail}</div> : pricing === "waiting" ? <Skeleton className="mt-2 h-3.5 w-2/5" /> : null}
         {unavailable ? (
-          <div className="mt-1 text-[12px] text-clay-700">Not available right now</div>
-        ) : detail ? (
-          <div className="mt-1 text-[12px] text-espresso-900/68">{detail}</div>
-        ) : pricing === "waiting" ? (
-          <div className="mt-2">
-            <Bar width="w-[40%]" height="h-[12px]" />
-          </div>
+          <span className="mt-2 inline-flex h-[26px] items-center rounded-pill bg-amber-tint px-3 text-[12px] font-semibold text-amber">
+            No longer available
+          </span>
         ) : null}
-        <div className="mt-3 flex items-center gap-[14px]">
-          <QuantityStepper
-            size="small"
-            label={name}
-            min={0}
-            value={line.quantity}
-            onChange={(next) => onQuantity(line.product.id, next)}
-          />
-          <button
-            type="button"
-            aria-label={`Remove ${name} from your cart`}
-            onClick={() => onRemove(line.product.id)}
-            className="inline-flex items-center border-b border-espresso-900/20 text-[12px] pointer-coarse:min-h-11 pointer-coarse:min-w-11 text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
-          >
-            Remove
-          </button>
-        </div>
       </div>
-      <div className="whitespace-nowrap text-[16px]">
-        {priced?.lineTotal && !unavailable ? (
-          formatPrice(priced.lineTotal)
-        ) : pricing === "waiting" ? (
-          <Bar width="w-14" height="h-[16px]" />
-        ) : pricing === "failed" ? (
-          "—"
-        ) : null}
+      <div className="flex flex-none flex-col items-end gap-2.5">
+        <QuantityStepper size="cart" label={name} min={0} value={line.quantity} onChange={(next) => onQuantity(line.product.id, next)} />
+        <span className="text-[17px] font-medium">
+          {priced?.lineTotal && !unavailable ? formatPrice(priced.lineTotal) : pricing === "waiting" ? <Skeleton className="h-4 w-14" /> : pricing === "failed" ? "—" : null}
+        </span>
       </div>
     </li>
   );
+}
+
+// "One item is no longer available. Kojic Soap has been taken off the shop. Remove it to carry on to checkout." The names are the
+// ones the API could not price, or the cart's own when it has no name for them.
+export function unavailableNotice(names: string[]): { lead: string; rest: string } {
+  if (names.length === 1) {
+    return { lead: "One item is no longer available.", rest: `${names[0]} has been taken off the shop. Remove it to carry on to checkout.` };
+  }
+  const last = names[names.length - 1];
+  return {
+    lead: `${names.length} items are no longer available.`,
+    rest: `${names.slice(0, -1).join(", ")} and ${last} have been taken off the shop. Remove them to carry on to checkout.`,
+  };
 }
 
 type CartContentProps = {
   cart: Cart;
   quote: QuoteState;
   onQuantity: (productId: number, quantity: number) => void;
-  onRemove: (productId: number) => void;
   onRetry: () => void;
 };
 
-// The cart page: the lines on the left, the summary on the right. Every price and the subtotal are the API's answer
-// (rule R7), shown as they came. The page adds nothing up.
-export function CartContent({ cart, quote, onQuantity, onRemove, onRetry }: CartContentProps) {
+export function CartContent({ cart, quote, onQuantity, onRetry }: CartContentProps) {
   if (cart.lines.length === 0) return <EmptyCart />;
 
   const shown: Quote | null = quote.status === "ready" ? quote.quote : quote.status === "loading" ? quote.previous : null;
   const pricing: LineProps["pricing"] = shown ? "shown" : quote.status === "error" ? "failed" : "waiting";
   const canCheckout = quote.status === "ready" && quote.quote.canOrder;
-  const hasUnavailable = quote.status === "ready" && !quote.quote.canOrder;
+  const gone =
+    quote.status === "ready" && !quote.quote.canOrder
+      ? cart.lines
+          .filter((line) => quote.quote.items.find((item) => item.productId === line.product.id)?.available === false)
+          .map((line) => quote.quote.items.find((item) => item.productId === line.product.id)?.productName ?? line.product.name)
+      : [];
+  const notice = gone.length > 0 ? unavailableNotice(gone) : null;
 
   return (
     <div className={COLUMNS} aria-busy={quote.status === "loading" ? true : undefined}>
-      <ul className={`min-w-0 border-t border-hairline ${quote.status === "loading" && shown ? "opacity-60" : ""}`}>
-        {cart.lines.map((line) => (
-          <Line
-            key={line.product.id}
-            line={line}
-            priced={shown?.items.find((item) => item.productId === line.product.id)}
-            pricing={pricing}
-            onQuantity={onQuantity}
-            onRemove={onRemove}
-          />
-        ))}
-      </ul>
-
-      <div className={BOX}>
-        <div className={BOX_LABEL}>Order summary</div>
-        <div className="mt-[18px] flex justify-between text-[15px]">
-          <span className="text-espresso-900/68">Subtotal</span>
-          <span>{shown ? formatPrice(shown.subtotal) : pricing === "failed" ? "—" : <Bar width="w-16" />}</span>
-        </div>
-        <div className="mt-[10px] flex justify-between text-[15px]">
-          <span className="text-espresso-900/68">Delivery</span>
-          <span>Calculated next</span>
-        </div>
-
+      <div className="min-w-0">
+        {notice ? (
+          <div role="alert" className="animate-rise mb-5 rounded-panel border border-amber bg-amber-tint px-[18px] py-4 text-[15px] leading-[23px] text-ink-2">
+            <strong className="font-semibold text-ink">{notice.lead}</strong> {notice.rest}
+          </div>
+        ) : null}
         {quote.status === "error" ? (
-          <div role="alert" className="mt-5 rounded-md border border-clay-500/40 bg-clay-500/5 p-4 text-[14px] text-espresso-900/68">
-            <p>{quote.message}</p>
-            <button type="button" onClick={onRetry} className={`${outlineButton} mt-3`}>
+          <div role="alert" className="animate-rise mb-5 rounded-panel border border-clay bg-clay-tint px-[18px] py-4 text-[15px] leading-[23px] text-ink-2">
+            <strong className="font-semibold text-clay">Prices could not load.</strong> Nothing has been lost. Try again in a moment; checkout is held
+            until the prices are back.{" "}
+            <button type="button" onClick={onRetry} className="link-draw inline-flex items-center font-medium text-ink focus-visible:focus-ring pointer-coarse:min-h-11">
               Try again
             </button>
           </div>
         ) : null}
-        {hasUnavailable ? (
-          <p className="mt-5 text-[13px] text-clay-700">Remove the products that are not available to go on.</p>
-        ) : null}
-
-        {canCheckout ? (
-          <Link href="/checkout" className={`${formButton} mt-[22px]`}>
-            Checkout
-          </Link>
-        ) : (
-          <button type="button" disabled className={`${formButton} mt-[22px]`}>
-            Checkout
-          </button>
-        )}
+        <ul className={`border-t border-line-1 ${quote.status === "loading" && shown ? "opacity-60" : ""}`}>
+          {cart.lines.map((line) => (
+            <Line
+              key={line.product.id}
+              line={line}
+              priced={shown?.items.find((item) => item.productId === line.product.id)}
+              pricing={pricing}
+              onQuantity={onQuantity}
+            />
+          ))}
+        </ul>
       </div>
+
+      <aside className="rounded-card bg-paper-3 p-7">
+        <h2 className="text-[19px] font-semibold leading-[27px]">Summary</h2>
+        <div className="mt-[18px] flex justify-between text-[17px]">
+          <span className="text-ink-2">Subtotal</span>
+          <span className="font-semibold">{shown ? formatPrice(shown.subtotal) : pricing === "failed" ? "—" : <Skeleton className="h-[17px] w-16" />}</span>
+        </div>
+        <div className="mt-2.5 t-small text-ink-3">Delivery calculated at checkout.</div>
+        <div className="mt-[22px]">
+          {canCheckout ? (
+            <PillButton href="/checkout" fullWidth>
+              Checkout
+            </PillButton>
+          ) : (
+            <PillButton disabled fullWidth>
+              Checkout
+            </PillButton>
+          )}
+        </div>
+        <div className="mt-[18px]">
+          <TextLink href="/shop">Keep shopping</TextLink>
+        </div>
+      </aside>
     </div>
   );
 }

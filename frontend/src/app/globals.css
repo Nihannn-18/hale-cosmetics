@@ -1142,3 +1142,19 @@
     }
   }
 }
+
+/* The order tracker's line fills from the left over 700 ms once the page is open (the board's `fill`); it is simply full for reduced motion. */
+@keyframes hale-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@utility line-fill {
+  transform-origin: left center;
+  animation: hale-fill 700ms var(--ease-hale) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 
 import { OrderConfirmation } from "@/components/order-confirmation";
+import { Skeleton } from "@/components/ui/states";
 import { browserSessionStorage, describeLastOrder, readLastOrderText } from "@/lib/last-order";
 
 // Session storage never changes under the page, so there is nothing to subscribe to.
@@ -14,10 +15,10 @@ function subscribe(): () => void {
 // A quiet placeholder for the moment before the page has read the order.
 function ConfirmationSkeleton() {
   return (
-    <div role="status" aria-label="Loading your order" className="max-w-[720px]">
-      <div aria-hidden="true" className="shimmer size-[52px] rounded-full" />
-      <div aria-hidden="true" className="shimmer mt-6 h-[40px] w-[50%] rounded-[2px]" />
-      <div aria-hidden="true" className="shimmer mt-4 h-[16px] w-[80%] rounded-[2px]" />
+    <div role="status" aria-label="Loading your order" className="mx-auto flex max-w-[760px] flex-col items-center">
+      <Skeleton className="size-[84px] rounded-pill" />
+      <Skeleton className="mt-6 h-10 w-1/2" />
+      <Skeleton className="mt-3.5 h-[18px] w-[30%]" />
     </div>
   );
 }

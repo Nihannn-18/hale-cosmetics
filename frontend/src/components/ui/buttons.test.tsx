@@ -128,6 +128,18 @@ describe("PillButton as an outline", () => {
   });
 });
 
+describe("PillButton as an ink outline", () => {
+  it("is the outline with an ink line, for 'Continue shopping' beside the primary pill", () => {
+    const html = renderToStaticMarkup(<PillButton tone="inkOutline">Continue shopping</PillButton>);
+
+    expect(html).toContain("border border-ink");
+    expect(html).toContain("bg-paper");
+    expect(html).not.toContain("border-line-1");
+    expect(html).not.toContain("data-badge");
+    expect(html).toContain("min-[900px]:h-primary");
+  });
+});
+
 describe("PillButton across a whole row", () => {
   it("fills the width and keeps the badge at the far end (the cart drawer's Checkout)", () => {
     const html = renderToStaticMarkup(<PillButton fullWidth>Checkout</PillButton>);

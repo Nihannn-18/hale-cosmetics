@@ -42,19 +42,19 @@ describe("touch targets", () => {
     expect(renderToStaticMarkup(<QuantityStepper size="large" value={1} onChange={() => {}} label="x" />)).not.toContain("pointer-coarse");
   });
 
-  it("make Remove on a cart line 44 px high on a touch screen", () => {
+  it("make the cart page's stepper 44 px on every line (it takes the line out by going down to nothing, so there is no Remove)", () => {
     const html = renderToStaticMarkup(
       <CartContent
         cart={{ lines: [{ product: { id: 4, name: "Alpha Arbutin Serum", sizeLabel: "15 ml", categoryName: "Serums", packagingType: "DROPPER", imageUrl: null, imageAlt: null }, quantity: 1 }] }}
         quote={{ status: "loading", previous: null }}
         onQuantity={() => {}}
-        onRemove={() => {}}
         onRetry={() => {}}
       />,
     );
 
-    expect(tagsWith(html, "button", "Remove")[0]).toContain(TOUCH);
-    expect(tagsWith(html, "button", "Remove")[0]).toContain("pointer-coarse:min-w-11");
+    expect(html).not.toContain(">Remove<");
+    expect(tagsWith(html, "button", "−")[0]).toContain("size-11");
+    expect(tagsWith(html, "button", "\\+")[0]).toContain("size-11");
   });
 
   it("make each day of the date picker 44 px square on a touch screen, with the gap between them closed up to make room at 360 px", () => {

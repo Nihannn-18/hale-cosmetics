@@ -106,6 +106,16 @@ describe("SelectField", () => {
   });
 });
 
+describe("TextField for a reference", () => {
+  it("sets what is typed in the reference face when it is told it is a reference, and in the ordinary face when not", () => {
+    const mono = renderToStaticMarkup(<TextField label="Reference" name="reference" mono />);
+    const plain = renderToStaticMarkup(<TextField label="Full name" name="name" />);
+
+    expect(mono).toContain("font-ref [letter-spacing:0.02em]");
+    expect(plain).not.toContain("font-ref");
+  });
+});
+
 describe("SearchField", () => {
   it("is a fully round 48 px field with a search icon, and a visible label", () => {
     const html = renderToStaticMarkup(<SearchField label="Search the shop" name="q" placeholder="Serum, soap, sun care" />);

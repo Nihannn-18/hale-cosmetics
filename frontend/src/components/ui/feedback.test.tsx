@@ -202,3 +202,27 @@ describe("a state that fills the page", () => {
   });
 });
 
+describe("the confirmation tick", () => {
+  it("is 72 px, and 84 px with a 40 px tick when it is the order confirmation's", () => {
+    const small = renderToStaticMarkup(<Tick />);
+    const large = renderToStaticMarkup(<Tick large />);
+
+    expect(small).toContain("size-[72px]");
+    expect(small).toContain('width="34"');
+    expect(large).toContain("size-[84px]");
+    expect(large).toContain('width="40"');
+    expect(large).toContain("ring-once");
+    expect(large).toContain('aria-hidden="true"');
+  });
+});
+
+describe("an empty state that fills the page, tall", () => {
+  it("is 96 px above and below, for an empty cart", () => {
+    const html = renderToStaticMarkup(<EmptyState tall title="Add a serum to get started." />);
+
+    expect(html).toContain("px-8 py-24");
+    expect(html).toContain("text-[20px] font-semibold");
+    expect(html).not.toContain("py-18");
+  });
+});
+

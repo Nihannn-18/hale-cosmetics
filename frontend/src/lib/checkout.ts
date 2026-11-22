@@ -15,6 +15,8 @@ export type CheckoutValues = {
   fulfilmentType: FulfilmentType;
   deliveryAddress: string;
   paymentPreference: PaymentPreference;
+  // "Anything we should know?" (optional): the API takes up to 1000 characters.
+  notes: string;
 };
 
 export type CheckoutField = keyof CheckoutValues;
@@ -29,6 +31,7 @@ export function checkoutSchema({ asGuest }: { asGuest: boolean }) {
       fulfilmentType: z.enum(["DELIVERY", "COLLECTION"]),
       deliveryAddress: z.string().trim(),
       paymentPreference: z.enum(["CASH", "BANK_TRANSFER"]),
+      notes: z.string().trim(),
     })
     .superRefine((values, context) => {
       function problem(path: CheckoutField, message: string) {
@@ -36,7 +39,7 @@ export function checkoutSchema({ asGuest }: { asGuest: boolean }) {
       }
 
       if (asGuest) {
-        if (values.fullName === "") problem("fullName", "Enter your name.");
+        if (values.fullName === "") problem("fullName", "Enter the name we should ask for.");
         else if (values.fullName.length > 150) problem("fullName", "Use 150 characters or fewer.");
 
         if (normalisePhone(values.phone) === null) problem("phone", PHONE_MESSAGE);
@@ -44,6 +47,8 @@ export function checkoutSchema({ asGuest }: { asGuest: boolean }) {
         if (!z.string().email().safeParse(values.email).success) problem("email", "Please enter a full email address.");
         else if (values.email.length > 255) problem("email", "Use 255 characters or fewer.");
       }
+
+      if (values.notes.length > 1000) problem("notes", "Use 1000 characters or fewer.");
 
       if (values.fulfilmentType === "DELIVERY") {
         if (values.deliveryAddress === "") problem("deliveryAddress", "Enter the delivery address.");
@@ -59,6 +64,7 @@ export type OrderRequest = {
   fulfilmentType: FulfilmentType;
   deliveryAddress?: string;
   paymentPreference: PaymentPreference;
+  notes?: string;
   items: { productId: number; quantity: number }[];
 };
 
@@ -74,6 +80,7 @@ export function buildOrderRequest(
     fulfilmentType: values.fulfilmentType,
     ...(values.fulfilmentType === "DELIVERY" ? { deliveryAddress: values.deliveryAddress.trim() } : {}),
     paymentPreference: values.paymentPreference,
+    ...(values.notes.trim() ? { notes: values.notes.trim() } : {}),
     items,
   };
 }
@@ -97,6 +104,7 @@ const API_FIELDS: Record<string, CheckoutField> = {
   deliveryAddress: "deliveryAddress",
   fulfilmentType: "fulfilmentType",
   paymentPreference: "paymentPreference",
+  notes: "notes",
 };
 
 export type CheckoutFailure = Extract<PlaceOrderOutcome, { status: "failed" }>;
