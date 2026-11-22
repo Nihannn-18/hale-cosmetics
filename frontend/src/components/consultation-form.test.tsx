@@ -14,6 +14,7 @@ type Props = Parameters<typeof ConsultationFormView>[0];
 
 function props(overrides: Partial<Props> = {}): Props {
   return {
+    kind: "consultation",
     values: EMPTY,
     errors: {},
     now: NOW,
@@ -29,40 +30,69 @@ function props(overrides: Partial<Props> = {}): Props {
 
 const view = (overrides: Partial<Props> = {}) => renderToStaticMarkup(<ConsultationFormView {...props(overrides)} />);
 
-// The Consultation request design: who you are and what concerns you on the left, a date and a time on the right, and Send request.
+// The request form of the Consultation request and Treatment request boards (Public-v2-Booking).
 describe("ConsultationFormView", () => {
   it("asks a guest for a name, a phone and an email, as the design words them", () => {
     const html = view();
 
+    expect(html).toContain("Who the consultation is for");
     expect(html).toContain("Full name");
-    expect(html).toContain('placeholder="Nethmi Perera"');
+    expect(html).toContain('placeholder="Your name"');
     expect(html).toContain("Phone number");
     expect(html).toContain('placeholder="07x xxx xxxx"');
     expect(html).toContain("Email");
-    expect(html).toContain('placeholder="you@example.lk"');
+    expect(html).toContain('placeholder="you@example.com"');
   });
 
   it("asks what the person would like help with, and that is optional", () => {
     const html = view();
 
-    expect(html).toContain("What would you like help with?");
-    expect(html).toContain('placeholder="A few words about your skin"');
+    expect(html).toMatch(/<h2[^>]*><label for="request-note">What would you like help with\?<\/label><\/h2>/);
+    expect(html).toContain('placeholder="Optional"');
+    expect(html).toContain(">Optional<");
     expect(html).not.toMatch(/required/i);
   });
 
   it("offers the date and time pickers", () => {
     const html = view();
 
-    expect(html).toContain("Preferred date");
-    expect(html).toContain("Preferred time");
+    expect(html).toContain("Pick a day");
+    expect(html).toContain("Pick a time");
   });
 
-  it("says Send request, and that nothing is reserved until the owner confirms (rule R2), with no promise of when", () => {
+  it("says Send the request, and that what is picked is a preference and not a booking (rule R2), with no promise of when", () => {
     const html = view();
 
-    expect(html).toContain("Send request");
-    expect(html).toContain("Nothing is reserved until we confirm.");
+    expect(html).toContain("Send the request");
+    expect(html).toContain("a preference, not a booking");
     expect(html).not.toMatch(/working day|within one|same day/i);
+  });
+
+  it("counts the note against the 1000 characters the API allows, and says it is optional", () => {
+    const html = view({ values: { ...EMPTY, concern: "Dry skin" } });
+
+    expect(html).toContain("8 / 1,000");
+    expect(html).toContain(">Optional<");
+  });
+
+  it("keeps a note that is too long, and says by how much it is over, in clay, without cutting it", () => {
+    const long = "x".repeat(1060);
+    const html = view({ values: { ...EMPTY, concern: long } });
+
+    expect(html).toContain(long);
+    expect(html).toContain("1,060 / 1,000");
+    expect(html).toContain("Over the limit");
+    expect(html).toContain("That is 1,060 characters. Take out 60 and it will send.");
+    expect(html).toContain("border-clay");
+  });
+
+  it("is the treatment request when it is told so: no contact heading, 'Anything we should know?', and a line that sending books nothing", () => {
+    const html = view({ kind: "treatment", account: { fullName: "Nimali Perera", email: "nimali@example.lk" } });
+
+    expect(html).not.toContain("Who the consultation is for");
+    expect(html).toMatch(/<label for="request-note">Anything we should know\?<\/label>/);
+    expect(html).toContain("Sending this does not book anything. It reaches the owner as a request, and we call you back.");
+    expect(html).toContain("Send the request");
   });
 
   it("shows what was typed", () => {
@@ -82,7 +112,7 @@ describe("ConsultationFormView", () => {
     expect(html).toContain("(nimali@example.lk)");
     expect(html).not.toContain("Full name");
     expect(html).not.toContain("Phone number");
-    expect(html).not.toContain('placeholder="you@example.lk"');
+    expect(html).not.toContain('placeholder="you@example.com"');
   });
 
   it("shows what is wrong with a field next to that field", () => {
@@ -121,7 +151,7 @@ describe("ConsultationFormView", () => {
 
     expect(html).toMatch(/<button[^>]*type="submit"[^>]*\sdisabled=""/);
     expect(html).toContain("Sending");
-    expect(html).not.toContain("Send request");
+    expect(html).not.toContain("Send the request");
     expect(html).toContain('aria-busy="true"');
   });
 

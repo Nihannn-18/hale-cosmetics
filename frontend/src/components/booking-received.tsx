@@ -1,57 +1,70 @@
-import Link from "next/link";
-
-import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
-import { primaryButton } from "@/components/button-styles";
+import { StatusChip } from "@/components/ui/status-chip";
+import { PillButton } from "@/components/ui/pill-button";
+import { Tick } from "@/components/ui/states";
 import type { AppointmentResponse } from "@/lib/booking";
-import { formatSlotTime } from "@/lib/booking-time";
-import { formatDate } from "@/lib/order-status";
+import { colomboDate, describeDay, formatSlotTime } from "@/lib/booking-time";
 
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between gap-4">
-      <span className="text-espresso-900/68">{label}</span>
-      <span>{value}</span>
-    </div>
-  );
-}
+const ROW = "py-2";
 
-// The page after a consultation or a treatment is requested. Everything on it is what the API answered when the request
-// was received. The request is only a preference until the owner confirms it (rule R2), so it says so, shows the status as
-// "Awaiting confirmation" and never lists a confirmed time.
+// The page after a consultation or a treatment is requested (Public-v2-Booking, "Request received"). Everything on it is what the API answered
+// when the request was received. The request is only a preference until the owner confirms it (rule R2), so it says so, shows the status
+// as Requested and says "Not confirmed yet" where a confirmed time would be.
 export function BookingReceived({ booking }: { booking: AppointmentResponse }) {
+  const service = booking.serviceName ?? "Consultation";
+  const day = colomboDate(booking.requestedStart);
+
   return (
-    <div className="max-w-[720px]">
-      <svg width="52" height="52" viewBox="0 0 52 52" fill="none" aria-hidden="true">
-        <circle cx="26" cy="26" r="25" className="stroke-champagne-500" strokeWidth="1" />
-        <path d="M15 27l8 8 15-16" className="stroke-champagne-500" strokeWidth="1.4" />
-      </svg>
-      <h1 className="mt-6 font-display text-[length:clamp(32px,4vw,50px)] font-light">Request received</h1>
-      <p className="mt-4 max-w-[48ch] text-[16px] font-light leading-[1.8] text-espresso-900/74">
-        We have your preferred time. This is not a booking yet — we will confirm it by phone.
+    <div className="mx-auto max-w-[760px] text-center font-ui">
+      <Tick large />
+      <h1 className="mt-[26px] text-[length:clamp(32px,3.8vw,52px)] font-medium leading-[1.14] tracking-[-0.02em]">
+        {booking.type === "TREATMENT" ? "Your treatment request is in" : "Your consultation request is in"}
+      </h1>
+      <div className="mt-4 font-ref text-[22px] font-medium tracking-[0.04em]">{booking.refNo}</div>
+      <div className="mt-3.5">
+        <StatusChip kind="appointment" status={booking.status} />
+      </div>
+      <p className="mx-auto mt-[22px] max-w-[480px] text-[17px] font-light leading-[27px] text-ink-2">
+        This is not a booking yet. We call you on the number you gave us to agree a time, and the confirmed time appears against this reference.
       </p>
 
-      <div className="mt-7 rounded-md border border-espresso-900/14 p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-[18px]">
-          <div>
-            <div className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/68">Reference</div>
-            <div className="mt-2 font-mono text-[20px]">{booking.refNo}</div>
-          </div>
-          <AppointmentStatusBadge status={booking.status} variant="dot" label="Awaiting confirmation" />
-        </div>
-        <div className="my-5 h-px bg-espresso-900/10" />
-        <div className="grid gap-[10px] text-[14px]">
-          <Row label={booking.type === "TREATMENT" ? "Treatment" : "Service"} value={booking.serviceName ?? "Consultation"} />
-          <Row label="Requested date" value={formatDate(booking.requestedStart)} />
-          <Row label="Requested time" value={formatSlotTime(booking.requestedStart)} />
-          <Row label="Practitioner" value="Assigned on confirmation" />
-        </div>
+      <div className="mt-10 rounded-card border border-line-1 p-7 text-left">
+        <div className="text-[13px] font-semibold text-ink-3">What you asked for</div>
+        <table className="mt-3.5 w-full text-[16px] leading-[26px]">
+          <tbody>
+            <tr>
+              <th scope="row" className={`${ROW} w-[46%] text-left font-normal text-ink-3`}>
+                Service
+              </th>
+              <td className={ROW}>{service}</td>
+            </tr>
+            <tr>
+              <th scope="row" className={`${ROW} text-left font-normal text-ink-3`}>
+                Requested day
+              </th>
+              <td className={ROW}>{day ? describeDay(day) : "—"}</td>
+            </tr>
+            <tr>
+              <th scope="row" className={`${ROW} text-left font-normal text-ink-3`}>
+                Requested time
+              </th>
+              <td className={ROW}>{formatSlotTime(booking.requestedStart)}</td>
+            </tr>
+            <tr>
+              <th scope="row" className={`${ROW} text-left font-normal text-ink-3`}>
+                Confirmed time
+              </th>
+              <td className={`${ROW} text-ink-3`}>Not confirmed yet</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       {/* Only the reference goes in the address, never the phone: the person types that on the track page. */}
-      <div className="mt-7">
-        <Link href={`/track?ref=${encodeURIComponent(booking.refNo)}`} className={primaryButton}>
-          Track this request
-        </Link>
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <PillButton href={`/track?ref=${encodeURIComponent(booking.refNo)}`}>Check this reference</PillButton>
+        <PillButton href="/treatments" tone="outline">
+          Back to treatments
+        </PillButton>
       </div>
     </div>
   );

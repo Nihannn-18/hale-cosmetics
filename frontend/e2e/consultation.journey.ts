@@ -55,7 +55,7 @@ test("a Suitable consultation unlocks a treatment, and the owner cannot double b
   await expect(page).toHaveURL(/\/account$/);
 
   await page.goto("/treatments");
-  await page.getByRole("link", { name: /Hydra Facial/ }).click();
+  await page.getByRole("link", { name: "See this treatment: Hydra Facial" }).click();
   await expect(page.getByText("A consultation comes first")).toBeVisible();
   await expect(page.getByRole("link", { name: "Request this treatment" })).toHaveCount(0);
 

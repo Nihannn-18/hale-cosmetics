@@ -1,46 +1,37 @@
 import Link from "next/link";
 
 import { TreatmentGateBox } from "@/components/treatment-gate-box";
+import { Photo } from "@/components/ui/photo";
 import type { Service } from "@/lib/catalogue";
 import type { GateView } from "@/lib/eligibility";
 import { formatPrice } from "@/lib/money";
 import { formatDuration } from "@/lib/services";
 
-function Block({ title, children }: { title: string; children: string }) {
-  return (
-    <div className="border-t border-hairline pt-4">
-      <div className="text-[11px] uppercase tracking-[0.18em] text-espresso-900/68">{title}</div>
-      <p className="mt-[10px] max-w-[50ch] text-[15px] leading-[1.8] text-espresso-900/74">{children}</p>
-    </div>
-  );
-}
-
-// The Treatment detail design: a way back, a picture, the name, the price and how long it takes, a few blocks of words and the
-// consultation gate. The words are the owner's description and the one line the design gives for what happens next; the
-// design's "Who it suits" is a placeholder and is not shown until the owner writes it. The picture is the sand panel the
-// owner's own imagery replaces (the design's caption on it is left out).
+// The treatment page (Public-v2-Booking, "Treatment detail"): a way back, the photograph, the name, how long and what it costs, the owner's
+// description, and, beside it and in view as the words scroll (above them below 900 px of the page), the consultation gate. The board's
+// "What happens on the day" and "Afterwards" are placeholders for words the owner has not written, and the API has no field for them, so
+// they are not shown; the description is the one thing the owner has said.
 export function TreatmentDetail({ service, gate }: { service: Service; gate: GateView }) {
   return (
-    <div>
-      <Link
-        href="/treatments"
-        className="inline-flex items-center pointer-coarse:min-h-11 text-[11px] uppercase tracking-[0.18em] text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
-      >
-        ← All treatments
+    <div className="font-ui">
+      <Link href="/treatments" className="link-draw inline-flex items-center gap-2 text-[15px] text-ink-2 focus-visible:focus-ring pointer-coarse:min-h-11">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M14 6 8 12l6 6" />
+        </svg>
+        Treatments
       </Link>
-      <div className="mt-[26px] grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] items-start gap-[clamp(28px,4vw,72px)]">
-        <div aria-hidden="true" className="sand-panel aspect-[4/5] min-w-0 rounded-md" />
+
+      <div className="mt-7 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-14 @max-[900px]/page:grid-cols-[minmax(0,1fr)] @max-[900px]/page:gap-8">
         <div className="min-w-0">
-          <div className="text-[11px] uppercase tracking-[0.22em] text-espresso-900/68">Treatment</div>
-          <h1 className="mt-[14px] font-display text-[length:clamp(32px,4vw,50px)] font-light">{service.name}</h1>
-          <div className="mt-4 flex items-baseline gap-5">
-            <div className="text-[22px]">{formatPrice(service.price)}</div>
-            <div className="text-[13px] text-espresso-900/68">{formatDuration(service.durationMinutes)}</div>
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-card bg-cream">
+            <Photo slot="treatmentFacial" sizes="(min-width: 900px) 640px, 100vw" />
           </div>
-          <div className="mt-[26px] grid gap-[22px]">
-            {service.description ? <Block title="What it is">{service.description}</Block> : null}
-            <Block title="What happens next">You request a time. We check the diary and confirm by phone.</Block>
-          </div>
+          <h1 className="mt-8 text-[length:clamp(30px,3.4vw,46px)] font-medium leading-[1.16] tracking-[-0.02em]">{service.name}</h1>
+          <div className="mt-2.5 font-ref text-[15px] leading-[22px] text-ink-3">{`${formatDuration(service.durationMinutes)} · ${formatPrice(service.price)}`}</div>
+          {service.description ? <p className="mt-[22px] max-w-[560px] text-[17px] font-light leading-7 text-ink-2">{service.description}</p> : null}
+        </div>
+
+        <div className="sticky top-[104px] min-w-0 @max-[900px]/page:static">
           <TreatmentGateBox gate={gate} serviceId={service.id} />
         </div>
       </div>

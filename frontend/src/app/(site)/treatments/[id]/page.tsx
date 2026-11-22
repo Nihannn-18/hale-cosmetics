@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 
-import { LoadError } from "@/components/load-error";
+import { RetryButton } from "@/components/ui/retry-button";
+import { ErrorState } from "@/components/ui/states";
 import { TreatmentDetail } from "@/components/treatment-detail";
 import { parseServiceId } from "@/lib/catalogue";
 import { loadGate } from "@/lib/eligibility";
@@ -11,9 +11,6 @@ import { loadService } from "@/lib/shop";
 
 // The page and its metadata both need the service. cache() makes them share one request.
 const serviceFor = cache(loadService);
-
-const BACK_LINK =
-  "inline-flex items-center pointer-coarse:min-h-11 text-label uppercase text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900";
 
 export async function generateMetadata({ params }: PageProps<"/treatments/[id]">): Promise<Metadata> {
   const id = parseServiceId((await params).id);
@@ -37,11 +34,10 @@ export default async function TreatmentPage({ params }: PageProps<"/treatments/[
 
   if (result.status === "error") {
     return (
-      <div>
-        <Link href="/treatments" className={BACK_LINK}>
-          ← All treatments
-        </Link>
-        <LoadError title="We could not load this treatment.">Check your connection and try again.</LoadError>
+      <div className="font-ui">
+        <ErrorState page title="We could not load this treatment" retry={<RetryButton />}>
+          Nothing was lost.
+        </ErrorState>
       </div>
     );
   }
