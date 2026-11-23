@@ -20,7 +20,7 @@ type ViewProps = {
   children: ReactNode;
 };
 
-export type DialogIcon = "tick" | "clock" | "cross" | "doc";
+export type DialogIcon = "tick" | "clock" | "cross" | "doc" | "card";
 
 const ICONS: Record<DialogIcon, ReactNode> = {
   tick: (
@@ -44,6 +44,12 @@ const ICONS: Record<DialogIcon, ReactNode> = {
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M7 4.5h7l4 4v11H7z" />
       <path d="M13.5 4.5v4.5H18" />
+    </svg>
+  ),
+  card: (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4.5 8h15v9h-15z" />
+      <path d="M4.5 11h15" />
     </svg>
   ),
 };

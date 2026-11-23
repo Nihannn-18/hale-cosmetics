@@ -25,11 +25,15 @@ test("the owner invoices an order, records a part payment and then the rest", as
   await create.getByRole("button", { name: "Create it" }).click();
 
   await expect(page.getByRole("status").filter({ hasText: "Invoice created" })).toBeVisible();
-  await page.getByRole("link", { name: /^View invoice HC-\d+/ }).click();
+  const viewInvoice = page.getByRole("link", { name: /^View invoice HC-\d+/ });
+  const invoiceNo = /HC-\d+/.exec((await viewInvoice.textContent()) ?? "")?.[0] ?? "";
+  expect(invoiceNo).not.toBe("");
+  await viewInvoice.click();
 
   // The invoice: Rs. 2,000 for the serum and Rs. 450 delivery, less the discount: Rs. 2,200, and nothing paid yet.
   await expect(page.getByText("Unpaid").first()).toBeVisible();
   await expect(page.getByText("Rs. 2,200").first()).toBeVisible();
+  await expect(page.getByText("Nothing received against this invoice yet.")).toBeVisible();
 
   // The PDF is a real PDF, served only to the owner.
   const pdfLink = page.getByRole("link", { name: "View PDF" });
@@ -39,25 +43,42 @@ test("the owner invoices an order, records a part payment and then the rest", as
   expect((await pdf.body()).subarray(0, 5).toString("latin1")).toBe("%PDF-");
 
   // A part payment of Rs. 1,000 in cash: Partially paid, Rs. 1,200 still to pay.
-  await page.getByRole("button", { name: "Record payment" }).click();
+  await page.getByRole("button", { name: "Record a payment" }).click();
   const payment = page.getByRole("dialog");
-  await payment.getByLabel("Amount (Rs.)").fill("1000");
-  await payment.getByLabel("Method").selectOption("CASH");
-  await payment.getByRole("button", { name: "Record payment" }).click();
+  await payment.getByLabel("Amount received").fill("1000");
+  await payment.getByLabel("How").selectOption("CASH");
+  await payment.getByRole("button", { name: "Record it" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Payment recorded" })).toBeVisible();
   await expect(page.getByText("Partially paid").first()).toBeVisible();
   await expect(page.getByText("Rs. 1,200").first()).toBeVisible();
 
   // The rest (the amount is filled in with the balance): Paid.
-  await page.getByRole("button", { name: "Record payment" }).click();
+  await page.getByRole("button", { name: "Record a payment" }).click();
   const rest = page.getByRole("dialog");
-  await expect(rest.getByLabel("Amount (Rs.)")).toHaveValue("1200");
-  await rest.getByLabel("Method").selectOption("BANK_TRANSFER");
-  await rest.getByLabel("Reference (optional)").fill(`TXN-${tag}`);
-  await rest.getByRole("button", { name: "Record payment" }).click();
+  await expect(rest.getByLabel("Amount received")).toHaveValue("1200");
+  await rest.getByLabel("How").selectOption("BANK_TRANSFER");
+  await rest.getByLabel("Reference").fill(`TXN-${tag}`);
+  await rest.getByRole("button", { name: "Record it" }).click();
   await expect(page.getByText("Paid", { exact: true }).first()).toBeVisible();
 
+  // The payments show on the invoice: the part payment and the transfer with the bank's reference.
+  await expect(page.getByText(`TXN-${tag}`)).toBeVisible();
+  await expect(page.getByText("Nothing outstanding")).toBeVisible();
+
   // Nothing is left to pay, so there is nothing more to record.
-  await expect(page.getByRole("button", { name: "Record payment" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Record a payment" })).toHaveCount(0);
+
+  // The invoice is in the list, now Paid, for the order it was made from, and its number finds it.
+  await page.goto(`/admin/invoices?q=${invoiceNo}`);
+  const row = page.getByRole("row").filter({ hasText: invoiceNo });
+  await expect(row.getByText("Paid", { exact: true })).toBeVisible();
+  await expect(row.getByText(order.reference)).toBeVisible();
+
+  // The customer's page, reached from the invoice, lists that order.
+  await row.getByRole("link", { name: invoiceNo }).click();
+  await page.getByRole("link", { name: "Open the customer" }).click();
+  await expect(page.getByRole("link", { name: order.reference })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Consultation on record" })).toBeVisible();
 
   await owner.close();
 });

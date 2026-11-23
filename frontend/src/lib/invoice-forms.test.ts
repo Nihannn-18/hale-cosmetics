@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { PostResult } from "@/lib/browser-api";
 import {
   DONE,
+  paymentErrorKey,
   paymentStart,
   PAYMENT_DIALOG,
   plainAmount,
@@ -11,6 +12,7 @@ import {
   sendPayment,
   sendVoid,
   VOID_DIALOG,
+  VOID_WARNING,
   type PaymentForm,
 } from "@/lib/invoice-forms";
 import { submitForm } from "@/lib/stock-forms";
@@ -19,17 +21,32 @@ const TODAY = "2026-11-19";
 const form = (overrides: Partial<PaymentForm> = {}): PaymentForm => ({ amount: "7950", method: "BANK_TRANSFER", date: "2026-11-08", reference: "", ...overrides });
 
 describe("the dialogs' words", () => {
-  it("are the design's", () => {
+  it("are the board's (Admin-v2-Billing)", () => {
     expect(PAYMENT_DIALOG).toEqual({
       title: "Record a payment",
-      body: "Payments are recorded against the invoice. The document itself is unchanged.",
-      confirmLabel: "Record payment",
+      body: "This is money you have already received. Recording it moves the invoice to Partially paid or Paid. The document itself is unchanged.",
+      confirmLabel: "Record it",
     });
     expect(VOID_DIALOG).toEqual({
       title: "Void this invoice",
-      body: "A voided invoice is kept and clearly marked Void. Recorded payments stay on the record. A reason is required.",
-      confirmLabel: "Void invoice",
+      body: "Use this for an invoice raised in error, or for an order that was cancelled. Recorded payments stay on the record.",
+      confirmLabel: "Void it",
     });
+  });
+
+  it("warn that voiding cannot be undone, and what stays", () => {
+    expect(VOID_WARNING).toBe(
+      "Voiding cannot be undone. The invoice stays in the list with a Void chip so the numbering has no gaps, and no payment can be recorded against it afterwards.",
+    );
+  });
+});
+
+describe("paymentErrorKey", () => {
+  it("is the field's own name, except for the date, whose problem is the API's paidOn", () => {
+    expect(paymentErrorKey("date")).toBe("paidOn");
+    expect(paymentErrorKey("amount")).toBe("amount");
+    expect(paymentErrorKey("method")).toBe("method");
+    expect(paymentErrorKey("reference")).toBe("reference");
   });
 });
 

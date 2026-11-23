@@ -2,8 +2,9 @@ import type { ConsultationRecord } from "@/lib/admin-appointments";
 import type { AppointmentStatus, AppointmentType } from "@/lib/booking";
 import type { EligibilityReason } from "@/lib/eligibility";
 import { parseInvoiceSearch } from "@/lib/invoices";
-import { formatDate, formatDay } from "@/lib/order-status";
+import { formatDate } from "@/lib/order-status";
 import type { OrderStatus } from "@/lib/orders";
+import type { ChipTone } from "@/lib/status-chip";
 
 // What the owner's customer endpoints return (docs/02-api-design.md, section 13). Money is a string with two decimals and every
 // figure on the pages is the API's own (rule R7).
@@ -83,35 +84,65 @@ export function parseCustomerId(text: string): number | null {
   return /^[1-9]\d{0,14}$/.test(text) ? Number(text) : null;
 }
 
-export type ChipTone = "pending" | "good" | "bad";
-
-// The Consultation column. The design has two chips, Eligible (green) and Consultation needed (gold). The API knows one more state
-// that is not "needed": the last consultation found the customer not suitable, which has a word and the clay of its own.
+// The Consultation column and the customer's consultation chip (Admin-v2-Billing): the last outcome in the owner's words and the status chip's
+// tones. Eligible is "Suitable" (the owner recorded a suitable outcome, R1); the API's other reasons are the other outcomes, and a customer with
+// none is "None on record". A revoked outcome has no word on the board: it says so.
 export function consultationChip(eligibility: CustomerBrief): { word: string; tone: ChipTone } {
-  if (eligibility.eligible) return { word: "Eligible", tone: "good" };
-  if (eligibility.reason === "NOT_SUITABLE") return { word: "Not suitable", tone: "bad" };
-  return { word: "Consultation needed", tone: "pending" };
-}
-
-// The line under a customer's name, as the design writes it: "Eligible — consultation 28 Oct 2026, suitable". The date is the day
-// the owner recorded the outcome (in Colombo), and is left out when the record is not there.
-export function eligibilityLine(eligibility: CustomerEligibility): string {
-  const date = eligibility.decidingRecord ? formatDate(eligibility.decidingRecord.createdAt) : null;
-  if (eligibility.eligible) return date ? `Eligible — consultation ${date}, suitable` : "Eligible";
+  if (eligibility.eligible) return { word: "Suitable", tone: "done" };
   switch (eligibility.reason) {
     case "NOT_SUITABLE":
-      return date ? `Not suitable — consultation ${date}` : "Not suitable";
+      return { word: "Not suitable", tone: "stopped" };
     case "FOLLOW_UP_NEEDED":
-      return date ? `Consultation needed — follow-up after ${date}` : "Consultation needed — follow-up needed";
+      return { word: "Follow-up needed", tone: "waiting" };
     case "REVOKED":
-      return date ? `Consultation needed — the outcome of ${date} was revoked` : "Consultation needed — the outcome was revoked";
+      return { word: "Outcome revoked", tone: "waiting" };
     default:
-      return "Consultation needed — none recorded yet";
+      return { word: "None on record", tone: "neutral" };
   }
 }
 
+// What the consultation on record means for the treatment pages (rule R1), in the owner's words (the "Consultation on record" card of
+// Admin-v2-Billing). The board's "Open to them: Hydra Facial, Facials" is not drawn: the API opens or closes the treatment pages as a whole
+// and sends no list of treatments, so the card says what the outcome does instead, as the outcome card on an appointment does.
+export function consultationEffect(eligibility: CustomerBrief): string {
+  if (eligibility.eligible) return "The treatment pages are open for this customer, and they can request a treatment.";
+  switch (eligibility.reason) {
+    case "NOT_SUITABLE":
+      return "The treatment pages stay closed for this customer.";
+    case "FOLLOW_UP_NEEDED":
+      return "A new consultation is needed before the treatment pages open.";
+    case "REVOKED":
+      return "The outcome was revoked, so the treatment pages stay closed until a new suitable outcome is recorded.";
+    default:
+      return "No outcome has been recorded yet, so the treatment pages stay closed for this customer.";
+  }
+}
+
+// "BKG-000031 · 14 Nov 2026": the consultation that decided it and the day the owner recorded the outcome (in Colombo). The reference is
+// found among the bookings the page was sent (the newest fifty), so an older one gives the day alone. null when no record decided it.
+export function consultationRecordLine(eligibility: CustomerEligibility, bookings: { id: number; refNo: string }[]): string | null {
+  const record = eligibility.decidingRecord;
+  if (!record) return null;
+  const ref = bookings.find((booking) => booking.id === record.appointmentId)?.refNo;
+  return [ref, formatDate(record.createdAt)].filter(Boolean).join(" · ");
+}
+
+// Above the directory: how many people there are, or how many match the search (the API's own total).
+export function peopleLine(total: number, q: string | undefined): string {
+  if (q) return `${total} ${total === 1 ? "person matches" : "people match"} \u201c${q}\u201d.`;
+  return total === 1 ? "1 person has ordered or asked for an appointment." : `${total} people have ordered or asked for an appointment.`;
+}
+
+// Under the Appointments figure: how many wait for the owner's Confirm. Only said when every booking is in hand, because a count of the
+// newest fifty could be short; nothing when none wait.
+export function awaitingNote(bookings: { status: AppointmentStatus }[], total: number): string | null {
+  if (bookings.length < total) return null;
+  const waiting = bookings.filter((booking) => booking.status === "REQUESTED").length;
+  return waiting === 0 ? null : `${waiting} awaiting confirmation`;
+}
+
 // Under a list that holds only the newest of many: "Showing the newest 50 of 55 orders." Nothing when all of them are shown.
-export function historyNote(shown: number, total: number, noun: "orders" | "bookings"): string | null {
+export function historyNote(shown: number, total: number, noun: "orders" | "appointments"): string | null {
   return total > shown ? `Showing the newest ${shown} of ${total} ${noun}.` : null;
 }
 
@@ -119,9 +150,4 @@ export function historyNote(shown: number, total: number, noun: "orders" | "book
 export function bookingName(booking: { type: AppointmentType; serviceName?: string }): string {
   if (booking.serviceName) return booking.serviceName;
   return booking.type === "CONSULTATION" ? "Consultation" : "Treatment";
-}
-
-// The day a booking is for: the confirmed day once there is one, as the design writes it ("14 Nov").
-export function bookingWhen(booking: { requestedStart: string; confirmedStart?: string }): string {
-  return formatDay(booking.confirmedStart ?? booking.requestedStart);
 }

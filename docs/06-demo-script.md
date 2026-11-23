@@ -73,9 +73,9 @@ The home page opens with the **splash** (the bottle, the HALE logo, then the scr
 
 1. **Owner:** open the completed order from step 2, **Create an invoice**, enter a **Discount** of `250`, **Create it**. The notice says **Invoice created**; **View invoice HC-0001**.
 2. The invoice is **Unpaid** (R4: an invoice is not a payment). **View PDF** opens the branded A4 invoice (logo, business details, lines with the delivery fee, discount, total, bank details for a transfer).
-3. **Record payment**: Amount `1000`, Method `Cash`, **Record payment**: status **Partially paid**, the balance is shown. Record the rest (the amount is filled in with the balance), choose **Bank transfer** and a reference: **Paid**. Nothing more can be recorded.
+3. **Record a payment**: Amount received `1000`, How `Cash`, **Record it**: status **Partially paid**, and **Outstanding** shows what is left. Record the rest (the amount is filled in with the balance), choose **Bank transfer** and a reference: **Paid**. Nothing more can be recorded.
 4. Open the completed treatment appointment from step 4 and **Create an invoice** there too (a consultation or treatment is invoiced once it is Completed).
-5. Invoices lists them with the status chips. **Void** an invoice (with a reason) shows a Void mark on its PDF; it is never deleted.
+5. Invoices lists them with the status chips, and **Outstanding** above the table says how much is still owed. **Void this invoice** (with a reason, then **Void it**) shows a Void mark on its PDF; it is never deleted.
 
 *Shows:* the branded invoice (the owner's main request), R4 and R7.
 

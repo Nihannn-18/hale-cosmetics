@@ -7,18 +7,23 @@ import { failed, isNothing, isRealDate, readNumber, type Dialog, type SaveResult
 // alone: the API checks everything again, and decides about the balance and the status) and a send function (the owner's
 // endpoints in docs/02-api-design.md, section 12).
 
-// The design's two dialogs, in its words.
+// The board's two dialogs (Admin-v2-Billing), in its words.
 export const PAYMENT_DIALOG: Dialog = {
   title: "Record a payment",
-  body: "Payments are recorded against the invoice. The document itself is unchanged.",
-  confirmLabel: "Record payment",
+  body: "This is money you have already received. Recording it moves the invoice to Partially paid or Paid. The document itself is unchanged.",
+  confirmLabel: "Record it",
 };
 
 export const VOID_DIALOG: Dialog = {
   title: "Void this invoice",
-  body: "A voided invoice is kept and clearly marked Void. Recorded payments stay on the record. A reason is required.",
-  confirmLabel: "Void invoice",
+  body: "Use this for an invoice raised in error, or for an order that was cancelled. Recorded payments stay on the record.",
+  confirmLabel: "Void it",
 };
+
+// The clay box under the void dialog's reason: voiding cannot be undone (R4: only owner-recorded payments change a status, and a void
+// invoice takes none).
+export const VOID_WARNING =
+  "Voiding cannot be undone. The invoice stays in the list with a Void chip so the numbering has no gaps, and no payment can be recorded against it afterwards.";
 
 // The amount as one types it: "7950.00" is "7950" and "1750.50" stays as it is. It works on the text, so nothing is rounded. A
 // balance of nothing is an empty box.
@@ -41,6 +46,9 @@ export type PaymentBody = { method: PaymentMethod; amount: string; paidOn: strin
 export function paymentStart(balance: string, today: string): PaymentForm {
   return { amount: plainAmount(balance), method: "CASH", date: today, reference: "" };
 }
+
+// Which problem belongs to which field of the form: the date's is the API's `paidOn`. Typing in a field clears its problem.
+export const paymentErrorKey = (field: keyof PaymentForm): PaymentField => (field === "date" ? "paidOn" : field);
 
 const MAX_REFERENCE = 100;
 

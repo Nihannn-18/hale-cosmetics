@@ -132,6 +132,19 @@ describe("whatsAppLink", () => {
     expect(text).toBe("Hello Nimali, this is HALE Cosmetics about your order ORD-000123.");
   });
 
+  it("only says hello when there is no reference, as on a customer's own page", () => {
+    const text = (name: string) => new URL(whatsAppLink("94771234567", name) as string).searchParams.get("text");
+
+    expect(text("Nimali Perera")).toBe("Hello Nimali, this is HALE Cosmetics.");
+    expect(text("")).toBe("Hello, this is HALE Cosmetics.");
+    expect(text("Nimali Perera")).not.toContain("about");
+  });
+
+  it("is no link for a phone that is not in the form wa.me wants, with or without a reference", () => {
+    expect(whatsAppLink("0771234567", "Nimali")).toBeNull();
+    expect(whatsAppLink("0771234567", "Nimali", "ORD-000123")).toBeNull();
+  });
+
   it("greets by the first word of the name, and by nothing odd for a one word or odd name", () => {
     const text = (name: string) => new URL(whatsAppLink("94771234567", name, "ORD-000123") as string).searchParams.get("text");
 

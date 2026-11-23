@@ -408,7 +408,7 @@ describe("the dashboard's customer loaders", () => {
 
     expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/customers?q=Nethmi+Perera&page=1&size=20");
     expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
-    expect(result).toEqual({ status: "ready", customers: [row], totalPages: 2 });
+    expect(result).toEqual({ status: "ready", customers: [row], totalPages: 2, totalItems: 25 });
   });
 
   it("leave the search out of the request when there is none", async () => {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { AdminCustomerList } from "@/components/admin-customer-list";
-import { LoadError } from "@/components/load-error";
+import { AdminLoadError } from "@/components/admin-load-error";
 import { OrderPager } from "@/components/order-history";
 import { loadAdminCustomers } from "@/lib/admin-load";
 import { customersHref, parseCustomerSearch } from "@/lib/customers";
@@ -20,13 +20,11 @@ export default async function CustomersPage({ searchParams }: PageProps<"/admin/
   // A page number past the last one (an old bookmark) goes back to the first page of the same search.
   if (result.status === "ready" && result.customers.length === 0 && page > 1) redirect(customersHref({ q }));
 
-  if (result.status !== "ready") {
-    return <LoadError title="We could not load the customers.">Check your connection and try again.</LoadError>;
-  }
+  if (result.status !== "ready") return <AdminLoadError title="We could not load the customers" />;
 
   return (
     <div>
-      <AdminCustomerList customers={result.customers} q={q} />
+      <AdminCustomerList customers={result.customers} q={q} total={result.totalItems} />
       <OrderPager noun="customers" {...pagerFor(page, result.totalPages, (target) => customersHref({ q, page: target }))} />
     </div>
   );

@@ -1,11 +1,11 @@
 "use client";
 
-import { SelectField, TextAreaField } from "@/components/form-controls";
-import { DialogShell, useSaveDialog, type Shell } from "@/components/save-dialog";
-import { TextField } from "@/components/text-field";
+import { DialogShellV2, useSaveDialog, type Shell } from "@/components/save-dialog";
+import { SelectField, TextAreaField, TextField } from "@/components/ui/fields";
 import { colomboDate } from "@/lib/booking-time";
 import {
   DONE,
+  paymentErrorKey,
   paymentStart,
   PAYMENT_DIALOG,
   preparePayment,
@@ -13,6 +13,7 @@ import {
   sendPayment,
   sendVoid,
   VOID_DIALOG,
+  VOID_WARNING,
   type PaymentBody,
   type PaymentField,
   type PaymentForm,
@@ -21,51 +22,52 @@ import {
   type VoidForm,
 } from "@/lib/invoice-forms";
 
-// The two dialogs of an invoice, in the design's words: record a payment, and void the invoice. Each is a view (the fields and
+// The two dialogs of an invoice, in the board's words (Admin-v2-Billing): record a payment, and void the invoice. Each is a view (the fields and
 // the dialog, without hooks, so its handlers can be tested) and a stateful dialog that sends the form.
 
 // --- record a payment ------------------------------------------------------------------------------------------------
 
 type PaymentViewProps = Shell<PaymentForm, PaymentField>;
 
-// The design's three fields, Amount, Method and Date, then the bank's reference (not in the design: a transfer is recognised by it).
-// The amount starts as the whole balance, as the design pre-fills it.
+// The board's four fields in two columns: the amount received, the date, how, and the bank's reference. The amount starts as the whole
+// balance, as the board pre-fills it. A payment above what is owed is the API's to refuse, and it says how much is owed (R4).
 export function PaymentFields({ form, errors, onField }: Pick<PaymentViewProps, "form" | "errors" | "onField">) {
   return (
-    <>
+    <div className="grid gap-3.5 min-[420px]:grid-cols-2">
       <TextField
-        label="Amount (Rs.)"
+        label="Amount received (Rs.)"
         name="amount"
         inputMode="decimal"
         autoComplete="off"
         value={form.amount}
         onChange={(event) => onField("amount", event.target.value)}
+        hint="Less than the full amount makes it Partially paid."
         error={errors.amount}
       />
-      <SelectField label="Method" name="method" value={form.method} onChange={(event) => onField("method", event.target.value as PaymentForm["method"])} error={errors.method}>
+      <TextField label="Date" name="date" type="date" value={form.date} onChange={(event) => onField("date", event.target.value)} error={errors.paidOn} />
+      <SelectField label="How" name="method" value={form.method} onChange={(event) => onField("method", event.target.value as PaymentForm["method"])} error={errors.method}>
         <option value="">Choose how it was paid</option>
         <option value="CASH">Cash</option>
         <option value="BANK_TRANSFER">Bank transfer</option>
       </SelectField>
-      <TextField label="Date" name="date" type="date" value={form.date} onChange={(event) => onField("date", event.target.value)} error={errors.paidOn} />
       <TextField
-        label="Reference (optional)"
+        label="Reference"
         name="reference"
         autoComplete="off"
+        placeholder="Their transfer reference"
         value={form.reference}
         onChange={(event) => onField("reference", event.target.value)}
-        hint="The bank's reference for a transfer"
         error={errors.reference}
       />
-    </>
+    </div>
   );
 }
 
 export function PaymentDialogView(props: PaymentViewProps) {
   return (
-    <DialogShell words={PAYMENT_DIALOG} busy={props.busy} error={props.error} onConfirm={props.onConfirm} onClose={props.onClose}>
+    <DialogShellV2 words={PAYMENT_DIALOG} icon="card" busy={props.busy} error={props.error} onConfirm={props.onConfirm} onClose={props.onClose}>
       <PaymentFields form={props.form} errors={props.errors} onField={props.onField} />
-    </DialogShell>
+    </DialogShellV2>
   );
 }
 
@@ -73,16 +75,15 @@ export function PaymentDialogView(props: PaymentViewProps) {
 
 type VoidViewProps = Shell<VoidForm, VoidField>;
 
-// The design's one field. Voiding cannot be undone, which the design's words do not say, so the field does.
+// The board's one field. The API requires the reason, so the label says so where the board says Optional.
 export function VoidFields({ form, errors, onField }: Pick<VoidViewProps, "form" | "errors" | "onField">) {
   return (
     <TextAreaField
-      label="Reason (required)"
+      label="Why, for your own records (required)"
       name="reason"
       rows={3}
       value={form.reason}
       onChange={(event) => onField("reason", event.target.value)}
-      hint="This cannot be undone."
       error={errors.reason}
     />
   );
@@ -90,9 +91,9 @@ export function VoidFields({ form, errors, onField }: Pick<VoidViewProps, "form"
 
 export function VoidDialogView(props: VoidViewProps) {
   return (
-    <DialogShell words={VOID_DIALOG} tone="clay" busy={props.busy} error={props.error} onConfirm={props.onConfirm} onClose={props.onClose}>
+    <DialogShellV2 words={VOID_DIALOG} tone="clay" icon="cross" warn={VOID_WARNING} busy={props.busy} error={props.error} onConfirm={props.onConfirm} onClose={props.onClose}>
       <VoidFields form={props.form} errors={props.errors} onField={props.onField} />
-    </DialogShell>
+    </DialogShellV2>
   );
 }
 
@@ -109,7 +110,7 @@ export function PaymentDialog({ invoiceId, balance, onSaved, onClose }: { invoic
     send: (body) => sendPayment(invoiceId, body),
     done: DONE.payment,
     notify: onSaved,
-    errorKey: (field) => (field === "date" ? "paidOn" : field),
+    errorKey: paymentErrorKey,
     onClose,
   });
   return <PaymentDialogView {...dialog} />;
