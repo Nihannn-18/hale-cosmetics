@@ -35,7 +35,7 @@ The home page opens with the **splash** (the bottle, the HALE logo, then the scr
 2. Fill Full name, Phone number (`077 123 4567`), Email, choose **Delivery** and write the Delivery address (the order can also carry a note under "Anything we should know?"). The summary shows the product plus the delivery fee: the total is calculated by the server, not the page (R7). **Place order**.
 3. The confirmation shows the **reference** (`ORD-000001`). Keep it.
 4. **Customer:** `/track`, enter the reference and the phone number, **Find my order**: status Placed.
-5. **Owner:** Orders. The new order is at the top. Open it: **Confirm order**, then **Mark dispatched**, then **Mark as completed**. Each move shows a notice and a line in the **History** card, and the owner can also press **Message on WhatsApp** on the customer's card, which opens a pre-filled chat (the website sends no messages itself).
+5. **Owner:** Orders. The new order is at the top, tinted because it waits for the owner, with **Confirm order** at the end of its row: press it there (the row becomes Confirmed and the button becomes **Mark dispatched**), or open the order and use the same buttons, then **Mark as completed**. Each move shows a notice and a line in the **History** card, and the owner can also press **Message on WhatsApp** on the customer's card, which opens a pre-filled chat (the website sends no messages itself).
 6. **Customer:** Find my order again: Completed.
 
 *Shows:* guest checkout, the order lifecycle (Placed, Confirmed, Dispatched or Ready, Completed), the guest lookup that needs both the reference and the phone.

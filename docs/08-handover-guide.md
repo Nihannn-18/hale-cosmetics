@@ -48,7 +48,7 @@ An order goes through these steps: **Placed**, **Confirmed**, then **Ready** (fo
 
 1. **Orders** lists the newest first. Click the filter at the top (for example **Placed**) to see only those, or use the search box (an order number, a customer's name, or part of their phone number typed any way).
 2. Open the order. You see when it was placed and how it goes, what they ordered with the total, a **History** of each step, and **Customer and delivery** (their phone, email and delivery address).
-3. Press the button for the next step: **Confirm order**, then **Mark ready** or **Mark dispatched**, then **Mark as completed**. The page tells you each time that it worked.
+3. Press the button for the next step: **Confirm order**, then **Mark ready** or **Mark dispatched**, then **Mark as completed**. The page tells you each time that it worked. You do not have to open the order for this: the same button is at the end of its row in the **Orders** list, and a new order that waits for you is tinted so you can spot it.
 4. To tell the customer, press **Message on WhatsApp** on the customer's card.
 5. If you cannot fulfil it, press **Cancel this order** (it asks you first, and **Leave it** closes the question).
 
@@ -60,7 +60,7 @@ Customers ask for two kinds of appointment on the website: a **consultation** (a
 
 **A new request**
 
-1. **Appointments** lists them; **Requested** is the filter for the ones waiting for you. Open one to see who it is, what they asked for and the time they would like.
+1. **Appointments** lists them; **Requested** is the filter for the ones waiting for you. A request that waits for you is tinted and has a **Review request** button at the end of its row; press it (or the row) to see who it is, what they asked for and the time they would like.
 2. Press **Confirm this appointment**, choose the **Day** and **Time** (you can choose a different time from the one they asked for), and who or what it uses (**Staff or room**), then **Confirm it**. It is now **Confirmed**, and on the **Calendar**.
 3. Tell the customer with **Message on WhatsApp**.
 4. If you cannot do it, press **Reject this request** and give a short reason (**Why, for your own records**), then **Reject it**. The reason is for your records and is not shown to the customer.
@@ -101,7 +101,7 @@ You can invoice an order and a completed appointment (a consultation or treatmen
 
 1. Open the order (or the Completed appointment) and press **Create an invoice**. Enter a **Discount (Rs.)** if you are giving one (or leave it empty), then **Create it**. The page says "Invoice created" and shows **View invoice** with its number (like `HC-0007`). Each order or appointment has one invoice at a time.
 2. The invoice opens as **Unpaid**. **View PDF** opens the printable invoice; use the browser's own download or print button.
-3. **Recording a payment.** When the customer pays, press **Record a payment**: the **Amount received (Rs.)** is already the balance (change it for a part payment), choose **How** (cash or bank transfer), the **Date**, and a **Reference** for a bank transfer if you like, then **Record it**. The status becomes **Partially paid** while something is still owed and **Paid** when nothing is. You cannot record more than is owed.
+3. **Recording a payment.** When the customer pays, press **Record a payment**: the **Amount received (Rs.)** is already the balance (change it for a part payment), choose **How** (cash or bank transfer), the **Date**, and a **Reference** for a bank transfer if you like, then **Record it**. The status becomes **Partially paid** while something is still owed and **Paid** when nothing is. You cannot record more than is owed. The same **Record a payment** button is at the end of the invoice's row in the **Invoices** list, so you can record a payment without opening the invoice.
 4. **If an invoice was made by mistake**, press **Void this invoice**, give a reason, then **Void it**. A void invoice keeps its number and is marked **Void** on its PDF, and is never deleted. Then you can make a new invoice for the same order.
 5. **Invoices** lists all of them with their status, and **Outstanding** above the list says how much is still owed; the **Overview** shows how many are unpaid.
 

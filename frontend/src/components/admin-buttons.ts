@@ -23,3 +23,9 @@ export const FORM_SAVE =
   "press inline-flex h-action flex-1 items-center justify-center rounded-pill bg-ink text-[15px] font-medium text-paper transition-colors duration-(--t-state) ease-linear hover:bg-graphite focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60";
 export const FORM_CANCEL =
   "press inline-flex h-action shrink-0 items-center justify-center rounded-pill border border-line-1 bg-paper px-5 text-[15px] font-medium text-ink transition-colors duration-(--t-state) ease-linear hover:border-ink focus-visible:focus-ring";
+
+// The button in a list's row (the quick actions decided with the developer on 2026-11-23): the same ink pill as "Add a product", smaller, 32 px
+// (44 on a touch screen), with the words of the card's own button. `relative z-10` lifts it over the row's stretched link, so pressing it does
+// the action and pressing anywhere else on the row opens the record.
+export const ROW_BUTTON =
+  "press relative z-10 inline-flex h-8 items-center justify-center whitespace-nowrap rounded-pill bg-ink px-3.5 text-[13px] font-medium text-paper transition-colors duration-(--t-state) ease-linear hover:bg-graphite focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:min-h-11";

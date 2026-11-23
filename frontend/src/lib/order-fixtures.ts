@@ -39,6 +39,7 @@ export function anAdminOrderRow(overrides: Partial<AdminOrderRow> = {}): AdminOr
     customerPhone: "94771234567",
     total: "3750.00",
     createdAt: "2026-11-23T04:00:00Z",
+    nextStatuses: ["CONFIRMED", "CANCELLED"],
     ...overrides,
   };
 }
