@@ -10,5 +10,9 @@ export default async function DashboardLayout({ children }: LayoutProps<"/admin"
   const session = await currentSession();
   if (session?.role !== "OWNER") redirect("/admin/login");
 
-  return <AdminShell today={formatToday(new Date())}>{children}</AdminShell>;
+  return (
+    <AdminShell today={formatToday(new Date())} owner={session.email}>
+      {children}
+    </AdminShell>
+  );
 }

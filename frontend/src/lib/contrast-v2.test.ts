@@ -137,6 +137,43 @@ describe("text on glass, in the worst case", () => {
   });
 });
 
+// The owner's sign in card (Admin-v2-SignIn, the Handover's table): its text is measured on the glass over the brightest graded pixel of the fern
+// photograph, which makes the plate #51534F. The washes are the board's: clay at 30 percent and amber at 34 percent over that plate.
+describe("the owner's sign in card, on the glass over the brightest fern pixel", () => {
+  const plate = hex("51534F");
+  const wash = (token: Rgb, alpha: number): Rgb => over([...token, alpha], plate);
+
+  it("is what the glass makes of the brightest graded fern pixel", () => {
+    // The Handover's own plate is the glass over a pixel no lighter than this one, so it can only be darker than the glass over LIGHTEST.
+    expect(luminance(plate)).toBeLessThan(luminance(over(rgba("--glass-photo"), LIGHTEST)));
+  });
+
+  it("holds white, and white at 80, 76 and 74 percent (the labels, the line under the heading, the foot note)", () => {
+    expect(contrast(WHITE, plate)).toBeGreaterThanOrEqual(4.5);
+    for (const alpha of [0.8, 0.76, 0.74]) expect(contrast(over([255, 255, 255, alpha], plate), plate), String(alpha)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(over([255, 255, 255, 0.74], plate), plate)).toBeCloseTo(5.15, 1);
+    expect(contrast(WHITE, plate)).toBeCloseTo(7.78, 1);
+  });
+
+  it("holds the field error's pale clay on the glass (the Handover says 5.32)", () => {
+    expect(contrast(colour("clay-glass"), plate)).toBeCloseTo(5.32, 1);
+  });
+
+  it("holds the wrong-details message's pale clay on its clay wash (5.96) and the throttle message's pale amber on its amber wash (6.03)", () => {
+    expect(contrast(colour("clay-wash-ink"), wash(colour("clay"), 0.3))).toBeCloseTo(5.96, 1);
+    expect(contrast(colour("amber-wash-ink"), wash(colour("amber"), 0.34))).toBeCloseTo(6.03, 1);
+  });
+
+  it("holds the underline of a field in error at 3 to 1, because it is not text", () => {
+    expect(contrast(colour("clay-soft"), plate)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("holds the messages' own icons, which are not text, at 3 to 1 on their washes", () => {
+    expect(contrast(colour("clay-glass"), wash(colour("clay"), 0.3))).toBeGreaterThanOrEqual(3);
+    expect(contrast(colour("amber-glass"), wash(colour("amber"), 0.34))).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe("the opaque fallbacks that replace glass", () => {
   it("keep white text at 4.5 to 1 or better on the dark ones, over the lightest slot", () => {
     for (const name of ["--glass-photo-off", "--glass-app-off"]) {

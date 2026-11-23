@@ -164,6 +164,7 @@ describe("the Handover's final tokens", () => {
 describe("neutrals the boards use that the Handover table does not list", () => {
   const boards = [
     "Admin-v2-Core.dc.html",
+    "Admin-v2-SignIn.dc.html",
     "Admin-v2-Billing.dc.html",
     "Admin-v2-Catalogue.dc.html",
     "Admin-v2-Materials.dc.html",
@@ -186,9 +187,22 @@ describe("neutrals the boards use that the Handover table does not list", () => 
     ["paper-glint", "#F7F7F7", "the light band that sweeps across a loading skeleton"],
     ["cream", "#EFE7DA", "the ground of a product frame while its photograph loads"],
     ["cream-glint", "#F8F3EA", "the light band that sweeps across a product frame's cream skeleton"],
+    ["clay-glass", "#FFC9C0", "a field's error text and the wrong-details icon on the owner sign in card's glass"],
+    ["clay-wash-ink", "#FFD9D3", "the wrong-details and server-error text on the owner sign in card's clay wash"],
+    ["amber-glass", "#FFDFA8", "the too-many-attempts icon on the owner sign in card's amber wash"],
+    ["amber-wash-ink", "#FFE8C4", "the too-many-attempts text on the owner sign in card's amber wash"],
   ])("colour %s is %s, %s", (name, hex) => {
     expect(squash(declared(`--color-${name}`))).toBe(hex);
     expect(boards).toContain(hex);
+  });
+
+  // The lines round the owner sign in card's two washes are drawn in the board as translucent colours, so it is their channels that the boards hold.
+  it.each([
+    ["clay-glass-line", "#FFA496", "rgba(255,164,150,"],
+    ["amber-glass-line", "#FFD68C", "rgba(255,214,140,"],
+  ])("colour %s is %s, the colour of %s in the owner sign in card", (name, hex, channels) => {
+    expect(squash(declared(`--color-${name}`))).toBe(hex);
+    expect(designFile("Admin-v2-SignIn.dc.html")).toContain(channels);
   });
 
   it("takes the name graphite from the Foundations page", () => {

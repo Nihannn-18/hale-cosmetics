@@ -11,6 +11,7 @@ import {
   isSlotOpen,
   keepSlot,
   monthCaption,
+  shortDay,
   toRequestedStart,
   toStartInstant,
 } from "@/lib/booking-time";
@@ -248,5 +249,14 @@ describe("toStartInstant", () => {
     expect(toStartInstant("2026-11-25", "25:00")).toBeNull();
     expect(toStartInstant("2026-11-25", "11:60")).toBeNull();
     expect(toStartInstant("2026-13-40", "11:00")).toBeNull();
+  });
+});
+
+// "Tue 8 Dec": the dashboard's short day, from a Colombo date.
+describe("shortDay", () => {
+  it("writes the weekday, the day and the month, with no leading zero and no year", () => {
+    expect(shortDay("2026-12-08")).toBe("Tue 8 Dec");
+    expect(shortDay("2026-11-01")).toBe("Sun 1 Nov");
+    expect(shortDay("2026-09-30")).toBe("Wed 30 Sep");
   });
 });

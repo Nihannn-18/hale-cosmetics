@@ -6,7 +6,7 @@ import { normalisePhone } from "@/lib/phone";
 // messages are the ones the design shows, so people hear about a mistake as they type.
 
 export const loginSchema = z.object({
-  email: z.string().trim().min(1, "Enter your email."),
+  email: z.string().trim().min(1, "Enter an email address."),
   password: z.string().min(1, "Enter your password."),
 });
 

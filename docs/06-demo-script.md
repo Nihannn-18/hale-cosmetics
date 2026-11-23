@@ -23,7 +23,7 @@ The home page opens with the **splash** (the bottle, the HALE logo, then the scr
 
 ## 1. The owner adds a product and sees it on the site
 
-1. **Owner:** sign in at `/admin/login`. The Overview opens with "Needs your attention".
+1. **Owner:** sign in at `/admin/login`. The Overview opens, with five boxes (Awaiting confirmation, Today, New orders, Unpaid invoices, Raw materials low) and the requests waiting for you.
 2. Products, **New product**: Name `Demo Glow Serum`, Size `15 ml`, a Category, Packaging `Dropper`, Price `2400`, a short Description. Under the photo field choose a JPG or PNG, add a photo description, **Save product**.
 3. **Customer:** open `/shop`. The new product is in the grid with its price (Rs. 2,400), drawn with the photo.
 

@@ -20,8 +20,8 @@ export function isAdminNavActive(pathname: string, href: string): boolean {
 
 // The page title in the dashboard's top bar.
 export function adminTitle(pathname: string): string {
-  if (pathname === "/admin/appointments") return "Appointment inbox";
-  if (pathname.startsWith("/admin/appointments/")) return "Appointment detail";
+  if (pathname === "/admin/appointments") return "Appointments";
+  if (pathname.startsWith("/admin/appointments/")) return "Appointment";
   if (pathname === "/admin/calendar") return "Calendar";
   if (pathname === "/admin/orders") return "Orders";
   if (pathname.startsWith("/admin/orders/")) return "Order";
@@ -34,7 +34,17 @@ export function adminTitle(pathname: string): string {
   if (pathname.startsWith("/admin/invoices/")) return "Invoice detail";
   if (pathname === "/admin/customers") return "Customers";
   if (pathname.startsWith("/admin/customers/")) return "Customer";
-  return "Overview";
+  // A path that is none of the dashboard's pages is the dashboard's 404, and the board titles it "Not found".
+  return pathname === "/admin" ? "Overview" : "Not found";
+}
+
+// The grey line under the title in the top bar. The Overview has today's date; the two lists the board draws say what they hold; the
+// rest have none yet (their boards come with their steps).
+export function adminSubtitle(pathname: string, today: string): string {
+  if (pathname === "/admin") return today;
+  if (pathname === "/admin/appointments") return "Requests, confirmations and what has already happened";
+  if (pathname === "/admin/orders") return "Everything placed through the shop";
+  return "";
 }
 
 // "Sunday 8 November 2026", in Colombo time wherever the server runs.

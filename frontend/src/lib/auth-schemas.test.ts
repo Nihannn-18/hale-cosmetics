@@ -21,7 +21,7 @@ describe("loginSchema", () => {
   it("asks for what is missing, in plain words", () => {
     const result = loginSchema.safeParse({ email: "  ", password: "" });
 
-    expect(messages(result)).toEqual({ email: "Enter your email.", password: "Enter your password." });
+    expect(messages(result)).toEqual({ email: "Enter an email address.", password: "Enter your password." });
   });
 });
 
