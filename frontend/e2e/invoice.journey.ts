@@ -16,12 +16,15 @@ test("the owner invoices an order, records a part payment and then the rest", as
   // Open the order and create its invoice with a discount of Rs. 250.
   await page.goto("/admin/orders");
   await page.getByRole("link", { name: order.reference }).click();
-  await page.getByRole("button", { name: "Create invoice" }).click();
+  await page.getByRole("button", { name: "Create an invoice" }).click();
   const create = page.getByRole("dialog");
+  // What the invoice will be: what it is for and that it starts Unpaid (an invoice is not a payment, R4).
+  await expect(create.getByText(order.reference)).toBeVisible();
+  await expect(create.getByText("Starting status")).toBeVisible();
   await create.getByLabel("Discount (Rs.)").fill("250");
-  await create.getByRole("button", { name: "Create invoice" }).click();
+  await create.getByRole("button", { name: "Create it" }).click();
 
-  await expect(page.getByText("Invoice created")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Invoice created" })).toBeVisible();
   await page.getByRole("link", { name: /^View invoice HC-\d+/ }).click();
 
   // The invoice: Rs. 2,000 for the serum and Rs. 450 delivery, less the discount: Rs. 2,200, and nothing paid yet.

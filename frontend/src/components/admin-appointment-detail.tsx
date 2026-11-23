@@ -2,11 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { AdminCard } from "@/components/admin-card";
+import { AdminCustomerCard } from "@/components/admin-customer-card";
 import { StatusChip } from "@/components/ui/status-chip";
 import { historyFor, sentWhen, type AdminAppointment } from "@/lib/admin-appointments";
 import { colomboDate, describeDay, formatSlotTime } from "@/lib/booking-time";
 import { whatsAppLink } from "@/lib/order-actions";
-import { formatLocalPhone } from "@/lib/phone";
 
 const ROW = "border-t border-line-soft first:border-t-0";
 const LABEL = "w-[40%] px-[18px] py-3 text-left align-top text-[14px] font-normal text-ink-3";
@@ -34,9 +34,6 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
     </tr>
   );
 }
-
-const SIDE_BUTTON =
-  "press inline-flex h-action w-full items-center justify-center gap-[9px] rounded-pill border bg-paper text-[14px] font-medium text-ink transition-colors duration-(--t-state) ease-linear focus-visible:focus-ring";
 
 // One appointment (Admin-v2-Core, "Appointment detail"): a way back, the reference in the mono face with when it was sent, the status chip;
 // then on the left what was asked for, the outcome card and the history, and on the right the customer and "What you can do". The
@@ -109,27 +106,7 @@ export function AdminAppointmentDetail({
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">
-          <AdminCard title="Customer">
-            <div className="px-[18px] py-4">
-              <div className="text-[17px] font-medium">{appointment.customer.fullName}</div>
-              <div className="mt-1.5 text-[14px] leading-[22px] text-ink-2">
-                {formatLocalPhone(appointment.customer.phone)}
-                <br />
-                {appointment.customer.email}
-              </div>
-              {whatsApp ? (
-                <a href={whatsApp} target="_blank" rel="noopener noreferrer" className={`${SIDE_BUTTON} mt-4 border-ink`}>
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M5 18.5 6.2 15A7.5 7.5 0 1 1 9 17.8z" />
-                  </svg>
-                  Message on WhatsApp
-                </a>
-              ) : null}
-              <Link href={`/admin/customers/${appointment.customer.id}`} className={`${SIDE_BUTTON} mt-2.5 border-line-1 hover:border-ink`}>
-                Open the customer
-              </Link>
-            </div>
-          </AdminCard>
+          <AdminCustomerCard title="Customer" customer={appointment.customer} whatsApp={whatsApp} />
 
           <AdminCard title="What you can do">
             <div className="px-[18px] py-4">{actions}</div>

@@ -54,15 +54,15 @@ test("a guest orders a serum and the owner takes the order to Completed", async 
   await dashboard.goto("/admin/orders");
   await dashboard.getByRole("link", { name: reference }).click();
   await expect(dashboard.getByText(reference, { exact: true })).toBeVisible();
-  await expect(dashboard.getByRole("heading", { name: `Journey Guest ${tag}` })).toBeVisible();
+  await expect(dashboard.getByText(`Journey Guest ${tag}`, { exact: true })).toBeVisible();
 
   for (const [button, done] of [
     ["Confirm order", "Order confirmed"],
     ["Mark dispatched", "Order marked dispatched"],
-    ["Mark completed", "Order marked completed"],
+    ["Mark as completed", "Order marked completed"],
   ] as const) {
     await dashboard.getByRole("button", { name: button }).click();
-    await expect(dashboard.getByText(done)).toBeVisible();
+    await expect(dashboard.getByRole("status").filter({ hasText: done })).toBeVisible();
   }
 
   // The guest sees the order has been completed.

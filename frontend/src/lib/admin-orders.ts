@@ -1,3 +1,6 @@
+import { clockStamp } from "@/lib/admin-appointments";
+import { MAX_SEARCH } from "@/lib/invoices";
+import { formatDate } from "@/lib/order-status";
 import type { OrderResponse, OrderStatus, OrderStep, PaymentPreference } from "@/lib/orders";
 import type { FulfilmentType } from "@/lib/quote";
 
@@ -57,10 +60,18 @@ export function parseStatusFilter(value: string | string[] | undefined): OrderSt
   return first !== undefined && STATUS_WORDS.includes(first) ? (first as OrderStatus) : undefined;
 }
 
-// The address of the list with a filter and a page (counted from 1). The first page is the address without a page.
-export function ordersHref(filters: { status?: OrderStatus; page?: number }): string {
+// ?q=Nethmi in the address: what to look for in an order number, a customer's name or their phone (the API matches all three). Blank is no
+// search, and a very long one is cut to the same limit as the invoices' search.
+export function parseOrderSearch(value: string | string[] | undefined): string | undefined {
+  const first = (Array.isArray(value) ? value[0] : value)?.trim();
+  return first ? first.slice(0, MAX_SEARCH) : undefined;
+}
+
+// The address of the list with a filter, a search and a page (counted from 1). The first page is the address without a page.
+export function ordersHref(filters: { status?: OrderStatus; q?: string; page?: number }): string {
   const query = new URLSearchParams();
   if (filters.status) query.set("status", filters.status);
+  if (filters.q) query.set("q", filters.q);
   if (filters.page !== undefined && filters.page > 1) query.set("page", String(filters.page));
   const text = query.toString();
   return text ? `/admin/orders?${text}` : "/admin/orders";
@@ -78,4 +89,25 @@ export function fulfilmentWord(type: FulfilmentType): string {
 
 export function paymentWord(payment: PaymentPreference): string {
   return payment === "BANK_TRANSFER" ? "Bank transfer" : "Cash";
+}
+
+// What the History card says for each step an order has reached (Admin-v2-Core, "Order detail"). The board's log names the owner ("Confirmed by
+// [OWNER NAME]"); the order does not record who moved it, so it says what happened.
+const HISTORY_WORDS: Record<OrderStatus, string> = {
+  PLACED: "Order placed through the shop.",
+  CONFIRMED: "Confirmed.",
+  READY: "Marked ready for collection.",
+  DISPATCHED: "Marked dispatched.",
+  COMPLETED: "Marked completed.",
+  CANCELLED: "Cancelled.",
+};
+
+export type OrderHistoryItem = { when: string; what: string };
+
+// The steps that have a time, in the order they happened, each with "08 Nov 2026 14.26" (Colombo time).
+export function orderHistory(steps: OrderStep[]): OrderHistoryItem[] {
+  return steps
+    .flatMap((step) => (step.at === null ? [] : [{ status: step.status, at: step.at }]))
+    .sort((a, b) => a.at.localeCompare(b.at))
+    .map((step) => ({ when: `${formatDate(step.at)} ${clockStamp(step.at)}`, what: HISTORY_WORDS[step.status] }));
 }

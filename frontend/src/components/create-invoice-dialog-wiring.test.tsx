@@ -43,7 +43,7 @@ describe("CreateInvoiceDialog", () => {
   const open = (source: { type: "ORDER" | "APPOINTMENT"; id: number }) => {
     const onSaved = vi.fn();
     const onClose = vi.fn();
-    CreateInvoiceDialog({ source, onSaved, onClose });
+    CreateInvoiceDialog({ source, reference: "ORD-000055", total: "3650.00", onSaved, onClose });
     return { onSaved, onClose };
   };
 

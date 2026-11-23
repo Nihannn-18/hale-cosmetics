@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { MOVE_BUTTON } from "@/components/admin-buttons";
 import { ActionDialog } from "@/components/ui/dialog";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/fields";
 import { Notice } from "@/components/ui/notice";
@@ -27,14 +28,6 @@ import {
 import { colomboClock, colomboDate } from "@/lib/booking-time";
 import type { AppointmentStatus } from "@/lib/booking";
 import { useTransientNotice } from "@/lib/use-transient-notice";
-
-// The board's buttons: full-width 44 px pills with the words at the left. The first move of a status is the dark one; the others are white
-// with a hairline that turns ink when the pointer is on them.
-const BUTTON = "press h-action w-full rounded-pill px-[18px] text-left text-[15px] font-medium focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60";
-const TONES = {
-  primary: `${BUTTON} bg-ink text-paper hover:bg-graphite`,
-  plain: `${BUTTON} border border-line-1 bg-paper text-ink transition-colors duration-(--t-state) ease-linear hover:border-ink`,
-} as const;
 
 type ViewProps = {
   status: AppointmentStatus;
@@ -121,7 +114,7 @@ export function AppointmentActionsView({ status, actions, open, form, errors, re
       <Notice message={notice.message} visible={notice.visible} tone="app" placement="top-center" />
       <div className="flex flex-col gap-2.5">
         {moves.map((action) => (
-          <button key={action} type="button" disabled={busy} onClick={() => onOpen(action)} className={TONES[actionTone(action)]}>
+          <button key={action} type="button" disabled={busy} onClick={() => onOpen(action)} className={MOVE_BUTTON[actionTone(action)]}>
             {actionButtonLabel(action)}
           </button>
         ))}

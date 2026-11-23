@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { AdminOrderList } from "@/components/admin-order-list";
 import type { AdminOrderRow } from "@/lib/admin-orders";
+import type { OrderStatus } from "@/lib/orders";
 
 const rows: AdminOrderRow[] = [
   {
@@ -40,107 +41,167 @@ const rows: AdminOrderRow[] = [
   },
 ];
 
-const list = (status?: Parameters<typeof AdminOrderList>[0]["status"], orders = rows) =>
-  renderToStaticMarkup(<AdminOrderList orders={orders} status={status} />);
+const list = (orders: AdminOrderRow[] = rows, status?: OrderStatus) => renderToStaticMarkup(<AdminOrderList orders={orders} status={status} />);
 
-// The Orders screen of the dashboard design: filter pills, then a table of reference, customer, date, total and status.
-describe("AdminOrderList filters", () => {
-  it("has All and the six statuses as links, each to the list filtered by it", () => {
+// The Orders list of the dashboard (Admin-v2-Core): the status pills, then a table in a card where each row opens the order.
+describe("AdminOrderList, the pills", () => {
+  it("has the board's seven status pills as the one filter pill", () => {
     const html = list();
 
-    expect(html).toMatch(/<a [^>]*href="\/admin\/orders"[^>]*>All</);
-    for (const [word, status] of [
-      ["Placed", "PLACED"],
-      ["Confirmed", "CONFIRMED"],
-      ["Ready", "READY"],
-      ["Dispatched", "DISPATCHED"],
-      ["Completed", "COMPLETED"],
-      ["Cancelled", "CANCELLED"],
-    ]) {
-      expect(html, word).toMatch(new RegExp(`<a [^>]*href="/admin/orders\\?status=${status}"[^>]*>${word}<`));
+    for (const label of ["All", "Placed", "Confirmed", "Ready", "Dispatched", "Completed", "Cancelled"]) {
+      expect(html, label).toMatch(new RegExp(`<a [^>]*class="press inline-flex h-pill[^"]*"[^>]*>${label}</a>`));
     }
   });
 
-  it("marks All as the chosen one when there is no filter, dark as the design draws it", () => {
+  it("marks the chosen status, and only that one, in the ink pill, and All when nothing is chosen", () => {
+    expect(list(rows, "READY").match(/aria-current="true"/g)).toHaveLength(1);
+    expect(list(rows, "READY")).toMatch(/aria-current="true"[^>]*>Ready</);
+    expect(list()).toMatch(/aria-current="true"[^>]*>All</);
+    expect(list().match(/border-ink bg-ink font-semibold text-paper/g)).toHaveLength(1);
+  });
+
+  it("links each pill to its own filter", () => {
     const html = list();
 
-    expect(html).toMatch(/<a [^>]*aria-current="page"[^>]*bg-espresso-900[^>]*>All</);
-    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toContain('href="/admin/orders?status=PLACED"');
+    expect(html).toContain('href="/admin/orders?status=CANCELLED"');
+    expect(html).toMatch(/<a [^>]*href="\/admin\/orders"[^>]*>All</);
   });
 
-  it("marks the filter that is on, and no other", () => {
-    const html = list("READY");
-
-    expect(html).toMatch(/<a [^>]*aria-current="page"[^>]*>Ready</);
-    expect(html).not.toMatch(/<a [^>]*aria-current="page"[^>]*>All</);
-    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+  it("draws no counts on the pills: the API sends a page at a time, so the page cannot know a total", () => {
+    expect(list()).not.toContain("opacity-60");
   });
 
-  it("keeps the pills when there is nothing to list", () => {
-    const html = list("READY", []);
+  it("has the board's search box, a plain form that asks the list again, so it works without a script", () => {
+    const html = list();
 
-    expect(html).toContain(">All<");
-    expect(html).toContain(">Cancelled<");
+    const opening = html.match(/<form [^>]*>/)?.[0] ?? "";
+    const input = html.match(/<input [^>]*type="search"[^>]*>/)?.[0] ?? "";
+
+    expect(opening).toContain('action="/admin/orders"');
+    expect(opening).toContain('method="get"');
+    expect(opening).toContain('role="search"');
+    expect(input).toContain('placeholder="Reference, name or phone"');
+    expect(input).toContain('aria-label="Search orders"');
+  });
+
+  it("keeps the chosen status through a search, and the search through the pills", () => {
+    const html = renderToStaticMarkup(<AdminOrderList orders={rows} status="READY" q="Nethmi" />);
+
+    expect(html).toContain('<input type="hidden" name="status" value="READY"/>');
+    expect(html.match(/<input [^>]*type="search"[^>]*>/)?.[0]).toContain('value="Nethmi"');
+    expect(html).toContain('href="/admin/orders?status=PLACED&amp;q=Nethmi"');
+    expect(html).toMatch(/<a [^>]*href="\/admin\/orders\?q=Nethmi"[^>]*>All</);
+  });
+
+  it("carries no hidden status when there is none", () => {
+    expect(list()).not.toContain('type="hidden"');
   });
 });
 
-describe("AdminOrderList table", () => {
-  it("has the design's columns", () => {
+describe("AdminOrderList, the table", () => {
+  it("has the board's columns, with the way the customer said they would pay in place of an invoice's status, and a hidden one for the way in", () => {
     const html = list();
 
-    for (const column of ["Reference", "Customer", "Date", "Total", "Status"]) expect(html).toContain(`>${column}<`);
+    for (const heading of ["Reference", "Customer", "Placed", "How", "Pays by", "Total", "Status"]) expect(html, heading).toContain(`>${heading}</th>`);
+    expect(html).not.toContain(">Payment</th>");
+    expect(html).toContain('<span class="sr-only">Open</span>');
   });
 
-  it("has a row per order in the order given, each opening that order", () => {
+  it("sits in a card, in the shared table", () => {
     const html = list();
 
-    expect(html).toMatch(/<a [^>]*href="\/admin\/orders\/7"/);
-    expect(html).toMatch(/<a [^>]*href="\/admin\/orders\/6"/);
-    expect(html).toMatch(/<a [^>]*href="\/admin\/orders\/5"/);
+    expect(html).toContain("overflow-hidden rounded-card border border-line-1 bg-paper");
+    expect(html).toContain("<table");
+  });
+
+  it("shows each order's reference in the mono face, the customer with their phone as dialled, when it was placed, how it goes and how they pay", () => {
+    const html = list();
+
+    expect(html).toMatch(/font-ref[^"]*"[^>]*><a [^>]*>ORD-000007<\/a>/);
+    expect(html).toContain("Nethmi Perera");
+    expect(html).toContain("0771234567");
+    expect(html).toContain(">08 Nov, 09.30<");
+    expect(html).toContain(">Delivery<");
+    expect(html).toContain(">Collection<");
+    expect(html).toContain(">Bank transfer<");
+    expect(html).toContain(">Cash<");
+  });
+
+  it("shows the total from the API, formatted, at the right, and never adds anything up (rule R7)", () => {
+    const html = list();
+
+    expect(html).toMatch(/text-right font-medium">Rs\. 13,950</);
+    expect(html).toContain("Rs. 11,250");
+    expect(html).toContain("Rs. 6,000");
+    expect(html).not.toContain("31,200");
+  });
+
+  it("shows each status as its chip, small, in the lifecycle's words", () => {
+    const html = list();
+
+    expect(html).toMatch(/h-6[^"]*bg-amber-tint[^>]*>Placed</);
+    expect(html).toMatch(/h-6[^"]*bg-green-tint[^>]*>Confirmed</);
+    expect(html).toMatch(/h-6[^"]*bg-clay-tint[^>]*>Cancelled</);
+  });
+
+  it("opens each order from its row: the reference is the link and stretches over the row", () => {
+    const html = list();
+
+    for (const id of [7, 6, 5]) expect(html).toMatch(new RegExp(`<a [^>]*href="/admin/orders/${id}"[^>]*>`));
+    expect(html.match(/after:absolute after:inset-0/g)).toHaveLength(3);
+    expect(html.match(/<tr class="[^"]*relative cursor-pointer/g)).toHaveLength(3);
+  });
+
+  it("shows the rows in the order the API gave them (newest first)", () => {
+    const html = list();
+
     expect(html.indexOf("ORD-000007")).toBeLessThan(html.indexOf("ORD-000006"));
     expect(html.indexOf("ORD-000006")).toBeLessThan(html.indexOf("ORD-000005"));
   });
 
-  it("shows the reference in the monospace face, the customer, the date in Colombo time and the API's total", () => {
+  it("ends each row with a chevron on a wide page, and drops it when the rows stack", () => {
     const html = list();
 
-    expect(html).toMatch(/font-mono[^"]*"[^>]*>ORD-000007</);
-    expect(html).toContain("Nethmi Perera");
-    expect(html).toContain("08 Nov 2026");
-    expect(html).toContain("03 Nov 2026");
-    expect(html).toContain("Rs. 13,950");
-    expect(html).toContain("Rs. 11,250");
-    expect(html).not.toContain("31,200");
+    expect(html.match(/d="m10 6 6 6-6 6"/g)).toHaveLength(3);
+    expect(html).toContain("@max-[900px]/page:hidden");
   });
 
-  it("moves the date under the customer's name on a narrow screen, where the Date column is dropped so Status stays in view", () => {
-    const html = list(undefined, [rows[0]]);
+  it("prints a name as text, never as markup", () => {
+    const html = list([{ ...rows[0], customerName: "<b>Bold</b>" }]);
 
-    expect(html.match(/08 Nov 2026/g)).toHaveLength(2);
-    expect(html).toMatch(/min-\[900px\]:hidden[^>]*>08 Nov 2026</);
-    expect(html).toMatch(/hidden[^"]*min-\[900px\]:block[^"]*"[^>]*>08 Nov 2026</);
-    expect(html).toMatch(/hidden[^"]*min-\[900px\]:block[^"]*"[^>]*>Date</);
+    expect(html).not.toContain("<b>Bold");
+    expect(html).toContain("&lt;b&gt;Bold&lt;/b&gt;");
   });
 
-  it("shows each status as the designed chip", () => {
+  it("uses only the v2 look", () => {
     const html = list();
 
-    expect(html).toContain(">Placed<");
-    expect(html).toContain(">Confirmed<");
-    expect(html).toContain(">Cancelled<");
-    expect(html).toContain("text-forest-700");
-    expect(html).toContain("text-clay-700");
+    for (const old of ["espresso", "champagne", "ivory", "sand-", "font-display", "uppercase", "hairline", "font-mono", "forest-"]) expect(html, old).not.toContain(old);
+  });
+});
+
+describe("AdminOrderList, nothing to show", () => {
+  it("names the search, and the status with it, so the owner knows what to change", () => {
+    const html = renderToStaticMarkup(<AdminOrderList orders={[]} status="READY" q="Nethmi" />);
+
+    expect(html).toContain("No ready orders match &quot;Nethmi&quot;");
+    expect(renderToStaticMarkup(<AdminOrderList orders={[]} status={undefined} q="0771" />)).toContain("No orders match &quot;0771&quot;");
   });
 
-  it("says there are no orders yet, with no table, when there is nothing at all", () => {
-    const html = list(undefined, []);
+  it("says there are no orders yet, and what appears here", () => {
+    const html = list([]);
 
-    expect(html).toContain("There are no orders yet.");
-    expect(html).not.toContain(">Reference<");
+    expect(html).toContain("No orders yet");
+    expect(html).toContain("Orders placed through the shop appear here.");
+    expect(html).not.toContain("<table");
   });
 
-  it("says there are no orders of the status that was chosen", () => {
-    expect(list("READY", [])).toContain("There are no ready orders.");
-    expect(list("CANCELLED", [])).toContain("There are no cancelled orders.");
+  it("names the filter when there is one, and still shows the pills", () => {
+    const html = list([], "READY");
+
+    expect(html).toContain("No ready orders");
+    expect(html).toContain("Try another status, or clear the search.");
+    expect(html).toMatch(/<a [^>]*>Dispatched<\/a>/);
   });
 });

@@ -53,11 +53,11 @@ export const loadAdminService = (id: number) =>
 export const loadAdminCategories = () =>
   load("the categories", () => adminGet<AdminCategory[]>("/categories"), (categories) => ({ categories }));
 
-// One page of orders, newest first, optionally of one status. The page is counted from 1 here and from 0 by the API.
-export const loadAdminOrders = (status: OrderStatus | undefined, page: number) =>
+// One page of orders, newest first, optionally of one status and matching a search. The page is counted from 1 here and from 0 by the API.
+export const loadAdminOrders = (status: OrderStatus | undefined, q: string | undefined, page: number) =>
   load(
     "the orders",
-    () => adminGet<PageResponse<AdminOrderRow>>("/orders", { status, page: page - 1, size: ADMIN_ORDERS_PAGE_SIZE }),
+    () => adminGet<PageResponse<AdminOrderRow>>("/orders", { status, q, page: page - 1, size: ADMIN_ORDERS_PAGE_SIZE }),
     (result) => ({ orders: result.items, totalPages: result.totalPages }),
   );
 

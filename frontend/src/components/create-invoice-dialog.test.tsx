@@ -11,22 +11,41 @@ const FORM: CreateForm = { discount: "" };
 
 describe("CreateInvoiceDialogView", () => {
   const view = (overrides: Partial<Parameters<typeof CreateInvoiceDialogView>[0]> = {}) =>
-    renderToStaticMarkup(<CreateInvoiceDialogView form={FORM} errors={{}} {...shell} {...overrides} />);
+    renderToStaticMarkup(<CreateInvoiceDialogView form={FORM} errors={{}} reference="ORD-000123" total="3650.00" {...shell} {...overrides} />);
 
-  it("has a title, words about what is copied, and the design's button", () => {
+  it("has the board's title, words, icon and buttons: a document icon, 'Create it' and 'Leave it'", () => {
     const html = view();
 
     expect(html).toContain("Create an invoice");
-    expect(html).toContain("The invoice copies the lines and prices as they are now");
-    expect(html).toContain(">Create invoice<");
-    expect(html).toContain(">Cancel<");
+    expect(html).toContain("It starts unpaid; you record the payment when it arrives.");
+    expect(html).toContain("M7 4.5h7l4 4v11H7z");
+    expect(html).toContain(">Create it<");
+    expect(html).toContain(">Leave it<");
+    expect(html).not.toContain(">Cancel<");
   });
 
-  it("is a dark button, as the design's Create invoice is", () => {
+  it("is an ink button, because creating an invoice does not say no", () => {
     const html = view();
 
-    expect(html).toMatch(/bg-espresso-900[^>]*>Create invoice</);
-    expect(html).not.toContain("bg-clay-500");
+    expect(html).toMatch(/<button[^>]*bg-ink[^>]*>Create it</);
+    expect(html).not.toContain("bg-clay\"");
+  });
+
+  it("shows what the invoice is for, what the order comes to and that it starts Unpaid (R4), and no invoice number it cannot know", () => {
+    const html = view();
+
+    expect(html).toMatch(/<dt[^>]*>For<\/dt><dd[^>]*font-ref[^>]*>ORD-000123<\/dd>/);
+    expect(html).toMatch(/<dt[^>]*>Order total<\/dt><dd[^>]*font-semibold[^>]*>Rs\. 3,650<\/dd>/);
+    expect(html).toMatch(/<dt[^>]*>Starting status<\/dt><dd[^>]*>[\s\S]*?bg-amber-tint[^>]*>Unpaid</);
+    expect(html).not.toContain("Invoice number");
+    expect(html).not.toMatch(/INV-\d|HC-\d/);
+  });
+
+  it("leaves the order total out for an appointment, which carries no price", () => {
+    const html = view({ reference: "BKG-000017", total: undefined });
+
+    expect(html).toContain("BKG-000017");
+    expect(html).not.toContain("Order total");
   });
 
   it("has one field, the discount, and says it may be left empty", () => {

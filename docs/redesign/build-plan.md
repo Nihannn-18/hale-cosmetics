@@ -36,7 +36,7 @@ Sizes: S under a day of work, M about a day, L two days or more. Old tokens, old
 | 13 | `feature/v2-admin-shell` | Owner sign in (dark fern photograph, dark glass card), dark side menu with the gliding lens and the phone row, top bar, Overview, dashboard 404 and could-not-load. Removes the plates and lotus panel (`owner-panel`, `pickPlates`). | L |
 | 14 | `feature/v2-admin-appointments` | Inbox, detail, outcome panel, the five dialogs with the clash message (R3). A test checks the buttons per status against `AppointmentStatus.actions()` (it reads the Java enum). Removes `AppointmentStatusBadge`. | L |
 | 15 | `feature/v2-admin-calendar` | Week, day and month, and the day-by-day list under 900 px. Replaces `hoursToShow` and `placeEvents` with `gridHours`, `layoutDay` and `eventsByDay`. | L |
-| 16 | `feature/v2-admin-orders` | Orders list and detail, Cancel order and Create invoice dialogs. | M |
+| 16 | `feature/v2-admin-orders` | Orders list (with the search the API already has) and detail, Cancel order and Create invoice dialogs. Removes the order stepper and the first-round confirm dialog. | M |
 | 17 | `feature/v2-admin-invoices` | Invoices list and detail, Record a payment, Void this invoice (R4), Customers list and detail. | M |
 | 18 | `feature/v2-admin-catalogue` | Products and Services lists and forms; the photo field with the 3:4 preview, the round and square crops, the required description, the advisory for a photograph that is not 3:4, and the owner's shooting guide. | L |
 | 19 | `feature/v2-admin-materials` | Five tabs, five dialogs, "Raw material purchase expenditure" report (R5, R6). | M |
