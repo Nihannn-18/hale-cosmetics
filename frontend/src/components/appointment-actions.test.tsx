@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { ActionDialog } from "@/components/action-dialog";
 import { AppointmentActionsView } from "@/components/appointment-actions";
+import { ActionDialog } from "@/components/ui/dialog";
 import type { AdminResource } from "@/lib/admin-appointments";
 import type { ActionForm } from "@/lib/appointment-actions";
 import { findAll } from "@/lib/test-tree";
@@ -18,6 +18,7 @@ type Props = Parameters<typeof AppointmentActionsView>[0];
 
 function props(overrides: Partial<Props> = {}): Props {
   return {
+    status: "REQUESTED",
     actions: ["CONFIRM", "REJECT", "CANCEL"],
     open: null,
     form: FORM,
@@ -26,8 +27,7 @@ function props(overrides: Partial<Props> = {}): Props {
     busy: false,
     clash: null,
     error: null,
-    message: null,
-    whatsAppHref: "https://wa.me/94771234567?text=hello",
+    notice: { message: "", visible: false },
     onOpen: () => {},
     onClose: () => {},
     onField: () => {},
@@ -38,54 +38,62 @@ function props(overrides: Partial<Props> = {}): Props {
 
 const view = (overrides: Partial<Props> = {}) => renderToStaticMarkup(<AppointmentActionsView {...props(overrides)} />);
 
-// The owner's buttons on an appointment, built from what the API says it may do next (`actions`), and the dialog each one opens.
+// The owner's buttons on an appointment (Admin-v2-Core, "What you can do"), built from what the API says it may do next (`actions`),
+// and the dialog each one opens.
 describe("AppointmentActionsView, the buttons", () => {
-  it("shows exactly the API's actions, in the design's order and words", () => {
-    const html = view({ actions: ["CANCEL", "COMPLETE", "RESCHEDULE"] });
+  it("shows exactly the API's actions, in the design's order and the board's words", () => {
+    const html = view({ status: "CONFIRMED", actions: ["CANCEL", "COMPLETE", "RESCHEDULE"] });
 
     expect(html.indexOf(">Reschedule<")).toBeGreaterThan(-1);
-    expect(html.indexOf(">Reschedule<")).toBeLessThan(html.indexOf(">Mark completed<"));
-    expect(html.indexOf(">Mark completed<")).toBeLessThan(html.indexOf(">Cancel<"));
-    expect(html).not.toContain(">Confirm<");
-    expect(html).not.toContain(">Reject<");
+    expect(html.indexOf(">Reschedule<")).toBeLessThan(html.indexOf(">Mark as completed<"));
+    expect(html.indexOf(">Mark as completed<")).toBeLessThan(html.indexOf(">Cancel this appointment<"));
+    expect(html).not.toContain(">Confirm this appointment<");
+    expect(html).not.toContain(">Reject this request<");
   });
 
-  it("draws Confirm dark, Reject and Cancel in clay, and the others as outlines", () => {
-    const html = view({ actions: ["CONFIRM", "RESCHEDULE", "REJECT"] });
+  it("draws the first move of the status dark and the others white with a hairline, all 44 px high and full width", () => {
+    const html = view({ actions: ["CONFIRM", "REJECT", "CANCEL"] });
 
-    expect(html).toMatch(/bg-espresso-900[^>]*>Confirm</);
-    expect(html).toMatch(/text-clay-700[^>]*>Reject</);
-    expect(html).toMatch(/border-espresso-900\/25[^>]*>Reschedule</);
+    expect(html).toMatch(/<button[^>]*class="[^"]*bg-ink text-paper[^"]*"[^>]*>Confirm this appointment</);
+    expect(html).toMatch(/<button[^>]*class="[^"]*border border-line-1 bg-paper[^"]*"[^>]*>Reject this request</);
+    expect(html).toMatch(/<button[^>]*class="[^"]*border border-line-1 bg-paper[^"]*"[^>]*>Cancel this appointment</);
+    expect(html.match(/h-action w-full/g)).toHaveLength(3);
+    expect(view({ status: "CONFIRMED", actions: ["RESCHEDULE", "COMPLETE", "CANCEL"] })).toMatch(/bg-ink text-paper[^"]*"[^>]*>Reschedule</);
   });
 
-  it("shows no move for a finished appointment, and still offers the WhatsApp chat", () => {
-    const html = view({ actions: [] });
+  it("says a finished appointment is finished, with no buttons", () => {
+    const html = view({ status: "COMPLETED", actions: [] });
 
     expect(html).not.toContain("<button");
-    expect(html).toContain("Message on WhatsApp");
+    expect(html).toContain("This appointment is completed. Nothing more can be done to it from here.");
+    expect(html).toContain("The record stays here for your own reference.");
   });
 
-  it("offers a pre-filled WhatsApp chat in a new tab, because the website sends the customer nothing", () => {
-    const html = view();
-
-    expect(html).toContain('href="https://wa.me/94771234567?text=hello"');
-    expect(html).toContain('target="_blank"');
-    expect(html).toContain('rel="noopener noreferrer"');
+  it("explains under the buttons what they do, without saying the customer is told", () => {
+    expect(view({ status: "REQUESTED" })).toContain("Confirming makes this a booking. The website sends the customer nothing: tell them with Message on WhatsApp.");
+    expect(view({ status: "CONFIRMED", actions: ["RESCHEDULE"] })).toContain("Rescheduling keeps the appointment Confirmed.");
   });
 
-  it("offers no chat for a phone it cannot build one for", () => {
-    expect(view({ whatsAppHref: null })).not.toContain("Message on WhatsApp");
+  it("offers no WhatsApp link of its own: it is on the customer's card", () => {
+    expect(view()).not.toContain("wa.me");
+    expect(view()).not.toContain("Message on WhatsApp</a>");
   });
 
-  it("says what happened after a move worked", () => {
-    expect(view({ message: "Appointment confirmed" })).toContain("Appointment confirmed");
-    expect(view()).not.toContain('role="status"');
+  it("carries the notice that says a move worked, hidden until it is shown, in the dashboard's top centre", () => {
+    const hidden = view();
+    const shown = view({ notice: { message: "Appointment confirmed", visible: true } });
+
+    expect(hidden).toContain("glass-app");
+    expect(hidden).toContain("left-1/2");
+    expect(hidden).toContain("opacity-0");
+    expect(shown).toContain("Appointment confirmed");
+    expect(shown).toContain("opacity-100");
   });
 
   it("holds every button while a move is on its way", () => {
     const html = view({ busy: true });
 
-    expect(html.match(/<button[^>]*\sdisabled=""/g)).toHaveLength(3);
+    expect(html.match(/<button[^>]*disabled=""/g)).toHaveLength(3);
   });
 
   it("draws no dialog until a move is chosen", () => {
@@ -94,54 +102,70 @@ describe("AppointmentActionsView, the buttons", () => {
 });
 
 describe("AppointmentActionsView, the dialogs", () => {
-  it("asks for a date, a time and a staff member or room to confirm, with the owner's choices filled in", () => {
+  it("asks for a day, a time and a staff member or room to confirm, with the owner's choices filled in", () => {
     const html = view({ open: "CONFIRM" });
 
     expect(html).toContain("Confirm this appointment");
-    expect(html).toContain("Confirm appointment");
+    expect(html).toContain(">Confirm it<");
+    expect(html).toContain(">Leave it<");
+    expect(html).toContain(">Day<");
+    expect(html).toContain(">Time<");
     expect(html).toMatch(/type="date"[^>]*value="2026-11-14"/);
     expect(html).toMatch(/type="time"[^>]*value="11:00"/);
     expect(html).toContain("Staff or room");
     expect(html).toContain("Owner / therapist (staff)");
     expect(html).toContain("Treatment room (room)");
     expect(html).toMatch(/<option value="1" selected="">/);
-    expect(html).not.toContain("Reason");
+    expect(html).toContain("The clash check runs against whichever you pick.");
+    expect(html).not.toContain("Why, for your own records");
   });
 
-  it("words the rescheduling fields as the design does and keeps the appointment Confirmed", () => {
-    const html = view({ open: "RESCHEDULE", actions: ["RESCHEDULE"] });
-
-    expect(html).toContain("New date");
-    expect(html).toContain("New time");
-    expect(html).toContain("stays Confirmed");
-    expect(html).toContain("Save new time");
+  it("puts the day and the time side by side from 420 px, as the board does", () => {
+    expect(view({ open: "CONFIRM" })).toContain("min-[420px]:grid-cols-2");
   });
 
-  it("asks for a reason to reject, in clay", () => {
+  it("gives the dialog a round icon of its own: a tick to confirm, a clock to reschedule, a cross for a move that says no", () => {
+    expect(view({ open: "CONFIRM" })).toContain("M5 12.5 10 17.5 19 7");
+    expect(view({ open: "RESCHEDULE", status: "CONFIRMED", actions: ["RESCHEDULE"] })).toContain("M12 8.4V12l2.6 1.8");
+    expect(view({ open: "CANCEL" })).toMatch(/size-\[38px\][^"]*bg-clay/);
+  });
+
+  it("words rescheduling as the board does and keeps the appointment Confirmed", () => {
+    const html = view({ open: "RESCHEDULE", status: "CONFIRMED", actions: ["RESCHEDULE"] });
+
+    expect(html).toContain("The status stays Confirmed and nothing is sent");
+    expect(html).toContain(">Move it<");
+    expect(html).toContain(">Day<");
+  });
+
+  it("asks for a reason to reject, in clay, and warns that it cannot be reopened", () => {
     const html = view({ open: "REJECT", form: { ...FORM, reason: "Fully booked" } });
 
     expect(html).toContain("Reject this request");
-    expect(html).toContain("Reason");
+    expect(html).toContain("Why, for your own records");
     expect(html).toContain(">Fully booked</textarea>");
-    expect(html).toContain("bg-clay-500");
+    expect(html).toMatch(/<button[^>]*bg-clay[^>]*>Reject it<\/button>/);
+    expect(html).toContain("A rejected request cannot be reopened. The customer would have to send a new one.");
     expect(html).not.toContain('type="date"');
     expect(html).not.toContain("Staff or room");
   });
 
-  it("asks for a required reason to cancel, and calls its back-out button Keep appointment so Cancel is not both", () => {
+  it("asks for a required reason to cancel, and leaves Cancel for the move alone: the way out is Leave it", () => {
     const html = view({ open: "CANCEL" });
 
     expect(html).toContain("Cancel this appointment");
-    expect(html).toContain("Reason (required)");
-    expect(html).toContain(">Keep appointment<");
-    expect(html).toContain(">Cancel appointment<");
+    expect(html).toContain("Why, for your own records (required)");
+    expect(html).toContain(">Leave it<");
+    expect(html).toContain(">Cancel it<");
+    expect(html).toContain("Cancelling cannot be undone.");
   });
 
   it("asks for nothing to mark completed", () => {
-    const html = view({ open: "COMPLETE", actions: ["COMPLETE"] });
+    const html = view({ open: "COMPLETE", status: "CONFIRMED", actions: ["COMPLETE"] });
 
     expect(html).toContain("Mark as completed");
-    expect(html).toContain("This closes the appointment.");
+    expect(html).toContain("Use this once the appointment has happened. This closes it.");
+    expect(html).toContain(">Mark it completed<");
     expect(html).not.toContain("<input");
     expect(html).not.toContain("<textarea");
     expect(html).not.toContain("<select");
@@ -155,11 +179,14 @@ describe("AppointmentActionsView, the dialogs", () => {
     expect(view({ open: "REJECT", errors: { reason: "Give a reason." } })).toContain("Give a reason.");
   });
 
-  it("passes the clash warning and any other refusal on to the dialog", () => {
+  it("passes the clash warning (rule R3) on to the dialog and turns the time's label and line clay, as the board does", () => {
     const html = view({ open: "CONFIRM", clash: "Owner / therapist is already booked from 15:30 to 16:30 (BKG-000012, Nimali Perera)." });
 
+    expect(html).toContain("That time is already taken.");
     expect(html).toContain("is already booked from 15:30 to 16:30");
-    expect(html).toContain("Choose another time or resource.");
+    expect(html).toMatch(/<label for="time"[^>]*text-clay/);
+    expect(html).toMatch(/<input id="time"[^>]*aria-invalid="true"/);
+    expect(view({ open: "CONFIRM" })).not.toMatch(/<label for="time"[^>]*text-clay/);
     expect(view({ open: "CONFIRM", error: "Something went wrong." })).toContain("Something went wrong.");
   });
 
@@ -202,6 +229,12 @@ describe("AppointmentActionsView handlers", () => {
     expect(onConfirm).toHaveBeenCalledOnce();
     expect(onClose).toHaveBeenCalledOnce();
     expect(dialog.props.open).toBe(true);
+  });
+
+  it("hands the dialog the board's words, icon, warning and back-out for the move", () => {
+    const dialog = findAll(tree({ open: "CANCEL" }), (element) => element.type === ActionDialog)[0];
+
+    expect(dialog.props).toMatchObject({ title: "Cancel this appointment", confirmLabel: "Cancel it", keepLabel: "Leave it", tone: "clay", icon: "cross", warn: "Cancelling cannot be undone." });
   });
 
   it("passes what is typed in each field to the page under that field's name", () => {

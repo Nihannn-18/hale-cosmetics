@@ -1,37 +1,48 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
-import { historyFor, type AdminAppointment } from "@/lib/admin-appointments";
-import { formatSlotTime } from "@/lib/booking-time";
-import { formatDate } from "@/lib/order-status";
+import { AdminCard } from "@/components/admin-card";
+import { StatusChip } from "@/components/ui/status-chip";
+import { historyFor, sentWhen, type AdminAppointment } from "@/lib/admin-appointments";
+import { colomboDate, describeDay, formatSlotTime } from "@/lib/booking-time";
+import { whatsAppLink } from "@/lib/order-actions";
 import { formatLocalPhone } from "@/lib/phone";
 
-const BACK_LINK =
-  "text-[11px] uppercase tracking-[0.16em] text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900";
-const SECTION = "border-b border-hairline pb-3 text-[11px] uppercase tracking-[0.18em] text-espresso-900/68";
-const LABEL = "text-[10px] uppercase tracking-[0.14em] text-espresso-900/68";
+const ROW = "border-t border-line-soft first:border-t-0";
+const LABEL = "w-[40%] px-[18px] py-3 text-left align-top text-[14px] font-normal text-ink-3";
+const VALUE = "px-[18px] py-3 text-[14px] whitespace-pre-line";
 
-function Detail({ label, children }: { label: string; children: ReactNode }) {
+function serviceText(appointment: AdminAppointment): string {
+  const service = appointment.service;
+  return service ? `${service.name} · ${service.durationMinutes} min` : "Consultation";
+}
+
+// "Tuesday 8 December 2026, 10.30 to 11.30", on Colombo's clock.
+function confirmedText(appointment: AdminAppointment): string | null {
+  if (!appointment.confirmedStart) return null;
+  const end = appointment.confirmedEnd ? ` to ${formatSlotTime(appointment.confirmedEnd)}` : "";
+  return `${describeDay(colomboDate(appointment.confirmedStart))}, ${formatSlotTime(appointment.confirmedStart)}${end}`;
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div>
-      <dt className={LABEL}>{label}</dt>
-      <dd className="mt-[6px] whitespace-pre-line text-[14px]">{children}</dd>
-    </div>
+    <tr className={ROW}>
+      <th scope="row" className={LABEL}>
+        {label}
+      </th>
+      <td className={VALUE}>{children}</td>
+    </tr>
   );
 }
 
-function confirmedWhen(appointment: AdminAppointment): string | null {
-  if (!appointment.confirmedStart) return null;
-  const end = appointment.confirmedEnd ? ` to ${formatSlotTime(appointment.confirmedEnd)}` : "";
-  return `${formatDate(appointment.confirmedStart)}, ${formatSlotTime(appointment.confirmedStart)}${end}`;
-}
+const SIDE_BUTTON =
+  "press inline-flex h-action w-full items-center justify-center gap-[9px] rounded-pill border bg-paper text-[14px] font-medium text-ink transition-colors duration-(--t-state) ease-linear focus-visible:focus-ring";
 
-// The Appointment detail screen of the dashboard design: a way back, the reference, "Service — Customer", when it was asked
-// for and the phone, the status chip, the owner's buttons, and under them the consultation outcome on the left and the history
-// on the right. What the design lacks and the owner needs (the customer's email and notes, the confirmed time and what it uses,
-// the owner's own reason) is listed above the history. The buttons and the outcome panel are whatever the page puts in
-// `actions` and `outcome`.
+// One appointment (Admin-v2-Core, "Appointment detail"): a way back, the reference in the mono face with when it was sent, the status chip;
+// then on the left what was asked for, the outcome card and the history, and on the right the customer and "What you can do". The
+// board's customer chips ("3 bookings", "12 orders") and the service's price are not drawn: the appointment does not carry them. What the
+// board lacks and the owner needs (the confirmed time's end and what it uses, the owner's own reason) sits in What was asked for. The
+// buttons (with their dialogs) and the outcome card are whatever the page puts in `actions` and `outcome`.
 export function AdminAppointmentDetail({
   appointment,
   actions,
@@ -41,48 +52,88 @@ export function AdminAppointmentDetail({
   actions: ReactNode;
   outcome: ReactNode;
 }) {
-  const confirmed = confirmedWhen(appointment);
+  const confirmed = confirmedText(appointment);
+  const whatsApp = whatsAppLink(appointment.customer.phone, appointment.customer.fullName, appointment.refNo, "booking request");
 
   return (
-    <div className="max-w-[980px]">
-      <Link href="/admin/appointments" className={BACK_LINK}>
-        ← Appointment inbox
+    <div>
+      <Link href="/admin/appointments" className="link-draw inline-flex items-center gap-[7px] text-[14px] text-ink-2 focus-visible:focus-ring pointer-coarse:min-h-11">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M14 6 8 12l6 6" />
+        </svg>
+        Appointments
       </Link>
 
-      <div className="mt-[18px] flex flex-wrap items-start justify-between gap-5">
+      <div className="mt-3.5 flex flex-wrap items-end justify-between gap-3.5">
         <div>
-          <div className="font-mono text-[13px] text-espresso-900/68">{appointment.refNo}</div>
-          <h2 className="mt-2 font-display text-[34px] font-light">{`${appointment.service?.name ?? "Consultation"} — ${appointment.customer.fullName}`}</h2>
-          <div className="mt-2 text-[14px] text-espresso-900/68">
-            {`Requested ${formatDate(appointment.requestedStart)}, ${formatSlotTime(appointment.requestedStart)} · ${formatLocalPhone(appointment.customer.phone)}`}
+          <div className="font-ref text-[26px] font-medium tracking-[0.02em]">{appointment.refNo}</div>
+          <div className="mt-[5px] text-[14px] text-ink-3">
+            {`Sent ${sentWhen(appointment.createdAt)} · ${serviceText(appointment)}`}
           </div>
         </div>
-        <AppointmentStatusBadge status={appointment.status} variant="dot" />
+        <StatusChip kind="appointment" status={appointment.status} />
       </div>
 
-      <div className="mt-[26px]">{actions}</div>
+      <div className="mt-5 grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] items-start gap-5 @max-[900px]/page:grid-cols-1">
+        <div className="flex min-w-0 flex-col gap-5">
+          <AdminCard title="What was asked for">
+            <table className="w-full">
+              <tbody>
+                <Row label="Service">{serviceText(appointment)}</Row>
+                <Row label="Day asked for">{describeDay(colomboDate(appointment.requestedStart))}</Row>
+                <Row label="Time asked for">{formatSlotTime(appointment.requestedStart)}</Row>
+                <Row label="Confirmed for">
+                  <span className={confirmed ? "text-ink" : "text-ink-3"}>{confirmed ?? "Not confirmed yet"}</span>
+                </Row>
+                {appointment.resource ? <Row label="With">{appointment.resource.name}</Row> : null}
+                <Row label="What they wrote">
+                  {appointment.notes ? <span className="text-ink-2">{appointment.notes}</span> : <span className="text-ink-3">Nothing written</span>}
+                </Row>
+                {appointment.decisionReason ? <Row label="Your reason">{appointment.decisionReason}</Row> : null}
+              </tbody>
+            </table>
+          </AdminCard>
 
-      <div className="mt-[34px] grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-8">
-        <div className="min-w-0">{outcome}</div>
-        <div className="min-w-0">
-          <div className={SECTION}>Customer</div>
-          <dl className="mt-[18px] grid gap-4">
-            <Detail label="Email">{appointment.customer.email}</Detail>
-            {appointment.notes ? <Detail label="Notes">{appointment.notes}</Detail> : null}
-            {confirmed ? <Detail label="Confirmed time">{confirmed}</Detail> : null}
-            {appointment.resource ? <Detail label="With">{appointment.resource.name}</Detail> : null}
-            {appointment.decisionReason ? <Detail label="Reason">{appointment.decisionReason}</Detail> : null}
-          </dl>
+          {outcome}
 
-          <div className={`${SECTION} mt-8`}>History</div>
-          <ul>
-            {historyFor(appointment).map((item, index) => (
-              <li key={index} className="flex gap-[14px] border-b border-espresso-900/8 py-[15px]">
-                <div className="w-[92px] flex-none whitespace-nowrap text-[12px] text-espresso-900/68">{item.when}</div>
-                <div className="min-w-0 text-[14px]">{item.what}</div>
-              </li>
-            ))}
-          </ul>
+          <AdminCard title="History">
+            <ul className="py-2">
+              {historyFor(appointment).map((item, index) => (
+                <li key={index} className="flex gap-3.5 px-[18px] py-2.5 text-[14px]">
+                  <span className="w-[136px] flex-none font-ref text-[12px] text-ink-3">{item.when ?? "—"}</span>
+                  <span className="min-w-0 flex-1 text-ink-2">{item.what}</span>
+                </li>
+              ))}
+            </ul>
+          </AdminCard>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-5">
+          <AdminCard title="Customer">
+            <div className="px-[18px] py-4">
+              <div className="text-[17px] font-medium">{appointment.customer.fullName}</div>
+              <div className="mt-1.5 text-[14px] leading-[22px] text-ink-2">
+                {formatLocalPhone(appointment.customer.phone)}
+                <br />
+                {appointment.customer.email}
+              </div>
+              {whatsApp ? (
+                <a href={whatsApp} target="_blank" rel="noopener noreferrer" className={`${SIDE_BUTTON} mt-4 border-ink`}>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 18.5 6.2 15A7.5 7.5 0 1 1 9 17.8z" />
+                  </svg>
+                  Message on WhatsApp
+                </a>
+              ) : null}
+              <Link href={`/admin/customers/${appointment.customer.id}`} className={`${SIDE_BUTTON} mt-2.5 border-line-1 hover:border-ink`}>
+                Open the customer
+              </Link>
+            </div>
+          </AdminCard>
+
+          <AdminCard title="What you can do">
+            <div className="px-[18px] py-4">{actions}</div>
+          </AdminCard>
         </div>
       </div>
     </div>

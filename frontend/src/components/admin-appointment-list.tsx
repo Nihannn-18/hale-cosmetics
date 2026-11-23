@@ -1,29 +1,23 @@
 import Link from "next/link";
 
-import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
+import { FilterPill } from "@/components/ui/filter-pill";
+import { StatusChip } from "@/components/ui/status-chip";
+import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import {
   APPOINTMENT_STATUS_FILTERS,
   APPOINTMENT_TYPE_FILTERS,
   appointmentsHref,
-  requestedWhen,
   type AdminAppointmentRow,
 } from "@/lib/admin-appointments";
 import type { AppointmentStatus, AppointmentType } from "@/lib/booking";
+import { askedFor } from "@/lib/overview";
+import { formatLocalPhone } from "@/lib/phone";
 
-// The columns of the design: reference, customer, type, requested and status. Below 900px the Type column is dropped (the
-// service moves under the customer's name), so Status stays on a tablet screen instead of needing a sideways scroll.
-const ROW =
-  "grid grid-cols-[1.1fr_1.5fr_1fr_0.9fr] items-center gap-[14px] px-[18px] min-[900px]:grid-cols-[1.1fr_1.4fr_1.2fr_1fr_0.9fr]";
-
-const PILL = "inline-flex min-h-[34px] items-center rounded-[3px] border px-[13px] text-[12px] transition-colors duration-(--motion-micro) ease-hale";
-
-function pillClass(chosen: boolean): string {
-  return `${PILL} ${chosen ? "border-espresso-900 bg-espresso-900 text-ivory" : "border-espresso-900/20 hover:border-espresso-900/50"}`;
-}
-
-// The Appointment inbox of the dashboard: the status pills and, on the right, the type pills (the chosen ones dark), then a
-// table where each row opens the appointment. A request that waits for the owner is tinted gold, as in the design. The two
-// kinds of pill work together: pressing one keeps the other.
+// The Appointments list of the dashboard (Admin-v2-Core): the status pills (and, at the right, the type pills the spec asks for, A2),
+// then a table in a card where each row opens the appointment: reference, customer with their phone, service, the day and time asked for,
+// the confirmed time (a dash until there is one), the status chip and a chevron. The two kinds of pill work together: pressing one keeps
+// the other. Below 900 px of the page the rows stack (the table does it), the reference on its own line. The board's counts on the pills
+// and its search box are not drawn: the API sends a page at a time and has no search, so a count would be a figure the page made up.
 export function AdminAppointmentList({
   appointments,
   status,
@@ -35,72 +29,76 @@ export function AdminAppointmentList({
 }) {
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-[10px]">
-        <nav aria-label="Filter by status" className="flex flex-wrap gap-[10px]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
           {APPOINTMENT_STATUS_FILTERS.map((filter) => (
-            <Link
-              key={filter.label}
-              href={appointmentsHref({ status: filter.status, type })}
-              aria-current={filter.status === status ? "page" : undefined}
-              className={pillClass(filter.status === status)}
-            >
+            <FilterPill key={filter.label} href={appointmentsHref({ status: filter.status, type })} selected={filter.status === status}>
               {filter.label}
-            </Link>
+            </FilterPill>
           ))}
         </nav>
-        <nav aria-label="Filter by type" className="flex gap-2 min-[900px]:ml-auto">
+        <nav aria-label="Filter by type" className="flex flex-wrap gap-2">
           {APPOINTMENT_TYPE_FILTERS.map((filter) => (
-            <Link
-              key={filter.label}
-              href={appointmentsHref({ status, type: filter.type })}
-              aria-current={filter.type === type ? "page" : undefined}
-              className={pillClass(filter.type === type)}
-            >
+            <FilterPill key={filter.label} href={appointmentsHref({ status, type: filter.type })} selected={filter.type === type}>
               {filter.label}
-            </Link>
+            </FilterPill>
           ))}
         </nav>
       </div>
 
       {appointments.length === 0 ? (
-        <div className="mt-7 rounded-md border border-hairline px-6 py-[72px] text-center">
-          <div aria-hidden="true" className="mx-auto mb-4 size-7 rounded-full border border-espresso-900/25" />
-          <div className="font-display text-[24px]">Nothing in this view</div>
-          <div className="mt-2 text-[13px] text-espresso-900/68">No appointments match these filters.</div>
+        <div className="mt-4 rounded-card border border-line-1 bg-paper px-8 py-16 text-center">
+          <div className="text-[17px] font-semibold">Nothing in this filter</div>
+          <div className="mt-2 text-[14px] text-ink-3">Try another status or type.</div>
         </div>
       ) : (
-        <div className="mt-6 overflow-x-auto rounded-md border border-hairline">
-          <div className="min-w-[480px]">
-            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
-              <div>Reference</div>
-              <div>Customer</div>
-              <div className="hidden min-[900px]:block">Type</div>
-              <div>Requested</div>
-              <div>Status</div>
-            </div>
-            {appointments.map((appointment) => (
-              <Link
-                key={appointment.id}
-                href={`/admin/appointments/${appointment.id}`}
-                className={`${ROW} border-b border-espresso-900/8 py-4 text-[14px] transition-colors duration-(--motion-micro) ease-hale last:border-b-0 hover:bg-sand-50 ${
-                  appointment.status === "REQUESTED" ? "bg-champagne-500/5" : ""
-                }`}
-              >
-                <div className="font-mono text-[12px]">{appointment.refNo}</div>
-                <div className="min-w-0">
-                  {appointment.customerName}
-                  <div className="mt-[3px] text-[11px] text-espresso-900/68 min-[900px]:hidden">
-                    {appointment.serviceName ?? "Consultation"}
-                  </div>
-                </div>
-                <div className="hidden text-espresso-900/70 min-[900px]:block">{appointment.serviceName ?? "Consultation"}</div>
-                <div className="text-espresso-900/70">{requestedWhen(appointment.requestedStart)}</div>
-                <div>
-                  <AppointmentStatusBadge status={appointment.status} variant="compact" />
-                </div>
-              </Link>
-            ))}
-          </div>
+        <div className="mt-4 overflow-hidden rounded-card border border-line-1 bg-paper">
+          <Table className="text-[14px]!">
+            <THead>
+              <tr>
+                <Th>Reference</Th>
+                <Th>Customer</Th>
+                <Th>Service</Th>
+                <Th>Asked for</Th>
+                <Th>Confirmed for</Th>
+                <Th>Status</Th>
+                <Th>
+                  <span className="sr-only">Open</span>
+                </Th>
+              </tr>
+            </THead>
+            <TBody>
+              {appointments.map((appointment) => (
+                <Tr key={appointment.id} className="relative cursor-pointer">
+                  <Td className="whitespace-nowrap font-ref text-[13px]">
+                    <Link
+                      href={`/admin/appointments/${appointment.id}`}
+                      className="focus-visible:focus-ring after:absolute after:inset-0 after:content-[''] pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+                    >
+                      {appointment.refNo}
+                    </Link>
+                  </Td>
+                  <Td className="whitespace-nowrap">
+                    <div>{appointment.customerName}</div>
+                    <div className="text-[12px] text-ink-3">{formatLocalPhone(appointment.customerPhone)}</div>
+                  </Td>
+                  <Td className="whitespace-nowrap text-ink-2">{appointment.serviceName ?? "Consultation"}</Td>
+                  <Td className="whitespace-nowrap text-ink-3">{askedFor(appointment.requestedStart)}</Td>
+                  <Td className={`whitespace-nowrap ${appointment.confirmedStart ? "text-ink" : "text-ink-off"}`}>
+                    {appointment.confirmedStart ? askedFor(appointment.confirmedStart) : "—"}
+                  </Td>
+                  <Td>
+                    <StatusChip kind="appointment" status={appointment.status} size="sm" />
+                  </Td>
+                  <Td className="text-right @max-[900px]/page:hidden">
+                    <svg className="inline text-ink-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m10 6 6 6-6 6" />
+                    </svg>
+                  </Td>
+                </Tr>
+              ))}
+            </TBody>
+          </Table>
         </div>
       )}
     </div>

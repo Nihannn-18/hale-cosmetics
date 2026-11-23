@@ -5,7 +5,11 @@ import {
   APPOINTMENT_STATUS_FILTERS,
   APPOINTMENT_TYPE_FILTERS,
   actionButtonLabel,
+  actionNote,
+  clockStamp,
+  sentWhen,
   actionTone,
+  closedNote,
   appointmentsHref,
   eligibilityText,
   historyFor,
@@ -96,20 +100,38 @@ describe("orderedActions", () => {
 });
 
 describe("actionButtonLabel and actionTone", () => {
-  it("words the buttons as the design does", () => {
-    expect(actionButtonLabel("CONFIRM")).toBe("Confirm");
+  it("words the buttons as the board does (Admin-v2-Core, What you can do)", () => {
+    expect(actionButtonLabel("CONFIRM")).toBe("Confirm this appointment");
     expect(actionButtonLabel("RESCHEDULE")).toBe("Reschedule");
-    expect(actionButtonLabel("COMPLETE")).toBe("Mark completed");
-    expect(actionButtonLabel("REJECT")).toBe("Reject");
-    expect(actionButtonLabel("CANCEL")).toBe("Cancel");
+    expect(actionButtonLabel("COMPLETE")).toBe("Mark as completed");
+    expect(actionButtonLabel("REJECT")).toBe("Reject this request");
+    expect(actionButtonLabel("CANCEL")).toBe("Cancel this appointment");
   });
 
-  it("draws Confirm dark, Reject and Cancel in clay, and the rest plain", () => {
+  it("draws the first move of a status dark (Confirm, Reschedule) and every other plain", () => {
     expect(actionTone("CONFIRM")).toBe("primary");
-    expect(actionTone("REJECT")).toBe("danger");
-    expect(actionTone("CANCEL")).toBe("danger");
-    expect(actionTone("RESCHEDULE")).toBe("plain");
+    expect(actionTone("RESCHEDULE")).toBe("primary");
+    expect(actionTone("REJECT")).toBe("plain");
+    expect(actionTone("CANCEL")).toBe("plain");
     expect(actionTone("COMPLETE")).toBe("plain");
+  });
+});
+
+describe("closedNote and actionNote", () => {
+  it("says a finished appointment is finished, in the board's words", () => {
+    expect(closedNote("COMPLETED")).toBe("This appointment is completed. Nothing more can be done to it from here.");
+    expect(closedNote("REJECTED")).toBe("This appointment is rejected. Nothing more can be done to it from here.");
+    expect(closedNote("CANCELLED")).toBe("This appointment is cancelled. Nothing more can be done to it from here.");
+  });
+
+  it("explains what the buttons do, and never says the customer is told: the website sends no message in v1", () => {
+    for (const status of ["REQUESTED", "CONFIRMED"] as const) {
+      expect(actionNote(status), status).toContain("Message on WhatsApp");
+      expect(actionNote(status), status).not.toMatch(/is told|are told|tells the customer|tell the customer$/i);
+    }
+    expect(actionNote("REQUESTED")).toContain("makes this a booking");
+    expect(actionNote("CONFIRMED")).toContain("keeps the appointment Confirmed");
+    expect(actionNote("COMPLETED")).toBe("The record stays here for your own reference.");
   });
 });
 
@@ -199,5 +221,17 @@ describe("historyFor", () => {
     for (const status of ["REQUESTED", "REJECTED", "CANCELLED"] as const) {
       expect(historyFor(anAdminAppointment({ status })).some((item) => item.what.startsWith("Confirmed")), status).toBe(false);
     }
+  });
+});
+
+describe("clockStamp and sentWhen", () => {
+  it("write the hour of a log line with two digits, and leave a two-digit hour alone", () => {
+    expect(clockStamp("2026-11-14T03:42:00Z")).toBe("09.12");
+    expect(clockStamp("2026-11-08T08:42:00Z")).toBe("14.12");
+    expect(clockStamp("2026-11-23T18:31:00Z")).toBe("00.01");
+  });
+
+  it("say when a request was sent, with the year and Colombo's clock", () => {
+    expect(sentWhen("2026-11-14T03:42:00Z")).toBe("14 Nov 2026, 09.12");
   });
 });

@@ -119,22 +119,41 @@ export function orderedActions(actions: AppointmentAction[]): AppointmentAction[
   return ACTION_ORDER.filter((action) => actions.includes(action));
 }
 
+// The words of the buttons in "What you can do" (Admin-v2-Core).
 const BUTTON_LABELS: Record<AppointmentAction, string> = {
-  CONFIRM: "Confirm",
+  CONFIRM: "Confirm this appointment",
   RESCHEDULE: "Reschedule",
-  COMPLETE: "Mark completed",
-  REJECT: "Reject",
-  CANCEL: "Cancel",
+  COMPLETE: "Mark as completed",
+  REJECT: "Reject this request",
+  CANCEL: "Cancel this appointment",
 };
 
 export function actionButtonLabel(action: AppointmentAction): string {
   return BUTTON_LABELS[action];
 }
 
-// Confirm is the dark button, Reject and Cancel are drawn in clay, the others are plain outlines.
-export function actionTone(action: AppointmentAction): "primary" | "danger" | "plain" {
-  if (action === "CONFIRM") return "primary";
-  return action === "REJECT" || action === "CANCEL" ? "danger" : "plain";
+// The first move of each status is the dark button (Confirm for a request, Reschedule for a confirmed appointment); every other is a white
+// pill with a hairline (Admin-v2-Core). Clay is kept for the dialog's own button, where the move says no.
+export function actionTone(action: AppointmentAction): "primary" | "plain" {
+  return action === "CONFIRM" || action === "RESCHEDULE" ? "primary" : "plain";
+}
+
+// What stands where the buttons would be for an appointment that is finished: the board's words.
+export function closedNote(status: AppointmentStatus): string {
+  return `This appointment is ${status.toLowerCase()}. Nothing more can be done to it from here.`;
+}
+
+// The small print under the buttons. The board says the customer "is told"; the website sends no message in v1 (CLAUDE.md), so it points
+// at Message on WhatsApp instead.
+export function actionNote(status: AppointmentStatus): string {
+  switch (status) {
+    case "REQUESTED":
+      return "Confirming makes this a booking. The website sends the customer nothing: tell them with Message on WhatsApp.";
+    case "CONFIRMED":
+      return "Rescheduling keeps the appointment Confirmed. The website sends the customer nothing: tell them with Message on WhatsApp.";
+    default:
+      return "The record stays here for your own reference.";
+  }
 }
 
 const OUTCOME_LABELS: Record<ConsultationOutcome, string> = {
@@ -169,8 +188,19 @@ export function requestedWhen(requestedStart: string): string {
 
 export type HistoryItem = { when: string | null; what: string };
 
+// "09.12" and "14.12": the time of a log line has two digits for the hour, as the board writes it ("14 Nov 2026 09.12"), where a time asked for
+// has none to spare ("9.00", as the inbox writes it).
+export function clockStamp(iso: string): string {
+  return formatSlotTime(iso).replace(/^(\d)\./, "0$1.");
+}
+
+// "14 Nov 2026, 09.12": when the request was sent, in the line under the reference.
+export function sentWhen(iso: string): string {
+  return `${formatDate(iso)}, ${clockStamp(iso)}`;
+}
+
 function stamp(iso: string): string {
-  return `${formatDay(iso)} ${formatSlotTime(iso)}`;
+  return `${formatDay(iso)} ${clockStamp(iso)}`;
 }
 
 // The design's History is an event log. v1 keeps none, so this lists what the appointment itself holds, in the order it

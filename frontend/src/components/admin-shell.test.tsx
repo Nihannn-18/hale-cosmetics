@@ -89,6 +89,10 @@ describe("AdminShell", () => {
     expect(html).toContain("@max-[900px]/page:aria-[current=page]:glass-lens");
   });
 
+  it("keeps the strip as tall as its own content on a short page, and gives the leftover height to the page (not to the strip)", () => {
+    expect(render()).toContain("@max-[900px]/page:grid-rows-[auto_minmax(0,1fr)]");
+  });
+
   it("puts Sign out at the right end of the strip on a narrow page, and keeps it a 44 px target on a touch screen", () => {
     const html = render();
 

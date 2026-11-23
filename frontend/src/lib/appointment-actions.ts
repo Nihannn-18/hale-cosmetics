@@ -11,48 +11,71 @@ export type ActionDialog = {
   title: string;
   body: string;
   confirmLabel: string;
+  // The board's "Leave it" backs out of every dialog.
+  keepLabel: string;
   // clay is how the designs draw a move that says no.
   tone: "dark" | "clay";
+  // The round icon beside the title: a tick, a clock or a cross.
+  icon: "tick" | "clock" | "cross";
   fields: DialogField[];
+  // What a reason is for, over its box.
+  reasonLabel?: string;
+  // A warning in a clay box under the fields, for a move that cannot be undone.
+  warn?: string;
 };
 
-// The design's five dialogs, adapted to v1: the website sends the customer no message (CLAUDE.md), so nothing says the
-// customer "is told" (the owner has Message on WhatsApp instead), and rescheduling is an action that keeps the appointment
-// Confirmed, not a move to a Rescheduled status.
+// The board's five dialogs (Admin-v2-Core), adapted to v1: the website sends the customer no message (CLAUDE.md), so nothing says the
+// customer "is told" (the owner has Message on WhatsApp instead), and rescheduling is an action that keeps the appointment Confirmed, not
+// a move to a Rescheduled status. A confirmation also asks for who or what it uses (the board shows that only on Reschedule), because the
+// clash check of rule R3 runs against that resource.
 export const ACTION_DIALOGS: Record<AppointmentAction, ActionDialog> = {
   CONFIRM: {
     title: "Confirm this appointment",
-    body: "Choose when it happens and who or what it uses. The website sends the customer no message: tell them with Message on WhatsApp.",
-    confirmLabel: "Confirm appointment",
+    body: "This is the point at which a request becomes a booking. The website sends the customer no message: tell them with Message on WhatsApp.",
+    confirmLabel: "Confirm it",
+    keepLabel: "Leave it",
     tone: "dark",
+    icon: "tick",
     fields: ["when", "resource"],
   },
   REJECT: {
     title: "Reject this request",
-    body: "Give a short reason. It is kept for you and is not shown to the customer: tell them with Message on WhatsApp.",
-    confirmLabel: "Reject request",
+    body: "Nothing was booked, so nothing is being undone. The website sends the customer no message: tell them with Message on WhatsApp.",
+    confirmLabel: "Reject it",
+    keepLabel: "Leave it",
     tone: "clay",
+    icon: "cross",
     fields: ["reason"],
+    reasonLabel: "Why, for your own records",
+    warn: "A rejected request cannot be reopened. The customer would have to send a new one.",
   },
   RESCHEDULE: {
     title: "Reschedule",
-    body: "Pick a new date and time. The appointment stays Confirmed at the new time.",
-    confirmLabel: "Save new time",
+    body: "Pick a new day, time and staff or room. The status stays Confirmed and nothing is sent: tell the customer yourself with Message on WhatsApp.",
+    confirmLabel: "Move it",
+    keepLabel: "Leave it",
     tone: "dark",
+    icon: "clock",
     fields: ["when", "resource"],
   },
   CANCEL: {
     title: "Cancel this appointment",
-    body: "A reason is required and is kept on the record.",
-    confirmLabel: "Cancel appointment",
+    body: "The customer can see the new status with their reference. The website sends no message: tell them with Message on WhatsApp, and call as well if the time is close.",
+    confirmLabel: "Cancel it",
+    keepLabel: "Leave it",
     tone: "clay",
+    icon: "cross",
     fields: ["reason"],
+    reasonLabel: "Why, for your own records (required)",
+    warn: "Cancelling cannot be undone.",
   },
   COMPLETE: {
     title: "Mark as completed",
-    body: "This closes the appointment.",
-    confirmLabel: "Mark completed",
+    body: "Use this once the appointment has happened. This closes it.",
+    confirmLabel: "Mark it completed",
+    keepLabel: "Leave it",
     tone: "dark",
+    icon: "tick",
     fields: [],
   },
 };

@@ -13,7 +13,33 @@ type ViewProps = {
   onClose: () => void;
   // The move is on its way.
   busy?: boolean;
+  // A round 38 px icon before the title, and the words that sit under the title beside it (the dashboard's action dialogs,
+  // Admin-v2-Core). Without an icon the title stands alone, as in the shop's dialogs.
+  icon?: DialogIcon;
+  lead?: ReactNode;
   children: ReactNode;
+};
+
+export type DialogIcon = "tick" | "clock" | "cross";
+
+const ICONS: Record<DialogIcon, ReactNode> = {
+  tick: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 12.5 10 17.5 19 7" />
+    </svg>
+  ),
+  clock: (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 4.6a7.4 7.4 0 1 1 0 14.8 7.4 7.4 0 0 1 0-14.8Z" />
+      <path d="M12 8.4V12l2.6 1.8" />
+    </svg>
+  ),
+  cross: (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M6 6 18 18" />
+      <path d="M18 6 6 18" />
+    </svg>
+  ),
 };
 
 const CLOSE_ICON = (
@@ -23,7 +49,7 @@ const CLOSE_ICON = (
   </svg>
 );
 
-export function DialogView({ titleId, dialogRef, title, onClose, busy, children }: ViewProps) {
+export function DialogView({ titleId, dialogRef, title, onClose, busy, icon, lead, children }: ViewProps) {
   return (
     <dialog
       ref={dialogRef}
@@ -38,9 +64,19 @@ export function DialogView({ titleId, dialogRef, title, onClose, busy, children 
     >
       <div className="p-7">
         <div className="flex items-start justify-between gap-4">
-          <h2 id={titleId} className="t-h3">
-            {title}
-          </h2>
+          <div className="flex min-w-0 items-start gap-[13px]">
+            {icon ? (
+              <span className={`inline-flex size-[38px] flex-none items-center justify-center rounded-pill text-paper ${icon === "cross" ? "bg-clay" : "bg-ink"}`}>
+                {ICONS[icon]}
+              </span>
+            ) : null}
+            <div className="min-w-0">
+              <h2 id={titleId} className="t-h3">
+                {title}
+              </h2>
+              {lead}
+            </div>
+          </div>
           <button
             type="button"
             aria-label="Close"
@@ -74,8 +110,11 @@ type ActionViewProps = Omit<ViewProps, "title" | "onClose" | "busy"> & {
   tone: "ink" | "clay";
   // The move is on its way: both buttons wait for it.
   busy: boolean;
-  // The API's warning that the time or resource is taken (rule R3), drawn as a clay box.
+  // The API's warning that the time or resource is taken (rule R3), drawn as a clay box that begins "That time is already taken."
   clash: string | null;
+  // A warning under the fields, in a clay box, for a move that cannot be undone.
+  warn?: string;
+  icon?: DialogIcon;
   // Any other refusal, in the API's own words.
   error: string | null;
   onConfirm: () => void;
@@ -83,6 +122,7 @@ type ActionViewProps = Omit<ViewProps, "title" | "onClose" | "busy"> & {
 };
 
 // The dialog with the fields of a move in it: a title, a few words, the fields, a quiet button to back out next to the one that does it.
+// With an icon the few words sit under the title, beside the icon, as the dashboard's dialogs draw them.
 export function ActionDialogView({
   titleId,
   dialogRef,
@@ -93,19 +133,38 @@ export function ActionDialogView({
   tone,
   busy,
   clash,
+  warn,
+  icon,
   error,
   onConfirm,
   onCancel,
   children,
 }: ActionViewProps) {
+  const words = icon ? "mt-[7px] text-[15px] leading-[23px] text-ink-2" : "mt-2.5 t-body text-ink-2";
+
   return (
-    <DialogView titleId={titleId} dialogRef={dialogRef} title={title} onClose={onCancel} busy={busy}>
-      <p className="mt-2.5 t-body text-ink-2">{body}</p>
+    <DialogView
+      titleId={titleId}
+      dialogRef={dialogRef}
+      title={title}
+      onClose={onCancel}
+      busy={busy}
+      icon={icon}
+      lead={icon ? <p className={words}>{body}</p> : undefined}
+    >
+      {icon ? null : <p className={words}>{body}</p>}
+
+      {children ? <div className="mt-5 grid gap-[18px]">{children}</div> : null}
 
       {clash ? (
-        <div role="alert" className="mt-[18px] rounded-card border border-clay bg-clay-tint px-[18px] py-4">
-          <div className="t-small text-clay">{clash}</div>
-          <div className="mt-1.5 t-small text-ink-2">Choose another time or resource.</div>
+        <div role="alert" className="mt-3.5 flex items-start gap-2.5 rounded-card bg-clay-tint px-[15px] py-[13px]">
+          <svg className="mt-0.5 flex-none text-clay" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 7v6" />
+            <path d="M12 16.5h.01" />
+          </svg>
+          <div className="text-[14px] leading-[21px] text-clay">
+            <strong className="font-semibold">That time is already taken.</strong> <span className="text-ink-2">{clash} Pick another time, or another staff member or room.</span>
+          </div>
         </div>
       ) : null}
       {error ? (
@@ -113,10 +172,9 @@ export function ActionDialogView({
           {error}
         </p>
       ) : null}
+      {warn ? <div className="mt-[18px] rounded-card bg-clay-tint px-[15px] py-[13px] text-[14px] leading-[21px] text-clay">{warn}</div> : null}
 
-      {children ? <div className="mt-5 grid gap-[18px]">{children}</div> : null}
-
-      <div className="mt-[22px] flex flex-wrap justify-end gap-3">
+      <div className="mt-6 flex flex-wrap justify-end gap-2.5">
         <button type="button" disabled={busy} onClick={onCancel} className={dialogButton("quiet")}>
           {keepLabel}
         </button>

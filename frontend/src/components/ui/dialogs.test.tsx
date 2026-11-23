@@ -126,12 +126,41 @@ describe("ActionDialogView", () => {
     expect(html.match(/disabled=""/g)).toHaveLength(2);
   });
 
-  it("shows the API's clash warning (rule R3) in a clay box and says what to do", () => {
+  it("shows the API's clash warning (rule R3) in a clay box that says the time is taken, with the API's words, and what to do", () => {
     const html = view({ clash: "Dr Ayesha is already booked from 11:00 to 12:00." });
 
     expect(html).toMatch(/role="alert"[^>]*bg-clay-tint/);
+    expect(html).toMatch(/<strong class="font-semibold">That time is already taken\.<\/strong>/);
     expect(html).toContain("Dr Ayesha is already booked from 11:00 to 12:00.");
-    expect(html).toContain("Choose another time or resource.");
+    expect(html).toContain("Pick another time, or another staff member or room.");
+  });
+
+  it("draws the clash box under the fields, so the field that caused it is above it", () => {
+    const html = view({ clash: "Taken." });
+
+    expect(html.indexOf("the fields")).toBeLessThan(html.indexOf("That time is already taken."));
+  });
+
+  it("puts a round icon before the title and the words under it, when it has an icon (the dashboard's dialogs)", () => {
+    const html = view({ icon: "tick" });
+
+    expect(html).toMatch(/<span class="[^"]*size-\[38px\][^"]*bg-ink[^"]*">/);
+    expect(html.indexOf("size-[38px]")).toBeLessThan(html.indexOf("Confirm this appointment"));
+    expect(html.indexOf("Confirm this appointment")).toBeLessThan(html.indexOf("Choose when it happens."));
+    expect(html).toMatch(/<p class="mt-\[7px\][^"]*">Choose when it happens\./);
+  });
+
+  it("draws the icon of a move that says no in clay, and has none by default", () => {
+    expect(view({ icon: "cross", tone: "clay" })).toMatch(/size-\[38px\][^"]*bg-clay/);
+    expect(view({ icon: "clock" })).toContain("M12 8.4V12l2.6 1.8");
+    expect(view()).not.toContain("size-[38px]");
+  });
+
+  it("shows a warning for a move that cannot be undone, in a clay box under the fields", () => {
+    const html = view({ warn: "Cancelling cannot be undone." });
+
+    expect(html).toMatch(/<div class="[^"]*bg-clay-tint[^"]*text-clay[^"]*">Cancelling cannot be undone\.<\/div>/);
+    expect(view()).not.toContain("cannot be undone");
   });
 
   it("shows any other refusal in the API's own words", () => {

@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { AdminAppointmentList } from "@/components/admin-appointment-list";
-import { LoadError } from "@/components/load-error";
+import { AdminLoadError } from "@/components/admin-load-error";
 import { OrderPager } from "@/components/order-history";
 import { loadAdminAppointments } from "@/lib/admin-load";
 import { appointmentsHref, parseAppointmentStatus, parseAppointmentType } from "@/lib/admin-appointments";
 import { pagerFor, parsePage } from "@/lib/my-orders";
 
-export const metadata: Metadata = { title: "Appointment inbox" };
+export const metadata: Metadata = { title: "Appointments" };
 
-// The owner's appointment inbox: newest first, in pages of 20, optionally of one status and one type (?status=REQUESTED&type=
+// The owner's appointments list: newest first, in pages of 20, optionally of one status and one type (?status=REQUESTED&type=
 // TREATMENT). Each row opens the appointment. Requests are only requests until the owner confirms them (rule R2).
 export default async function AppointmentsPage({ searchParams }: PageProps<"/admin/appointments">) {
   const params = await searchParams;
@@ -23,7 +23,7 @@ export default async function AppointmentsPage({ searchParams }: PageProps<"/adm
   if (result.status === "ready" && result.appointments.length === 0 && page > 1) redirect(appointmentsHref({ status, type }));
 
   if (result.status !== "ready") {
-    return <LoadError title="We could not load the appointments.">Check your connection and try again.</LoadError>;
+    return <AdminLoadError title="We could not load the appointments" />;
   }
 
   return (

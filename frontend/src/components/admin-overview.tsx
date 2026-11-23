@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 
+import { AdminCard as Card } from "@/components/admin-card";
 import { StatusChip } from "@/components/ui/status-chip";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import type { AdminAppointmentRow } from "@/lib/admin-appointments";
@@ -9,19 +9,6 @@ import { askedFor, attentionTiles, lowStockLine, todayHeading, type Summary, typ
 
 // The colour of a tile's number in the board: amber for what waits on the owner, clay for what is running low, plain for the rest.
 const NUMBER: Record<TileTone, string> = { amber: "text-amber", plain: "text-ink", clay: "text-clay" };
-
-// Every other card here is this: a white box with a hairline, a heading row and what it holds.
-function Card({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <section className="rounded-card border border-line-1 bg-paper">
-      <div className="flex items-center justify-between gap-3 border-b border-line-1 px-[18px] py-4">
-        <h2 className="text-[16px] font-semibold">{title}</h2>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
 
 const LINK = "link-draw inline-flex items-center focus-visible:focus-ring pointer-coarse:min-h-11";
 

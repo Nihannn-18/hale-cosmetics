@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { AdminAppointmentDetail } from "@/components/admin-appointment-detail";
 import { AppointmentActions } from "@/components/appointment-actions";
-import { LoadError } from "@/components/load-error";
+import { AdminLoadError } from "@/components/admin-load-error";
 import { OutcomePanel } from "@/components/outcome-panel";
 import { SourceInvoiceActions } from "@/components/source-invoice-actions";
 import { loadAdminAppointment, loadAdminResources, loadLiveInvoice } from "@/lib/admin-load";
@@ -27,13 +27,12 @@ export default async function AppointmentPage({ params }: PageProps<"/admin/appo
   if (result.status === "error") {
     return (
       <div>
-        <Link
-          href="/admin/appointments"
-          className="text-[11px] uppercase tracking-[0.16em] text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
-        >
-          ← Appointment inbox
+        <Link href="/admin/appointments" className="link-draw inline-flex items-center text-[14px] text-ink-2 focus-visible:focus-ring pointer-coarse:min-h-11">
+          Appointments
         </Link>
-        <LoadError title="We could not load this appointment.">Check your connection and try again.</LoadError>
+        <div className="mt-3.5">
+          <AdminLoadError title="We could not load this appointment" />
+        </div>
       </div>
     );
   }
