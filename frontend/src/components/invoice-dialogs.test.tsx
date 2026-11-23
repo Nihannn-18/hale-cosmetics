@@ -19,46 +19,59 @@ function field(tree: ReturnType<typeof PaymentFields>, name: string) {
 }
 
 const controls = (html: string) => (html.match(/<(input|select|textarea)\b/g) ?? []).length;
+const button = (html: string, text: string) => html.match(new RegExp(`<button [^>]*>${text}<`))?.[0] ?? "";
 
+// The two dialogs of an invoice (Admin-v2-Billing): Record a payment and Void this invoice.
 describe("PaymentDialogView", () => {
   const view = (overrides: Partial<Parameters<typeof PaymentDialogView>[0]> = {}) =>
     renderToStaticMarkup(<PaymentDialogView form={PAYMENT} errors={{}} {...shell} {...overrides} />);
 
-  it("has the design's title, words and button", () => {
+  it("has the board's title, words, card icon and buttons: 'Record it' and 'Leave it'", () => {
     const html = view();
 
     expect(html).toContain("Record a payment");
-    expect(html).toContain("Payments are recorded against the invoice. The document itself is unchanged.");
-    expect(html).toContain(">Record payment<");
-    expect(html).toContain(">Cancel<");
+    expect(html).toContain("This is money you have already received. Recording it moves the invoice to Partially paid or Paid. The document itself is unchanged.");
+    expect(html).toContain("M4.5 8h15v9h-15z");
+    expect(html).toContain(">Record it<");
+    expect(html).toContain(">Leave it<");
+    expect(html).not.toContain(">Cancel<");
   });
 
-  it("is a dark button, not the clay of a move that says no", () => {
+  it("is an ink button and an ink icon, not the clay of a move that says no", () => {
     const html = view();
 
-    expect(html).toMatch(/bg-espresso-900[^>]*>Record payment</);
-    expect(html).not.toContain("bg-clay-500");
+    expect(button(html, "Record it")).toContain("bg-ink");
+    expect(html).not.toContain("bg-clay");
   });
 
-  it("has the design's three fields, Amount, Method and Date, then the bank's reference", () => {
+  it("has the board's four fields in its order: the amount received, the date, how, and the reference", () => {
     const html = view();
+    const labels = ["Amount received (Rs.)", "Date", "How", "Reference"].map((label) => html.indexOf(`>${label}<`));
 
-    const labels = ["Amount (Rs.)", "Method", "Date", "Reference (optional)"].map((label) => html.indexOf(`>${label}<`));
     expect(labels.every((position) => position > -1)).toBe(true);
     expect([...labels].sort((a, b) => a - b)).toEqual(labels);
     expect(controls(html)).toBe(4);
   });
 
-  it("shows what the form holds: the balance, the way, the date", () => {
-    const html = view();
+  it("sits the fields in two columns, one when the dialog is narrow", () => {
+    expect(view()).toContain("grid gap-3.5 min-[420px]:grid-cols-2");
+  });
 
-    // The attributes of the input with this name, in whatever order they come.
+  it("says under the amount what less than the full amount does, as the board does", () => {
+    expect(view()).toContain("Less than the full amount makes it Partially paid.");
+  });
+
+  it("shows what the form holds: the balance, the date, the way", () => {
+    const html = view();
     const tag = (name: string) => html.match(new RegExp(`<input [^>]*name="${name}"[^>]*>`))?.[0] ?? "";
+
     expect(tag("amount")).toContain('value="7950"');
+    expect(tag("amount")).toContain('inputMode="decimal"');
     expect(tag("date")).toContain('type="date"');
     expect(tag("date")).toContain('value="2026-11-19"');
     expect(html).toContain('<option value="CASH" selected="">Cash</option>');
     expect(html).toContain('<option value="BANK_TRANSFER">Bank transfer</option>');
+    expect(tag("reference")).toContain('placeholder="Their transfer reference"');
   });
 
   it("shows the bank transfer when that is what the form holds", () => {
@@ -78,21 +91,37 @@ describe("PaymentDialogView", () => {
     expect(html.match(/role="alert"/g)).toHaveLength(4);
   });
 
-  it("says the API's word for the whole form when no field is to blame", () => {
-    expect(view({ error: "A void invoice accepts no payments." })).toContain("A void invoice accepts no payments.");
+  it("says the API's word for the whole form when no field is to blame, such as more than is owed (rule R4)", () => {
+    const html = view({ error: "The payment is more than the balance: 4700.00 is still owed." });
+
+    expect(html).toMatch(/<p[^>]*role="alert"[^>]*>The payment is more than the balance: 4700\.00 is still owed\.</);
   });
 
   it("waits while the payment is being sent", () => {
     const html = view({ busy: true });
 
     expect(html).toContain("Saving…");
-    expect(html).toContain("disabled");
+    expect(html).toContain('aria-busy="true"');
+    expect(button(html, "Leave it")).toContain("disabled");
+  });
+
+  it("does the move on Record it and backs out on Leave it, through the handlers it is given", () => {
+    const onConfirm = vi.fn();
+    const onClose = vi.fn();
+    const tree = PaymentDialogView({ form: PAYMENT, errors: {}, ...shell, onConfirm, onClose });
+    const dialog = findAll(tree, (element) => (element.props.words as { confirmLabel?: string } | undefined)?.confirmLabel === "Record it")[0].props as { onConfirm: () => void; onClose: () => void };
+
+    dialog.onConfirm();
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    dialog.onClose();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
 
 describe("PaymentFields", () => {
-  const fields = () => PaymentFields({ form: PAYMENT, errors: {}, onField: onField });
   const onField = vi.fn();
+  const fields = () => PaymentFields({ form: PAYMENT, errors: {}, onField });
 
   it("tells the form what was typed in each field", () => {
     onField.mockClear();
@@ -110,47 +139,64 @@ describe("PaymentFields", () => {
       ["reference", "TXN-1"],
     ]);
   });
-
-  it("helps with the amount and the reference", () => {
-    const html = renderToStaticMarkup(<PaymentFields form={PAYMENT} errors={{}} onField={noop} />);
-
-    expect(html).toContain("inputMode=\"decimal\"");
-    expect(html).toContain("The bank&#x27;s reference for a transfer");
-  });
 });
 
 describe("VoidDialogView", () => {
   const view = (overrides: Partial<Parameters<typeof VoidDialogView>[0]> = {}) =>
     renderToStaticMarkup(<VoidDialogView form={VOID} errors={{}} {...shell} {...overrides} />);
 
-  it("has the design's title, words and button", () => {
+  it("has the board's title, words, cross icon and buttons: 'Void it' and 'Leave it'", () => {
     const html = view();
 
     expect(html).toContain("Void this invoice");
-    expect(html).toContain("A voided invoice is kept and clearly marked Void. Recorded payments stay on the record. A reason is required.");
-    expect(html).toContain(">Void invoice<");
-    expect(html).toContain(">Cancel<");
+    expect(html).toContain("Use this for an invoice raised in error, or for an order that was cancelled. Recorded payments stay on the record.");
+    expect(html).toContain("M6 6 18 18");
+    expect(html).toContain(">Void it<");
+    expect(html).toContain(">Leave it<");
   });
 
-  it("draws the button clay, as the design does for a move that says no", () => {
-    expect(view()).toMatch(/bg-clay-500[^>]*>Void invoice</);
-  });
-
-  it("has one field, the design's Reason (required)", () => {
+  it("draws the move and the icon clay, as the board does for a move that says no", () => {
     const html = view();
 
-    expect(html).toContain(">Reason (required)<");
+    expect(button(html, "Void it")).toContain("bg-clay text-paper");
+    expect(html).toMatch(/<span class="[^"]*bg-clay[^"]*">/);
+  });
+
+  it("warns, in a clay box, that voiding cannot be undone and what stays", () => {
+    const html = view();
+
+    expect(html).toMatch(
+      /<div class="[^"]*bg-clay-tint[^"]*text-clay[^"]*">Voiding cannot be undone\. The invoice stays in the list with a Void chip so the numbering has no gaps, and no payment can be recorded against it afterwards\.<\/div>/,
+    );
+  });
+
+  it("has one field, the reason, and says it is required where the board says Optional, because the API requires it", () => {
+    const html = view();
+
+    expect(html).toContain(">Why, for your own records (required)<");
+    expect(html).not.toContain("Optional");
     expect(controls(html)).toBe(1);
     expect(html).toMatch(/<textarea [^>]*name="reason"/);
   });
 
   it("puts a problem by the reason, and the API's word for the whole form by the buttons", () => {
     expect(view({ errors: { reason: "Say why the invoice is being voided." } })).toContain(">Say why the invoice is being voided.<");
-    expect(view({ error: "That invoice is already void." })).toContain("That invoice is already void.");
+    expect(view({ error: "That invoice is already void." })).toMatch(/<p[^>]*role="alert"[^>]*>That invoice is already void\.</);
   });
+});
 
-  it("warns, quietly, that it cannot be undone", () => {
-    expect(view()).toContain("This cannot be undone.");
+describe("VoidDialogView, its handlers", () => {
+  it("does the move on Void it and backs out on Leave it, through the handlers it is given", () => {
+    const onConfirm = vi.fn();
+    const onClose = vi.fn();
+    const tree = VoidDialogView({ form: VOID, errors: {}, ...shell, onConfirm, onClose });
+    const dialog = findAll(tree, (element) => (element.props.words as { confirmLabel?: string } | undefined)?.confirmLabel === "Void it")[0].props as { onConfirm: () => void; onClose: () => void };
+
+    dialog.onConfirm();
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
+    dialog.onClose();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
 

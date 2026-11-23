@@ -2,52 +2,55 @@
 
 import { useState } from "react";
 
-import { dashboardButton, outlineButton } from "@/components/button-styles";
-import { SavedNotice } from "@/components/form-controls";
+import { MOVE_BUTTON } from "@/components/admin-buttons";
 import { PaymentDialog, VoidDialog } from "@/components/invoice-dialogs";
+import { Notice } from "@/components/ui/notice";
 import { canRecordPayment, canVoid, pdfHref, type Invoice } from "@/lib/invoices";
+import { useTransientNotice } from "@/lib/use-transient-notice";
 
 export type InvoiceDialogKind = "payment" | "void";
 
 type ViewProps = {
-  invoice: Pick<Invoice, "id" | "invoiceNo" | "status" | "balance">;
+  invoice: Pick<Invoice, "id" | "invoiceNo" | "status" | "balance" | "voidedReason">;
   // The dialog that is open, if any.
   open: InvoiceDialogKind | null;
-  // What the last dialog did ("Payment recorded"), as the design's dark toast.
-  message: string | null;
+  // The notice that says what the last dialog did ("Payment recorded").
+  notice: { message: string; visible: boolean };
   onOpen: (kind: InvoiceDialogKind) => void;
   onClose: () => void;
   onSaved: (message: string) => void;
 };
 
-// Void is the design's clay outline. It is spelled out rather than built on the outline button, so that no two border colours
-// fight over which one wins.
-const VOID_BUTTON =
-  "inline-flex min-h-11 items-center justify-center rounded-md border border-clay-500/45 px-5 text-[12px] uppercase tracking-[0.14em] text-clay-700 transition-colors duration-(--motion-micro) ease-hale hover:border-clay-500 disabled:opacity-60";
-
-// The owner's buttons on an invoice: the design's Record payment (dark) and Void (a clay outline), and a link to the PDF, which the
-// design lacks. The PDF opens in the browser's own viewer, which has Download and Print, so the page needs no print layout of its
-// own. Only what could work is offered: nothing is paid on a paid or void invoice, and a void one cannot be voided again (the API
-// decides, and refuses the rest). The part without hooks, so its handlers can be tested.
-export function InvoiceActionsView({ invoice, open, message, onOpen, onClose, onSaved }: ViewProps) {
+// The owner's buttons on an invoice (the "What you can do" card of Admin-v2-Billing): Record a payment (dark) and Void this invoice, and View PDF,
+// which the board lacks. The PDF opens in the browser's own viewer, which has Download and Print, so the page needs no print layout of its own.
+// Only what could work is offered: nothing is paid on a paid or void invoice, and a void one cannot be voided again (the API decides, and
+// refuses the rest). A void invoice says so, and why. The small print is the board's, without its claim that the owner approved the PDF
+// (only the owner can say that). The part without hooks, so its handlers can be tested.
+export function InvoiceActionsView({ invoice, open, notice, onOpen, onClose, onSaved }: ViewProps) {
   return (
     <div>
-      {message ? <SavedNotice>{message}</SavedNotice> : null}
-      <div className="flex flex-wrap items-center gap-[10px]">
-        <a href={pdfHref(invoice.id)} target="_blank" rel="noopener noreferrer" className={outlineButton}>
+      <Notice message={notice.message} visible={notice.visible} tone="app" placement="top-center" />
+      <div className="flex flex-col gap-2.5">
+        {canRecordPayment(invoice.status) ? (
+          <button type="button" onClick={() => onOpen("payment")} className={MOVE_BUTTON.primary}>
+            Record a payment
+          </button>
+        ) : null}
+        <a href={pdfHref(invoice.id)} target="_blank" rel="noopener noreferrer" className={MOVE_BUTTON.plain + " flex items-center"}>
           View PDF
         </a>
-        {canRecordPayment(invoice.status) ? (
-          <button type="button" onClick={() => onOpen("payment")} className={dashboardButton}>
-            Record payment
-          </button>
-        ) : null}
         {canVoid(invoice.status) ? (
-          <button type="button" onClick={() => onOpen("void")} className={VOID_BUTTON}>
-            Void
+          <button type="button" onClick={() => onOpen("void")} className={MOVE_BUTTON.plain}>
+            Void this invoice
           </button>
-        ) : null}
+        ) : (
+          <div className="rounded-card bg-clay-tint px-4 py-3.5 text-[14px] leading-[22px] text-ink-2">
+            This invoice is void. It stays in the list so the numbering has no gaps, and nothing can be recorded against it.
+            {invoice.voidedReason ? <div className="mt-2 whitespace-pre-line text-ink-3">{`Why: ${invoice.voidedReason}`}</div> : null}
+          </div>
+        )}
       </div>
+      <p className="mt-4 text-[13px] leading-5 text-ink-3">View PDF opens the printed A4 invoice, which your browser can print or download. Nothing here changes how it looks.</p>
 
       {open === "payment" ? <PaymentDialog invoiceId={invoice.id} balance={invoice.balance} onSaved={onSaved} onClose={onClose} /> : null}
       {open === "void" ? <VoidDialog invoiceId={invoice.id} onSaved={onSaved} onClose={onClose} /> : null}
@@ -57,19 +60,16 @@ export function InvoiceActionsView({ invoice, open, message, onOpen, onClose, on
 
 export function InvoiceActions({ invoice }: Pick<ViewProps, "invoice">) {
   const [open, setOpen] = useState<InvoiceDialogKind | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const notice = useTransientNotice();
 
   return (
     <InvoiceActionsView
       invoice={invoice}
       open={open}
-      message={message}
-      onOpen={(kind) => {
-        setMessage(null);
-        setOpen(kind);
-      }}
+      notice={{ message: notice.message, visible: notice.visible }}
+      onOpen={setOpen}
       onClose={() => setOpen(null)}
-      onSaved={setMessage}
+      onSaved={notice.show}
     />
   );
 }

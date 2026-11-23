@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AdminInvoiceDetail } from "@/components/admin-invoice-detail";
 import { InvoiceActions } from "@/components/invoice-actions";
-import { LoadError } from "@/components/load-error";
+import { AdminLoadError } from "@/components/admin-load-error";
 import { loadAdminInvoice } from "@/lib/admin-load";
 import { parseInvoiceId } from "@/lib/invoices";
 
@@ -19,25 +18,13 @@ export default async function InvoicePage({ params }: PageProps<"/admin/invoices
   const result = await loadAdminInvoice(id);
   if (result.status === "missing") notFound();
 
-  if (result.status === "error") {
-    return (
-      <div>
-        <Link
-          href="/admin/invoices"
-          className="text-[11px] uppercase tracking-[0.16em] text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
-        >
-          ← Invoices
-        </Link>
-        <LoadError title="We could not load this invoice.">Check your connection and try again.</LoadError>
-      </div>
-    );
-  }
+  if (result.status === "error") return <AdminLoadError title="We could not load this invoice" />;
 
   const { invoice } = result;
   return (
     <AdminInvoiceDetail
       invoice={invoice}
-      actions={<InvoiceActions invoice={{ id: invoice.id, invoiceNo: invoice.invoiceNo, status: invoice.status, balance: invoice.balance }} />}
+      actions={<InvoiceActions invoice={{ id: invoice.id, invoiceNo: invoice.invoiceNo, status: invoice.status, balance: invoice.balance, voidedReason: invoice.voidedReason }} />}
     />
   );
 }

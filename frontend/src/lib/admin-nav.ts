@@ -39,12 +39,14 @@ export function adminTitle(pathname: string): string {
 }
 
 // The grey line under the title in the top bar. The Overview has today's date; the lists the board draws say what they hold; the
-// rest have none yet (their boards come with their steps).
+// rest have none yet (their boards come with their steps). The Invoices board's "212 raised, 5 unpaid" needs figures a layout is not
+// sent, and an invoice's or a customer's own page is titled by a record the layout cannot see, so those have none.
 export function adminSubtitle(pathname: string, today: string): string {
   if (pathname === "/admin") return today;
   if (pathname === "/admin/appointments") return "Requests, confirmations and what has already happened";
   if (pathname === "/admin/orders") return "Everything placed through the shop";
   if (pathname === "/admin/calendar") return "Confirmed appointments";
+  if (pathname === "/admin/customers") return "Everyone who has ordered or asked for an appointment";
   return "";
 }
 

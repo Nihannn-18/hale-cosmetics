@@ -24,7 +24,7 @@ Knowing these avoids most surprises.
 
 1. **A request is not a booking.** A customer who asks for an appointment has only asked. It is **Requested** until you press **Confirm**. Nothing is promised to them before that.
 2. **An invoice is not a payment.** An invoice starts as **Unpaid**. It becomes **Partially paid** or **Paid** only when *you* record a payment.
-3. **It never sends messages.** There are no emails or texts. When you confirm, reject or change something, tell the customer yourself: on an order or an appointment page, press **Message on WhatsApp** and a chat opens with the message already written. Customers can look up their order or booking on the website with the reference number you gave them.
+3. **It never sends messages.** There are no emails or texts. When you confirm, reject or change something, tell the customer yourself: on an order, an invoice or an appointment page, press **Message on WhatsApp** and a chat opens with the message already written. Customers can look up their order or booking on the website with the reference number you gave them.
 4. **Prices come from the system.** A customer cannot change a price. If you change a product's price, orders and invoices that already exist keep the price they were made with.
 
 ## Adding a product
@@ -96,9 +96,9 @@ You can invoice an order and a completed appointment (a consultation or treatmen
 
 1. Open the order (or the Completed appointment) and press **Create an invoice**. Enter a **Discount (Rs.)** if you are giving one (or leave it empty), then **Create it**. The page says "Invoice created" and shows **View invoice** with its number (like `HC-0007`). Each order or appointment has one invoice at a time.
 2. The invoice opens as **Unpaid**. **View PDF** opens the printable invoice; use the browser's own download or print button.
-3. **Recording a payment.** When the customer pays, press **Record payment**: the **Amount (Rs.)** is already the balance (change it for a part payment), choose the **Method** (cash or bank transfer), the **Date**, and a **Reference** for a bank transfer if you like, then **Record payment**. The status becomes **Partially paid** while something is still owed and **Paid** when nothing is. You cannot record more than is owed.
-4. **If an invoice was made by mistake**, press **Void** and give a reason. A void invoice keeps its number and is marked **Void** on its PDF, and is never deleted. Then you can make a new invoice for the same order.
-5. **Invoices** lists all of them with their status; the **Overview** shows how many are unpaid and how much is owed.
+3. **Recording a payment.** When the customer pays, press **Record a payment**: the **Amount received (Rs.)** is already the balance (change it for a part payment), choose **How** (cash or bank transfer), the **Date**, and a **Reference** for a bank transfer if you like, then **Record it**. The status becomes **Partially paid** while something is still owed and **Paid** when nothing is. You cannot record more than is owed.
+4. **If an invoice was made by mistake**, press **Void this invoice**, give a reason, then **Void it**. A void invoice keeps its number and is marked **Void** on its PDF, and is never deleted. Then you can make a new invoice for the same order.
+5. **Invoices** lists all of them with their status, and **Outstanding** above the list says how much is still owed; the **Overview** shows how many are unpaid.
 
 ## Services (treatments)
 
@@ -106,7 +106,7 @@ You can invoice an order and a completed appointment (a consultation or treatmen
 
 ## Customers
 
-**Customers** lists everyone who has ordered, booked or registered. Search by name, email or phone. Open one to see their orders and bookings, and whether they may request a treatment and which consultation decided it.
+**Customers** lists everyone who has ordered, booked or registered. Search by name, email or phone. Open one to see their orders and appointments, and **Consultation on record**: whether they may request a treatment, which consultation decided it and your note on it. **Message on WhatsApp** on that page opens a chat that says hello.
 
 ## A simple routine
 

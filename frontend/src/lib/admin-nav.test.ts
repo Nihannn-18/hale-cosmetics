@@ -110,7 +110,7 @@ describe("adminTitle", () => {
   });
 });
 
-// The grey line under the title in the top bar: the board draws one on the Overview and on the two lists, and none elsewhere yet.
+// The grey line under the title in the top bar: the board draws one on the Overview, the lists of appointments, orders and customers, and the calendar.
 describe("adminSubtitle", () => {
   it("is today's date on the Overview", () => {
     expect(adminSubtitle("/admin", "Tuesday 8 December 2026")).toBe("Tuesday 8 December 2026");
@@ -119,6 +119,16 @@ describe("adminSubtitle", () => {
   it("says what the Appointments and Orders lists hold", () => {
     expect(adminSubtitle("/admin/appointments", "x")).toBe("Requests, confirmations and what has already happened");
     expect(adminSubtitle("/admin/orders", "x")).toBe("Everything placed through the shop");
+  });
+
+  it("says who the Customers list holds", () => {
+    expect(adminSubtitle("/admin/customers", "x")).toBe("Everyone who has ordered or asked for an appointment");
+    expect(adminSubtitle("/admin/customers/31", "x")).toBe("");
+  });
+
+  it("says nothing on the Invoices pages, whose board line needs figures a layout is not sent", () => {
+    expect(adminSubtitle("/admin/invoices", "x")).toBe("");
+    expect(adminSubtitle("/admin/invoices/8", "x")).toBe("");
   });
 
   it("says the Calendar holds confirmed appointments", () => {

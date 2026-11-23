@@ -1,23 +1,21 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  balanceText,
   canRecordPayment,
   canVoid,
-  formatIssuedDay,
+  formatIssuedDate,
   INVOICE_FILTERS,
   INVOICES_PAGE_SIZE,
   invoicesHref,
   invoiceStatusWord,
-  invoiceTone,
+  isNoMoney,
   MAX_SEARCH,
+  paidText,
   parseInvoiceId,
   parseInvoiceSearch,
   parseInvoiceStatus,
   paymentMethodWord,
-  paymentTitle,
   pdfHref,
-  sourceWord,
   type InvoiceStatus,
 } from "@/lib/invoices";
 
@@ -108,19 +106,12 @@ describe("parseInvoiceId", () => {
   });
 });
 
-describe("the words and tones of a status", () => {
+describe("the words of a status", () => {
   it("are the lifecycle's own words", () => {
     expect(invoiceStatusWord("UNPAID")).toBe("Unpaid");
     expect(invoiceStatusWord("PARTIALLY_PAID")).toBe("Partially paid");
     expect(invoiceStatusWord("PAID")).toBe("Paid");
     expect(invoiceStatusWord("VOID")).toBe("Void");
-  });
-
-  it("follow the design's chips: owed is gold, Paid is green, Void is clay", () => {
-    expect(invoiceTone("UNPAID")).toBe("pending");
-    expect(invoiceTone("PARTIALLY_PAID")).toBe("pending");
-    expect(invoiceTone("PAID")).toBe("good");
-    expect(invoiceTone("VOID")).toBe("bad");
   });
 });
 
@@ -142,65 +133,45 @@ describe("what the buttons offer", () => {
   });
 });
 
-describe("balanceText", () => {
-  it("is the amount still owed", () => {
-    expect(balanceText({ status: "UNPAID", balance: "13950.00" })).toBe("Rs. 13,950");
-    expect(balanceText({ status: "PARTIALLY_PAID", balance: "4700.50" })).toBe("Rs. 4,700.50");
+describe("isNoMoney", () => {
+  it("is true for an amount of nothing as the API writes it, however many zeros", () => {
+    for (const amount of ["0", "0.0", "0.00", "00.00", "0.000"]) expect(isNoMoney(amount), amount).toBe(true);
   });
 
-  it("is a dash when nothing is owed, as the design has it", () => {
-    expect(balanceText({ status: "PAID", balance: "0.00" })).toBe("—");
-    expect(balanceText({ status: "VOID", balance: "0.00" })).toBe("—");
-    expect(balanceText({ status: "PAID", balance: "0" })).toBe("—");
-  });
-
-  it("is a number all the same when the API's figure is a little odd", () => {
-    expect(balanceText({ status: "UNPAID", balance: "0.01" })).toBe("Rs. 0.01");
-    expect(balanceText({ status: "UNPAID", balance: "10.00" })).toBe("Rs. 10");
+  it("is false for any amount that is something, even a cent, and for text that is not an amount", () => {
+    for (const amount of ["0.01", "10.00", "100", "1.00", "", "-0.00", "0.00 ", " 0", "abc"]) expect(isNoMoney(amount), amount).toBe(false);
   });
 });
 
-describe("formatIssuedDay", () => {
-  const now = new Date("2026-11-19T06:00:00Z");
-
-  it("is the day and the month, as the design's list has it", () => {
-    expect(formatIssuedDay("2026-11-08", now)).toBe("08 Nov");
-    expect(formatIssuedDay("2026-01-31", now)).toBe("31 Jan");
+describe("paidText", () => {
+  it("is what has been received", () => {
+    expect(paidText({ paid: "6000.00" })).toBe("Rs. 6,000");
+    expect(paidText({ paid: "1650.50" })).toBe("Rs. 1,650.50");
+    expect(paidText({ paid: "0.01" })).toBe("Rs. 0.01");
   });
 
-  it("also says the year when it is not this year's, so an old invoice is not mistaken for a new one", () => {
-    expect(formatIssuedDay("2025-11-08", now)).toBe("08 Nov 2025");
-    expect(formatIssuedDay("2027-01-02", now)).toBe("02 Jan 2027");
+  it("is a dash when nothing has been received, as the board has it", () => {
+    expect(paidText({ paid: "0.00" })).toBe("—");
+    expect(paidText({ paid: "0" })).toBe("—");
   });
+});
 
-  it("goes by the year in Colombo, which is ahead of UTC", () => {
-    expect(formatIssuedDay("2027-01-01", new Date("2026-12-31T20:00:00Z"))).toBe("01 Jan");
-    expect(formatIssuedDay("2026-12-31", new Date("2026-12-31T20:00:00Z"))).toBe("31 Dec 2026");
+describe("formatIssuedDate", () => {
+  it("is the whole day, as the board writes it", () => {
+    expect(formatIssuedDate("2026-11-09")).toBe("09 Nov 2026");
+    expect(formatIssuedDate("2025-01-31")).toBe("31 Jan 2025");
   });
 
   it("is a dash for a date that is not one", () => {
-    expect(formatIssuedDay("2026-13-01", now)).toBe("—");
-    expect(formatIssuedDay("", now)).toBe("—");
+    expect(formatIssuedDate("2026-13-01")).toBe("—");
+    expect(formatIssuedDate("")).toBe("—");
   });
 });
 
-describe("paymentMethodWord and paymentTitle", () => {
-  it("name the two ways of paying", () => {
+describe("paymentMethodWord", () => {
+  it("names the two ways of paying", () => {
     expect(paymentMethodWord("CASH")).toBe("Cash");
     expect(paymentMethodWord("BANK_TRANSFER")).toBe("Bank transfer");
-  });
-
-  it("add the bank's reference when there is one", () => {
-    expect(paymentTitle({ method: "CASH", amount: "1.00", paidOn: "2026-11-08" })).toBe("Cash");
-    expect(paymentTitle({ method: "BANK_TRANSFER", amount: "1.00", paidOn: "2026-11-08", reference: "TXN-889123" })).toBe("Bank transfer · TXN-889123");
-    expect(paymentTitle({ method: "BANK_TRANSFER", amount: "1.00", paidOn: "2026-11-08" })).toBe("Bank transfer");
-  });
-});
-
-describe("sourceWord", () => {
-  it("says which kind of thing the invoice came from, with its reference", () => {
-    expect(sourceWord({ type: "ORDER", id: 55, refNo: "ORD-000055" })).toBe("Order ORD-000055");
-    expect(sourceWord({ type: "APPOINTMENT", id: 17, refNo: "BKG-2411-0062" })).toBe("Booking BKG-2411-0062");
   });
 });
 

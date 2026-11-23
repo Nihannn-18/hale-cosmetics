@@ -156,6 +156,15 @@ describe("ActionDialogView", () => {
     expect(view()).not.toContain("size-[38px]");
   });
 
+  it("has a card for recording a payment, drawn in ink like the document of an invoice", () => {
+    const html = view({ icon: "card" });
+
+    expect(html).toContain("M4.5 8h15v9h-15z");
+    expect(html).toContain("M4.5 11h15");
+    expect(html).toMatch(/size-\[38px\][^"]*bg-ink/);
+    expect(html).not.toContain("M7 4.5h7l4 4v11H7z");
+  });
+
   it("shows a warning for a move that cannot be undone, in a clay box under the fields", () => {
     const html = view({ warn: "Cancelling cannot be undone." });
 

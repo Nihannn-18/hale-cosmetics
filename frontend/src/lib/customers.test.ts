@@ -2,15 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import { aCustomer, aCustomerRow } from "@/lib/customer-fixtures";
 import {
+  awaitingNote,
   bookingName,
-  bookingWhen,
   consultationChip,
+  consultationEffect,
+  consultationRecordLine,
   CUSTOMERS_PAGE_SIZE,
   customersHref,
-  eligibilityLine,
   historyNote,
   parseCustomerId,
   parseCustomerSearch,
+  peopleLine,
 } from "@/lib/customers";
 
 describe("CUSTOMERS_PAGE_SIZE", () => {
@@ -64,76 +66,114 @@ describe("parseCustomerId", () => {
   });
 });
 
-// The Consultation column: the design's two chips, Eligible (green) and Consultation needed (gold). The API has one more state that
-// is not "needed", a consultation that found the customer not suitable, so that has a word of its own.
+// The Consultation column and the customer's chip: the outcome the owner recorded, in the board's words and the status chip's tones
+// (Admin-v2-Billing). The API has one more state than the board shows, an outcome that was revoked, so that has a word of its own.
 describe("consultationChip", () => {
-  it("says Eligible, in green, for a customer who may request a treatment", () => {
-    expect(consultationChip({ eligible: true })).toEqual({ word: "Eligible", tone: "good" });
-  });
-
-  it("says Consultation needed, in gold, when none is recorded, a follow-up is needed or the outcome was revoked", () => {
-    for (const reason of ["NO_CONSULTATION", "FOLLOW_UP_NEEDED", "REVOKED"] as const) {
-      expect(consultationChip({ eligible: false, reason }), reason).toEqual({ word: "Consultation needed", tone: "pending" });
-    }
+  it("says Suitable, in green, for a customer who may request a treatment", () => {
+    expect(consultationChip({ eligible: true })).toEqual({ word: "Suitable", tone: "done" });
   });
 
   it("says Not suitable, in clay, when the last outcome was that", () => {
-    expect(consultationChip({ eligible: false, reason: "NOT_SUITABLE" })).toEqual({ word: "Not suitable", tone: "bad" });
+    expect(consultationChip({ eligible: false, reason: "NOT_SUITABLE" })).toEqual({ word: "Not suitable", tone: "stopped" });
   });
 
-  it("is Consultation needed when the API says no and gives no reason", () => {
-    expect(consultationChip({ eligible: false })).toEqual({ word: "Consultation needed", tone: "pending" });
+  it("says Follow-up needed, in amber, when a new consultation is needed", () => {
+    expect(consultationChip({ eligible: false, reason: "FOLLOW_UP_NEEDED" })).toEqual({ word: "Follow-up needed", tone: "waiting" });
+  });
+
+  it("says Outcome revoked, in amber, when the owner took the outcome back", () => {
+    expect(consultationChip({ eligible: false, reason: "REVOKED" })).toEqual({ word: "Outcome revoked", tone: "waiting" });
+  });
+
+  it("says None on record, in grey, when nothing is recorded or the API gives no reason", () => {
+    expect(consultationChip({ eligible: false, reason: "NO_CONSULTATION" })).toEqual({ word: "None on record", tone: "neutral" });
+    expect(consultationChip({ eligible: false })).toEqual({ word: "None on record", tone: "neutral" });
+  });
+
+  it("goes by eligibility first, whatever reason comes with it", () => {
+    expect(consultationChip({ eligible: true, reason: "NOT_SUITABLE" })).toEqual({ word: "Suitable", tone: "done" });
   });
 });
 
-// The detail's line, as the design writes it: "Eligible — consultation 28 Oct 2026, suitable".
-describe("eligibilityLine", () => {
-  const record = (outcome: "SUITABLE" | "NOT_SUITABLE" | "FOLLOW_UP", revoked = false) => ({
+describe("consultationEffect", () => {
+  it("says what each outcome does to the treatment pages (rule R1)", () => {
+    expect(consultationEffect({ eligible: true })).toBe("The treatment pages are open for this customer, and they can request a treatment.");
+    expect(consultationEffect({ eligible: false, reason: "NOT_SUITABLE" })).toBe("The treatment pages stay closed for this customer.");
+    expect(consultationEffect({ eligible: false, reason: "FOLLOW_UP_NEEDED" })).toBe("A new consultation is needed before the treatment pages open.");
+    expect(consultationEffect({ eligible: false, reason: "REVOKED" })).toBe(
+      "The outcome was revoked, so the treatment pages stay closed until a new suitable outcome is recorded.",
+    );
+    expect(consultationEffect({ eligible: false, reason: "NO_CONSULTATION" })).toBe(
+      "No outcome has been recorded yet, so the treatment pages stay closed for this customer.",
+    );
+    expect(consultationEffect({ eligible: false })).toBe("No outcome has been recorded yet, so the treatment pages stay closed for this customer.");
+  });
+});
+
+// The line beside the chip, as the board writes it: "BKG-000031 · 14 Nov 2026".
+describe("consultationRecordLine", () => {
+  const record = (appointmentId: number, createdAt = "2026-10-28T09:00:00Z") => ({
     id: 5,
-    appointmentId: 12,
+    appointmentId,
     customerId: 31,
-    outcome,
-    revoked,
-    createdAt: "2026-10-28T09:00:00Z",
+    outcome: "SUITABLE" as const,
+    revoked: false,
+    createdAt,
+  });
+  const bookings = [
+    { id: 17, refNo: "BKG-000017" },
+    { id: 12, refNo: "BKG-000012" },
+  ];
+
+  it("is the consultation's reference and the day the outcome was recorded", () => {
+    expect(consultationRecordLine({ customerId: 31, eligible: true, reason: null, decidingRecord: record(12) }, bookings)).toBe("BKG-000012 · 28 Oct 2026");
   });
 
-  it("says Eligible with the consultation's date and its outcome", () => {
-    expect(eligibilityLine({ customerId: 31, eligible: true, reason: null, decidingRecord: record("SUITABLE") })).toBe(
-      "Eligible — consultation 28 Oct 2026, suitable",
-    );
-  });
-
-  it("says when the last outcome was not suitable", () => {
-    expect(eligibilityLine({ customerId: 31, eligible: false, reason: "NOT_SUITABLE", decidingRecord: record("NOT_SUITABLE") })).toBe(
-      "Not suitable — consultation 28 Oct 2026",
-    );
-  });
-
-  it("says when a follow-up is needed", () => {
-    expect(eligibilityLine({ customerId: 31, eligible: false, reason: "FOLLOW_UP_NEEDED", decidingRecord: record("FOLLOW_UP") })).toBe(
-      "Consultation needed — follow-up after 28 Oct 2026",
-    );
-  });
-
-  it("says when the outcome was revoked", () => {
-    expect(eligibilityLine({ customerId: 31, eligible: false, reason: "REVOKED", decidingRecord: record("SUITABLE", true) })).toBe(
-      "Consultation needed — the outcome of 28 Oct 2026 was revoked",
-    );
-  });
-
-  it("says when there has been no consultation", () => {
-    expect(eligibilityLine({ customerId: 31, eligible: false, reason: "NO_CONSULTATION" })).toBe("Consultation needed — none recorded yet");
+  it("is the day alone when the consultation is not among the bookings sent (an older one)", () => {
+    expect(consultationRecordLine({ customerId: 31, eligible: true, reason: null, decidingRecord: record(3) }, bookings)).toBe("28 Oct 2026");
   });
 
   it("goes by the date in Colombo, which is ahead of UTC", () => {
-    const late = { ...record("SUITABLE"), createdAt: "2026-10-28T20:00:00Z" };
-
-    expect(eligibilityLine({ customerId: 31, eligible: true, reason: null, decidingRecord: late })).toContain("29 Oct 2026");
+    expect(
+      consultationRecordLine({ customerId: 31, eligible: true, reason: null, decidingRecord: record(12, "2026-10-28T20:00:00Z") }, bookings),
+    ).toBe("BKG-000012 · 29 Oct 2026");
   });
 
-  it("leaves the date out rather than invent one when the record is missing", () => {
-    expect(eligibilityLine({ customerId: 31, eligible: true, reason: null })).toBe("Eligible");
-    expect(eligibilityLine({ customerId: 31, eligible: false, reason: "NOT_SUITABLE" })).toBe("Not suitable");
+  it("is nothing when no record decided it, rather than invent one", () => {
+    expect(consultationRecordLine({ customerId: 31, eligible: false, reason: "NO_CONSULTATION" }, bookings)).toBeNull();
+  });
+});
+
+describe("peopleLine", () => {
+  it("counts the people in the directory", () => {
+    expect(peopleLine(312, undefined)).toBe("312 people have ordered or asked for an appointment.");
+    expect(peopleLine(1, undefined)).toBe("1 person has ordered or asked for an appointment.");
+    expect(peopleLine(0, undefined)).toBe("0 people have ordered or asked for an appointment.");
+  });
+
+  it("counts those who match a search, and says what was searched for", () => {
+    expect(peopleLine(4, "Nethmi")).toBe("4 people match \u201cNethmi\u201d.");
+    expect(peopleLine(1, "077")).toBe("1 person matches \u201c077\u201d.");
+  });
+});
+
+describe("awaitingNote", () => {
+  it("counts the requests that wait for the owner's Confirm", () => {
+    expect(awaitingNote([{ status: "REQUESTED" }, { status: "COMPLETED" }, { status: "REQUESTED" }], 3)).toBe("2 awaiting confirmation");
+    expect(awaitingNote([{ status: "REQUESTED" }], 1)).toBe("1 awaiting confirmation");
+  });
+
+  it("says nothing when none wait", () => {
+    expect(awaitingNote([{ status: "CONFIRMED" }, { status: "CANCELLED" }], 2)).toBeNull();
+    expect(awaitingNote([], 0)).toBeNull();
+  });
+
+  it("says nothing when only the newest of many were sent, because the count could be short", () => {
+    expect(awaitingNote([{ status: "REQUESTED" }], 55)).toBeNull();
+  });
+
+  it("counts again once every booking is in hand", () => {
+    expect(awaitingNote([{ status: "REQUESTED" }, { status: "REQUESTED" }], 2)).toBe("2 awaiting confirmation");
   });
 });
 
@@ -145,7 +185,7 @@ describe("historyNote", () => {
 
   it("says how many are shown of how many when the newest are", () => {
     expect(historyNote(50, 55, "orders")).toBe("Showing the newest 50 of 55 orders.");
-    expect(historyNote(50, 52, "bookings")).toBe("Showing the newest 50 of 52 bookings.");
+    expect(historyNote(50, 52, "appointments")).toBe("Showing the newest 50 of 52 appointments.");
   });
 });
 
@@ -157,18 +197,6 @@ describe("bookingName", () => {
   it("is Consultation or Treatment when there is no service", () => {
     expect(bookingName({ type: "CONSULTATION" })).toBe("Consultation");
     expect(bookingName({ type: "TREATMENT" })).toBe("Treatment");
-  });
-});
-
-describe("bookingWhen", () => {
-  it("is the day the appointment is for, as the design writes it", () => {
-    const customer = aCustomer();
-
-    expect(bookingWhen(customer.appointments[0])).toBe("14 Nov");
-  });
-
-  it("is the confirmed day once there is one", () => {
-    expect(bookingWhen({ requestedStart: "2026-10-28T05:00:00Z", confirmedStart: "2026-10-29T05:30:00Z" })).toBe("29 Oct");
   });
 });
 

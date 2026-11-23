@@ -1,4 +1,3 @@
-import { colomboDate } from "@/lib/booking-time";
 import { formatPurchaseDate } from "@/lib/inventory";
 import { formatPrice } from "@/lib/money";
 import { publicApiBaseUrl } from "@/lib/public-config";
@@ -108,15 +107,6 @@ export function invoiceStatusWord(status: InvoiceStatus): string {
   }
 }
 
-// The design's chips: an invoice that is still owed is gold, a paid one is green, a void one is clay.
-export type InvoiceTone = "pending" | "good" | "bad";
-
-export function invoiceTone(status: InvoiceStatus): InvoiceTone {
-  if (status === "PAID") return "good";
-  if (status === "VOID") return "bad";
-  return "pending";
-}
-
 // What the buttons on an invoice offer. The API decides what is allowed (and answers 409 when it is not); these only keep out
 // what could never work: nothing is paid on a paid or void invoice, and a void one cannot be voided again.
 export const canRecordPayment = (status: InvoiceStatus): boolean => status === "UNPAID" || status === "PARTIALLY_PAID";
@@ -124,33 +114,19 @@ export const canVoid = (status: InvoiceStatus): boolean => status !== "VOID";
 
 const NOTHING = /^0+(\.0+)?$/;
 
-// The Balance column: what is still owed, or a dash when nothing is, as the design writes it. The text is the API's and is
-// only compared with zero as text, never turned into a number.
-export function balanceText(invoice: { status: InvoiceStatus; balance: string }): string {
-  return NOTHING.test(invoice.balance) ? "—" : formatPrice(invoice.balance);
-}
+// An amount of nothing, as the API writes it ("0.00"). Compared as text, never as a number.
+export const isNoMoney = (amount: string): boolean => NOTHING.test(amount);
 
-// The Issued column: "08 Nov" as the design has it. An invoice of another year also says the year, so an old one is not mistaken
-// for this year's; "this year" is Colombo's. A date that is not one is a dash.
-export function formatIssuedDay(issueDate: string, now: Date): string {
-  const full = formatPurchaseDate(issueDate);
-  return issueDate.slice(0, 4) === colomboDate(now.toISOString()).slice(0, 4) ? full.slice(0, 6) : full;
+// The Paid column: what has been received, or a dash when nothing has, as the board writes it. The text is the API's and is only compared
+// with zero as text, never turned into a number.
+export function paidText(invoice: { paid: string }): string {
+  return NOTHING.test(invoice.paid) ? "—" : formatPrice(invoice.paid);
 }
 
 export const formatIssuedDate = (issueDate: string): string => formatPurchaseDate(issueDate);
 
 export function paymentMethodWord(method: PaymentMethod): string {
   return method === "CASH" ? "Cash" : "Bank transfer";
-}
-
-// A payment's name in the history: the way it was paid, and the bank's reference when it has one.
-export function paymentTitle(payment: InvoicePayment): string {
-  return payment.reference ? `${paymentMethodWord(payment.method)} · ${payment.reference}` : paymentMethodWord(payment.method);
-}
-
-// "Order ORD-000055" or "Booking BKG-2411-0062": what the invoice came from.
-export function sourceWord(source: InvoiceSource): string {
-  return `${source.type === "ORDER" ? "Order" : "Booking"} ${source.refNo}`;
 }
 
 // The invoice as the API's PDF. It is shown in the browser's own viewer, which has Download and Print, and the login cookie

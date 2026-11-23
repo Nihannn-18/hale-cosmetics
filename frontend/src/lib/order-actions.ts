@@ -67,11 +67,12 @@ export async function moveOrder(id: number, status: OrderStatus, send: Send = se
 
 // "Message on WhatsApp" (A18): the API sends no messages in v1, so the owner reaches the customer through a chat that is
 // already started, built here from the phone as the API stores it (94771234567, the form wa.me wants). No link for
-// anything else, because a wrong number would open a chat with a stranger.
-export function whatsAppLink(phone: string, customerName: string, reference: string, subject = "order"): string | null {
+// anything else, because a wrong number would open a chat with a stranger. The greeting names what it is about (an order, an invoice, a
+// booking); on a customer's own page there is no reference, so it only says hello.
+export function whatsAppLink(phone: string, customerName: string, reference?: string, subject = "order"): string | null {
   if (!/^94\d{9}$/.test(phone)) return null;
   const first = customerName.trim().split(/\s+/)[0];
-  const about = `about your ${subject} ${reference}.`;
-  const greeting = first ? `Hello ${first}, this is HALE Cosmetics ${about}` : `Hello, this is HALE Cosmetics ${about}`;
+  const about = reference ? ` about your ${subject} ${reference}.` : ".";
+  const greeting = first ? `Hello ${first}, this is HALE Cosmetics${about}` : `Hello, this is HALE Cosmetics${about}`;
   return `https://wa.me/${phone}?text=${encodeURIComponent(greeting)}`;
 }

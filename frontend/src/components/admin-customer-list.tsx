@@ -1,57 +1,75 @@
 import Link from "next/link";
 
-import { EligibilityChip } from "@/components/eligibility-chip";
-import { SearchForm } from "@/components/search-form";
-import { consultationChip, type CustomerRow } from "@/lib/customers";
+import { AdminSearchForm } from "@/components/admin-search-form";
+import { Chip } from "@/components/ui/status-chip";
+import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
+import { consultationChip, peopleLine, type CustomerRow } from "@/lib/customers";
 import { formatLocalPhone } from "@/lib/phone";
 
-// The columns of the design: customer, phone, orders, bookings and consultation. Below 900px the Phone column is dropped (the phone
-// moves under the name) and the spacing is tighter, so the chip stays on a tablet screen instead of needing a sideways scroll. The
-// Consultation column never gets narrower than "Consultation needed" needs.
-const ROW =
-  "grid grid-cols-[1.4fr_0.5fr_0.6fr_minmax(11rem,1.4fr)] items-center gap-[10px] px-[14px] min-[900px]:grid-cols-[1.5fr_1.1fr_1fr_1fr_minmax(11rem,1.2fr)] min-[900px]:gap-[14px] min-[900px]:px-[18px]";
-
-// The Customers screen of the dashboard: a table where each row opens the customer. The design has no search; the API has one, so
-// the same box as on the Invoices screen is added. The counts and the eligibility are the API's own figures (rule R7, R1).
-export function AdminCustomerList({ customers, q }: { customers: CustomerRow[]; q: string | undefined }) {
+// The Customers list of the dashboard (Admin-v2-Billing): how many people there are beside the search box, then a table in a card where each
+// row opens the customer: the name (the link, stretched over its row) with the email under it, the phone, the orders and appointments they
+// have, the consultation chip, a chevron. Below 900 px of the page the rows stack. Every figure is the API's own (R7); the chip is the
+// outcome the owner recorded (R1). The board's "Last seen" column is not drawn: the customer list carries no such date.
+export function AdminCustomerList({ customers, q, total }: { customers: CustomerRow[]; q: string | undefined; total: number }) {
   return (
     <div>
-      <SearchForm action="/admin/customers" q={q} placeholder="Search by name, phone or email" label="Search customers" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {customers.length > 0 ? <p className="text-[14px] text-ink-3">{peopleLine(total, q)}</p> : null}
+        <AdminSearchForm action="/admin/customers" q={q} placeholder="Name, phone or email" label="Search customers" />
+      </div>
 
       {customers.length === 0 ? (
-        <p className="mt-[22px] text-[14px] text-espresso-900/68">{q ? `No customers match “${q}”.` : "There are no customers yet."}</p>
+        <div className="mt-4 rounded-card border border-line-1 bg-paper px-8 py-16 text-center">
+          <div className="text-[17px] font-semibold">{q ? `No customers match “${q}”` : "No customers yet"}</div>
+          <div className="mt-2 text-[14px] text-ink-3">{q ? "Try a name, a phone number or an email address, or clear the search." : "People appear here once they have ordered or asked for an appointment."}</div>
+        </div>
       ) : (
-        <div className="mt-[22px] overflow-x-auto rounded-md border border-hairline">
-          <div className="min-w-[460px]">
-            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
-              <div>Customer</div>
-              <div className="hidden min-[900px]:block">Phone</div>
-              <div>Orders</div>
-              <div>Bookings</div>
-              <div>Consultation</div>
-            </div>
-            {customers.map((customer) => {
-              const chip = consultationChip(customer.eligibility);
-              return (
-                <Link
-                  key={customer.id}
-                  href={`/admin/customers/${customer.id}`}
-                  className={`${ROW} border-b border-espresso-900/8 py-4 text-[14px] transition-colors duration-(--motion-micro) ease-hale last:border-b-0 hover:bg-sand-50`}
-                >
-                  <div className="min-w-0">
-                    {customer.fullName}
-                    <div className="mt-[3px] text-[11px] text-espresso-900/68 min-[900px]:hidden">{formatLocalPhone(customer.phone)}</div>
-                  </div>
-                  <div className="hidden text-espresso-900/70 min-[900px]:block">{formatLocalPhone(customer.phone)}</div>
-                  <div>{customer.orderCount}</div>
-                  <div>{customer.bookingCount}</div>
-                  <div>
-                    <EligibilityChip text={chip.word} tone={chip.tone} />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+        <div className="mt-4 overflow-hidden rounded-card border border-line-1 bg-paper">
+          <Table className="text-[14px]!">
+            <THead>
+              <tr>
+                <Th>Customer</Th>
+                <Th>Phone</Th>
+                <Th className="text-right">Orders</Th>
+                <Th className="text-right">Appointments</Th>
+                <Th>Consultation</Th>
+                <Th>
+                  <span className="sr-only">Open</span>
+                </Th>
+              </tr>
+            </THead>
+            <TBody>
+              {customers.map((customer) => {
+                const chip = consultationChip(customer.eligibility);
+                return (
+                  <Tr key={customer.id} className="relative cursor-pointer">
+                    <Td>
+                      <Link
+                        href={`/admin/customers/${customer.id}`}
+                        className="font-medium focus-visible:focus-ring after:absolute after:inset-0 after:content-[''] pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+                      >
+                        {customer.fullName}
+                      </Link>
+                      {customer.email ? <div className="text-[12px] text-ink-3">{customer.email}</div> : null}
+                    </Td>
+                    <Td className="whitespace-nowrap text-ink-2">{formatLocalPhone(customer.phone)}</Td>
+                    <Td className="text-right">{customer.orderCount}</Td>
+                    <Td className="text-right">{customer.bookingCount}</Td>
+                    <Td>
+                      <Chip tone={chip.tone} size="sm">
+                        {chip.word}
+                      </Chip>
+                    </Td>
+                    <Td className="text-right @max-[900px]/page:hidden">
+                      <svg className="inline text-ink-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m10 6 6 6-6 6" />
+                      </svg>
+                    </Td>
+                  </Tr>
+                );
+              })}
+            </TBody>
+          </Table>
         </div>
       )}
     </div>

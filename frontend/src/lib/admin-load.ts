@@ -142,7 +142,7 @@ export const loadAdminCustomers = (q: string | undefined, page: number) =>
   load(
     "the customers",
     () => adminGet<PageResponse<CustomerRow>>("/customers", { q, page: page - 1, size: CUSTOMERS_PAGE_SIZE }),
-    (result) => ({ customers: result.items, totalPages: result.totalPages }),
+    (result) => ({ customers: result.items, totalPages: result.totalPages, totalItems: result.totalItems }),
   );
 
 export const loadAdminCustomer = (id: number) =>
