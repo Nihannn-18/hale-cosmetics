@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  orderHistory,
   ADMIN_ORDERS_PAGE_SIZE,
   ORDER_FILTERS,
   fulfilmentWord,
   ordersHref,
   parseOrderId,
+  parseOrderSearch,
   parseStatusFilter,
   paymentWord,
 } from "@/lib/admin-orders";
@@ -102,5 +104,77 @@ describe("fulfilmentWord and paymentWord", () => {
     expect(fulfilmentWord("COLLECTION")).toBe("Collection");
     expect(paymentWord("CASH")).toBe("Cash");
     expect(paymentWord("BANK_TRANSFER")).toBe("Bank transfer");
+  });
+});
+
+describe("orderHistory", () => {
+  it("lists the steps that have a time, earliest first, each with the day, the year and the time in Colombo", () => {
+    const history = orderHistory([
+      { status: "PLACED", at: "2026-11-08T08:56:00Z" },
+      { status: "CONFIRMED", at: "2026-11-09T04:32:00Z" },
+      { status: "READY", at: null },
+      { status: "DISPATCHED", at: "2026-11-11T11:10:00Z" },
+      { status: "COMPLETED", at: null },
+      { status: "CANCELLED", at: null },
+    ]);
+
+    expect(history).toEqual([
+      { when: "08 Nov 2026 14.26", what: "Order placed through the shop." },
+      { when: "09 Nov 2026 10.02", what: "Confirmed." },
+      { when: "11 Nov 2026 16.40", what: "Marked dispatched." },
+    ]);
+  });
+
+  it("puts the steps in the order they happened, whatever order the API listed them in", () => {
+    const history = orderHistory([
+      { status: "CONFIRMED", at: "2026-11-09T04:32:00Z" },
+      { status: "PLACED", at: "2026-11-08T08:56:00Z" },
+    ]);
+
+    expect(history.map((item) => item.what)).toEqual(["Order placed through the shop.", "Confirmed."]);
+  });
+
+  it("words each kind of step, and does not name who did it (the order does not record that)", () => {
+    const all = orderHistory([
+      { status: "PLACED", at: "2026-11-01T04:00:00Z" },
+      { status: "CONFIRMED", at: "2026-11-02T04:00:00Z" },
+      { status: "READY", at: "2026-11-03T04:00:00Z" },
+      { status: "COMPLETED", at: "2026-11-04T04:00:00Z" },
+      { status: "CANCELLED", at: "2026-11-05T04:00:00Z" },
+    ]).map((item) => item.what);
+
+    expect(all).toEqual(["Order placed through the shop.", "Confirmed.", "Marked ready for collection.", "Marked completed.", "Cancelled."]);
+    for (const what of all) expect(what).not.toMatch(/ by /);
+  });
+
+  it("has nothing for an order with no steps", () => {
+    expect(orderHistory([])).toEqual([]);
+  });
+});
+
+describe("parseOrderSearch", () => {
+  it("takes what was typed, trimmed, and nothing when there is nothing to look for", () => {
+    expect(parseOrderSearch("  Nethmi ")).toBe("Nethmi");
+    expect(parseOrderSearch("")).toBeUndefined();
+    expect(parseOrderSearch("   ")).toBeUndefined();
+    expect(parseOrderSearch(undefined)).toBeUndefined();
+  });
+
+  it("takes the first when the address repeats it, and cuts one that is far too long", () => {
+    expect(parseOrderSearch(["a", "b"])).toBe("a");
+    expect(parseOrderSearch("x".repeat(500))).toHaveLength(100);
+  });
+});
+
+describe("ordersHref with a search", () => {
+  it("adds the search after the status and before the page", () => {
+    expect(ordersHref({ q: "Nethmi" })).toBe("/admin/orders?q=Nethmi");
+    expect(ordersHref({ status: "READY", q: "Nethmi", page: 3 })).toBe("/admin/orders?status=READY&q=Nethmi&page=3");
+    expect(ordersHref({ q: "077 1234" })).toBe("/admin/orders?q=077+1234");
+  });
+
+  it("leaves it out when there is none", () => {
+    expect(ordersHref({ status: "READY" })).toBe("/admin/orders?status=READY");
+    expect(ordersHref({})).toBe("/admin/orders");
   });
 });

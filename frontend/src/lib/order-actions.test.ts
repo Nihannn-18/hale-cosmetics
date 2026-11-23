@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { PostResult } from "@/lib/browser-api";
-import { actionLabel, doneMessage, moveOrder, whatsAppLink } from "@/lib/order-actions";
+import { actionLabel, CANCEL_DIALOG, doneMessage, moveOrder, ORDER_NOTE, whatsAppLink } from "@/lib/order-actions";
 
 // The owner's buttons are built from what the API says an order may do next (nextStatuses), so the rules live in one
 // place, the API. This only words them.
@@ -10,8 +10,8 @@ describe("actionLabel", () => {
     expect(actionLabel("CONFIRMED")).toBe("Confirm order");
     expect(actionLabel("READY")).toBe("Mark ready");
     expect(actionLabel("DISPATCHED")).toBe("Mark dispatched");
-    expect(actionLabel("COMPLETED")).toBe("Mark completed");
-    expect(actionLabel("CANCELLED")).toBe("Cancel order");
+    expect(actionLabel("COMPLETED")).toBe("Mark as completed");
+    expect(actionLabel("CANCELLED")).toBe("Cancel this order");
   });
 
   it("has a word for Placed too, though no move leads there", () => {
@@ -153,5 +153,17 @@ describe("whatsAppLink", () => {
     for (const bad of ["0771234567", "771234567", "+94771234567", "9477123456", "947712345678", "", "94 77 123 4567"]) {
       expect(whatsAppLink(bad, "Nimali", "ORD-000123"), bad).toBeNull();
     }
+  });
+});
+
+describe("CANCEL_DIALOG and ORDER_NOTE", () => {
+  it("are the board's words for cancelling an order, adapted to v1", () => {
+    expect(CANCEL_DIALOG).toMatchObject({ title: "Cancel this order", confirmLabel: "Cancel the order", keepLabel: "Leave it", warn: "Cancelling cannot be undone." });
+  });
+
+  it("never says the customer is told, that stock goes back or that an invoice is voided: v1 sends no message, keeps no finished-goods stock and voids nothing on its own", () => {
+    for (const text of [CANCEL_DIALOG.body, CANCEL_DIALOG.warn, ORDER_NOTE]) expect(text).not.toMatch(/is told|tells the customer|stock goes back|voided/i);
+    expect(CANCEL_DIALOG.body).toContain("Message on WhatsApp");
+    expect(ORDER_NOTE).toContain("Message on WhatsApp");
   });
 });

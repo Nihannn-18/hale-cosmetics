@@ -48,7 +48,9 @@ export default async function AppointmentPage({ params }: PageProps<"/admin/appo
       actions={
         <>
           <AppointmentActions appointment={appointment} resources={resources.status === "ready" ? resources.resources : []} />
-          <SourceInvoiceActions source={{ type: "APPOINTMENT", id: appointment.id }} invoice={invoice.invoice} canCreate={invoice.canCreate} />
+          <div className="mt-2.5 flex flex-col gap-2.5 empty:hidden">
+            <SourceInvoiceActions source={{ type: "APPOINTMENT", id: appointment.id }} reference={appointment.refNo} invoice={invoice.invoice} canCreate={invoice.canCreate} />
+          </div>
         </>
       }
       outcome={<OutcomePanel appointment={appointment} />}

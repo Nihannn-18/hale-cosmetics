@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { AdminOrderDetail } from "@/components/admin-order-detail";
-import { LoadError } from "@/components/load-error";
+import { AdminLoadError } from "@/components/admin-load-error";
 import { OrderActions } from "@/components/order-actions";
 import { SourceInvoiceActions } from "@/components/source-invoice-actions";
 import { loadAdminOrder, loadLiveInvoice } from "@/lib/admin-load";
@@ -25,13 +25,12 @@ export default async function OrderPage({ params }: PageProps<"/admin/orders/[id
   if (result.status === "error") {
     return (
       <div>
-        <Link
-          href="/admin/orders"
-          className="text-[11px] uppercase tracking-[0.16em] text-espresso-900/68 transition-colors duration-(--motion-micro) ease-hale hover:text-champagne-900"
-        >
-          ← Orders
+        <Link href="/admin/orders" className="link-draw inline-flex items-center text-[14px] text-ink-2 focus-visible:focus-ring pointer-coarse:min-h-11">
+          Orders
         </Link>
-        <LoadError title="We could not load this order.">Check your connection and try again.</LoadError>
+        <div className="mt-3.5">
+          <AdminLoadError title="We could not load this order" />
+        </div>
       </div>
     );
   }
@@ -41,11 +40,12 @@ export default async function OrderPage({ params }: PageProps<"/admin/orders/[id
   return (
     <AdminOrderDetail
       order={order}
+      invoiceStatus={invoice.invoice?.status ?? null}
       actions={
-        <>
-          <OrderActions order={order} />
-          <SourceInvoiceActions source={{ type: "ORDER", id: order.id }} invoice={invoice.invoice} canCreate={invoice.canCreate} />
-        </>
+        <OrderActions
+          order={order}
+          middle={<SourceInvoiceActions source={{ type: "ORDER", id: order.id }} reference={order.orderNo} total={order.total} invoice={invoice.invoice} canCreate={invoice.canCreate} />}
+        />
       }
     />
   );

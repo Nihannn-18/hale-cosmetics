@@ -125,7 +125,7 @@ describe("the dashboard's order loaders", () => {
   it("ask for a page of orders, counted from 0 for the API, with the status filter, and pass the login cookie on", async () => {
     const fetchMock = mockFetch(async () => Response.json({ items: [orderRow], page: 1, size: 20, totalItems: 25, totalPages: 2 }));
 
-    const result = await loadAdminOrders("PLACED", 2);
+    const result = await loadAdminOrders("PLACED", undefined, 2);
 
     expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/orders?status=PLACED&page=1&size=20");
     expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
@@ -135,9 +135,17 @@ describe("the dashboard's order loaders", () => {
   it("leave the status out of the request when there is no filter", async () => {
     const fetchMock = mockFetch(async () => Response.json({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 }));
 
-    await loadAdminOrders(undefined, 1);
+    await loadAdminOrders(undefined, undefined, 1);
 
     expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/orders?page=0&size=20");
+  });
+
+  it("pass a search on to the API, with the status, so it matches the number, the name or the phone", async () => {
+    const fetchMock = mockFetch(async () => Response.json({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 }));
+
+    await loadAdminOrders("READY", "Nethmi", 3);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/orders?status=READY&q=Nethmi&page=2&size=20");
   });
 
   it("ask for one order by its id", async () => {
@@ -155,13 +163,13 @@ describe("the dashboard's order loaders", () => {
 
     mockFetch(async () => new Response("", { status: 503 }));
     expect(await loadAdminOrder(7)).toEqual({ status: "error" });
-    expect(await loadAdminOrders(undefined, 1)).toEqual({ status: "error" });
+    expect(await loadAdminOrders(undefined, undefined, 1)).toEqual({ status: "error" });
   });
 
   it("send a lapsed login to sign in again", async () => {
     mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
 
-    await expect(loadAdminOrders(undefined, 1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
+    await expect(loadAdminOrders(undefined, undefined, 1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
     await expect(loadAdminOrder(7)).rejects.toThrow("NEXT_REDIRECT /admin/login");
   });
 });

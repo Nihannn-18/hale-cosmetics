@@ -17,10 +17,11 @@ const ORDER: InvoiceSourceRef = { type: "ORDER", id: 55 };
 const APPOINTMENT: InvoiceSourceRef = { type: "APPOINTMENT", id: 17 };
 
 describe("the dialog's words", () => {
-  it("say what the invoice will copy, and the button is the design's", () => {
+  it("say what the invoice will be, and the button is the board's", () => {
     expect(CREATE_DIALOG.title).toBe("Create an invoice");
-    expect(CREATE_DIALOG.body).toContain("copies the lines and prices as they are now");
-    expect(CREATE_DIALOG.confirmLabel).toBe("Create invoice");
+    expect(CREATE_DIALOG.body).toContain("at the prices as they are now, so a later price change never alters it");
+    expect(CREATE_DIALOG.body).toContain("It starts unpaid; you record the payment when it arrives.");
+    expect(CREATE_DIALOG.confirmLabel).toBe("Create it");
     expect(DONE).toBe("Invoice created");
   });
 });

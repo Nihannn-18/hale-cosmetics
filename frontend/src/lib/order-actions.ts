@@ -8,8 +8,8 @@ const LABELS: Record<OrderStatus, string> = {
   CONFIRMED: "Confirm order",
   READY: "Mark ready",
   DISPATCHED: "Mark dispatched",
-  COMPLETED: "Mark completed",
-  CANCELLED: "Cancel order",
+  COMPLETED: "Mark as completed",
+  CANCELLED: "Cancel this order",
 };
 
 const DONE: Record<OrderStatus, string> = {
@@ -20,6 +20,21 @@ const DONE: Record<OrderStatus, string> = {
   COMPLETED: "Order marked completed",
   CANCELLED: "Order cancelled",
 };
+
+// The dialog that asks before an order is cancelled (Admin-v2-Core, "Cancel this order"). The board says the customer "is told", that stock goes back and
+// that any invoice is voided; v1 sends no message, keeps no finished-goods stock and does not void an invoice for the owner, so none of that
+// is said, and the board's reason box is not drawn because the API's status change takes no reason.
+export const CANCEL_DIALOG = {
+  title: "Cancel this order",
+  body: "The order stays in the list, marked Cancelled. The website sends the customer no message: tell them with Message on WhatsApp.",
+  confirmLabel: "Cancel the order",
+  keepLabel: "Leave it",
+  warn: "Cancelling cannot be undone.",
+} as const;
+
+// The small print under the buttons: what a move does, in v1's words (the board says the customer "is told").
+export const ORDER_NOTE =
+  "Moving an order forward changes what the customer sees when they track it. The website sends them nothing: tell them with Message on WhatsApp. Cancelling cannot be undone.";
 
 export function actionLabel(status: OrderStatus): string {
   return LABELS[status];

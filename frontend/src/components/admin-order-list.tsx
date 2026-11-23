@@ -1,72 +1,102 @@
 import Link from "next/link";
 
-import { StatusBadge } from "@/components/status-badge";
-import { ORDER_FILTERS, ordersHref, type AdminOrderRow } from "@/lib/admin-orders";
+import { AdminSearchForm } from "@/components/admin-search-form";
+import { FilterPill } from "@/components/ui/filter-pill";
+import { StatusChip } from "@/components/ui/status-chip";
+import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
+import { fulfilmentWord, ORDER_FILTERS, ordersHref, paymentWord, type AdminOrderRow } from "@/lib/admin-orders";
+import { clockStamp } from "@/lib/admin-appointments";
 import { formatPrice } from "@/lib/money";
-import { formatDate, statusWord } from "@/lib/order-status";
+import { formatDay, statusWord } from "@/lib/order-status";
 import type { OrderStatus } from "@/lib/orders";
+import { formatLocalPhone } from "@/lib/phone";
 
-// The columns of the design: reference, customer, date, total and status. Below 900px the Date column is dropped (the date
-// moves under the customer's name), so Status stays on a tablet screen instead of needing a sideways scroll.
-const ROW =
-  "grid grid-cols-[1.1fr_1.5fr_0.9fr_1fr] items-center gap-[14px] px-[18px] min-[900px]:grid-cols-[1.1fr_1.5fr_1fr_0.9fr_1fr]";
+// What the list says when it has no rows: it names the search and the status, so the owner knows what to change.
+function emptyTitle(status: OrderStatus | undefined, q: string | undefined): string {
+  const what = status ? `${statusWord(status).toLowerCase()} orders` : "orders";
+  return q ? `No ${what} match "${q}"` : status ? `No ${what}` : "No orders yet";
+}
 
-const PILL = "inline-flex min-h-[34px] items-center rounded-[3px] border px-[13px] text-[12px] transition-colors duration-(--motion-micro) ease-hale";
-
-// The Orders screen of the dashboard: filter pills (the chosen one is dark), then a table where each row opens the order.
-// Totals are the API's own figures, formatted and never added up (rule R7).
-export function AdminOrderList({ orders, status }: { orders: AdminOrderRow[]; status: OrderStatus | undefined }) {
+// The Orders list of the dashboard (Admin-v2-Core): the status pills, then a table in a card where each row opens the order: reference in the
+// mono face (the link, stretched over its row), customer with their phone, when it was placed, how it goes, how the customer said they would
+// pay, the total at the right, the status chip, and a chevron. Totals are the API's own figures, formatted and never added up (rule R7).
+// Below 900 px of the page the rows stack. The board's counts on the pills are not drawn (the API sends a page at a time, so the
+// page cannot know a total). The search box is a plain form (`?q=`) that the API matches to the number, the name or the phone, and the pills
+// keep it. The board's Payment column, which shows an invoice's status (Unpaid, Paid), needs data the list does not
+// carry: the column here is how the customer chose to pay, in plain words and not a chip, so it cannot be read as a payment status (R4).
+export function AdminOrderList({ orders, status, q }: { orders: AdminOrderRow[]; status: OrderStatus | undefined; q?: string }) {
   return (
     <div>
-      <nav aria-label="Filter by status" className="flex flex-wrap gap-[10px]">
-        {ORDER_FILTERS.map((filter) => {
-          const chosen = filter.status === status;
-          return (
-            <Link
-              key={filter.label}
-              href={ordersHref({ status: filter.status })}
-              aria-current={chosen ? "page" : undefined}
-              className={`${PILL} ${chosen ? "border-espresso-900 bg-espresso-900 text-ivory" : "border-espresso-900/20 hover:border-espresso-900/50"}`}
-            >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
+          {ORDER_FILTERS.map((filter) => (
+            <FilterPill key={filter.label} href={ordersHref({ status: filter.status, q })} selected={filter.status === status}>
               {filter.label}
-            </Link>
-          );
-        })}
-      </nav>
+            </FilterPill>
+          ))}
+        </nav>
+        <AdminSearchForm
+          action="/admin/orders"
+          q={q}
+          placeholder="Reference, name or phone"
+          label="Search orders"
+          keep={status ? { name: "status", value: status } : undefined}
+        />
+      </div>
 
       {orders.length === 0 ? (
-        <p className="mt-[22px] text-[14px] text-espresso-900/68">
-          {status ? `There are no ${statusWord(status).toLowerCase()} orders.` : "There are no orders yet."}
-        </p>
+        <div className="mt-4 rounded-card border border-line-1 bg-paper px-8 py-16 text-center">
+          <div className="text-[17px] font-semibold">{emptyTitle(status, q)}</div>
+          <div className="mt-2 text-[14px] text-ink-3">{status || q ? "Try another status, or clear the search." : "Orders placed through the shop appear here."}</div>
+        </div>
       ) : (
-        <div className="mt-[22px] overflow-x-auto rounded-md border border-hairline">
-          <div className="min-w-[480px]">
-            <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
-              <div>Reference</div>
-              <div>Customer</div>
-              <div className="hidden min-[900px]:block">Date</div>
-              <div>Total</div>
-              <div>Status</div>
-            </div>
-            {orders.map((order) => (
-              <Link
-                key={order.id}
-                href={`/admin/orders/${order.id}`}
-                className={`${ROW} border-b border-espresso-900/8 py-4 text-[14px] transition-colors duration-(--motion-micro) ease-hale last:border-b-0 hover:bg-sand-50`}
-              >
-                <div className="font-mono text-[12px]">{order.orderNo}</div>
-                <div className="min-w-0">
-                  {order.customerName}
-                  <div className="mt-[3px] text-[11px] text-espresso-900/68 min-[900px]:hidden">{formatDate(order.createdAt)}</div>
-                </div>
-                <div className="hidden text-espresso-900/70 min-[900px]:block">{formatDate(order.createdAt)}</div>
-                <div>{formatPrice(order.total)}</div>
-                <div>
-                  <StatusBadge status={order.status} />
-                </div>
-              </Link>
-            ))}
-          </div>
+        <div className="mt-4 overflow-hidden rounded-card border border-line-1 bg-paper">
+          <Table className="text-[14px]!">
+            <THead>
+              <tr>
+                <Th>Reference</Th>
+                <Th>Customer</Th>
+                <Th>Placed</Th>
+                <Th>How</Th>
+                <Th>Pays by</Th>
+                <Th className="text-right">Total</Th>
+                <Th>Status</Th>
+                <Th>
+                  <span className="sr-only">Open</span>
+                </Th>
+              </tr>
+            </THead>
+            <TBody>
+              {orders.map((order) => (
+                <Tr key={order.id} className="relative cursor-pointer">
+                  <Td className="whitespace-nowrap font-ref text-[13px]">
+                    <Link
+                      href={`/admin/orders/${order.id}`}
+                      className="focus-visible:focus-ring after:absolute after:inset-0 after:content-[''] pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center"
+                    >
+                      {order.orderNo}
+                    </Link>
+                  </Td>
+                  <Td className="whitespace-nowrap">
+                    <div>{order.customerName}</div>
+                    <div className="text-[12px] text-ink-3">{formatLocalPhone(order.customerPhone)}</div>
+                  </Td>
+                  <Td className="whitespace-nowrap text-ink-3">{`${formatDay(order.createdAt)}, ${clockStamp(order.createdAt)}`}</Td>
+                  <Td className="whitespace-nowrap text-ink-2">{fulfilmentWord(order.fulfilmentType)}</Td>
+                  <Td className="whitespace-nowrap text-ink-2">{paymentWord(order.paymentPreference)}</Td>
+                  <Td className="whitespace-nowrap text-right font-medium">{formatPrice(order.total)}</Td>
+                  <Td>
+                    <StatusChip kind="order" status={order.status} size="sm" />
+                  </Td>
+                  <Td className="text-right @max-[900px]/page:hidden">
+                    <svg className="inline text-ink-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m10 6 6 6-6 6" />
+                    </svg>
+                  </Td>
+                </Tr>
+              ))}
+            </TBody>
+          </Table>
         </div>
       )}
     </div>

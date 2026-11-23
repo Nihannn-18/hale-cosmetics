@@ -42,10 +42,10 @@ To change a product (price, photo, wording), open it from **Products**, change i
 An order goes through these steps: **Placed**, **Confirmed**, then **Ready** (for collection) or **Dispatched** (for delivery), then **Completed**. It can be **Cancelled** only while it is Placed or Confirmed.
 
 1. **Orders** lists the newest first. Click the filter at the top (for example **Placed**) to see only those, or use the search box (an order number, a customer's name, or part of their phone number typed any way).
-2. Open the order. You see who ordered, their phone, email and delivery address, what they ordered, and the total.
-3. Press the button for the next step: **Confirm order**, then **Mark ready** or **Mark dispatched**, then **Mark completed**. The page tells you each time that it worked.
-4. To tell the customer, press **Message on WhatsApp**.
-5. If you cannot fulfil it, press **Cancel order** (it asks you first).
+2. Open the order. You see when it was placed and how it goes, what they ordered with the total, a **History** of each step, and **Customer and delivery** (their phone, email and delivery address).
+3. Press the button for the next step: **Confirm order**, then **Mark ready** or **Mark dispatched**, then **Mark as completed**. The page tells you each time that it worked.
+4. To tell the customer, press **Message on WhatsApp** on the customer's card.
+5. If you cannot fulfil it, press **Cancel this order** (it asks you first, and **Leave it** closes the question).
 
 The customer follows their order on the website's **Track order** page with the reference (like `ORD-000012`) and the phone number they ordered with. Both are needed.
 
@@ -94,7 +94,7 @@ Use **Raw materials** to record what you buy for making products. It feeds a mon
 
 You can invoice an order and a completed appointment (a consultation or treatment). The invoice is a branded A4 page with your logo and details.
 
-1. Open the order (or the Completed appointment) and press **Create invoice**. Enter a **Discount (Rs.)** if you are giving one (or leave it empty), then **Create invoice**. The page says "Invoice created" and shows **View invoice** with its number (like `HC-0007`). Each order or appointment has one invoice at a time.
+1. Open the order (or the Completed appointment) and press **Create an invoice**. Enter a **Discount (Rs.)** if you are giving one (or leave it empty), then **Create it**. The page says "Invoice created" and shows **View invoice** with its number (like `HC-0007`). Each order or appointment has one invoice at a time.
 2. The invoice opens as **Unpaid**. **View PDF** opens the printable invoice; use the browser's own download or print button.
 3. **Recording a payment.** When the customer pays, press **Record payment**: the **Amount (Rs.)** is already the balance (change it for a part payment), choose the **Method** (cash or bank transfer), the **Date**, and a **Reference** for a bank transfer if you like, then **Record payment**. The status becomes **Partially paid** while something is still owed and **Paid** when nothing is. You cannot record more than is owed.
 4. **If an invoice was made by mistake**, press **Void** and give a reason. A void invoice keeps its number and is marked **Void** on its PDF, and is never deleted. Then you can make a new invoice for the same order.

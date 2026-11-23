@@ -13,8 +13,8 @@ export type InvoiceSourceRef = { type: "ORDER" | "APPOINTMENT"; id: number };
 
 export const CREATE_DIALOG: Dialog = {
   title: "Create an invoice",
-  body: "The invoice copies the lines and prices as they are now, so a later price change never alters it. Add a discount if you are giving one.",
-  confirmLabel: "Create invoice",
+  body: "This makes an invoice at the prices as they are now, so a later price change never alters it. It starts unpaid; you record the payment when it arrives.",
+  confirmLabel: "Create it",
 };
 
 // What the page says once the invoice is made.
