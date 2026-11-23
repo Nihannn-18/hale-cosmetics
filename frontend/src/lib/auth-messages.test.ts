@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { describeFailure, formatWait } from "@/lib/auth-messages";
+import { ACCOUNT_CREATED_STATUS, SIGNED_IN_STATUS, describeFailure, formatWait, loginWord, registerWord } from "@/lib/auth-messages";
 import type { PostResult } from "@/lib/browser-api";
 
 type Failure = Extract<PostResult<unknown>, { ok: false }>;
@@ -83,5 +83,26 @@ describe("describeFailure", () => {
     const result = describeFailure(failure(0, "NETWORK_ERROR", "We could not reach the server."), []);
 
     expect(result.formError).toBe("We could not reach the server.");
+  });
+});
+
+describe("the customer's button words", () => {
+  it("say Sign in at rest, Signing in while it works and Signed in once it has worked, until the next page arrives", () => {
+    expect(loginWord({ submitting: false, redirecting: false })).toBe("Sign in");
+    expect(loginWord({ submitting: true, redirecting: false })).toBe("Signing in");
+    expect(loginWord({ submitting: false, redirecting: true })).toBe("Signed in");
+    expect(loginWord({ submitting: true, redirecting: true })).toBe("Signed in");
+  });
+
+  it("say Create account, Creating your account and Account created in the same way", () => {
+    expect(registerWord({ submitting: false, redirecting: false })).toBe("Create account");
+    expect(registerWord({ submitting: true, redirecting: false })).toBe("Creating your account");
+    expect(registerWord({ submitting: false, redirecting: true })).toBe("Account created");
+    expect(registerWord({ submitting: true, redirecting: true })).toBe("Account created");
+  });
+
+  it("tell a screen reader what happened, without promising anything", () => {
+    expect(SIGNED_IN_STATUS).toBe("Signed in. Taking you on.");
+    expect(ACCOUNT_CREATED_STATUS).toBe("Your account is ready. Taking you on.");
   });
 });

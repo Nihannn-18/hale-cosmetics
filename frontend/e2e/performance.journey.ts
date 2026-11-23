@@ -15,10 +15,12 @@ const KB = 1024;
 
 type Weight = { page: string; total: number; script: number; style: number; image: number; font: number; other: number; fcp: number; lcp: number };
 
-async function measure(page: Page, name: string, path: string): Promise<Weight> {
+async function measure(page: Page, name: string, path: string, settleMs = 0): Promise<Weight> {
   await page.goto(path, { waitUntil: "load" });
-  // Let the lazy pictures and the late scripts arrive, as they would for someone who stays on the page.
+  // Let the lazy pictures and the late scripts arrive, as they would for someone who stays on the page. A page that fetches more once it has
+  // settled (the log in's slideshow brings its other three photographs after 1.5 s) says how long to wait.
   await page.waitForLoadState("networkidle");
+  if (settleMs) await page.waitForTimeout(settleMs);
   const result = await page.evaluate(
     () =>
       new Promise<{ resources: { name: string; type: string; size: number }[]; navigation: number; fcp: number; lcp: number }>((resolve) => {
@@ -59,15 +61,21 @@ const BUDGETS: Record<string, { total: number; script: number; image: number; fc
   "the treatments": { total: 450, script: 260, image: 130, fcp: 1000, lcp: 1500 },
   "the owner's overview": { total: 520, script: 340, image: 120, fcp: 1000, lcp: 1500 },
   "the owner's products": { total: 540, script: 340, image: 120, fcp: 1000, lcp: 1500 },
+  // The customer's log in and create-an-account pages carry the slideshow's four photographs (the other three arrive after 1.5 s).
+  // Measured on 2026-11-23 at 390 px: 416 and 413 KB (scripts 224, styles 20, pictures 144, fonts 44).
+  "the customer's log in": { total: 620, script: 280, image: 220, fcp: 1000, lcp: 1500 },
+  "creating an account": { total: 620, script: 280, image: 220, fcp: 1000, lcp: 1500 },
 };
 
-const PAGES: [string, string, "public" | "owner"][] = [
+const PAGES: [string, string, "public" | "owner", number?][] = [
   ["the landing page", "/", "public"],
   ["the shop", "/shop", "public"],
   ["a product", "/shop/__PRODUCT__", "public"],
   ["the treatments", "/treatments", "public"],
   ["the owner's overview", "/admin", "owner"],
   ["the owner's products", "/admin/products", "owner"],
+  ["the customer's log in", "/account/login", "public", 2500],
+  ["creating an account", "/account/register", "public", 2500],
 ];
 
 let productId = 1;
@@ -78,7 +86,7 @@ test.beforeAll(async () => {
   productId = products.items[0].id;
 });
 
-for (const [name, path, who] of PAGES) {
+for (const [name, path, who, settle] of PAGES) {
   test(`${name} stays within its weight and paints early`, async ({ browser }) => {
     const context = await browser.newContext({
       baseURL: SITE,
@@ -89,7 +97,7 @@ for (const [name, path, who] of PAGES) {
     });
     if (who === "public") await skipSplash(context);
     const page = await context.newPage();
-    const weight = await measure(page, name, path.replace("__PRODUCT__", String(productId)));
+    const weight = await measure(page, name, path.replace("__PRODUCT__", String(productId)), settle);
     await context.close();
 
     const budget = BUDGETS[name];
