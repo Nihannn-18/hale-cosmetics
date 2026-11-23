@@ -53,6 +53,8 @@ test("a guest orders a serum and the owner takes the order to Completed", async 
   const dashboard = await owner.newPage();
   await dashboard.goto("/admin/orders");
   await dashboard.getByRole("link", { name: reference }).click();
+  // The list has its own buttons now, so wait until the order itself is open before pressing the order's.
+  await expect(dashboard).toHaveURL(/\/admin\/orders\/\d+$/);
   await expect(dashboard.getByText(reference, { exact: true })).toBeVisible();
   await expect(dashboard.getByText(`Journey Guest ${tag}`, { exact: true })).toBeVisible();
 

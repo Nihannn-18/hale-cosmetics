@@ -1,9 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { AdminOrderList } from "@/components/admin-order-list";
 import type { AdminOrderRow } from "@/lib/admin-orders";
 import type { OrderStatus } from "@/lib/orders";
+
+// The rows hold client buttons, which ask the router for a refresh; there is no app router in a string render.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 
 const rows: AdminOrderRow[] = [
   {
@@ -16,6 +19,7 @@ const rows: AdminOrderRow[] = [
     customerPhone: "94771234567",
     total: "13950.00",
     createdAt: "2026-11-08T04:00:00Z",
+    nextStatuses: ["CONFIRMED", "CANCELLED"],
   },
   {
     id: 6,
@@ -27,6 +31,7 @@ const rows: AdminOrderRow[] = [
     customerPhone: "94772222222",
     total: "11250.00",
     createdAt: "2026-11-08T03:00:00Z",
+    nextStatuses: ["READY", "CANCELLED"],
   },
   {
     id: 5,
@@ -38,6 +43,7 @@ const rows: AdminOrderRow[] = [
     customerPhone: "94773333333",
     total: "6000.00",
     createdAt: "2026-11-03T03:00:00Z",
+    nextStatuses: [],
   },
 ];
 
@@ -69,7 +75,10 @@ describe("AdminOrderList, the pills", () => {
   });
 
   it("draws no counts on the pills: the API sends a page at a time, so the page cannot know a total", () => {
-    expect(list()).not.toContain("opacity-60");
+    const pills = list().match(/<nav aria-label="Filter by status"[\s\S]*?<\/nav>/)?.[0] ?? "";
+
+    expect(pills).toContain("Placed");
+    expect(pills).not.toContain("opacity-60");
   });
 
   it("has the board's search box, a plain form that asks the list again, so it works without a script", () => {
@@ -105,7 +114,7 @@ describe("AdminOrderList, the table", () => {
 
     for (const heading of ["Reference", "Customer", "Placed", "How", "Pays by", "Total", "Status"]) expect(html, heading).toContain(`>${heading}</th>`);
     expect(html).not.toContain(">Payment</th>");
-    expect(html).toContain('<span class="sr-only">Open</span>');
+    expect(html).toContain('<span class="sr-only">Next step</span>');
   });
 
   it("sits in a card, in the shared table", () => {
@@ -140,7 +149,7 @@ describe("AdminOrderList, the table", () => {
   it("shows each status as its chip, small, in the lifecycle's words", () => {
     const html = list();
 
-    expect(html).toMatch(/h-6[^"]*bg-amber-tint[^>]*>Placed</);
+    expect(html).toMatch(/h-6[^"]*bg-paper[^>]*>Placed</);
     expect(html).toMatch(/h-6[^"]*bg-green-tint[^>]*>Confirmed</);
     expect(html).toMatch(/h-6[^"]*bg-clay-tint[^>]*>Cancelled</);
   });
@@ -164,7 +173,42 @@ describe("AdminOrderList, the table", () => {
     const html = list();
 
     expect(html.match(/d="m10 6 6 6-6 6"/g)).toHaveLength(3);
-    expect(html).toContain("@max-[900px]/page:hidden");
+    expect(html.match(/<svg class="text-ink-off @max-\[900px\]\/page:hidden"/g)).toHaveLength(3);
+  });
+
+  // The quick buttons (decided with the developer on 2026-11-23): the next step of an order, from its row.
+  describe("the quick button", () => {
+    it("is the order's next step in the words of the order's own page, taken from what the API allows", () => {
+      const html = list();
+
+      expect(html).toContain('aria-label="Confirm order, ORD-000007"');
+      expect(html).toContain('aria-label="Mark ready, ORD-000006"');
+      expect(html.match(/<button type="button"[^>]*aria-label="[^"]*, ORD-/g)).toHaveLength(2);
+    });
+
+    it("is not drawn for an order with no move left, and never offers Cancel", () => {
+      expect(list([rows[2]])).not.toMatch(/aria-label="[^"]*, ORD-/);
+      expect(list([{ ...rows[0], nextStatuses: ["CANCELLED"] }])).not.toMatch(/aria-label="[^"]*, ORD-/);
+    });
+
+    it("follows the API's moves and not the status word, so the list repeats no lifecycle rule", () => {
+      const html = list([{ ...rows[0], nextStatuses: ["COMPLETED"] }]);
+
+      expect(html).toContain('aria-label="Mark as completed, ORD-000007"');
+    });
+
+    it("sits over the row's stretched link, so it acts and the rest of the row opens the order", () => {
+      expect(list([rows[0]])).toMatch(/<button type="button"[^>]*class="[^"]*relative z-10/);
+    });
+
+    it("shares one notice for the whole list, so it outlasts a row that leaves the view", () => {
+      expect(list().match(/role="status"/g)).toHaveLength(1);
+    });
+  });
+
+  it("tints an order that waits for the owner (Placed) as an appointment request is, and no other", () => {
+    expect(list().match(/<tr class="[^"]*bg-amber-tint/g)).toHaveLength(1);
+    expect(list([rows[1], rows[2]])).not.toMatch(/<tr class="[^"]*bg-amber-tint/);
   });
 
   it("prints a name as text, never as markup", () => {

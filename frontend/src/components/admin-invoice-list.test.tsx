@@ -1,9 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { AdminInvoiceList } from "@/components/admin-invoice-list";
 import { anInvoiceRow } from "@/lib/invoice-fixtures";
 import type { InvoiceRow, InvoiceStatus } from "@/lib/invoices";
+
+// The rows hold client buttons, which ask the router for a refresh; there is no app router in a string render.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 
 const rows: InvoiceRow[] = [
   anInvoiceRow({ id: 8, invoiceNo: "HC-0008", customerName: "Nethmi Perera", issueDate: "2026-11-08", total: "13950.00", paid: "6000.00", balance: "7950.00", status: "PARTIALLY_PAID", source: { type: "ORDER", id: 55, refNo: "ORD-000055" } }),
@@ -49,8 +52,10 @@ describe("AdminInvoiceList, the pills", () => {
   });
 
   it("is a navigation of its own that a screen reader can find, and draws no counts (the API sends a page at a time)", () => {
-    expect(list()).toContain('aria-label="Filter by status"');
-    expect(list()).not.toContain("opacity-60");
+    const pills = list().match(/<nav aria-label="Filter by status"[\s\S]*?<\/nav>/)?.[0] ?? "";
+
+    expect(pills).toContain("Unpaid");
+    expect(pills).not.toContain("opacity-60");
   });
 });
 
@@ -97,7 +102,7 @@ describe("AdminInvoiceList, the table", () => {
 
     expect(headings.every((position) => position > -1)).toBe(true);
     expect([...headings].sort((a, b) => a - b)).toEqual(headings);
-    expect(html).toContain('<span class="sr-only">Open</span>');
+    expect(html).toContain('<span class="sr-only">Next step</span>');
     expect(html).not.toContain(">Balance<");
   });
 
@@ -165,7 +170,7 @@ describe("AdminInvoiceList, the table", () => {
   it("ends each row with a chevron a screen reader skips, hidden when the rows stack", () => {
     const html = list();
 
-    expect(html.match(/<svg class="inline text-ink-off"[^>]*aria-hidden="true"/g)).toHaveLength(rows.length);
+    expect(html.match(/<svg class="text-ink-off @max-\[900px\]\/page:hidden"[^>]*aria-hidden="true"/g)).toHaveLength(rows.length);
     expect(html).toContain("@max-[900px]/page:hidden");
   });
 });
@@ -207,5 +212,30 @@ describe("AdminInvoiceList, when there is nothing to show", () => {
 
     expect(html).toContain('role="search"');
     expect(html).toContain('aria-label="Filter by status"');
+  });
+});
+
+// The quick button (decided with the developer on 2026-11-23): Record a payment from the row of an invoice that is owed on.
+describe("AdminInvoiceList, the quick button", () => {
+  const withStatus = (status: InvoiceRow["status"], id: number) => anInvoiceRow({ id, invoiceNo: `HC-000${id}`, status });
+  const render = (invoices: InvoiceRow[]) => renderToStaticMarkup(<AdminInvoiceList invoices={invoices} status={undefined} q={undefined} outstanding={null} />);
+
+  it("is drawn for an unpaid and a part-paid invoice, named with the invoice's number", () => {
+    const html = render([withStatus("UNPAID", 1), withStatus("PARTIALLY_PAID", 2)]);
+
+    expect(html).toContain('aria-label="Record a payment, HC-0001"');
+    expect(html).toContain('aria-label="Record a payment, HC-0002"');
+    expect(html.match(/>Record a payment</g)).toHaveLength(2);
+  });
+
+  it("is not drawn for a paid or a void invoice (R4: nothing is owed on them)", () => {
+    expect(render([withStatus("PAID", 3), withStatus("VOID", 4)])).not.toContain("Record a payment");
+  });
+
+  it("sits over the row's stretched link and shares one notice for the list", () => {
+    const html = render([withStatus("UNPAID", 1)]);
+
+    expect(html).toMatch(/<button type="button"[^>]*class="[^"]*relative z-10/);
+    expect(html.match(/role="status"/g)).toHaveLength(1);
   });
 });

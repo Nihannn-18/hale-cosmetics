@@ -16,6 +16,8 @@ export type AdminOrderRow = {
   customerPhone: string;
   total: string;
   createdAt: string;
+  // The moves the API allows from here: the list's quick button is the first that is not Cancel.
+  nextStatuses: OrderStatus[];
 };
 
 export type AdminOrder = {

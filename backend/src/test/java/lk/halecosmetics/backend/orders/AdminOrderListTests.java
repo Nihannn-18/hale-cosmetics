@@ -59,7 +59,32 @@ class AdminOrderListTests extends AdminOrderTestBase {
 		List<String> keys = new ArrayList<>();
 		row.propertyNames().forEach(keys::add);
 		assertThat(keys).containsExactlyInAnyOrder("id", "orderNo", "status", "fulfilmentType", "paymentPreference",
-				"customerName", "customerPhone", "total", "createdAt");
+				"customerName", "customerPhone", "total", "createdAt", "nextStatuses");
+	}
+
+	// The list's quick buttons are built from this, so the rules stay in OrderStatus and the page never repeats them.
+	@Test
+	void eachRowSaysWhichMovesAreAllowedFromHere() throws Exception {
+		String name = uniqueName("Nexttest");
+		insertOrder(name, "94771234567", OrderStatus.PLACED, FulfilmentType.COLLECTION, Instant.now());
+		insertOrder(name, "94771234567", OrderStatus.CONFIRMED, FulfilmentType.COLLECTION, Instant.now().minusSeconds(10));
+		insertOrder(name, "94771234567", OrderStatus.CONFIRMED, FulfilmentType.DELIVERY, Instant.now().minusSeconds(20));
+		insertOrder(name, "94771234567", OrderStatus.READY, FulfilmentType.COLLECTION, Instant.now().minusSeconds(30));
+		insertOrder(name, "94771234567", OrderStatus.COMPLETED, FulfilmentType.COLLECTION, Instant.now().minusSeconds(40));
+
+		JsonNode rows = list("?q=" + name.replace(" ", "%20")).get("items");
+
+		assertThat(next(rows.get(0))).containsExactly("CONFIRMED", "CANCELLED");
+		assertThat(next(rows.get(1))).containsExactly("READY", "CANCELLED");
+		assertThat(next(rows.get(2))).containsExactly("DISPATCHED", "CANCELLED");
+		assertThat(next(rows.get(3))).containsExactly("COMPLETED");
+		assertThat(next(rows.get(4))).isEmpty();
+	}
+
+	private static List<String> next(JsonNode row) {
+		List<String> moves = new ArrayList<>();
+		row.get("nextStatuses").forEach(move -> moves.add(move.asString()));
+		return moves;
 	}
 
 	@Test

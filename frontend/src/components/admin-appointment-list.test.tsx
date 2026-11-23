@@ -30,8 +30,10 @@ describe("AdminAppointmentList, the pills", () => {
 
   it("draws no counts on the pills and no search box: the API sends a page at a time and has no search", () => {
     const html = list();
+    const pills = html.match(/<nav aria-label="Filter by status"[\s\S]*?<\/nav>/)?.[0] ?? "";
 
-    expect(html).not.toContain("opacity-60");
+    expect(pills).toContain("Requested");
+    expect(pills).not.toContain("opacity-60");
     expect(html).not.toContain('type="search"');
   });
 
@@ -66,7 +68,7 @@ describe("AdminAppointmentList, the table", () => {
     const html = list();
 
     for (const heading of ["Reference", "Customer", "Service", "Asked for", "Confirmed for", "Status"]) expect(html, heading).toContain(`>${heading}</th>`);
-    expect(html).toContain('<span class="sr-only">Open</span>');
+    expect(html).toContain('<span class="sr-only">Next step</span>');
   });
 
   it("sits in a card, in the shared table", () => {
@@ -107,7 +109,7 @@ describe("AdminAppointmentList, the table", () => {
   it("shows each status as its chip, small, in the lifecycle's words", () => {
     const html = list();
 
-    expect(html).toMatch(/h-6[^"]*bg-amber-tint[^>]*>Requested</);
+    expect(html).toMatch(/h-6[^"]*bg-paper[^>]*>Requested</);
     expect(html).toMatch(/h-6[^"]*bg-green-tint[^>]*>Confirmed</);
     expect(html).toMatch(/h-6[^"]*bg-clay-tint[^>]*>Cancelled</);
   });
@@ -120,9 +122,26 @@ describe("AdminAppointmentList, the table", () => {
     expect(html.match(/<tr class="[^"]*relative cursor-pointer/g)).toHaveLength(3);
   });
 
-  it("does not tint the rows that wait for the owner: the board's rows are plain", () => {
-    expect(list()).not.toContain("bg-amber-tint\"");
-    expect(list()).not.toContain("champagne");
+  // Decided with the developer on 2026-11-23 (easy to spot for one owner): a request that waits for her is tinted, with a white chip, as a Placed order is.
+  it("tints the rows that wait for the owner (Requested) with a white chip on them, and no other row", () => {
+    const html = list();
+
+    const requests = html.match(/h-6[^"]*bg-paper[^>]*>Requested</g)!.length;
+
+    expect(requests).toBeGreaterThan(0);
+    expect(html.match(/<tr class="[^"]*bg-amber-tint/g)).toHaveLength(requests);
+    expect(html).not.toContain("champagne");
+  });
+
+  it("puts a Review request button, named with the reference, on a request only, and it opens the request", () => {
+    const html = list();
+    const requests = html.match(/h-6[^"]*bg-paper[^>]*>Requested</g)!.length;
+
+    expect(html.match(/>Review request</g)).toHaveLength(requests);
+    const button = html.match(/<a [^>]*aria-label="Review request, BKG-\d+"[^>]*>/)?.[0] ?? "";
+
+    expect(button).toMatch(/href="\/admin\/appointments\/\d+"/);
+    expect(button).toContain("relative z-10");
   });
 
   it("shows the rows in the order the API gave them (newest first)", () => {

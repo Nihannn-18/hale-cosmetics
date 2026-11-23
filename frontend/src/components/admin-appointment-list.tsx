@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { ROW_BUTTON } from "@/components/admin-buttons";
 import { FilterPill } from "@/components/ui/filter-pill";
 import { StatusChip } from "@/components/ui/status-chip";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
@@ -63,13 +64,13 @@ export function AdminAppointmentList({
                 <Th>Confirmed for</Th>
                 <Th>Status</Th>
                 <Th>
-                  <span className="sr-only">Open</span>
+                  <span className="sr-only">Next step</span>
                 </Th>
               </tr>
             </THead>
             <TBody>
               {appointments.map((appointment) => (
-                <Tr key={appointment.id} className="relative cursor-pointer">
+                <Tr key={appointment.id} waiting={appointment.status === "REQUESTED"} className="relative cursor-pointer">
                   <Td className="whitespace-nowrap font-ref text-[13px]">
                     <Link
                       href={`/admin/appointments/${appointment.id}`}
@@ -88,12 +89,19 @@ export function AdminAppointmentList({
                     {appointment.confirmedStart ? askedFor(appointment.confirmedStart) : "—"}
                   </Td>
                   <Td>
-                    <StatusChip kind="appointment" status={appointment.status} size="sm" />
+                    <StatusChip kind="appointment" status={appointment.status} size="sm" onTint={appointment.status === "REQUESTED"} />
                   </Td>
-                  <Td className="text-right @max-[900px]/page:hidden">
-                    <svg className="inline text-ink-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="m10 6 6 6-6 6" />
-                    </svg>
+                  <Td className="whitespace-nowrap text-right @max-[900px]/page:ml-auto">
+                    <span className="inline-flex items-center gap-2.5">
+                      {appointment.status === "REQUESTED" ? (
+                        <Link href={`/admin/appointments/${appointment.id}`} aria-label={`Review request, ${appointment.refNo}`} className={ROW_BUTTON}>
+                          Review request
+                        </Link>
+                      ) : null}
+                      <svg className="text-ink-off @max-[900px]/page:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="m10 6 6 6-6 6" />
+                      </svg>
+                    </span>
                   </Td>
                 </Tr>
               ))}

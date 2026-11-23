@@ -36,6 +36,12 @@ export const CANCEL_DIALOG = {
 export const ORDER_NOTE =
   "Moving an order forward changes what the customer sees when they track it. The website sends them nothing: tell them with Message on WhatsApp. Cancelling cannot be undone.";
 
+// The move a list row's quick button makes: the first the API allows that is not Cancel (nextStatuses is the lifecycle's one place). It lives here and
+// not in the button's file because the list is drawn on the server, which cannot call a function that sits in a "use client" file.
+export function forwardMove(nextStatuses: OrderStatus[]): OrderStatus | undefined {
+  return nextStatuses.find((status) => status !== "CANCELLED");
+}
+
 export function actionLabel(status: OrderStatus): string {
   return LABELS[status];
 }

@@ -87,7 +87,7 @@ test("a Suitable consultation unlocks a treatment, and the owner cannot double b
   const owner = await ownerContext(browser);
   const dash = await owner.newPage();
   await dash.goto("/admin/appointments");
-  await dash.getByRole("link", { name: consultation }).click();
+  await dash.getByRole("link", { name: consultation, exact: true }).click();
   await expect(dash.getByText("Requested").first()).toBeVisible();
 
   // Confirm, complete, and record the outcome: Suitable.
@@ -112,7 +112,7 @@ test("a Suitable consultation unlocks a treatment, and the owner cannot double b
 
   // The owner confirms the treatment for 11:00 (an hour long).
   await dash.goto("/admin/appointments");
-  await dash.getByRole("link", { name: treatment }).click();
+  await dash.getByRole("link", { name: treatment, exact: true }).click();
   await confirmAt(dash, day, "11:00");
   await expect(dash.getByRole("status").filter({ hasText: "Appointment confirmed" })).toBeVisible();
 
@@ -128,7 +128,7 @@ test("a Suitable consultation unlocks a treatment, and the owner cannot double b
   // A second request cannot be confirmed on top of it: 11:30 overlaps the treatment, and the appointment stays Requested.
   const second = await requestConsultationAsGuest(tag);
   await dash.goto("/admin/appointments");
-  await dash.getByRole("link", { name: second.reference }).click();
+  await dash.getByRole("link", { name: second.reference, exact: true }).click();
   const dialog = await confirmAt(dash, day, "11:30");
   await expect(dialog.getByText("That time is already taken.")).toBeVisible();
   await expect(dialog.getByText(/is already booked/)).toBeVisible();
