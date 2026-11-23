@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 
-import { formButton } from "@/components/button-styles";
-import { TextField } from "@/components/text-field";
+import { FormMessage, toneFor } from "@/components/ui/form-message";
+import { TextField } from "@/components/ui/fields";
+import { PasswordField } from "@/components/ui/password-field";
+import { PillButton } from "@/components/ui/pill-button";
 import { describeFailure } from "@/lib/auth-messages";
 import { loginSchema, registerSchema, type LoginValues, type RegisterValues } from "@/lib/auth-schemas";
 import { postJson } from "@/lib/browser-api";
@@ -17,13 +19,7 @@ import type { Session } from "@/lib/session";
 // so the form never says which kinds of account exist.
 const NOT_AN_OWNER = "Email or password is incorrect.";
 
-function FormError({ children }: { children: ReactNode }) {
-  return (
-    <p role="alert" className="text-[14px] text-clay-700">
-      {children}
-    </p>
-  );
-}
+const SWAP = "link-draw inline-flex items-center font-semibold text-ink focus-visible:focus-ring pointer-coarse:min-h-11";
 
 // "owner" is the dashboard's sign-in; "customer" is the shop's login. They differ only in where they lead and in
 // refusing a customer's login on the owner's form. The API decides who may do what; this is only the way in.
@@ -54,34 +50,32 @@ export function LoginForm({ variant, next }: { variant: "owner" | "customer"; ne
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5">
-      <TextField
-        label="Email"
-        type="email"
-        autoComplete="email"
-        error={errors.email?.message}
-        {...register("email")}
-      />
-      <TextField
-        label="Password"
-        type="password"
-        autoComplete="current-password"
-        error={errors.password?.message}
-        {...register("password")}
-      />
-      {formError ? <FormError>{formError}</FormError> : null}
-      <button type="submit" disabled={isSubmitting} className={formButton}>
-        Sign in
-      </button>
-      {variant === "customer" ? (
-        <p className="text-[14px] text-espresso-900/68">
-          New here?{" "}
-          <Link href={`/account/register?next=${encodeURIComponent(next)}`} className="border-b border-espresso-900/25 text-espresso-900">
-            Create an account
-          </Link>
-        </p>
+    <>
+      {formError ? (
+        <div className="mb-[26px]">
+          <FormMessage tone={toneFor(formError)}>{formError}</FormMessage>
+        </div>
       ) : null}
-    </form>
+      <form onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={isSubmitting || undefined}>
+        <div className="grid gap-[22px]">
+          <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
+          <PasswordField label="Password" autoComplete="current-password" error={errors.password?.message} {...register("password")} />
+        </div>
+        <div className="mt-[34px]">
+          <PillButton type="submit" fullWidth loading={isSubmitting}>
+            {isSubmitting ? "Signing in" : "Sign in"}
+          </PillButton>
+        </div>
+        {variant === "customer" ? (
+          <p className="mt-6 t-body text-ink-2">
+            New here?{" "}
+            <Link href={`/account/register?next=${encodeURIComponent(next)}`} className={SWAP}>
+              Create an account
+            </Link>
+          </p>
+        ) : null}
+      </form>
+    </>
   );
 }
 
@@ -112,36 +106,32 @@ export function RegisterForm({ next }: { next: string }) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5">
-      <TextField label="Full name" autoComplete="name" error={errors.fullName?.message} {...register("fullName")} />
-      <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
-      <TextField
-        label="Phone number"
-        type="tel"
-        autoComplete="tel"
-        placeholder="07x xxx xxxx"
-        error={errors.phone?.message}
-        {...register("phone")}
-      />
-      <TextField
-        label="Password"
-        type="password"
-        autoComplete="new-password"
-        hint="At least 10 characters."
-        error={errors.password?.message}
-        {...register("password")}
-      />
-      {formError ? <FormError>{formError}</FormError> : null}
-      <button type="submit" disabled={isSubmitting} className={formButton}>
-        Create account
-      </button>
-      <p className="text-[14px] text-espresso-900/68">
-        Already have an account?{" "}
-        <Link href={`/account/login?next=${encodeURIComponent(next)}`} className="border-b border-espresso-900/25 text-espresso-900">
-          Log in
-        </Link>
-      </p>
-    </form>
+    <>
+      {formError ? (
+        <div className="mb-[26px]">
+          <FormMessage tone={toneFor(formError)}>{formError}</FormMessage>
+        </div>
+      ) : null}
+      <form onSubmit={handleSubmit(onSubmit)} noValidate aria-busy={isSubmitting || undefined}>
+        <div className="grid gap-[22px]">
+          <TextField label="Full name" autoComplete="name" error={errors.fullName?.message} {...register("fullName")} />
+          <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
+          <TextField label="Phone number" type="tel" autoComplete="tel" placeholder="07x xxx xxxx" error={errors.phone?.message} {...register("phone")} />
+          <PasswordField label="Password" autoComplete="new-password" hint="At least 10 characters." error={errors.password?.message} {...register("password")} />
+        </div>
+        <div className="mt-[34px]">
+          <PillButton type="submit" fullWidth loading={isSubmitting}>
+            {isSubmitting ? "Creating your account" : "Create account"}
+          </PillButton>
+        </div>
+        <p className="mt-6 t-body text-ink-2">
+          Already have an account?{" "}
+          <Link href={`/account/login?next=${encodeURIComponent(next)}`} className={SWAP}>
+            Log in
+          </Link>
+        </p>
+      </form>
+    </>
   );
 }
 

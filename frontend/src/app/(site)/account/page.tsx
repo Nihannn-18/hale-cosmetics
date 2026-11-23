@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { LogoutButton } from "@/components/auth-forms";
-import { outlineButton } from "@/components/button-styles";
 import { AccountOverview } from "@/components/account-overview";
-import { LoadError } from "@/components/load-error";
+import { RetryButton } from "@/components/ui/retry-button";
+import { ErrorState } from "@/components/ui/states";
 import { OrderHistory, OrderPager } from "@/components/order-history";
 import { currentSession } from "@/lib/current-session";
 import { BookingHistory } from "@/components/booking-history";
@@ -26,16 +25,9 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   const page = parsePage(query.page);
 
   return (
-    <div>
-      <AccountOverview name={session.fullName ?? session.email} email={session.email} tab={tab}>
-        {tab === "bookings" ? <BookingsTab page={page} /> : <OrdersTab page={page} />}
-      </AccountOverview>
-      <div className="mt-12">
-        <LogoutButton redirectTo="/shop" className={outlineButton}>
-          Log out
-        </LogoutButton>
-      </div>
-    </div>
+    <AccountOverview email={session.email} tab={tab}>
+      {tab === "bookings" ? <BookingsTab page={page} /> : <OrdersTab page={page} />}
+    </AccountOverview>
   );
 }
 
@@ -45,7 +37,13 @@ async function OrdersTab({ page }: { page: number }) {
   if (result.status === "ready" && result.orders.length === 0 && page > 1) redirect("/account");
 
   if (result.status !== "ready") {
-    return <LoadError title="We could not load your orders.">Check your connection and try again.</LoadError>;
+    return (
+      <div className="mt-10">
+        <ErrorState page title="We could not load your orders" retry={<RetryButton />}>
+          Nothing was lost.
+        </ErrorState>
+      </div>
+    );
   }
   return (
     <>
@@ -60,7 +58,13 @@ async function BookingsTab({ page }: { page: number }) {
   if (result.status === "ready" && result.bookings.length === 0 && page > 1) redirect(accountTabHref("bookings", 1));
 
   if (result.status !== "ready") {
-    return <LoadError title="We could not load your bookings.">Check your connection and try again.</LoadError>;
+    return (
+      <div className="mt-10">
+        <ErrorState page title="We could not load your bookings" retry={<RetryButton />}>
+          Nothing was lost.
+        </ErrorState>
+      </div>
+    );
   }
   return (
     <>

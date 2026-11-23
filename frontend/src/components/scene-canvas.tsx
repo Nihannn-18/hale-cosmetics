@@ -3,8 +3,7 @@
 import dynamic from "next/dynamic";
 import { Component, useSyncExternalStore, type ReactNode } from "react";
 
-import { chooseSceneMode, scenePlan, type SceneMode } from "@/lib/scene-mode";
-import { useSplash } from "@/lib/use-splash";
+import { chooseSceneMode, type SceneMode } from "@/lib/scene-mode";
 
 // The 3D library is large, so it is fetched only in the browser, after the page is on screen. Until it arrives
 // (and if it never does) the place it will go is just the ground behind it, so nothing jumps and nothing is missing.
@@ -56,17 +55,15 @@ class SceneBoundary extends Component<{ children: ReactNode }, { failed: boolean
   }
 }
 
-// The 3D bottle, drawn in whatever it is placed in: the hero panel, the sign in pages' panel, the splash. It draws nothing until the
-// browser has chosen how (live or still), and not while the splash is up unless it is the splash itself (`inSplash`).
-export function SceneCanvas({ onReady, inSplash = false }: { onReady?: () => void; inSplash?: boolean }) {
+// The splash's 3D bottle. It draws nothing until the browser has chosen how (live or still): a phone, a low-power device and reduced
+// motion get one still frame.
+export function SceneCanvas({ onReady }: { onReady?: () => void }) {
   const mode = useSceneMode();
-  const splash = useSplash();
-  const plan = scenePlan(mode, inSplash ? { active: false, played: false, opening: false } : splash);
 
-  if (!plan.draw || !mode) return null;
+  if (!mode) return null;
   return (
     <SceneBoundary>
-      <BottleScene key={mode} still={mode === "still"} skipIntro={plan.skipIntro} splash={inSplash} onReady={onReady} />
+      <BottleScene key={mode} still={mode === "still"} onReady={onReady} />
     </SceneBoundary>
   );
 }

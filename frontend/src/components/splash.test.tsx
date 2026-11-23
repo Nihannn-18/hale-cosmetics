@@ -106,8 +106,8 @@ describe("SplashView", () => {
     const scenes = findAll(tree, (element) => element.type === SceneCanvas);
 
     expect(scenes).toHaveLength(1);
-    // It is the splash's own scene (the design's framing and drop).
-    expect(scenes[0].props.inSplash).toBe(true);
+    // It is the splash's own scene (the design's framing and drop), and it takes nothing that would make it another.
+    expect(scenes[0].props).toEqual({});
     expect(html("cover")).toMatch(/data-splash-stage[^>]*pointer-events-none/);
   });
 

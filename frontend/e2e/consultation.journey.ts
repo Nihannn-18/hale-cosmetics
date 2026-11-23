@@ -50,8 +50,32 @@ test("a Suitable consultation unlocks a treatment, and the owner cannot double b
   await page.getByLabel("Full name").fill(`Journey Customer ${tag}`);
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Phone number").fill(phone);
-  await page.getByLabel("Password").fill("journey-password-123");
+  await page.getByLabel("Password", { exact: true }).fill("journey-password-123");
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/account$/);
+
+  // The account page: no orders yet, and the Bookings tab holds the consultation, still Requested, with the page saying a request is not a booking.
+  await expect(page.getByRole("heading", { name: "Your account" })).toBeVisible();
+  await expect(page.getByText("Signed in as")).toContainText(email.toLowerCase());
+  await expect(page.getByText("No orders yet")).toBeVisible();
+  await page.getByRole("link", { name: "Bookings" }).click();
+  await expect(page).toHaveURL(/\/account\?tab=bookings$/);
+  await expect(page.getByText(consultation)).toBeVisible();
+  await expect(page.getByText("Requested", { exact: true })).toBeVisible();
+  await expect(page.getByText("A request is not a booking.")).toBeVisible();
+
+  // Signing out and back in works through the log in form, and the eye shows what is typed.
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/shop$/);
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/account\/login\?next=%2Faccount$/);
+  await page.getByLabel("Email").fill(email);
+  const password = page.getByLabel("Password", { exact: true });
+  await password.fill("journey-password-123");
+  await expect(password).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show the password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/account$/);
 
   await page.goto("/treatments");

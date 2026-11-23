@@ -9,18 +9,12 @@ export const scenePalette = {
   gold: 0xb8934a,
   keyLight: 0xfff3e2,
   fillLight: 0xdfe7e2,
-  ground: 0xf0e7da,
-  ripple: 0x8a7a63,
-  // The soft wall behind the bottle, light at the top and sand at the bottom.
-  backdropTop: 0xfaf6ef,
-  backdropMiddle: 0xf1e8da,
-  backdropBottom: 0xe3d6c2,
 } as const;
 
-// The splash's cover is graphite (the v2 board's graphite halves, the graphite token), so the scene behind the bottle is graphite too: a wall that is the
-// cover's own colour at its middle and a little lighter above and darker below, a ground drawn unlit (a lit one reads as a grey table, lighter than the cover), as light as the top of the wall so that it reads as a surface, and a ripple
-// light enough to be seen on it. The bottle, its lights and its motion are the same as everywhere. The login pages' panel keeps the sand
-// scene above until the redesign reaches it (step 12).
+// The splash's cover is graphite (the v2 board's graphite halves, the graphite token), so the scene behind the bottle is graphite too: a wall
+// that is the cover's own colour at its middle and a little lighter above and darker below, a ground drawn unlit (a lit one reads as a grey
+// table, lighter than the cover), as light as the top of the wall so that it reads as a surface, and a ripple light enough to be seen on it.
+// These are the v2 board's, not the first-round design's, so they are not checked against hale-scene.js (the glass and light above are).
 export const splashPalette = {
   backdropTop: 0x2c2c2c,
   backdropMiddle: 0x242424,

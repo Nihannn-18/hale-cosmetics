@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { LogoutButton } from "@/components/auth-forms";
 import { accountTabHref, type AccountTab } from "@/lib/my-appointments";
 
 const TABS: { tab: AccountTab; label: string }[] = [
@@ -8,34 +9,27 @@ const TABS: { tab: AccountTab; label: string }[] = [
   { tab: "bookings", label: "Bookings" },
 ];
 
-// The top of the account page, as the Account design draws it: the name and the contact line, the two tabs (Orders and
-// Bookings), then the list. The tabs are links to the page with ?tab= in the address, so each list is built on the server and
-// the back button works.
-export function AccountOverview({
-  name,
-  email,
-  tab,
-  children,
-}: {
-  name: string;
-  email: string;
-  tab: AccountTab;
-  children: ReactNode;
-}) {
+// The top of the account page (Public-v2-Booking, "Account"): the heading, who is signed in with a way to sign out, the two tabs (Orders and
+// Bookings) on a line, then the list. The tabs are links to the page with ?tab= in the address, so each list is built on the server and the
+// back button works. The board's tab counts are not shown: the API sends a page at a time, so a count would be a figure the page made up.
+export function AccountOverview({ email, tab, children }: { email: string; tab: AccountTab; children: ReactNode }) {
   return (
-    <div>
-      <div className="flex flex-wrap items-end justify-between gap-5">
-        <h1 className="font-display text-[length:clamp(32px,4vw,50px)] font-light">{name}</h1>
-        <div className="text-[13px] text-espresso-900/68">{email}</div>
-      </div>
-      <nav aria-label="Account sections" className="mt-8 flex gap-7 border-b border-espresso-900/12">
+    <div className="font-ui">
+      <h1 className="t-h1">Your account</h1>
+      <p className="mt-3.5 text-[17px] font-light leading-[27px] text-ink-2">
+        {`Signed in as ${email} · `}
+        <LogoutButton redirectTo="/shop" className="link-draw inline-flex items-center font-normal text-ink focus-visible:focus-ring pointer-coarse:min-h-11">
+          Sign out
+        </LogoutButton>
+      </p>
+      <nav aria-label="Account sections" className="mt-[38px] flex gap-7 border-b border-line-1">
         {TABS.map((item) => (
           <Link
             key={item.tab}
             href={accountTabHref(item.tab, 1)}
             aria-current={item.tab === tab ? "page" : undefined}
-            className={`-mb-px inline-flex min-h-11 items-center border-b-[1.5px] pb-3 text-[12px] uppercase tracking-[0.14em] transition-colors duration-(--motion-micro) ease-hale ${
-              item.tab === tab ? "border-champagne-500 text-espresso-900" : "border-transparent text-espresso-900/68 hover:text-espresso-900"
+            className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-0.5 pb-3.5 text-[18px] transition-colors duration-(--t-state) ease-linear focus-visible:focus-ring ${
+              item.tab === tab ? "border-ink font-semibold text-ink" : "border-transparent font-medium text-ink-3 hover:text-ink"
             }`}
           >
             {item.label}

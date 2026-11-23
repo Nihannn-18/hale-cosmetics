@@ -33,7 +33,7 @@ export async function guestContext(browser: Browser): Promise<BrowserContext> {
 export async function signInAsOwner(page: Page): Promise<void> {
   await page.goto("/admin/login");
   await page.getByLabel("Email").fill(OWNER.email);
-  await page.getByLabel("Password").fill(OWNER.password);
+  await page.getByLabel("Password", { exact: true }).fill(OWNER.password);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL("**/admin");
 }

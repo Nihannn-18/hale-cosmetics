@@ -37,7 +37,7 @@ export function SplashView({ phase, onSkip }: { phase: SplashPhase; onSkip: () =
           split ? "opacity-0" : "opacity-100"
         }`}
       >
-        <SceneCanvas inSplash />
+        <SceneCanvas />
         <div className="absolute inset-x-0 bottom-[17%] flex justify-center">
           <div
             className={`w-[260px] overflow-hidden transition-[clip-path] duration-900 ease-hale motion-reduce:transition-none ${

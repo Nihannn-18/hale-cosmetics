@@ -141,6 +141,8 @@ Phase 2 is built as eight pull requests: 0 test foundation, 1 catalogue read API
 
 ### Decision log, phase 2 review fixes, pull request 1 (customer auth screens), 2026-11-12
 
+Superseded in redesign step 12: the customer pages follow the v2 boards (`docs/04` section 8), and the sand scene, the scene panel and the hero's drop loop are gone. The splash alone keeps the 3D bottle (and `chooseSceneMode`). The first round's account follows, for the history.
+
 The developer's review of phase 2 in the browser found the sign-in pages plain and one side of them empty (the owner's right half is the design's bare sand panel, and the customer pages were one narrow column). It asked for more beautiful login screens and splash, with 3D or a salon visual, and for a more polished UI with transitions. This pull request does the login screens; the next one does the motion polish.
 
 | Topic | Decision | Effect |
