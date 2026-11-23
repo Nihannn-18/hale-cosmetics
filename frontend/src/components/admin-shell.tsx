@@ -2,6 +2,9 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 
 import { AdminNav, AdminTitle } from "@/components/admin-nav";
+import { AdminSearchForm } from "@/components/admin-search-form";
+import Link from "next/link";
+import type { Summary } from "@/lib/overview";
 import { LogoutButton } from "@/components/auth-forms";
 
 // The owner dashboard's frame (Admin-v2-Core): a dark side menu with the logo, the pages and Sign out; a white top bar with the page's
@@ -13,7 +16,7 @@ import { LogoutButton } from "@/components/auth-forms";
 // bar is not drawn: this frame is a layout, which Next does not run again when the owner moves between pages, so the number would go stale
 // after every Confirm; the Overview's first tile carries it. The board's [OWNER NAME] is the email the owner signed in with: the owner has
 // no name on record.
-export function AdminShell({ today, owner, children }: { today: string; owner: string; children: ReactNode }) {
+export function AdminShell({ today, owner, summary = null, children }: { today: string; owner: string; summary?: Summary | null; children: ReactNode }) {
   return (
     <div className="@container/page min-h-dvh bg-paper-2 font-ui text-ink">
       <div className="grid min-h-dvh grid-cols-[248px_minmax(0,1fr)] @max-[900px]/page:grid-cols-1 @max-[900px]/page:grid-rows-[auto_minmax(0,1fr)]">
@@ -21,7 +24,7 @@ export function AdminShell({ today, owner, children }: { today: string; owner: s
           <div className="px-3 pb-5 pt-1.5">
             <Image src="/logo-white.png" alt="Hale Cosmetics" width={368} height={138} className="h-[22px] w-auto" />
           </div>
-          <AdminNav />
+          <AdminNav summary={summary} />
           <div className="mt-[18px] border-t border-paper/12 pt-3.5 @max-[900px]/page:absolute @max-[900px]/page:z-20 @max-[900px]/page:right-3 @max-[900px]/page:top-2.5 @max-[900px]/page:mt-0 @max-[900px]/page:border-0 @max-[900px]/page:pt-0">
             <LogoutButton
               redirectTo="/admin/login"
@@ -44,7 +47,20 @@ export function AdminShell({ today, owner, children }: { today: string; owner: s
             <div className="min-w-0 flex-1">
               <AdminTitle today={today} />
             </div>
-            <span className="flex-none text-[14px] text-ink-3 @max-[560px]/page:hidden">{owner}</span>
+            <div className="hidden w-[300px] flex-none @min-[900px]/page:block">
+              <AdminSearchForm action="/admin/search" q={undefined} placeholder="Search orders, invoices, customers" label="Search the dashboard" />
+            </div>
+            <Link
+              href="/admin/search"
+              aria-label="Search the dashboard"
+              className="press inline-flex size-9 flex-none items-center justify-center rounded-pill border border-line-2 text-ink-2 hover:border-ink focus-visible:focus-ring pointer-coarse:size-11 @min-[900px]/page:hidden"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                <path d="M11 5a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z" />
+                <path d="M15.4 15.4 20 20" />
+              </svg>
+            </Link>
+            <span className="flex-none text-[14px] text-ink-3 @max-[1100px]/page:hidden">{owner}</span>
           </header>
           <main className="p-7 @max-[900px]/page:p-5 @max-[560px]/page:p-3.5">{children}</main>
         </div>

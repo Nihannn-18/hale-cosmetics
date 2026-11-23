@@ -81,7 +81,8 @@ The home page opens with the **splash** (the bottle, the HALE logo, then the scr
 ## 7. The Overview and the customers
 
 1. **Owner:** Overview: the greeting and how many things need her; **Sales in <month>** (products and treatments), **Received this month** and **Still to collect**; the cards of what is waiting (requests, new orders, appointments to finish, orders not yet completed, unpaid invoices with their age, finished but not invoiced, low materials, products out of stock but on the shop), each row opening the page it is about; **Today**, **Where your orders stand**, and the charts (sales by month, best sellers, how busy you have been, what you spent on raw materials). *Shows:* an invoice is a sale before it is paid (R4), and nothing here is profit (R6).
-2. Customers: the directory (search by name, email or a phone typed any way); open one to see their orders and bookings and **whether they may request a treatment and which consultation decided it**.
+2. The menu: the small counts beside **Appointments**, **Orders**, **Raw materials** and **Invoices** (what is waiting there), which change when you move to another page. Type an order or invoice number, a name or a phone number in the box at the top (on a phone, the magnifying glass): the orders, the invoices and the customers that match, each a link.
+3. Customers: the directory (search by name, email or a phone typed any way); open one to see their orders and bookings and **whether they may request a treatment and which consultation decided it**.
 
 ## The automated proof
 

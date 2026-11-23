@@ -216,6 +216,8 @@ for (const viewport of VIEWPORTS) {
     const heading = () => expect(page.getByRole("heading").first()).toBeVisible();
     const pages: [string, () => string][] = [
       ["the overview", () => "/admin"],
+      ["the search", () => "/admin/search"],
+      ["what a search found", () => "/admin/search?q=Journey"],
       ["the orders", () => "/admin/orders"],
       ["an order", () => `/admin/orders/${ids.order}`],
       ["the appointments", () => "/admin/appointments"],
