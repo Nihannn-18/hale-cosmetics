@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatMovementChange,
-  formatMovementDate,
+  formatMovementWhen,
   formatPurchaseDate,
   formatQuantity,
   formatUnitCost,
-  lowStockHeading,
+  levelPercent,
+  lowLine,
+  materialChip,
   materialOption,
   movementTone,
-  movementTypeWord,
+  movementWhat,
   parseStockTab,
   plainQuantity,
   STOCK_TABS,
@@ -91,26 +93,23 @@ describe("formatPurchaseDate", () => {
   });
 });
 
-describe("formatMovementDate", () => {
-  const now = new Date("2026-11-18T06:00:00Z");
-
-  it("is the day and month in Colombo, as the design shows", () => {
-    expect(formatMovementDate("2026-11-04T05:00:00Z", now)).toBe("04 Nov");
-    expect(formatMovementDate("2026-10-31T10:00:00Z", now)).toBe("31 Oct");
+describe("formatMovementWhen", () => {
+  it("is the whole day and the time on Colombo's clock, as the board writes it", () => {
+    expect(formatMovementWhen("2026-12-02T05:50:00Z")).toBe("02 Dec 2026 11.20");
+    expect(formatMovementWhen("2026-11-28T04:10:00Z")).toBe("28 Nov 2026 09.40");
   });
 
   it("goes by Colombo's day, which starts at 18:30 UTC the evening before", () => {
-    expect(formatMovementDate("2026-11-03T20:00:00Z", now)).toBe("04 Nov");
-    expect(formatMovementDate("2026-11-03T18:29:00Z", now)).toBe("03 Nov");
+    expect(formatMovementWhen("2026-11-03T20:00:00Z")).toBe("04 Nov 2026 01.30");
+    expect(formatMovementWhen("2026-11-03T18:29:00Z")).toBe("03 Nov 2026 23.59");
   });
 
-  it("adds the year for a movement of another year, so an old one is not mistaken for this year's", () => {
-    expect(formatMovementDate("2025-11-04T05:00:00Z", now)).toBe("04 Nov 2025");
-    expect(formatMovementDate("2026-01-01T05:00:00Z", now)).toBe("01 Jan");
+  it("gives the hour two digits, so the times line up in a column", () => {
+    expect(formatMovementWhen("2026-11-04T03:35:00Z")).toBe("04 Nov 2026 09.05");
   });
 
   it("shows a dash for a time it cannot read", () => {
-    expect(formatMovementDate("yesterday", now)).toBe("—");
+    expect(formatMovementWhen("yesterday")).toBe("—");
   });
 });
 
@@ -135,31 +134,76 @@ describe("formatMovementChange", () => {
   });
 });
 
-describe("movementTone and movementTypeWord", () => {
+describe("movementTone", () => {
   it("is a gain for a positive change and a loss for a negative one", () => {
     expect(movementTone("10.000")).toBe("gain");
     expect(movementTone("0.001")).toBe("gain");
     expect(movementTone("-0.001")).toBe("loss");
     expect(movementTone("-50.000")).toBe("loss");
   });
+});
 
-  it("says Purchase or Adjustment, the only two kinds there are (rule R5: nothing is 'used in a batch')", () => {
-    expect(movementTypeWord("PURCHASE")).toBe("Purchase");
-    expect(movementTypeWord("ADJUSTMENT")).toBe("Adjustment");
+describe("movementWhat", () => {
+  it("says a purchase was recorded", () => {
+    expect(movementWhat({ type: "PURCHASE" })).toBe("Purchase recorded");
+    expect(movementWhat({ type: "PURCHASE", reason: "ignored" })).toBe("Purchase recorded");
+  });
+
+  it("says why an adjustment was made, in the owner's words (rule R5: nothing is 'used in a batch')", () => {
+    expect(movementWhat({ type: "ADJUSTMENT", reason: "Counted and corrected" })).toBe("Counted and corrected");
+    expect(movementWhat({ type: "ADJUSTMENT" })).toBe("Adjustment");
   });
 });
 
-describe("lowStockHeading", () => {
-  it("says it in words up to ten, as the design does", () => {
-    expect(lowStockHeading(1)).toBe("One material is at or below its minimum");
-    expect(lowStockHeading(2)).toBe("Two materials are at or below their minimum");
-    expect(lowStockHeading(4)).toBe("Four materials are at or below their minimum");
-    expect(lowStockHeading(10)).toBe("Ten materials are at or below their minimum");
+describe("lowLine", () => {
+  it("says how many are below the level the owner set, in words up to ten", () => {
+    expect(lowLine(0)).toBe("Nothing is below the level you set.");
+    expect(lowLine(1)).toBe("One is below the level you set.");
+    expect(lowLine(2)).toBe("Two are below the level you set.");
+    expect(lowLine(10)).toBe("Ten are below the level you set.");
   });
 
   it("uses digits after that", () => {
-    expect(lowStockHeading(11)).toBe("11 materials are at or below their minimum");
-    expect(lowStockHeading(120)).toBe("120 materials are at or below their minimum");
+    expect(lowLine(11)).toBe("11 are below the level you set.");
+    expect(lowLine(120)).toBe("120 are below the level you set.");
+  });
+});
+
+describe("materialChip", () => {
+  it("says Low in clay for what the API says is low, Fine in green for the rest", () => {
+    expect(materialChip({ active: true, low: true })).toEqual({ word: "Low", tone: "stopped" });
+    expect(materialChip({ active: true, low: false })).toEqual({ word: "Fine", tone: "done" });
+  });
+
+  it("says Switched off, in grey, for a material that is not in use", () => {
+    expect(materialChip({ active: false, low: false })).toEqual({ word: "Switched off", tone: "neutral" });
+    expect(materialChip({ active: false, low: true })).toEqual({ word: "Switched off", tone: "neutral" });
+  });
+
+  it("draws no Getting low: the app has no rule that gives it a meaning", () => {
+    expect(materialChip({ active: true, low: false }).word).not.toBe("Getting low");
+  });
+});
+
+describe("levelPercent", () => {
+  it("is what is in hand against three times the minimum", () => {
+    expect(levelPercent("150.000", "100.000")).toBe(50);
+    expect(levelPercent("240.000", "100.000")).toBe(80);
+  });
+
+  it("is full at three times the minimum or more, and never over 100", () => {
+    expect(levelPercent("300.000", "100.000")).toBe(100);
+    expect(levelPercent("9000.000", "100.000")).toBe(100);
+  });
+
+  it("is never under 4, so a bar is always seen", () => {
+    expect(levelPercent("0.000", "100.000")).toBe(4);
+    expect(levelPercent("2.000", "100.000")).toBe(4);
+  });
+
+  it("is full for a material with no minimum that has some in hand, and 4 when it has none", () => {
+    expect(levelPercent("12.000", "0.000")).toBe(100);
+    expect(levelPercent("0.000", "0.000")).toBe(4);
   });
 });
 
@@ -186,25 +230,27 @@ describe("materialOption", () => {
 });
 
 describe("the tabs", () => {
-  it("are Materials, Movements, Low stock, Monthly report and Suppliers, in that order", () => {
-    expect(STOCK_TABS.map((tab) => tab.label)).toEqual(["Materials", "Movements", "Low stock", "Monthly report", "Suppliers"]);
-    expect(STOCK_TABS.map((tab) => tab.key)).toEqual(["materials", "movements", "low-stock", "report", "suppliers"]);
+  it("are the board's five, in its order: Materials, Purchases, Suppliers, Stock movements and Reports", () => {
+    expect(STOCK_TABS.map((tab) => tab.label)).toEqual(["Materials", "Purchases", "Suppliers", "Stock movements", "Reports"]);
+    expect(STOCK_TABS.map((tab) => tab.key)).toEqual(["materials", "purchases", "suppliers", "movements", "reports"]);
   });
 
   it("are chosen by ?tab= in the address, and Materials when it is missing or not one of them", () => {
     expect(parseStockTab(undefined)).toBe("materials");
-    expect(parseStockTab("movements")).toBe("movements");
-    expect(parseStockTab("low-stock")).toBe("low-stock");
-    expect(parseStockTab("suppliers")).toBe("suppliers");
-    expect(parseStockTab("report")).toBe("report");
-    expect(parseStockTab("materials")).toBe("materials");
-    expect(parseStockTab("reports")).toBe("materials");
+    for (const key of ["materials", "purchases", "suppliers", "movements", "reports"]) expect(parseStockTab(key), key).toBe(key);
     expect(parseStockTab("")).toBe("materials");
     expect(parseStockTab("MOVEMENTS")).toBe("materials");
+    expect(parseStockTab("nonsense")).toBe("materials");
   });
 
-  it("takes the first when the address repeats it", () => {
+  it("still understand the addresses made before the board: Low stock is a chip on each material now, and the Monthly report is Reports", () => {
+    expect(parseStockTab("low-stock")).toBe("materials");
+    expect(parseStockTab("report")).toBe("reports");
+  });
+
+  it("take the first when the address repeats it", () => {
     expect(parseStockTab(["suppliers", "movements"])).toBe("suppliers");
+    expect(parseStockTab(["report", "suppliers"])).toBe("reports");
     expect(parseStockTab([])).toBe("materials");
   });
 });
@@ -212,17 +258,28 @@ describe("the tabs", () => {
 describe("stockHref", () => {
   it("is the page itself for Materials, and ?tab= for the others", () => {
     expect(stockHref("materials")).toBe("/admin/materials");
-    expect(stockHref("movements")).toBe("/admin/materials?tab=movements");
-    expect(stockHref("low-stock")).toBe("/admin/materials?tab=low-stock");
+    expect(stockHref("purchases")).toBe("/admin/materials?tab=purchases");
     expect(stockHref("suppliers")).toBe("/admin/materials?tab=suppliers");
-    expect(stockHref("report")).toBe("/admin/materials?tab=report");
+    expect(stockHref("movements")).toBe("/admin/materials?tab=movements");
+    expect(stockHref("reports")).toBe("/admin/materials?tab=reports");
   });
 
-  it("adds a page for the movements only, and not for the first page", () => {
-    expect(stockHref("movements", 1)).toBe("/admin/materials?tab=movements");
-    expect(stockHref("movements", 3)).toBe("/admin/materials?tab=movements&page=3");
-    expect(stockHref("suppliers", 3)).toBe("/admin/materials?tab=suppliers");
-    expect(stockHref("materials", 2)).toBe("/admin/materials");
+  it("adds a page for the purchases and the movements only, and not for the first page", () => {
+    expect(stockHref("movements", { page: 1 })).toBe("/admin/materials?tab=movements");
+    expect(stockHref("movements", { page: 3 })).toBe("/admin/materials?tab=movements&page=3");
+    expect(stockHref("purchases", { page: 2 })).toBe("/admin/materials?tab=purchases&page=2");
+    expect(stockHref("suppliers", { page: 3 })).toBe("/admin/materials?tab=suppliers");
+    expect(stockHref("materials", { page: 2 })).toBe("/admin/materials");
+    expect(stockHref("reports", { page: 2 })).toBe("/admin/materials?tab=reports");
+  });
+
+  it("adds a month for the purchases and the reports only, with the month before the page", () => {
+    expect(stockHref("purchases", { month: "2026-11" })).toBe("/admin/materials?tab=purchases&month=2026-11");
+    expect(stockHref("purchases", { month: "all" })).toBe("/admin/materials?tab=purchases&month=all");
+    expect(stockHref("purchases", { month: "2026-11", page: 2 })).toBe("/admin/materials?tab=purchases&month=2026-11&page=2");
+    expect(stockHref("reports", { month: "2026-10" })).toBe("/admin/materials?tab=reports&month=2026-10");
+    expect(stockHref("movements", { month: "2026-11" })).toBe("/admin/materials?tab=movements");
+    expect(stockHref("materials", { month: "2026-11" })).toBe("/admin/materials");
   });
 });
 

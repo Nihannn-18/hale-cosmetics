@@ -1,37 +1,49 @@
-import { formatMovementChange, formatMovementDate, movementTone, movementTypeWord, type StockMovement } from "@/lib/inventory";
+import { formatMovementChange, formatMovementWhen, movementTone, movementWhat, type StockMovement } from "@/lib/inventory";
+import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 
-const ROW = "grid grid-cols-[1fr_1.6fr_1fr_1fr_1.4fr] gap-[14px] px-[18px]";
-
-// The Movements tab: every change to what is in hand, newest first. Only two kinds exist, a purchase and an adjustment (rule R5:
-// the design's "Used in batch" is not recorded, because nothing records consumption). A purchase has no reason to give, so its
-// Reason is a dash. `now` is what "this year" means for the dates.
-export function MovementList({ movements, now }: { movements: StockMovement[]; now: Date }) {
+// The Stock movements tab (Admin-v2-Materials): every change to what is in hand, newest first, in a card with the shared table: when (in the mono
+// face, on Colombo's clock), the material, what happened and the change (green for more, clay for less). Only two kinds exist, a purchase and an
+// adjustment (rule R5: the board's "Used in a batch" is not recorded, because nothing records consumption). The board's "Left" and "By" are not
+// drawn: a movement carries neither the quantity left nor who made it. The sentence under the table is the board's, and true.
+export function MovementList({ movements }: { movements: StockMovement[] }) {
   if (movements.length === 0) {
-    return <p className="text-[14px] text-espresso-900/68">There are no stock movements yet. Record a purchase or an adjustment and it appears here.</p>;
+    return (
+      <div className="rounded-card border border-line-1 bg-paper px-8 py-16 text-center">
+        <div className="text-[17px] font-semibold">No stock movements yet</div>
+        <div className="mt-2 text-[14px] text-ink-3">Record a purchase or an adjustment and it appears here.</div>
+      </div>
+    );
   }
 
   return (
-    <div className="overflow-x-auto rounded-md border border-hairline">
-      <div className="min-w-[640px]">
-        <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
-          <div>Date</div>
-          <div>Material</div>
-          <div>Type</div>
-          <div>Change</div>
-          <div>Reason</div>
-        </div>
-        {movements.map((movement) => (
-          <div key={movement.id} className={`${ROW} border-b border-espresso-900/8 py-[15px] text-[14px] last:border-b-0`}>
-            <div className="text-espresso-900/68">{formatMovementDate(movement.createdAt, now)}</div>
-            <div className="min-w-0">{movement.material}</div>
-            <div className="text-[13px] text-espresso-900/70">{movementTypeWord(movement.type)}</div>
-            <div className={movementTone(movement.quantityChange) === "gain" ? "text-forest-700" : "text-clay-700"}>
-              {formatMovementChange(movement.quantityChange, movement.unit)}
-            </div>
-            <div className="min-w-0 text-[13px] text-espresso-900/68">{movement.reason ?? "—"}</div>
-          </div>
-        ))}
+    <div>
+      <div className="overflow-hidden rounded-card border border-line-1 bg-paper">
+        <Table className="text-[14px]!">
+          <THead>
+            <tr>
+              <Th>When</Th>
+              <Th>Material</Th>
+              <Th>What happened</Th>
+              <Th className="text-right">Change</Th>
+            </tr>
+          </THead>
+          <TBody>
+            {movements.map((movement) => (
+              <Tr key={movement.id}>
+                <Td className="whitespace-nowrap font-ref text-[12px] text-ink-3">{formatMovementWhen(movement.createdAt)}</Td>
+                <Td className="font-medium">{movement.material}</Td>
+                <Td className="text-ink-2">{movementWhat(movement)}</Td>
+                <Td className={movementTone(movement.quantityChange) === "gain" ? "whitespace-nowrap text-right font-semibold text-green" : "whitespace-nowrap text-right font-semibold text-clay"}>
+                  {formatMovementChange(movement.quantityChange, movement.unit)}
+                </Td>
+              </Tr>
+            ))}
+          </TBody>
+        </Table>
       </div>
+      <p className="mt-3.5 text-[13px] leading-5 text-ink-3">
+        Every change to a quantity lands here, including the ones made by recording a purchase. Nothing in this table can be edited — a mistake is corrected with another adjustment, so the history stays true.
+      </p>
     </div>
   );
 }

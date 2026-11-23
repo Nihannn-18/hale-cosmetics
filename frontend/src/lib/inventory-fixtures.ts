@@ -1,4 +1,4 @@
-import type { RawMaterial, StockMovement, Supplier } from "@/lib/inventory";
+import type { Purchase, RawMaterial, StockMovement, Supplier } from "@/lib/inventory";
 import type { PurchaseReport, ReportLine } from "@/lib/report";
 
 // Whole materials, movements and suppliers for tests, with one thing changed at a time (the pattern of
@@ -28,6 +28,22 @@ export function aMovement(overrides: Partial<StockMovement> = {}): StockMovement
     quantityChange: "-50.000",
     reason: "Spillage during filling",
     createdAt: "2026-11-04T05:00:00Z",
+    ...overrides,
+  };
+}
+
+export function aPurchase(overrides: Partial<Purchase> = {}): Purchase {
+  return {
+    id: 21,
+    materialId: 3,
+    material: "Alpha arbutin powder",
+    unit: "g",
+    supplier: { id: 4, name: "Colombo Botanicals" },
+    purchaseDate: "2026-12-02",
+    quantity: "500.000",
+    unitCost: "42.0000",
+    totalCost: "21000.00",
+    createdAt: "2026-12-02T05:50:00Z",
     ...overrides,
   };
 }

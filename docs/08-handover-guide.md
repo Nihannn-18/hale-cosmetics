@@ -83,12 +83,12 @@ A guest who asked for a consultation and later opens an account with **the same 
 
 Use **Raw materials** to record what you buy for making products. It feeds a monthly report of what you spent.
 
-1. The tabs are **Materials**, **Movements**, **Low stock**, **Monthly report** and **Suppliers**.
-2. **First time only.** On **Suppliers**, **New supplier** (a name and phone), **Add supplier**. On **Materials**, **New material**: **Name**, **Unit** (g, ml, and so on), **Supplier**, **Minimum** (when stock falls to this or below, it appears under **Low stock**) and **Opening stock** (what you have now, or empty for none), **Add material**.
-3. **Each time you buy.** Press **Record purchase**: choose the **Material**, the **Quantity** (in its unit), the **Total cost (Rs.)** from the supplier's invoice, the **Date** and the **Supplier**, then **Record purchase**. The quantity in hand goes up by what you bought.
-4. **If the count is wrong** (something spilled, or you recounted): **Manual adjustment**. Choose the material, the **Change** (use a minus sign to take stock away, for example `-50`) and a **Reason** (always required). It is kept in **Movements** with the reason.
-5. **Movements** shows every change to stock, newest first.
-6. **Monthly report** ("Raw material purchase expenditure") shows what you spent on each material this month against last month, and the total. It counts what you **bought**, not what you used, and the system shows **no profit figure anywhere**: it does not know your selling costs.
+1. The tabs are **Materials**, **Purchases**, **Suppliers**, **Stock movements** and **Reports**.
+2. **First time only.** On **Suppliers**, **Add a supplier** (a name and a phone), **Add them**. On **Materials**, **Add a material**: **Name**, **Unit** (g, ml, and so on), **Supplier**, **In stock now** (what you have now, or empty for none) and **Tell me when it falls to** (when stock reaches this or less, the material shows **Low** in the list and on the Overview), **Add it**.
+3. **Each time you buy.** On **Purchases**, press **Record a purchase**: choose the **Material**, the **Supplier**, the **Date**, the **Quantity** (in its unit) and the **Total cost (Rs.)** from the supplier's invoice, then **Record it**. The quantity in hand goes up by what you bought. **Purchases** lists them month by month (**This month**, the two before it, or **All**) with the month's total under the table. A purchase cannot be edited or deleted: if one is wrong, correct the stock with an adjustment that says why.
+4. **If the count is wrong** (something spilled, or you recounted): on **Materials**, press the material's name to **Adjust stock**. Choose the **Change** (use a minus sign to take stock away, for example `-50`) and a **Reason** (always required), then **Save the adjustment**. The old figure is kept; the change is recorded with its reason. **Edit** beside a material's unit changes its name, unit, supplier, level or whether it is in use.
+5. **Stock movements** shows every change to stock, newest first: what happened (a purchase, or the reason you gave) and by how much.
+6. **Reports**: **Open the monthly report** draws each month of the year (this year or last) as a bar of what you spent, and under it **By material** shows what you spent on each material this month against last month, and the total. It counts what you **bought**, not what you used, and the system shows **no profit figure anywhere**: it does not know your selling costs.
 
 ## Issuing an invoice
 
@@ -116,11 +116,11 @@ You can invoice an order and a completed appointment (a consultation or treatmen
 - Check **Today**, and **Message on WhatsApp** customers who need to know about changes.
 - Mark finished orders and appointments **Completed**, and record payments you have received.
 
-**When you buy materials:** **Record purchase** the same day.
+**When you buy materials:** **Record a purchase** the same day.
 
-**Every week:** look at **Low stock** and **Unpaid invoices**.
+**Every week:** look at the **Low** materials and **Unpaid invoices**.
 
-**Every month:** open the **Monthly report**. Also ask whoever looks after the server to copy the backups somewhere safe (see "Who looks after what").
+**Every month:** open **Reports**. Also ask whoever looks after the server to copy the backups somewhere safe (see "Who looks after what").
 
 ## If something looks wrong
 

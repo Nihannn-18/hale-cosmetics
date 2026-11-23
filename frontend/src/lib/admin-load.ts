@@ -12,14 +12,14 @@ import { ADMIN_ORDERS_PAGE_SIZE, type AdminOrder, type AdminOrderRow } from "@/l
 import type { AdminCategory, AdminProduct, AdminService } from "@/lib/admin-types";
 import type { CalendarEntry } from "@/lib/calendar";
 import { CUSTOMERS_PAGE_SIZE, type Customer, type CustomerRow } from "@/lib/customers";
-import { MOVEMENTS_PAGE_SIZE, type RawMaterial, type StockMovement, type Supplier } from "@/lib/inventory";
+import { MOVEMENTS_PAGE_SIZE, PURCHASES_PAGE_SIZE, type Purchase, type RawMaterial, type StockMovement, type Supplier } from "@/lib/inventory";
 import { INVOICES_PAGE_SIZE, type Invoice, type InvoiceRow, type InvoiceStatus } from "@/lib/invoices";
 import type { Summary } from "@/lib/overview";
 import { liveInvoiceOf, type InvoiceSourceRef } from "@/lib/source-invoice";
 import type { PageResponse } from "@/lib/catalogue";
 import type { AppointmentStatus, AppointmentType } from "@/lib/booking";
 import type { OrderStatus } from "@/lib/orders";
-import type { PurchaseReport } from "@/lib/report";
+import { monthDates, type PurchaseReport, type YearReport } from "@/lib/report";
 
 // What a dashboard page needs from the owner's endpoints, with failures turned into values so the page can show
 // its own error state (React does not allow JSX inside try/catch, so the catching happens here). A lapsed login is
@@ -151,3 +151,25 @@ export const loadAdminCustomer = (id: number) =>
 // The counts behind the overview's tiles: appointment requests and new orders waiting, low stock, unpaid invoices and what they
 // owe, and today's confirmed appointments. Counts only (rule R6); the details come from the lists themselves.
 export const loadAdminSummary = () => load("the summary", () => adminGet<Summary>("/summary"), (summary) => ({ summary }));
+
+// One page of purchases, newest first: those of one month ("2026-11") or, with no month, every one. The page is counted from 1 here and from 0 by
+// the API.
+export const loadAdminPurchases = (month: string | undefined, page: number) =>
+  load(
+    "the purchases",
+    () =>
+      adminGet<PageResponse<Purchase>>("/purchases", {
+        ...(month ? monthDates(month) : {}),
+        page: page - 1,
+        size: PURCHASES_PAGE_SIZE,
+      }),
+    (result) => ({ purchases: result.items, totalPages: result.totalPages }),
+  );
+
+// The twelve months of a year ("2026"), each with what was spent on materials: the API's comparison from January to December.
+export const loadAdminYear = (year: string) =>
+  load(
+    `the purchases of ${year}`,
+    () => adminGet<YearReport>("/reports/purchases/compare", { from: `${year}-01`, to: `${year}-12` }),
+    (report) => ({ report }),
+  );

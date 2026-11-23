@@ -165,6 +165,29 @@ describe("ActionDialogView", () => {
     expect(html).not.toContain("M7 4.5h7l4 4v11H7z");
   });
 
+  it("has a ledger for the Raw materials dialogs, drawn in ink", () => {
+    const html = view({ icon: "ledger" });
+
+    expect(html).toContain("M7 5.5h10v13H7z");
+    expect(html).toContain("M7 14.5h10");
+    expect(html).toMatch(/size-\[38px\][^"]*bg-ink/);
+  });
+
+  it("is 460 px wide at the most, and 480, 520 or 620 when the form is wide (the Raw materials board), every width written whole", () => {
+    expect(view()).toContain("w-[min(460px,calc(100%-48px))]");
+    expect(view({ width: 480 })).toContain("w-[min(480px,calc(100%-48px))]");
+    expect(view({ width: 520 })).toContain("w-[min(520px,calc(100%-48px))]");
+    expect(view({ width: 620 })).toContain("w-[min(620px,calc(100%-48px))]");
+    expect(view({ width: 520 })).not.toContain("460px");
+  });
+
+  it("shows a note in a grey box, not a clay one, when the move can be taken back", () => {
+    const html = view({ warn: "It appears in Stock movements.", warnTone: "grey" });
+
+    expect(html).toMatch(/<div class="[^"]*bg-paper-3 text-ink-2[^"]*">It appears in Stock movements\.<\/div>/);
+    expect(html).not.toContain("bg-clay-tint");
+  });
+
   it("shows a warning for a move that cannot be undone, in a clay box under the fields", () => {
     const html = view({ warn: "Cancelling cannot be undone." });
 

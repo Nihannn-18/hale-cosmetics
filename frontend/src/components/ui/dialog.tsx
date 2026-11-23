@@ -17,10 +17,22 @@ type ViewProps = {
   // Admin-v2-Core). Without an icon the title stands alone, as in the shop's dialogs.
   icon?: DialogIcon;
   lead?: ReactNode;
+  // How wide the panel may be. The dashboard's two-column forms (the Raw materials dialogs) are wider than the design system's 460 px.
+  width?: DialogWidth;
   children: ReactNode;
 };
 
-export type DialogIcon = "tick" | "clock" | "cross" | "doc" | "card";
+export type DialogIcon = "tick" | "clock" | "cross" | "doc" | "card" | "ledger";
+
+// 460 px at the most, as the design system draws a dialog; the Raw materials board draws 480, 520 and 620. Every class is written whole,
+// so Tailwind finds it.
+export type DialogWidth = 460 | 480 | 520 | 620;
+const WIDTH: Record<DialogWidth, string> = {
+  460: "w-[min(460px,calc(100%-48px))]",
+  480: "w-[min(480px,calc(100%-48px))]",
+  520: "w-[min(520px,calc(100%-48px))]",
+  620: "w-[min(620px,calc(100%-48px))]",
+};
 
 const ICONS: Record<DialogIcon, ReactNode> = {
   tick: (
@@ -52,6 +64,13 @@ const ICONS: Record<DialogIcon, ReactNode> = {
       <path d="M4.5 11h15" />
     </svg>
   ),
+  ledger: (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M7 5.5h10v13H7z" />
+      <path d="M7 10h10" />
+      <path d="M7 14.5h10" />
+    </svg>
+  ),
 };
 
 const CLOSE_ICON = (
@@ -61,7 +80,7 @@ const CLOSE_ICON = (
   </svg>
 );
 
-export function DialogView({ titleId, dialogRef, title, onClose, busy, icon, lead, children }: ViewProps) {
+export function DialogView({ titleId, dialogRef, title, onClose, busy, icon, lead, width = 460, children }: ViewProps) {
   return (
     <dialog
       ref={dialogRef}
@@ -72,7 +91,7 @@ export function DialogView({ titleId, dialogRef, title, onClose, busy, icon, lea
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="dialog-pop glass-dialog m-auto w-[min(460px,calc(100%-48px))] rounded-glass p-0 text-ink"
+      className={`dialog-pop glass-dialog m-auto ${WIDTH[width]} rounded-glass p-0 text-ink`}
     >
       <div className="p-7">
         <div className="flex items-start justify-between gap-4">
@@ -126,8 +145,9 @@ type ActionViewProps = Omit<ViewProps, "title" | "onClose" | "busy" | "children"
   busy: boolean;
   // The API's warning that the time or resource is taken (rule R3), drawn as a clay box that begins "That time is already taken."
   clash: string | null;
-  // A warning under the fields, in a clay box, for a move that cannot be undone.
+  // A warning under the fields, in a clay box, for a move that cannot be undone; or, as a "note", in a grey one (the Raw materials dialogs).
   warn?: string;
+  warnTone?: "clay" | "grey";
   icon?: DialogIcon;
   // Any other refusal, in the API's own words.
   error: string | null;
@@ -148,7 +168,9 @@ export function ActionDialogView({
   busy,
   clash,
   warn,
+  warnTone = "clay",
   icon,
+  width,
   error,
   onConfirm,
   onCancel,
@@ -164,6 +186,7 @@ export function ActionDialogView({
       onClose={onCancel}
       busy={busy}
       icon={icon}
+      width={width}
       lead={icon ? <p className={words}>{body}</p> : undefined}
     >
       {icon ? null : <p className={words}>{body}</p>}
@@ -186,7 +209,9 @@ export function ActionDialogView({
           {error}
         </p>
       ) : null}
-      {warn ? <div className="mt-[18px] rounded-card bg-clay-tint px-[15px] py-[13px] text-[14px] leading-[21px] text-clay">{warn}</div> : null}
+      {warn ? (
+        <div className={`mt-[18px] rounded-card px-[15px] py-[13px] text-[14px] leading-[21px] ${warnTone === "grey" ? "bg-paper-3 text-ink-2" : "bg-clay-tint text-clay"}`}>{warn}</div>
+      ) : null}
 
       <div className="mt-6 flex flex-wrap justify-end gap-2.5">
         <button type="button" disabled={busy} onClick={onCancel} className={dialogButton("quiet")}>

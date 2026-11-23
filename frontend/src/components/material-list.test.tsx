@@ -3,98 +3,160 @@ import { describe, expect, it } from "vitest";
 
 import { MaterialList } from "@/components/material-list";
 import { aMaterial, aSupplier } from "@/lib/inventory-fixtures";
+import type { RawMaterial } from "@/lib/inventory";
 
-const view = (materials = [aMaterial()]) => renderToStaticMarkup(<MaterialList materials={materials} suppliers={[aSupplier()]} />);
+const materials: RawMaterial[] = [
+  aMaterial({ id: 1, name: "Kojic acid powder", unit: "g", supplier: { id: 4, name: "Colombo Botanicals" }, currentStock: "2.000", lowStockThreshold: "5.000", low: true, lastPurchase: { purchaseDate: "2026-11-18", unitCost: "4200.0000" } }),
+  aMaterial({ id: 2, name: "Dropper bottles, amber", unit: "units", supplier: { id: 5, name: "Kandy Jars" }, currentStock: "240.000", lowStockThreshold: "100.000", low: false, lastPurchase: { purchaseDate: "2026-12-02", unitCost: "95.0000" } }),
+  aMaterial({ id: 3, name: "Shea butter, raw", unit: "kg", supplier: undefined, currentStock: "9.000", lowStockThreshold: "3.000", low: false, lastPurchase: undefined }),
+  aMaterial({ id: 4, name: "Old wax", unit: "kg", currentStock: "1.000", lowStockThreshold: "3.000", active: false, low: false }),
+];
 
-// The Materials tab, as the design draws it: material, in hand, minimum, unit cost, last purchase.
-describe("MaterialList", () => {
-  it("says there are none, and where to add one, when the list is empty", () => {
-    const html = view([]);
+const list = (items = materials) => renderToStaticMarkup(<MaterialList materials={items} suppliers={[aSupplier()]} />);
 
-    expect(html).toContain("There are no raw materials yet. Choose New material to add the first.");
-    expect(html).not.toContain("<table");
-    expect(html).not.toContain("Last purchase");
+// The Materials tab (Admin-v2-Materials): a line, Add a material, then a card with the shared table. Every figure is the API's own.
+describe("MaterialList, above the table", () => {
+  it("says how many are below the level the owner set, from the API's own low flags", () => {
+    expect(list()).toContain(">One is below the level you set.<");
+    expect(list([aMaterial({ low: true }), aMaterial({ id: 2, low: true }), aMaterial({ id: 3, low: false })])).toContain(">Two are below the level you set.<");
+    expect(list([aMaterial({ low: false })])).toContain(">Nothing is below the level you set.<");
   });
 
-  it("has the design's five columns in its order", () => {
-    const html = view();
+  it("has Add a material at the right, an ink pill", () => {
+    expect(list()).toMatch(/<button [^>]*class="[^"]*bg-ink[^"]*"[^>]*>Add a material<\/button>/);
+  });
+});
 
-    const headings = ["Material", "In hand", "Minimum", "Unit cost", "Last purchase"].map((heading) => html.indexOf(`>${heading}<`));
+describe("MaterialList, the table", () => {
+  it("has the board's columns in its order, and a hidden one for the chip", () => {
+    const html = list();
+    const headings = ["Material", "Supplier", "In stock", "Low at", "Level", "Last bought"].map((heading) => html.indexOf(`>${heading}</th>`));
+
     expect(headings.every((position) => position > -1)).toBe(true);
     expect([...headings].sort((a, b) => a - b)).toEqual(headings);
-    expect(html).toContain("grid-cols-[1.8fr_1fr_1fr_1fr_1fr]");
+    expect(html).toContain('<span class="sr-only">State</span>');
   });
 
-  it("shows a material's quantity, minimum, unit cost and last purchase as the design does", () => {
-    const html = view([aMaterial({ currentStock: "640.000", lowStockThreshold: "400.000", lastPurchase: { purchaseDate: "2026-11-02", unitCost: "18.0000" } })]);
+  it("sits in a card, in the shared table", () => {
+    const html = list();
 
-    expect(html).toContain(">640 g<");
-    expect(html).toContain(">400 g<");
-    expect(html).toContain(">Rs. 18 / g<");
-    expect(html).toContain(">02 Nov 2026<");
+    expect(html).toContain("overflow-hidden rounded-card border border-line-1 bg-paper");
+    expect(html).toContain("<table");
   });
 
-  it("writes each material's quantities in its own unit and drops zeros that mean nothing", () => {
-    const html = view([
-      aMaterial({ id: 1, name: "Shea butter, raw", unit: "kg", currentStock: "3.200", lowStockThreshold: "5.000", lastPurchase: { purchaseDate: "2026-10-18", unitCost: "2400.0000" } }),
-      aMaterial({ id: 2, name: "Amber dropper bottles", unit: "units", currentStock: "180.000", lowStockThreshold: "300.000", lastPurchase: { purchaseDate: "2026-10-29", unitCost: "65.0000" } }),
-    ]);
+  it("makes each name the button that adjusts that material's stock, stretched over its row", () => {
+    const html = list();
 
-    expect(html).toContain(">3.2 kg<");
-    expect(html).toContain(">5 kg<");
-    expect(html).toContain(">Rs. 2,400 / kg<");
-    expect(html).toContain(">180 units<");
-    expect(html).toContain(">300 units<");
-    expect(html).toContain(">Rs. 65<");
+    for (const material of materials) {
+      expect(html, material.name).toMatch(new RegExp(`<button [^>]*aria-label="Adjust stock for ${material.name.replace(/[,.]/g, "\\$&")}"[^>]*>${material.name.replace(/[,.]/g, "\\$&")}</button>`));
+    }
+    expect(html.match(/after:absolute after:inset-0/g)).toHaveLength(materials.length);
+    expect(html).toContain("relative cursor-pointer");
   });
 
-  it("shows a dash for the unit cost and the date of a material that has never been bought", () => {
-    const html = view([aMaterial({ lastPurchase: undefined })]);
+  it("gives each row a small Edit above that button, for what the board does not offer", () => {
+    const html = list();
 
-    expect(html.match(/>—</g)).toHaveLength(2);
-    expect(html).not.toContain("Rs.");
+    for (const material of materials) expect(html, material.name).toMatch(new RegExp(`<button [^>]*aria-label="Edit ${material.name.replace(/[,.]/g, "\\$&")}"[^>]*>Edit</button>`));
+    expect(html).toContain("relative z-10");
   });
 
-  it("tints a low material gold and draws its quantity in clay, and leaves the others plain", () => {
-    const html = view([aMaterial({ id: 1, name: "Low one", low: true, currentStock: "120.000" }), aMaterial({ id: 2, name: "Fine one", low: false, currentStock: "640.000" })]);
-
-    expect(html.match(/bg-champagne-500\/6/g)).toHaveLength(1);
-    expect(html).toMatch(/text-clay-700[^>]*>120 g</);
-    expect(html).not.toMatch(/text-clay-700[^>]*>640 g</);
+  it("shows the unit under the name, small and grey", () => {
+    expect(list()).toMatch(/<div class="text-\[12px\] text-ink-3">units · /);
   });
 
-  it("goes by the API's low flag and not by comparing quantities itself", () => {
-    const html = view([aMaterial({ low: false, currentStock: "10.000", lowStockThreshold: "250.000" })]);
+  it("shows the supplier, and a dash where there is none", () => {
+    const html = list();
 
-    expect(html).not.toContain("bg-champagne-500/6");
-    expect(html).not.toContain("text-clay-700");
+    expect(html).toContain(">Colombo Botanicals<");
+    expect(html).toContain(">Kandy Jars<");
+    expect(html).toMatch(/whitespace-nowrap text-ink-2">—</);
   });
 
-  it("makes each name the button that edits that material", () => {
-    const html = view([aMaterial({ id: 1, name: "Niacinamide" }), aMaterial({ id: 2, name: "White jars, 50 g" })]);
+  it("writes each quantity in its own unit and drops zeros that mean nothing", () => {
+    const html = list();
 
-    expect(html).toMatch(/<button[^>]*aria-label="Edit Niacinamide"[^>]*>Niacinamide<\/button>/);
-    expect(html).toMatch(/<button[^>]*aria-label="Edit White jars, 50 g"[^>]*>White jars, 50 g<\/button>/);
+    expect(html).toContain(">2 g<");
+    expect(html).toContain(">5 g<");
+    expect(html).toContain(">240 units<");
+    expect(html).toContain(">100 units<");
+    expect(html).toContain(">9 kg<");
+    expect(html).not.toContain("240.000");
   });
 
-  it("says when a material is switched off, and only then", () => {
-    const html = view([aMaterial({ id: 1, name: "Retired", active: false }), aMaterial({ id: 2, name: "In use", active: true })]);
+  it("draws what is low in clay and bold, and everything else plain", () => {
+    const html = list();
 
-    expect(html.match(/Switched off/g)).toHaveLength(1);
-    expect(html.indexOf("Retired")).toBeLessThan(html.indexOf("Switched off"));
-    expect(html.indexOf("Switched off")).toBeLessThan(html.indexOf("In use"));
+    expect(html).toMatch(/whitespace-nowrap text-right font-bold text-clay">2 g</);
+    expect(html).not.toMatch(/font-bold text-clay">240 units</);
+    expect(html.match(/font-bold text-clay/g)).toHaveLength(1);
   });
 
-  it("lists the materials in the order the API sent them", () => {
-    const html = view([aMaterial({ id: 2, name: "Second" }), aMaterial({ id: 1, name: "First" })]);
+  it("shows Low at in grey, and when it was last bought as a whole date, with a dash for a material never bought", () => {
+    const html = list();
 
-    expect(html.indexOf("Second")).toBeLessThan(html.indexOf("First"));
+    expect(html).toMatch(/text-right text-ink-3">5 g</);
+    expect(html).toContain(">18 Nov 2026<");
+    expect(html).toContain(">02 Dec 2026<");
+    expect(html).toMatch(/text-right text-ink-3">—</);
   });
 
-  it("scrolls sideways inside its box on a narrow screen instead of squeezing the numbers", () => {
-    const html = view();
+  it("draws a bar for each material, as long as its stock against three times its minimum, clay when low and ink otherwise", () => {
+    const html = list();
 
-    expect(html).toContain("overflow-x-auto");
-    expect(html).toContain("min-w-[640px]");
+    expect(html).toContain("width:13%");
+    expect(html).toContain("width:80%");
+    expect(html).toContain("width:100%");
+    expect(html.match(/block h-full rounded-pill bg-clay/g)).toHaveLength(1);
+    expect(html.match(/block h-full rounded-pill bg-ink/g)).toHaveLength(3);
+  });
+
+  it("hides the bar from a screen reader, and when the rows stack", () => {
+    const html = list();
+
+    expect(html.match(/<span aria-hidden="true" class="block h-2 overflow-hidden rounded-pill bg-line-soft">/g)).toHaveLength(materials.length);
+    expect(html).toMatch(/<td class="[^"]*@max-\[900px\]\/page:hidden"><span aria-hidden="true" class="block h-2/);
+  });
+
+  it("says each material's state as a small chip: Low, Fine, or Switched off, and never Getting low", () => {
+    const html = list();
+    const chip = (word: string) => [...html.matchAll(new RegExp(`<span class="([^"]*)">${word}</span>`, "g"))].map((match) => match[1]);
+
+    expect(chip("Low")).toHaveLength(1);
+    expect(chip("Fine")).toHaveLength(2);
+    expect(chip("Switched off")).toHaveLength(1);
+    expect(chip("Low")[0]).toContain("bg-clay-tint text-clay");
+    expect(chip("Fine")[0]).toContain("bg-green-tint text-green");
+    expect(chip("Switched off")[0]).toContain("bg-paper-3");
+    expect(chip("Fine")[0]).toContain("h-6 px-2.5 text-[12px]");
+    expect(html).not.toContain("Getting low");
+  });
+
+  it("keeps the order the API sent", () => {
+    const html = list();
+
+    expect(html.indexOf("Kojic acid powder")).toBeLessThan(html.indexOf("Dropper bottles"));
+    expect(html.indexOf("Dropper bottles")).toBeLessThan(html.indexOf("Shea butter"));
+  });
+});
+
+describe("MaterialList, when there are none", () => {
+  it("says so, with no table, and still lets the first be added", () => {
+    const html = list([]);
+
+    expect(html).toContain("No raw materials yet");
+    expect(html).toContain("Add what you buy to make your products, then record what you buy of it.");
+    expect(html).not.toContain("<table");
+    expect(html).toContain("Add a material");
+    expect(html).not.toContain("below the level you set");
+  });
+});
+
+describe("MaterialList, escaping", () => {
+  it("prints a name as text, never as markup", () => {
+    const html = list([aMaterial({ name: "<b>Bold</b>" })]);
+
+    expect(html).not.toContain("<b>Bold");
+    expect(html).toContain("&lt;b&gt;Bold&lt;/b&gt;");
   });
 });

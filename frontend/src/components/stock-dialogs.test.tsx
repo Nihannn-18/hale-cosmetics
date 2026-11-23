@@ -45,22 +45,39 @@ describe("PurchaseDialogView", () => {
   const view = (overrides: Partial<Parameters<typeof PurchaseDialogView>[0]> = {}) =>
     renderToStaticMarkup(<PurchaseDialogView form={PURCHASE} errors={{}} materials={MATERIALS} suppliers={SUPPLIERS} {...shell} {...overrides} />);
 
-  it("has the design's title, words and button", () => {
+  it("has the board's title, words, ledger icon and buttons: 'Record it' and 'Leave it'", () => {
     const html = view();
 
     expect(html).toContain("Record a purchase");
-    expect(html).toContain("Add what you bought, how much, and what it cost. This feeds the monthly expenditure report.");
-    expect(html).toContain(">Record purchase<");
-    expect(html).toContain(">Cancel<");
+    expect(html).toContain("This adds to stock and to the monthly expenditure report in one step.");
+    expect(html).toContain("M7 5.5h10v13H7z");
+    expect(html).toContain(">Record it<");
+    expect(html).toContain(">Leave it<");
+    expect(html).not.toContain(">Cancel<");
   });
 
-  it("has the design's three fields first, then the date and the supplier", () => {
+  it("is 520 px wide, with a grey note under the fields about where the purchase appears", () => {
     const html = view();
 
-    const labels = ["Material", "Quantity", "Total cost (Rs.)", "Date", "Supplier"].map((label) => html.indexOf(`>${label}<`));
+    expect(html).toContain("w-[min(520px,calc(100%-48px))]");
+    expect(html).toMatch(/<div class="[^"]*bg-paper-3[^"]*">It appears in Stock movements as a purchase, and in the report under the month of the date above\.<\/div>/);
+  });
+
+  it("has the board's fields in its order: the material, the supplier, the date, the quantity and the total on the invoice", () => {
+    const html = view();
+
+    const labels = ["Material", "Supplier", "Date", "Quantity", "Total cost (Rs.)"].map((label) => html.indexOf(`>${label}</label>`));
     expect(labels.every((position) => position > -1)).toBe(true);
     expect([...labels].sort((a, b) => a - b)).toEqual(labels);
     expect(controls(html)).toBe(5);
+  });
+
+  it("draws the fields as the board's boxed 42 px inputs, the material across both columns", () => {
+    const html = view();
+
+    expect(html.match(/h-\[42px\]/g)?.length).toBeGreaterThanOrEqual(5);
+    expect(html).toContain("min-[420px]:col-span-2");
+    expect(html).not.toContain("field-line");
   });
 
   it("offers the materials in use, with their units, and not a switched-off one (the API refuses it)", () => {
@@ -75,7 +92,7 @@ describe("PurchaseDialogView", () => {
   it("offers each supplier, and the material's usual one when none is chosen", () => {
     const html = view();
 
-    expect(html).toContain('<option value="" selected="">The material&#x27;s usual supplier</option>');
+    expect(html).toContain('<option value="" selected="">Usual supplier</option>');
     expect(html).toContain(">Colombo Botanicals<");
     expect(html).toContain(">Kandy Glass<");
   });
@@ -156,22 +173,31 @@ describe("AdjustmentDialogView", () => {
   const view = (overrides: Partial<Parameters<typeof AdjustmentDialogView>[0]> = {}) =>
     renderToStaticMarkup(<AdjustmentDialogView form={ADJUSTMENT} errors={{}} materials={MATERIALS} {...shell} {...overrides} />);
 
-  it("has the design's title and button, and no claim that it is logged against the owner's name", () => {
+  it("has the board's title, words and buttons, 480 px wide, and no claim that it is logged against the owner's name or that a batch was used", () => {
     const html = view();
 
-    expect(html).toContain("Manual stock adjustment");
-    expect(html).toContain(">Save adjustment<");
-    expect(html).toContain("A reason is required.");
+    expect(html).toContain("Adjust stock");
+    expect(html).toContain("For a recount, a spill or damaged stock. The old figure is kept; this is recorded as a change, not an overwrite.");
+    expect(html).toContain(">Save the adjustment<");
+    expect(html).toContain(">Leave it<");
+    expect(html).toContain("w-[min(480px,calc(100%-48px))]");
     expect(html).not.toMatch(/your name/i);
+    expect(html).not.toMatch(/batch/i);
   });
 
-  it("has Material, Change and Reason (required), as the design does", () => {
+  it("has a grey note that every adjustment is kept with its reason", () => {
+    expect(view()).toMatch(/<div class="[^"]*bg-paper-3[^"]*">Stock movements keeps every adjustment with its reason\. Nothing in that table can be edited later\.<\/div>/);
+  });
+
+  it("has Material, Change and Reason, the reason being required by the API", () => {
     const html = view();
 
-    const labels = ["Material", "Change", "Reason (required)"].map((label) => html.indexOf(`>${label}<`));
+    const labels = ["Material", "Change", "Reason"].map((label) => html.indexOf(`>${label}</label>`));
     expect(labels.every((position) => position > -1)).toBe(true);
     expect([...labels].sort((a, b) => a - b)).toEqual(labels);
     expect(controls(html)).toBe(3);
+    expect(html).toContain('placeholder="Counted and corrected"');
+    expect(html).toContain(">Required<");
   });
 
   it("lists every material, a switched-off one too, because stock still on the shelf can be corrected", () => {
@@ -225,17 +251,27 @@ describe("MaterialDialogView", () => {
   const view = (overrides: Partial<Parameters<typeof MaterialDialogView>[0]> = {}) =>
     renderToStaticMarkup(<MaterialDialogView mode="new" form={MATERIAL} errors={{}} suppliers={SUPPLIERS} {...shell} {...overrides} />);
 
-  it("words adding and editing differently", () => {
-    expect(view()).toContain("New material");
-    expect(view()).toContain(">Add material<");
+  it("words adding and editing differently, in the board's words", () => {
+    expect(view()).toContain("Add a material");
+    expect(view()).toContain("A material is anything you buy to make a product. Choose the unit its stock is counted in.");
+    expect(view()).toContain(">Add it<");
+    expect(view()).toContain(">Leave it<");
     expect(view({ mode: "edit" })).toContain("Edit material");
-    expect(view({ mode: "edit" })).toContain(">Save material<");
+    expect(view({ mode: "edit" })).toContain(">Save changes<");
   });
 
-  it("asks a new material for name, unit, supplier, minimum and the opening stock", () => {
+  it("is 520 px wide, with the ledger icon and a grey note about the low level and the Overview", () => {
     const html = view();
 
-    const labels = ["Name", "Unit", "Supplier", "Minimum", "Opening stock"].map((label) => html.indexOf(`>${label}<`));
+    expect(html).toContain("w-[min(520px,calc(100%-48px))]");
+    expect(html).toContain("M7 5.5h10v13H7z");
+    expect(html).toMatch(/<div class="[^"]*bg-paper-3[^"]*">The low level is what puts a material on the Overview page\. Set it to the point where you would want to re-order, not to zero\.<\/div>/);
+  });
+
+  it("asks a new material for name, unit, supplier, what is in stock now and the level to be told at", () => {
+    const html = view();
+
+    const labels = ["Name", "Unit", "Supplier", "In stock now", "Tell me when it falls to"].map((label) => html.indexOf(`>${label}</label>`));
     expect(labels.every((position) => position > -1)).toBe(true);
     expect([...labels].sort((a, b) => a - b)).toEqual(labels);
     expect(html).not.toContain("In use");
@@ -271,11 +307,11 @@ describe("MaterialDialogView", () => {
     expect(html).toContain('<option value="5">Kandy Glass</option>');
   });
 
-  it("says what unit the minimum is in once one is chosen", () => {
-    expect(view()).toContain("At or below this it appears on the Low stock tab.");
-    expect(view()).not.toMatch(/>In [^<]*</);
+  it("says what unit the level is in once one is chosen, and not before, and no longer sends anyone to a Low stock tab", () => {
+    expect(view()).not.toContain("Low stock");
+    expect(view()).not.toMatch(/>In (g|kg|ml|l|units)</);
     expect(view()).not.toContain("undefined");
-    expect(view({ form: { ...MATERIAL, unit: "kg" } })).toContain("In kg. At or below this");
+    expect(view({ form: { ...MATERIAL, unit: "kg" } })).toContain(">In kg<");
   });
 
   it("puts each problem next to its field", () => {
@@ -319,11 +355,22 @@ describe("SupplierDialogView", () => {
   const view = (overrides: Partial<Parameters<typeof SupplierDialogView>[0]> = {}) =>
     renderToStaticMarkup(<SupplierDialogView mode="new" form={SUPPLIER} errors={{}} {...shell} {...overrides} />);
 
-  it("words adding and editing differently", () => {
-    expect(view()).toContain("New supplier");
-    expect(view()).toContain(">Add supplier<");
+  it("words adding and editing differently, in the board's words, 480 px wide", () => {
+    expect(view()).toContain("Add a supplier");
+    expect(view()).toContain("Only what you need to re-order: who they are and how to reach them.");
+    expect(view()).toContain(">Add them<");
+    expect(view()).toContain(">Leave it<");
+    expect(view()).toContain("w-[min(480px,calc(100%-48px))]");
+    expect(view()).toContain("M7 5.5h10v13H7z");
     expect(view({ mode: "edit" })).toContain("Edit supplier");
-    expect(view({ mode: "edit" })).toContain(">Save supplier<");
+    expect(view({ mode: "edit" })).toContain(">Save changes<");
+  });
+
+  it("has no grey note and no What they supply: a supplier is a name and a phone", () => {
+    const html = view();
+
+    expect(html).not.toContain("bg-paper-3");
+    expect(html).not.toContain("What they supply");
   });
 
   it("asks for a name and a phone", () => {

@@ -61,11 +61,10 @@ The home page opens with the **splash** (the bottle, the HALE logo, then the scr
 
 ## 5. A raw material purchase appears in the monthly report
 
-1. **Owner:** Raw materials, tab **Suppliers**, **New supplier** `Demo Supplier`. Tab **Materials**, **New material**: Name `Shea Butter`, Unit `g`, Minimum `50`, Opening stock `100`, **Add material**.
-2. **Record purchase**: Material `Shea Butter`, Quantity `250`, Total cost `5000`, the Supplier, **Record purchase**. In hand is now **350 g** (the stock is the sum of its movements).
-3. Tab **Movements** shows the opening stock and the purchase. **Manual adjustment** with a reason lowers stock (a reason is always required).
-4. Tab **Monthly report**: "Raw material purchase expenditure" with this month against last month, the change and **Total spend**. It says plainly that it holds no profit or cost-of-goods figure (R5, R6): purchases are not consumption.
-5. Tab **Low stock** lists a material at or below its minimum.
+1. **Owner:** Raw materials, tab **Suppliers**, **Add a supplier** `Demo Supplier`, **Add them**. Tab **Materials**, **Add a material**: Name `Shea Butter`, Unit `g`, In stock now `100`, Tell me when it falls to `50`, **Add it**.
+2. Tab **Purchases**, **Record a purchase**: Material `Shea Butter`, Quantity `250`, Total cost `5000`, the Supplier, **Record it**. The list shows it with its unit cost and the month's total under the table, and in hand is now **350 g** on **Materials** (the stock is the sum of its movements).
+3. On **Materials** press the material's name to **Adjust stock**: Change `-50`, Reason `Counted and corrected`, **Save the adjustment** (a reason is always required). Tab **Stock movements** shows the opening stock, the purchase and the adjustment with its reason. A material at or below its level shows **Low** in the list.
+4. Tab **Reports**: "Raw material purchase expenditure", "Purchases only — not what you used." (R5: purchases are not consumption). **Open the monthly report** draws the year; **By material** shows this month against last month, the change and **Total spend**. No profit or cost-of-goods figure appears anywhere (R6).
 
 *Shows:* stock movements, the monthly report, R5 and R6.
 

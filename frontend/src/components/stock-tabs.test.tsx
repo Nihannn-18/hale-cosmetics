@@ -4,43 +4,55 @@ import { describe, expect, it } from "vitest";
 import { StockTabs } from "@/components/stock-tabs";
 import { STOCK_TABS } from "@/lib/inventory";
 
-// The tabs of the Raw materials page, as links so each has an address.
+// The tabs of the Raw materials page (Admin-v2-Materials), as links so each has an address.
 describe("StockTabs", () => {
-  it("lists Materials, Movements, Low stock, Monthly report and Suppliers in that order, each linking to its own address", () => {
+  it("lists the board's five tabs in its order, each linking to its own address", () => {
     const html = renderToStaticMarkup(<StockTabs tab="materials" />);
 
     const links = [...html.matchAll(/<a [^>]*?href="([^"]*)"[^>]*>([^<]*)<\/a>/g)].map((match) => [match[2], match[1]]);
     expect(links).toEqual([
       ["Materials", "/admin/materials"],
-      ["Movements", "/admin/materials?tab=movements"],
-      ["Low stock", "/admin/materials?tab=low-stock"],
-      ["Monthly report", "/admin/materials?tab=report"],
+      ["Purchases", "/admin/materials?tab=purchases"],
       ["Suppliers", "/admin/materials?tab=suppliers"],
+      ["Stock movements", "/admin/materials?tab=movements"],
+      ["Reports", "/admin/materials?tab=reports"],
     ]);
   });
 
-  it("is a labelled navigation", () => {
-    expect(renderToStaticMarkup(<StockTabs tab="materials" />)).toContain('aria-label="Raw material sections"');
+  it("is a labelled navigation over a hairline, and scrolls inside itself on a narrow screen", () => {
+    const html = renderToStaticMarkup(<StockTabs tab="materials" />);
+
+    expect(html).toContain('aria-label="Raw material sections"');
+    expect(html).toContain("overflow-x-auto border-b border-line-1");
   });
 
-  it("marks the chosen tab as the current page and draws it dark, and only that one", () => {
+  it("marks the chosen tab as the current page, in ink and bold with its line drawn, and only that one", () => {
     for (const chosen of STOCK_TABS) {
       const html = renderToStaticMarkup(<StockTabs tab={chosen.key} />);
+      const tag = (label: string) => html.match(new RegExp(`<a [^>]*>${label}</a>`))?.[0] ?? "";
 
       expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-      expect(html).toMatch(new RegExp(`aria-current="page"[^>]*bg-espresso-900[^>]*>${chosen.label}<`));
+      expect(tag(chosen.label)).toContain('aria-current="page"');
+      expect(tag(chosen.label)).toContain("font-semibold text-ink after:scale-x-100");
       for (const other of STOCK_TABS.filter((tab) => tab.key !== chosen.key)) {
-        expect(html).not.toMatch(new RegExp(`aria-current="page"[^>]*>${other.label}<`));
-        expect(html).toMatch(new RegExp(`border-espresso-900/20[^>]*>${other.label}<`));
+        expect(tag(other.label), other.label).not.toContain("aria-current");
+        expect(tag(other.label), other.label).toContain("font-medium text-ink-3");
+        expect(tag(other.label), other.label).toContain("after:scale-x-0");
       }
     }
   });
 
-  it("keeps the design's pill: 34px high, 3px corners, 12px text", () => {
+  it("draws each tab 42 px high with a 2 px line 10 px in from its sides, and 44 px on a touch screen", () => {
     const html = renderToStaticMarkup(<StockTabs tab="materials" />);
 
-    expect(html).toContain("min-h-[34px]");
-    expect(html).toContain("rounded-[3px]");
-    expect(html).toContain("text-[12px]");
+    expect(html).toContain("h-[42px]");
+    expect(html).toContain("after:inset-x-2.5 after:-bottom-px after:h-0.5");
+    expect(html).toContain("pointer-coarse:min-h-11");
+  });
+
+  it("draws no counts after the words: the API sends a page at a time", () => {
+    const html = renderToStaticMarkup(<StockTabs tab="materials" />);
+
+    expect(html).not.toMatch(/>\d+</);
   });
 });

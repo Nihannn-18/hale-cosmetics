@@ -21,12 +21,14 @@ import {
   loadAdminOrders,
   loadAdminProduct,
   loadAdminProducts,
+  loadAdminPurchases,
   loadAdminReport,
   loadAdminResources,
   loadAdminService,
   loadAdminServices,
   loadAdminSuppliers,
   loadAdminSummary,
+  loadAdminYear,
 } from "@/lib/admin-load";
 
 // Pages run on the server, so the cookie comes from next/headers and a lapsed login becomes a redirect.
@@ -289,6 +291,33 @@ describe("the raw materials loaders", () => {
     expect(result).toEqual({ status: "ready", movements: [movement], totalPages: 3 });
   });
 
+  it("ask for one page of the purchases of a month, from its first day to its last, counted from 1 here and from 0 by the API", async () => {
+    const purchase = { id: 21, materialId: 3, material: "Alpha arbutin powder", unit: "g", purchaseDate: "2026-11-05", quantity: "500.000", unitCost: "42.0000", totalCost: "21000.00", createdAt: "2026-11-05T05:00:00Z" };
+    const fetchMock = mockFetch(async () => Response.json({ items: [purchase], page: 1, size: 20, totalItems: 25, totalPages: 2 }));
+
+    const result = await loadAdminPurchases("2026-11", 2);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/purchases?from=2026-11-01&to=2026-11-30&page=1&size=20");
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
+    expect(result).toEqual({ status: "ready", purchases: [purchase], totalPages: 2 });
+  });
+
+  it("ask for every purchase, with no dates, when no month is given", async () => {
+    const fetchMock = mockFetch(async () => Response.json({ items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 }));
+
+    await loadAdminPurchases(undefined, 1);
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/purchases?page=0&size=20");
+  });
+
+  it("ask for the twelve months of a year, January to December", async () => {
+    const report = { title: "Raw material purchase expenditure", months: [{ month: "2026-01", total: "74200.00", changeFromPrevious: "1.00" }] };
+    const fetchMock = mockFetch(async () => Response.json(report));
+
+    expect(await loadAdminYear("2026")).toEqual({ status: "ready", report });
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/reports/purchases/compare?from=2026-01&to=2026-12");
+  });
+
   it("ask for the report of one month", async () => {
     const report = { title: "Raw material purchase expenditure", month: "2026-10", previousMonth: "2026-09", lines: [], total: "0.00", previousTotal: "0.00", change: "0.00" };
     const fetchMock = mockFetch(async () => Response.json(report));
@@ -307,6 +336,8 @@ describe("the raw materials loaders", () => {
     expect(await loadAdminLowStock()).toEqual({ status: "error" });
     expect(await loadAdminSuppliers()).toEqual({ status: "error" });
     expect(await loadAdminMovements(1)).toEqual({ status: "error" });
+    expect(await loadAdminPurchases("2026-11", 1)).toEqual({ status: "error" });
+    expect(await loadAdminYear("2026")).toEqual({ status: "error" });
   });
 
   it("send the owner to sign in again when the login has lapsed", async () => {
@@ -315,6 +346,8 @@ describe("the raw materials loaders", () => {
     await expect(loadAdminMaterials()).rejects.toThrow("NEXT_REDIRECT /admin/login");
     await expect(loadAdminMovements(1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
     await expect(loadAdminReport("2026-10")).rejects.toThrow("NEXT_REDIRECT /admin/login");
+    await expect(loadAdminPurchases("2026-11", 1)).rejects.toThrow("NEXT_REDIRECT /admin/login");
+    await expect(loadAdminYear("2026")).rejects.toThrow("NEXT_REDIRECT /admin/login");
   });
 });
 

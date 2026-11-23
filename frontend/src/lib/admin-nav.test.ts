@@ -121,6 +121,10 @@ describe("adminSubtitle", () => {
     expect(adminSubtitle("/admin/orders", "x")).toBe("Everything placed through the shop");
   });
 
+  it("says what the Raw materials page holds, as the board does", () => {
+    expect(adminSubtitle("/admin/materials", "x")).toBe("What you buy to make what you sell");
+  });
+
   it("says who the Customers list holds", () => {
     expect(adminSubtitle("/admin/customers", "x")).toBe("Everyone who has ordered or asked for an appointment");
     expect(adminSubtitle("/admin/customers/31", "x")).toBe("");
