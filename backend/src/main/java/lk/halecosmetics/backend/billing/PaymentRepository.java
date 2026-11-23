@@ -27,4 +27,21 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 	@Query("select p.invoice.id as invoiceId, sum(p.amount) as paid from Payment p where p.invoice.id in :invoiceIds group by p.invoice.id")
 	List<PaidAmount> paidOn(@Param("invoiceIds") Collection<Long> invoiceIds);
 
+	// What has been received, month by month, from `from` up to but not including `to`: the payments the owner recorded, by the day they
+	// were made, on live invoices (a void invoice's payments stay on its own record and are not counted again, R4).
+	interface MonthReceived {
+
+		String getMonth();
+
+		BigDecimal getAmount();
+
+	}
+
+	@Query(value = """
+			SELECT to_char(p.paid_on, 'YYYY-MM') AS month, SUM(p.amount) AS amount
+			FROM payments p JOIN invoices i ON i.id = p.invoice_id
+			WHERE i.status <> 'VOID' AND p.paid_on >= :from AND p.paid_on < :to
+			GROUP BY 1 ORDER BY 1""", nativeQuery = true)
+	List<MonthReceived> receivedByMonth(@Param("from") java.time.LocalDate from, @Param("to") java.time.LocalDate to);
+
 }

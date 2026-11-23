@@ -147,6 +147,7 @@ IDs are used in code comments, tests, and the assignment report. Priority M = mu
 | A16 | Customer list with linked orders and bookings (name, phone, email) | M |
 | A17 | Dashboard overview: counts of appointment requests and orders awaiting confirmation, low-stock materials, unpaid invoices with the amount outstanding, and today's appointments | S |
 | A18 | WhatsApp link on order and appointment detail that opens a pre-filled chat with the customer; the system itself sends no messages | S |
+| A19 | Overview figures (decided 2026-11-23): what needs her now (requests, new orders, appointments to complete, orders ready or dispatched, unpaid invoices with their age, completed work with no invoice, low materials, products out of stock but still on the shop); invoiced sales split products and treatments with what was received; best sellers; orders and bookings per week; where the orders stand. Counts and sales totals only, never profit (R6) | S |
 
 ## 6. Status lifecycles
 

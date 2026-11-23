@@ -408,6 +408,8 @@ Low-stock list: `SELECT * FROM raw_materials WHERE active AND current_stock <= l
 
 Dashboard summary (A17): plain count queries over `appointments`, `orders`, `raw_materials` and `invoices`, plus a sum of unpaid balances. No new tables and no profit figure.
 
+Overview figures (A19, 2026-11-23): read-only aggregate queries, no new tables and no migration. Sales are `SUM(invoices.total)` of live (not `VOID`) invoices by `issue_date` month, split by which of `order_id` and `appointment_id` is set (products and treatments); received is `SUM(payments.amount)` by `paid_on` month on live invoices; best sellers are `SUM(invoice_lines.line_total)` grouped by the copied description (an order's `Delivery` line left out); activity is counts by Colombo week of `orders.created_at` (not cancelled) and `appointments.confirmed_start` (confirmed or completed); the attention lists read `appointments`, `orders`, `invoices`, `raw_materials` and `products` directly, with `NOT EXISTS` for completed work that has no live invoice. No profit, cost or usage figure.
+
 ## 7. Integrity checklist (turn each into a test)
 
 1. An invoice cannot have both or neither of `order_id` and `appointment_id`.

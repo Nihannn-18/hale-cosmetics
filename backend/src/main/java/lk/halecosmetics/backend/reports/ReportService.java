@@ -18,7 +18,8 @@ import lk.halecosmetics.backend.common.InvalidRequestException;
 import lk.halecosmetics.backend.inventory.RawMaterialPurchaseRepository;
 
 // The owner's report on what was spent buying raw materials. It adds up purchases and nothing else: there is no usage and no
-// cost of goods (R5), and no sales or profit figure (R6), because the data for them is not kept and no query here asks for it.
+// cost of goods (R5), and no sales or profit figure (R6), because no query here asks for them. The sales figures live in the overview
+// (OverviewService), which is a different answer on a different path, so a purchases report can never be read as a profit.
 // Read-only: it never changes a purchase.
 @Service
 @Transactional(readOnly = true)
@@ -94,7 +95,7 @@ public class ReportService {
 		return new PurchaseComparisonResponse(TITLE, months);
 	}
 
-	private static YearMonth parse(String field, String text) {
+	static YearMonth parse(String field, String text) {
 		if (!MONTH.matcher(text).matches()) {
 			throw new InvalidRequestException(field, "Use a month like 2026-11.");
 		}
