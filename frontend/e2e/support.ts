@@ -42,7 +42,7 @@ export async function signInAsOwner(page: Page): Promise<void> {
 // A request context for the API that is logged in as the owner, for setting up the data a journey starts from (the
 // journey itself still drives the page it is about). It signs in with the API's own login and sends the CSRF header the
 // API asks of every write.
-export async function ownerApi(): Promise<{ api: APIRequestContext; post: (path: string, data: unknown) => Promise<unknown> }> {
+export async function ownerApi(): Promise<{ api: APIRequestContext; post: (path: string, data: unknown) => Promise<unknown>; patch: (path: string, data: unknown) => Promise<unknown> }> {
   const api = await request.newContext({ baseURL: API });
   const csrf = async () => {
     const state = await api.storageState();
@@ -60,6 +60,11 @@ export async function ownerApi(): Promise<{ api: APIRequestContext; post: (path:
     post: async (path, data) => {
       const response = await api.post(`/api/v1${path}`, { data: data as object, headers: { "X-XSRF-TOKEN": await csrf() } });
       if (!response.ok()) throw new Error(`POST ${path} answered ${response.status()}: ${await response.text()}`);
+      return response.status() === 204 ? null : response.json();
+    },
+    patch: async (path, data) => {
+      const response = await api.patch(`/api/v1${path}`, { data: data as object, headers: { "X-XSRF-TOKEN": await csrf() } });
+      if (!response.ok()) throw new Error(`PATCH ${path} answered ${response.status()}: ${await response.text()}`);
       return response.status() === 204 ? null : response.json();
     },
   };
