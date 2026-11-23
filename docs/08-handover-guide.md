@@ -6,15 +6,16 @@ For the owner of Hale Cosmetics. It shows, in plain steps, how to run the shop a
 
 Go to your website's address followed by `/admin/login` (for example `https://yourshop.lk/admin/login`) and sign in with the email and password you chose when the system was set up. You stay signed in for about two hours; after that, sign in again.
 
-The first page is **Overview**. It shows, in boxes you can click:
+The first page is **Overview**. It greets you, says how many things need you (**Good morning... 9 things need you**), and under it shows your money and everything that is waiting:
 
-- **Awaiting confirmation**: customers who asked for an appointment and are waiting for you
-- **Today**: how many appointments you have confirmed for today
-- **New orders**: orders nobody has confirmed yet
-- **Unpaid invoices**: how many, and how much they owe in all
-- **Raw materials low**: raw materials at or below their minimum
+- **Sales in** this month, with how it compares with last month and how much of it was products and how much treatments; **Received this month** (the payments you recorded); and **Still to collect** (what unpaid invoices still owe).
+- A card for each kind of thing that needs you, the one that has waited longest first, each row with a button that takes you to it: **Appointment requests**, **New orders**, **Finish these appointments** (their time has passed, so mark them completed and record a consultation's outcome), **Orders not yet completed** (ready or dispatched), **Unpaid invoices** (with how long ago they were raised), **Finished but not invoiced** (so they are not in your sales yet), **Raw materials running low**, and **Out of stock but on the shop**. A card with nothing in it is not shown; if nothing is waiting, the page says you are all caught up. **See all** under a card opens the whole list.
+- **Today** (what you have confirmed for today) and **Where your orders stand**.
+- Charts: **Sales by month** (products and treatments), **Best sellers** this month, **How busy you have been** (orders and appointments, the last 8 weeks) and **What you spent on raw materials** (purchases only, never profit).
 
-Below the boxes are **Awaiting confirmation** (the requests waiting for you, with **All appointments** to see the rest), **Today** (what you have confirmed for today) and **Needs attention** (the materials that are running low). Start every day here.
+**Sales are what you have invoiced.** An invoice counts as a sale the day you raise it, and money counts as received the day you record the payment, so create an invoice for every finished order and appointment (the Overview reminds you under **Finished but not invoiced**). The system never shows a profit figure.
+
+Start every day here.
 
 The menu has: **Overview, Appointments, Calendar, Orders, Products, Services, Raw materials, Invoices, Customers**.
 
@@ -112,7 +113,7 @@ You can invoice an order and a completed appointment (a consultation or treatmen
 
 **Every day**
 
-- Open **Overview**. Answer what is under **Awaiting confirmation** and **New orders**.
+- Open **Overview**. Answer **Appointment requests** and **New orders**, and look at anything marked in clay or amber.
 - Check **Today**, and **Message on WhatsApp** customers who need to know about changes.
 - Mark finished orders and appointments **Completed**, and record payments you have received.
 

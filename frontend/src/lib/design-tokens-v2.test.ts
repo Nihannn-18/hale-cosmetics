@@ -210,6 +210,22 @@ describe("neutrals the boards use that the Handover table does not list", () => 
   });
 });
 
+// The dashboard's accent, decided with the developer on 2026-11-23 after the boards: so the boards do not hold it, and the values are held here.
+describe("the dashboard's fern green", () => {
+  it.each([
+    ["fern", "#2F5240", "text and the first series of a chart"],
+    ["fern-2", "#6E8F7A", "the second series of a chart (graphics only)"],
+    ["fern-tint", "#E9F1EB", "a wash behind a highlight"],
+  ])("colour %s is %s, %s", (name, hex) => {
+    expect(squash(declared(`--color-${name}`))).toBe(hex);
+  });
+
+  it("is named for the fern photograph of the owner sign in, whose green it is taken from", () => {
+    expect(declared("--color-fern")).toBeTruthy();
+    expect(designFile("Admin-v2-SignIn.dc.html").toLowerCase()).toContain("fern");
+  });
+});
+
 describe("the type scale on the Foundations page", () => {
   const rows = visibleLines(designFile("DS-v2-Foundations.dc.html"))
     .map((line) =>

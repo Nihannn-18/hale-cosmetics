@@ -11,7 +11,7 @@
 @theme {
   --color-*: initial;
   /* ===== Colours: the Handover page's "Final tokens", under the Handover's own names, except that --line is --color-line-1 here and
-     --r-* are --radius-*. src/lib/design-tokens-v2.test.ts checks every value against the Handover. No coloured accent: status colours
+     --r-* are --radius-*. src/lib/design-tokens-v2.test.ts checks every value against the Handover. No coloured accent on the public site: status colours
      mean something (green moving or done, amber waiting, clay stopped), and product photographs carry every other colour on the page. */
   --color-ink: #111111;
   --color-ink-2: #3B3B3B;
@@ -36,6 +36,13 @@
   --color-amber-tint: #F6EEDF;
   --color-green: #1F6B45;
   --color-green-tint: #E7F0EA;
+  /* The dashboard's accent (decided with the developer on 2026-11-23, not in the boards): one deep fern green, taken from the fern photograph on
+     the owner sign in, for the Overview's charts and highlights and the active menu item. fern is text and the first series of a chart,
+     fern-2 the second series (graphics only, at least 3 to 1 on white), fern-tint a wash behind a highlight. The status colours above keep
+     their meaning: green is done, amber is waiting, clay is trouble. */
+  --color-fern: #2F5240;
+  --color-fern-2: #6E8F7A;
+  --color-fern-tint: #E9F1EB;
   /* Neutrals the boards use that the Handover table does not list (the test proves each is in the boards): graphite is the dark
      sections, footer and splash cover (the Foundations page names it), menu is the dashboard's side menu, line-soft is the hairline
      inside tables and the skeleton fill, and ink-off is an inactive control (a closed day, a taken time), which is exempt from
@@ -644,6 +651,49 @@
 
   @media (prefers-reduced-motion: reduce) {
     animation: hale-fade 200ms linear both;
+  }
+}
+
+/* ===== The dashboard's charts (components/charts.tsx) ===== */
+
+/* A bar grows up from the baseline over 700 ms, each a little after the one before (--i, 40 ms apiece). For reduced motion it is simply there. */
+@keyframes hale-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@utility chart-grow {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hale-grow 700ms var(--ease-hale) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A horizontal bar (a ranked row, the order status bar) grows from the left over 700 ms. */
+@keyframes hale-extend {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@utility chart-extend {
+  transform-origin: left;
+  animation: hale-extend 700ms var(--ease-hale) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
 

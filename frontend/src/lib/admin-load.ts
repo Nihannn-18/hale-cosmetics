@@ -1,4 +1,5 @@
 import { unstable_rethrow } from "next/navigation";
+import { cache } from "react";
 
 import { ApiError } from "@/lib/api";
 import { adminGet } from "@/lib/admin-api";
@@ -15,6 +16,7 @@ import { CUSTOMERS_PAGE_SIZE, type Customer, type CustomerRow } from "@/lib/cust
 import { MOVEMENTS_PAGE_SIZE, PURCHASES_PAGE_SIZE, type Purchase, type RawMaterial, type StockMovement, type Supplier } from "@/lib/inventory";
 import { INVOICES_PAGE_SIZE, type Invoice, type InvoiceRow, type InvoiceStatus } from "@/lib/invoices";
 import type { Summary } from "@/lib/overview";
+import type { Activity, Attention, BestSellers, OrderStatusCounts, Sales } from "@/lib/overview-data";
 import { liveInvoiceOf, type InvoiceSourceRef } from "@/lib/source-invoice";
 import type { PageResponse } from "@/lib/catalogue";
 import type { AppointmentStatus, AppointmentType } from "@/lib/booking";
@@ -173,3 +175,15 @@ export const loadAdminYear = (year: string) =>
     () => adminGet<YearReport>("/reports/purchases/compare", { from: `${year}-01`, to: `${year}-12` }),
     (report) => ({ report }),
   );
+
+// What the Overview reads beyond the summary (docs/02-api-design.md, section 14b). What needs her now is asked once per request, whichever
+// parts of the page want it (the greeting, the cards, the money figures' "still to collect"), so `cache` shares the one answer.
+export const loadAdminAttention = cache(() => load("what needs you now", () => adminGet<Attention>("/overview/attention"), (attention) => ({ attention })));
+
+export const loadAdminSales = () => load("the sales", () => adminGet<Sales>("/overview/sales"), (sales) => ({ sales }));
+
+export const loadAdminBestSellers = () => load("the best sellers", () => adminGet<BestSellers>("/overview/best-sellers"), (best) => ({ best }));
+
+export const loadAdminActivity = () => load("how busy you have been", () => adminGet<Activity>("/overview/activity"), (activity) => ({ activity }));
+
+export const loadAdminOrderStatus = () => load("where the orders stand", () => adminGet<OrderStatusCounts>("/overview/order-status"), (counts) => ({ counts }));

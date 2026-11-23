@@ -23,7 +23,7 @@ The home page opens with the **splash** (the bottle, the HALE logo, then the scr
 
 ## 1. The owner adds a product and sees it on the site
 
-1. **Owner:** sign in at `/admin/login`. The Overview opens, with five boxes (Awaiting confirmation, Today, New orders, Unpaid invoices, Raw materials low) and the requests waiting for you.
+1. **Owner:** sign in at `/admin/login`. The Overview opens: a greeting that says how many things need you, this month's sales, what was received and what is still to collect, then a card for each kind of thing that is waiting (Appointment requests, New orders, and so on) with its own buttons.
 2. Products, **Add a product**: Name `Demo Glow Serum`, Size `15 ml`, a Category, Packaging `Dropper`, Price `2400`, a Benefit line. Under **The photograph** choose a JPG or PNG (portrait, 3 wide to 4 tall), add the Photo description, **Add the product**. The list says **Product added** and shows it with a **Yours** chip.
 3. **Customer:** open `/shop`. The new product is in the grid with its price (Rs. 2,400), drawn with the photo.
 
@@ -80,7 +80,7 @@ The home page opens with the **splash** (the bottle, the HALE logo, then the scr
 
 ## 7. The Overview and the customers
 
-1. **Owner:** Overview: tiles for appointments and orders waiting, low stock, unpaid invoices (how many and what they owe) and today's confirmed appointments, each opening the page it counts.
+1. **Owner:** Overview: the greeting and how many things need her; **Sales in <month>** (products and treatments), **Received this month** and **Still to collect**; the cards of what is waiting (requests, new orders, appointments to finish, orders not yet completed, unpaid invoices with their age, finished but not invoiced, low materials, products out of stock but on the shop), each row opening the page it is about; **Today**, **Where your orders stand**, and the charts (sales by month, best sellers, how busy you have been, what you spent on raw materials). *Shows:* an invoice is a sale before it is paid (R4), and nothing here is profit (R6).
 2. Customers: the directory (search by name, email or a phone typed any way); open one to see their orders and bookings and **whether they may request a treatment and which consultation decided it**.
 
 ## The automated proof

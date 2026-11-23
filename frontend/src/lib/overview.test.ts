@@ -1,74 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { aMaterial } from "@/lib/inventory-fixtures";
-import { aSummary } from "@/lib/overview-fixtures";
-import { askedFor, attentionTiles, lowStockLine, todayHeading, todayRows } from "@/lib/overview";
+import { askedFor, todayHeading, todayRows } from "@/lib/overview";
 import type { CalendarEntry } from "@/lib/calendar";
 
 // The five tiles of the Overview (Admin-v2-Core), in the board's order, each with its number from the API, its note and where it goes.
-describe("attentionTiles", () => {
-  it("are the board's five, in its order", () => {
-    expect(attentionTiles(aSummary()).map((tile) => tile.label)).toEqual([
-      "Awaiting confirmation",
-      "Today",
-      "New orders",
-      "Unpaid invoices",
-      "Raw materials low",
-    ]);
-  });
-
-  it("show the API's numbers", () => {
-    const tiles = attentionTiles(aSummary({ appointmentsAwaitingConfirmation: 7, ordersAwaitingConfirmation: 5, lowStockMaterials: 9, todaysConfirmedAppointments: 3, unpaidInvoices: { count: 11, amountOutstanding: "100.00" } }));
-
-    expect(tiles.map((tile) => tile.count)).toEqual([7, 3, 5, 11, 9]);
-  });
-
-  it("say what they count", () => {
-    const notes = attentionTiles(aSummary()).map((tile) => tile.note);
-
-    expect(notes[0]).toBe("Appointment requests");
-    expect(notes[1]).toBe("Confirmed for today");
-    expect(notes[2]).toBe("Placed, not yet confirmed");
-    expect(notes[4]).toBe("Raw materials at or below minimum");
-  });
-
-  it("give Today the board's unit, in the singular for one", () => {
-    expect(attentionTiles(aSummary({ todaysConfirmedAppointments: 3 }))[1].unit).toBe("appointments");
-    expect(attentionTiles(aSummary({ todaysConfirmedAppointments: 1 }))[1].unit).toBe("appointment");
-    expect(attentionTiles(aSummary())[0].unit).toBeUndefined();
-  });
-
-  it("say how much the unpaid invoices owe, as the API gave it", () => {
-    expect(attentionTiles(aSummary())[3].note).toBe("Rs. 24,400 outstanding");
-    expect(attentionTiles(aSummary({ unpaidInvoices: { count: 1, amountOutstanding: "1750.50" } }))[3].note).toBe("Rs. 1,750.50 outstanding");
-    expect(attentionTiles(aSummary({ unpaidInvoices: { count: 0, amountOutstanding: "0.00" } }))[3].note).toBe("Rs. 0 outstanding");
-  });
-
-  it("go to the page that has what they count, already filtered where the page can be", () => {
-    const hrefs = attentionTiles(aSummary()).map((tile) => tile.href);
-
-    expect(hrefs).toEqual([
-      "/admin/appointments?status=REQUESTED",
-      "/admin/calendar?view=day",
-      "/admin/orders?status=PLACED",
-      "/admin/invoices",
-      "/admin/materials",
-    ]);
-  });
-
-  it("are coloured as the board colours them: amber, ink, ink, amber, clay", () => {
-    expect(attentionTiles(aSummary()).map((tile) => tile.tone)).toEqual(["amber", "plain", "plain", "amber", "clay"]);
-  });
-
-  it("show a zero as a zero", () => {
-    const tiles = attentionTiles(
-      aSummary({ appointmentsAwaitingConfirmation: 0, ordersAwaitingConfirmation: 0, lowStockMaterials: 0, todaysConfirmedAppointments: 0, unpaidInvoices: { count: 0, amountOutstanding: "0.00" } }),
-    );
-
-    expect(tiles.map((tile) => tile.count)).toEqual([0, 0, 0, 0, 0]);
-  });
-});
-
 describe("todayHeading and askedFor", () => {
   it("heads today's card with the day, as the board does", () => {
     expect(todayHeading("2026-12-08")).toBe("Today — Tue 8 Dec");
@@ -131,17 +66,3 @@ describe("todayRows", () => {
 });
 
 // A low-stock row: how much is left and the minimum, in the material's own unit.
-describe("lowStockLine", () => {
-  it("says what is left and the minimum, as the design does", () => {
-    expect(lowStockLine(aMaterial({ currentStock: "120.000", lowStockThreshold: "200.000", unit: "g" }))).toBe("120 g left · min 200 g");
-  });
-
-  it("keeps the decimals that matter and groups thousands", () => {
-    expect(lowStockLine(aMaterial({ currentStock: "1.500", lowStockThreshold: "2.000", unit: "l" }))).toBe("1.5 l left · min 2 l");
-    expect(lowStockLine(aMaterial({ currentStock: "1250.000", lowStockThreshold: "5000.000", unit: "ml" }))).toBe("1,250 ml left · min 5,000 ml");
-  });
-
-  it("says 0 for what has run out", () => {
-    expect(lowStockLine(aMaterial({ currentStock: "0.000", lowStockThreshold: "10.000", unit: "units" }))).toBe("0 units left · min 10 units");
-  });
-});

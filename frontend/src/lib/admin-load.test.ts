@@ -3,10 +3,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { anAdminAppointment, anAdminAppointmentRow } from "@/lib/admin-appointment-fixtures";
 import { aCustomer, aCustomerRow } from "@/lib/customer-fixtures";
 import { aSummary } from "@/lib/overview-fixtures";
+import { aYearOfSales, eightWeeks, nothingWaiting, someBestSellers, someOrders } from "@/lib/overview-data-fixtures";
 import { anInvoice, anInvoiceRow } from "@/lib/invoice-fixtures";
 import {
+  loadAdminActivity,
   loadAdminAppointment,
   loadAdminAppointments,
+  loadAdminAttention,
+  loadAdminBestSellers,
   loadAdminCalendar,
   loadAdminCategories,
   loadAdminCustomer,
@@ -18,11 +22,13 @@ import {
   loadAdminMaterials,
   loadAdminMovements,
   loadAdminOrder,
+  loadAdminOrderStatus,
   loadAdminOrders,
   loadAdminProduct,
   loadAdminProducts,
   loadAdminPurchases,
   loadAdminReport,
+  loadAdminSales,
   loadAdminResources,
   loadAdminService,
   loadAdminServices,
@@ -497,5 +503,42 @@ describe("the dashboard's summary loader", () => {
 
     mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
     await expect(loadAdminSummary()).rejects.toThrow("NEXT_REDIRECT /admin/login");
+  });
+});
+
+// What the Overview reads beyond the summary (docs/02-api-design.md, section 14b): five owner-only endpoints, each read on its own.
+describe("the overview's loaders", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    ["what needs you now", "/overview/attention", () => nothingWaiting(), () => loadAdminAttention(), "attention"],
+    ["the sales", "/overview/sales", () => aYearOfSales(), () => loadAdminSales(), "sales"],
+    ["the best sellers", "/overview/best-sellers", () => someBestSellers(), () => loadAdminBestSellers(), "best"],
+    ["how busy you have been", "/overview/activity", () => eightWeeks(), () => loadAdminActivity(), "activity"],
+    ["where the orders stand", "/overview/order-status", () => someOrders(), () => loadAdminOrderStatus(), "counts"],
+  ])("reads %s from the owner's endpoint with the login cookie", async (_what, path, make, load, key) => {
+    const body = make();
+    const fetchMock = mockFetch(async () => Response.json(body));
+
+    const result = await load();
+
+    expect(fetchMock.mock.calls[0][0]).toBe(`http://localhost:8080/api/v1/admin${path}`);
+    expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
+    expect(result).toEqual({ status: "ready", [key]: body });
+  });
+
+  it.each([
+    ["attention", () => loadAdminAttention()],
+    ["sales", () => loadAdminSales()],
+    ["best sellers", () => loadAdminBestSellers()],
+    ["activity", () => loadAdminActivity()],
+    ["order status", () => loadAdminOrderStatus()],
+  ])("reports an outage of the %s as an error, and sends a lapsed login to sign in again", async (_what, load) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mockFetch(async () => new Response("", { status: 503 }));
+    expect(await load()).toEqual({ status: "error" });
+
+    mockFetch(async () => Response.json({ code: "UNAUTHENTICATED", message: "x", fieldErrors: [] }, { status: 401 }));
+    await expect(load()).rejects.toThrow("NEXT_REDIRECT /admin/login");
   });
 });

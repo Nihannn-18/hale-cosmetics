@@ -201,3 +201,29 @@ describe("the focus ring and other parts that are not text", () => {
     expect(contrast(colour("ink-off"), colour("paper-2"))).toBeLessThan(4.5);
   });
 });
+
+// The dashboard's fern green (globals.css, decided with the developer on 2026-11-23): text in fern is 4.5 to 1 on every light ground and on its own
+// tint, white text on fern is too, and the second series of a chart is 3 to 1 on white (graphics) and is told from the first by its lightness.
+describe("the dashboard's fern green", () => {
+  it.each(["paper", "paper-2", "paper-3", "fern-tint"])("fern text is at least 4.5 to 1 on %s", (ground) => {
+    expect(contrast(colour("fern"), colour(ground))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("makes white text on a fern fill at least 4.5 to 1", () => {
+    expect(contrast(WHITE, colour("fern"))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("makes the second series at least 3 to 1 on white and on the light grey ground", () => {
+    expect(contrast(colour("fern-2"), WHITE)).toBeGreaterThanOrEqual(3);
+    expect(contrast(colour("fern-2"), colour("paper-2"))).toBeGreaterThanOrEqual(3);
+  });
+
+  it("tells the two series apart by lightness, at least 1.5 to 1, so a stacked bar reads without colour", () => {
+    expect(contrast(colour("fern"), colour("fern-2"))).toBeGreaterThanOrEqual(1.5);
+  });
+
+  it("keeps fern a green and clearly not the status green: a different, darker, greyer colour", () => {
+    expect(colour("fern")).not.toEqual(colour("green"));
+    expect(luminance(colour("fern"))).toBeLessThan(luminance(colour("green")));
+  });
+});
