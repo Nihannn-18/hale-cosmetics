@@ -102,3 +102,60 @@ test("a request that waits has a Review request button on its row, and it opens 
   await expect(page.getByText(request.reference).first()).toBeVisible();
   await owner.close();
 });
+
+test("a product is marked out of stock and back in stock from its row, and an out-of-stock product on the shop waits for her", async ({ browser }) => {
+  const { api } = await ownerApi();
+  const body = (await (await api.get("/api/v1/admin/products")).json()) as { id: number; name: string; active: boolean; inStock: boolean }[] | { items: { id: number; name: string; active: boolean; inStock: boolean }[] };
+  const all = Array.isArray(body) ? body : body.items;
+  // A product the other journeys do not order or open, put back as it was whatever happens.
+  const product = all.filter((item) => item.active && item.inStock && !/Arbutin|Vitamin C/.test(item.name)).at(-1);
+  test.skip(!product, "the demo catalogue has no spare product to switch");
+  const owner = await ownerContext(browser);
+  try {
+    const page = await owner.newPage();
+    await page.goto("/admin/products");
+    const row = page.getByRole("row").filter({ hasText: product!.name });
+
+    await row.getByRole("button", { name: `Mark out of stock, ${product!.name}` }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Marked out of stock" })).toBeVisible();
+
+    // The row says Out of stock, now offers the ink "Back in stock" and, being on the shop, is the kind that waits for her.
+    await expect(row.getByText("Out of stock", { exact: true })).toBeVisible();
+    await expect(row.getByRole("button", { name: `Back in stock, ${product!.name}` })).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/products$/);
+
+    await row.getByRole("button", { name: `Back in stock, ${product!.name}` }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Back in stock" })).toBeVisible();
+    await expect(row.getByRole("button", { name: `Mark out of stock, ${product!.name}` })).toBeVisible();
+  } finally {
+    await owner.close();
+    const writer = await ownerApi();
+    await writer.patch(`/admin/products/${product!.id}`, { inStock: true });
+  }
+});
+
+test("a material that is running low is bought from its row, in the purchase dialog already on that material", async ({ browser }) => {
+  const name = `Journey material ${runTag()}`;
+  const writer = await ownerApi();
+  await writer.post("/admin/materials", { name, unit: "g", supplierId: null, lowStockThreshold: "5", active: true });
+
+  const owner = await ownerContext(browser);
+  const page = await owner.newPage();
+  await page.goto("/admin/materials");
+  const row = page.getByRole("row").filter({ hasText: name });
+  await expect(row.getByText("Low", { exact: true })).toBeVisible();
+
+  await row.getByRole("button", { name: `Record a purchase of ${name}` }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Material").locator("option:checked")).toHaveText(new RegExp(name));
+  await dialog.getByLabel("Quantity").fill("10");
+  await dialog.getByLabel("Total cost (Rs.)").fill("1000");
+  await dialog.getByLabel("Supplier").selectOption({ index: 1 });
+  await dialog.getByRole("button", { name: "Record it" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Purchase recorded" })).toBeVisible();
+
+  // Ten against a minimum of five: no longer low, so the row has no button and says Fine.
+  await expect(row.getByText("Fine", { exact: true })).toBeVisible();
+  await expect(row.getByRole("button", { name: `Record a purchase of ${name}` })).toHaveCount(0);
+  await owner.close();
+});

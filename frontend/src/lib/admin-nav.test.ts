@@ -131,9 +131,12 @@ describe("adminSubtitle", () => {
     expect(adminSubtitle("/admin/customers/31", "x")).toBe("");
   });
 
-  it("says nothing on the Invoices pages, whose board line needs figures a layout is not sent", () => {
-    expect(adminSubtitle("/admin/invoices", "x")).toBe("");
+  it("says in a line what the Invoices, Products and Services lists hold, and nothing on an invoice's own page (a layout cannot see the record)", () => {
+    expect(adminSubtitle("/admin/invoices", "x")).toBe("Raised from orders and appointments");
+    expect(adminSubtitle("/admin/products", "x")).toBe("What your shop sells");
+    expect(adminSubtitle("/admin/services", "x")).toBe("Treatments and consultations you offer");
     expect(adminSubtitle("/admin/invoices/8", "x")).toBe("");
+    expect(adminSubtitle("/admin/products/4", "x")).toBe("");
   });
 
   it("says the Calendar holds confirmed appointments", () => {
@@ -141,7 +144,7 @@ describe("adminSubtitle", () => {
   });
 
   it("is empty on a page whose board has none, and on the 404", () => {
-    expect(adminSubtitle("/admin/products", "x")).toBe("");
+    expect(adminSubtitle("/admin/orders/17", "x")).toBe("");
     expect(adminSubtitle("/admin/appointments/17", "x")).toBe("");
     expect(adminSubtitle("/admin/nowhere", "x")).toBe("");
   });

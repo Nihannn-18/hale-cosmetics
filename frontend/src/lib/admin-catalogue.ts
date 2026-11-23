@@ -1,3 +1,5 @@
+import { describeFailure } from "@/lib/auth-messages";
+import { sendJson, type PostResult } from "@/lib/browser-api";
 import type { AdminProduct, AdminService } from "@/lib/admin-types";
 import type { ServiceKind } from "@/lib/catalogue";
 import type { ChipTone } from "@/lib/status-chip";
@@ -53,6 +55,21 @@ export type ChipSpec = { word: string; tone: ChipTone };
 // There are no stock counts in v1 (CLAUDE.md): a product is in stock or it is not, and the shop shows one that is not with an Out of stock chip.
 export const stockChip = (product: Pick<AdminProduct, "inStock">): ChipSpec =>
   product.inStock ? { word: "In stock", tone: "done" } : { word: "Out of stock", tone: "stopped" };
+
+// What the list says once a stock change has worked, in the words of its button.
+export const stockDone = (inStock: boolean): string => (inStock ? "Back in stock" : "Marked out of stock");
+
+export type StockResult = { ok: true } | { ok: false; message: string; sessionEnded: boolean };
+type SendPatch = (method: "PATCH", path: string, body: unknown) => Promise<PostResult<unknown>>;
+
+// PATCH /admin/products/{id} with only the stock flag (the API's patch changes just what it is sent). The request is a parameter so a test can hand in its own.
+export async function setProductStock(id: number, inStock: boolean, send: SendPatch = sendJson): Promise<StockResult> {
+  const result = await send("PATCH", `/admin/products/${id}`, { inStock });
+
+  if (result.ok) return { ok: true };
+  if (result.status === 401 || result.status === 403) return { ok: false, message: "Your login has ended. Sign in again.", sessionEnded: true };
+  return { ok: false, message: describeFailure(result, []).formError || "We could not change the product. Try again.", sessionEnded: false };
+}
 
 export const shopChip = (product: Pick<AdminProduct, "active">): ChipSpec =>
   product.active ? { word: "Shown", tone: "done" } : { word: "Hidden", tone: "neutral" };

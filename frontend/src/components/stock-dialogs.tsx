@@ -272,11 +272,12 @@ export function SupplierDialogView(props: SupplierViewProps) {
 
 const today = () => colomboDate(new Date().toISOString());
 
-export function PurchaseDialog({ materials, suppliers, onClose }: { materials: RawMaterial[]; suppliers: Supplier[]; onClose: () => void }) {
+// `material` is the one chosen in advance, when the dialog is opened from a low material's row: it starts on that material and its usual supplier.
+export function PurchaseDialog({ materials, suppliers, material, onClose }: { materials: RawMaterial[]; suppliers: Supplier[]; material?: RawMaterial; onClose: () => void }) {
   const notify = useStockNotice();
   const dialog = useSaveDialog<PurchaseForm, PurchaseField, PurchaseBody>({
     notify,
-    start: () => ({ materialId: "", supplierId: "", date: today(), quantity: "", totalCost: "" }),
+    start: () => ({ materialId: material ? String(material.id) : "", supplierId: material?.supplier ? String(material.supplier.id) : "", date: today(), quantity: "", totalCost: "" }),
     prepare: (form) => preparePurchase(form, today()),
     send: (body) => sendPurchase(body),
     done: DONE.purchase,

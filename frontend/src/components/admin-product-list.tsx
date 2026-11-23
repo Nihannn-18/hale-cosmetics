@@ -1,6 +1,8 @@
 import Link from "next/link";
 
 import { ADD_BUTTON } from "@/components/admin-buttons";
+import { ProductStockToggle } from "@/components/product-stock-toggle";
+import { QuickActions } from "@/components/quick-actions";
 import { FilterPill } from "@/components/ui/filter-pill";
 import { ProductFrame } from "@/components/ui/product-frame";
 import { Chip } from "@/components/ui/status-chip";
@@ -19,7 +21,7 @@ function emptyTitle(show: ProductShow | undefined): string {
 
 // The Products list of the dashboard (Admin-v2-Catalogue): the four filter pills with their counts and Add a product, then a card with the
 // shared table where each row opens the product: the 40 px picture (the same product-group crop the shop uses in the cart), the name with its
-// size, the category, the price, whether it is in stock, whether the shop shows it, whether it has the owner's photograph, a chevron. Below 900 px
+// size, the category, the price, whether it is in stock, whether the shop shows it, whether it has the owner's photograph, and at the end the stock switch (decided with the developer on 2026-11-23: Mark out of stock, or Back in stock on a product that is out) with a chevron; a product that is on the shop but out of stock waits for the owner, so its row is tinted with a white chip. Below 900 px
 // of the page the rows stack. The pills' counts are the API's own list counted, and are left out if the list ever holds only part of the
 // catalogue. The board's "In stock" count is a chip: v1 keeps no stock counts, only whether a product is in stock. The note under the board's
 // table is for the team (it describes the crop) and is not drawn.
@@ -53,6 +55,7 @@ export function AdminProductList({ products, show, whole }: { products: AdminPro
           <div className="mt-2 text-[14px] text-ink-3">{show ? "Try another filter." : "Add the first one."}</div>
         </div>
       ) : (
+        <QuickActions>
         <div className="mt-4 overflow-hidden rounded-card border border-line-1 bg-paper">
           <Table className="text-[14px]!">
             <THead>
@@ -64,7 +67,7 @@ export function AdminProductList({ products, show, whole }: { products: AdminPro
                 <Th>On the shop</Th>
                 <Th>Photo</Th>
                 <Th>
-                  <span className="sr-only">Open</span>
+                  <span className="sr-only">Stock</span>
                 </Th>
               </tr>
             </THead>
@@ -73,8 +76,10 @@ export function AdminProductList({ products, show, whole }: { products: AdminPro
                 const stock = stockChip(product);
                 const shop = shopChip(product);
                 const photo = photoChip(product);
+                // On the shop but out of stock is what the Overview lists under "needs you now", so its row waits for her here too.
+                const waiting = product.active && !product.inStock;
                 return (
-                  <Tr key={product.id} className="relative cursor-pointer">
+                  <Tr key={product.id} waiting={waiting} className="relative cursor-pointer">
                     <Td>
                       <div className="flex items-center gap-3.5">
                         <ProductFrame
@@ -100,7 +105,7 @@ export function AdminProductList({ products, show, whole }: { products: AdminPro
                     <Td className="whitespace-nowrap text-ink-2">{product.categoryName}</Td>
                     <Td className="whitespace-nowrap text-right">{formatPrice(product.price)}</Td>
                     <Td>
-                      <Chip tone={stock.tone} size="sm">
+                      <Chip tone={stock.tone} size="sm" onTint={waiting}>
                         {stock.word}
                       </Chip>
                     </Td>
@@ -114,10 +119,13 @@ export function AdminProductList({ products, show, whole }: { products: AdminPro
                         {photo.word}
                       </Chip>
                     </Td>
-                    <Td className="text-right @max-[900px]/page:hidden">
-                      <svg className="inline text-ink-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                        <path d="m10 6 6 6-6 6" />
-                      </svg>
+                    <Td className="whitespace-nowrap text-right @max-[900px]/page:ml-auto">
+                      <span className="inline-flex items-center gap-2.5">
+                        <ProductStockToggle id={product.id} name={product.name} inStock={product.inStock} />
+                        <svg className="text-ink-off @max-[900px]/page:hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="m10 6 6 6-6 6" />
+                        </svg>
+                      </span>
                     </Td>
                   </Tr>
                 );
@@ -125,6 +133,7 @@ export function AdminProductList({ products, show, whole }: { products: AdminPro
             </TBody>
           </Table>
         </div>
+        </QuickActions>
       )}
     </div>
   );

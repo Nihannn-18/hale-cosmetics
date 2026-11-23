@@ -125,7 +125,7 @@ describe("MaterialList, the table", () => {
     expect(chip("Low")).toHaveLength(1);
     expect(chip("Fine")).toHaveLength(2);
     expect(chip("Switched off")).toHaveLength(1);
-    expect(chip("Low")[0]).toContain("bg-clay-tint text-clay");
+    expect(chip("Low")[0]).toContain("bg-paper text-clay");
     expect(chip("Fine")[0]).toContain("bg-green-tint text-green");
     expect(chip("Switched off")[0]).toContain("bg-paper-3");
     expect(chip("Fine")[0]).toContain("h-6 px-2.5 text-[12px]");
@@ -160,3 +160,22 @@ describe("MaterialList, escaping", () => {
     expect(html).toContain("&lt;b&gt;Bold&lt;/b&gt;");
   });
 });
+
+// The purchase shortcut (decided with the developer on 2026-11-23): a material that is running low can be bought from its row.
+describe("MaterialList, the low rows", () => {
+  const html = renderToStaticMarkup(<MaterialList materials={materials} suppliers={[aSupplier()]} />);
+
+  it("puts Record a purchase, named with the material, on a low material only", () => {
+    expect(html).toContain('aria-label="Record a purchase of Kojic acid powder"');
+    expect(html.match(/aria-label="Record a purchase of /g)).toHaveLength(materials.filter((material) => material.low).length);
+  });
+
+  it("tints a low material's row as a waiting row and no other", () => {
+    expect(html.match(/<tr class="[^"]*bg-amber-tint/g)).toHaveLength(materials.filter((material) => material.low).length);
+  });
+
+  it("lifts the button over the row's stretched button, in the ink pill", () => {
+    expect(html).toMatch(/aria-label="Record a purchase of Kojic acid powder"[^>]*class="[^"]*relative z-10[^"]*bg-ink/);
+  });
+});
+

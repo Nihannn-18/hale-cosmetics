@@ -1,9 +1,12 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { AdminProductList } from "@/components/admin-product-list";
 import type { ProductShow } from "@/lib/admin-catalogue";
 import { aProduct } from "@/lib/catalogue-fixtures";
+
+// The rows hold client buttons, which ask the router for a refresh; there is no app router in a string render.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
 
 const products = [
   aProduct({ id: 1, name: "Vitamin C Serum", sizeLabel: "15 ml", categoryName: "Serums", price: "2400.00", imageUrl: "http://localhost:8080/media/products/a.png", imageAlt: "An amber bottle" }),
@@ -49,8 +52,10 @@ describe("AdminProductList, the pills", () => {
 
   it("draws no counts when the list holds only part of the catalogue, rather than counts that are short", () => {
     const html = list({ whole: false });
+    const pills = html.match(/<nav aria-label="Filter products"[\s\S]*?<\/nav>/)?.[0] ?? "";
 
-    expect(html).not.toContain("opacity-60");
+    expect(pills).toContain("Out of stock");
+    expect(pills).not.toContain("opacity-60");
     expect(html).not.toContain("text-ink-3\">4<");
   });
 
@@ -66,7 +71,7 @@ describe("AdminProductList, the table", () => {
 
     expect(headings.every((position) => position > -1)).toBe(true);
     expect([...headings].sort((a, b) => a - b)).toEqual(headings);
-    expect(html).toContain('<span class="sr-only">Open</span>');
+    expect(html).toContain('<span class="sr-only">Stock</span>');
   });
 
   it("sits in a card, in the shared table", () => {
@@ -131,7 +136,7 @@ describe("AdminProductList, the table", () => {
     expect(chip("Yours")).toHaveLength(1);
     expect(chip("Missing")).toHaveLength(3);
     expect(chip("In stock")[0]).toContain("bg-green-tint text-green");
-    expect(chip("Out of stock")[0]).toContain("bg-clay-tint text-clay");
+    expect(chip("Out of stock")[0]).toContain("bg-paper text-clay");
     expect(chip("Hidden")[0]).toContain("bg-paper-3");
     expect(chip("Missing")[0]).toContain("bg-amber-tint text-amber");
     for (const word of ["In stock", "Shown", "Missing"]) expect(chip(word)[0], word).toContain("h-6 px-2.5 text-[12px]");
@@ -144,7 +149,7 @@ describe("AdminProductList, the table", () => {
   it("ends each row with a chevron a screen reader skips, hidden when the rows stack", () => {
     const html = list();
 
-    expect(html.match(/<svg class="inline text-ink-off"[^>]*aria-hidden="true"/g)).toHaveLength(products.length);
+    expect(html.match(/<svg class="text-ink-off @max-\[900px\]\/page:hidden"[^>]*aria-hidden="true"/g)).toHaveLength(products.length);
     expect(html).toContain("@max-[900px]/page:hidden");
   });
 
@@ -207,3 +212,35 @@ describe("AdminProductList, escaping", () => {
     expect(html).toContain("&lt;b&gt;Bold&lt;/b&gt; &amp; Sons");
   });
 });
+
+// The stock switch (decided with the developer on 2026-11-23): one button a row, from the product's own flag.
+describe("AdminProductList, the stock switch", () => {
+  const html = list();
+
+  it("offers Mark out of stock on a product that is in stock and Back in stock on one that is not, each named with the product", () => {
+    expect(html).toContain('aria-label="Mark out of stock, Vitamin C Serum"');
+    expect(html).toContain('aria-label="Back in stock, Coconut Body Butter"');
+    expect(html.match(/aria-label="(Mark out of stock|Back in stock), /g)).toHaveLength(products.length);
+  });
+
+  it("makes the step that needs the owner (Back in stock) the ink pill and the everyday change the quiet one", () => {
+    expect(html).toMatch(/aria-label="Back in stock, Coconut Body Butter"[^>]*class="[^"]*bg-ink/);
+    expect(html).toMatch(/aria-label="Mark out of stock, Vitamin C Serum"[^>]*class="[^"]*border border-line-1 bg-paper/);
+  });
+
+  it("tints a product that is on the shop but out of stock, as the Overview lists it, and no other", () => {
+    expect(html.match(/<tr class="[^"]*bg-amber-tint/g)).toHaveLength(1);
+    expect(list({ products: products.filter((product) => product.inStock || !product.active) })).not.toMatch(/<tr class="[^"]*bg-amber-tint/);
+  });
+
+  it("does not tint a product that is hidden from the shop, even when it is out of stock", () => {
+    const hidden = [{ ...products[3], active: false, inStock: false }];
+
+    expect(list({ products: hidden })).not.toMatch(/<tr class="[^"]*bg-amber-tint/);
+  });
+
+  it("shares one notice for the whole list", () => {
+    expect(html.match(/role="status"/g)).toHaveLength(1);
+  });
+});
+
