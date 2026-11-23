@@ -7,8 +7,8 @@ import { cssBlock, designFile, finalTokens, visibleLines } from "./design-v2-sou
 
 // The v2 designs are the source of truth (design/claude-design-v2/). The Handover page's "Final tokens" tables hold every value as
 // the boards use it, the Foundations page holds the type scale, spacing and elevation, and the Motion page holds the durations.
-// These tests read those files and check that globals.css declares the same values. The first-round tokens stay in globals.css
-// until the last step of the redesign (docs/redesign/build-plan.md), and design-tokens.test.ts keeps guarding them.
+// These tests read those files and check that globals.css declares the same values. no-first-round.test.ts guards the other side: nothing
+// of the first round (its colours, fonts and classes) comes back.
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
 function declared(name: string): string | undefined {
@@ -37,8 +37,8 @@ describe("the Handover's final tokens", () => {
     expect(new Set(tokens.map((token) => token.name)).size).toBe(49);
   });
 
-  // The Handover's own names are kept where they can be. Two names change because the first round already owns them in
-  // Tailwind's namespaces: --line is --color-line-1 (the first round's --color-line is a warm border) and --r-* are --radius-*.
+  // The Handover's own names are kept where they can be. Two names change because Tailwind's namespaces own them: --line is
+  // --color-line-1 and --r-* are --radius-*.
   describe("colour", () => {
     const names: Record<string, string> = {
       "--ink": "--color-ink",
@@ -123,7 +123,7 @@ describe("the Handover's final tokens", () => {
   });
 
   describe("motion", () => {
-    it("--ease is the curve the first round already calls ease-hale", () => {
+    it("--ease is the curve called ease-hale", () => {
       expect(declared("--ease-hale")).toBe(value("--ease"));
     });
 
@@ -564,12 +564,13 @@ describe("utilities for the tokens", () => {
 describe("the fonts", () => {
   const layout = readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8");
 
-  it("loads Manrope and IBM Plex Mono, and keeps the first round's fonts until the last step", () => {
+  it("loads Manrope and IBM Plex Mono, and nothing else", () => {
     expect(layout).toContain("Manrope");
     expect(layout).toContain("IBM_Plex_Mono");
     expect(layout).toContain('variable: "--font-manrope"');
     expect(layout).toContain('variable: "--font-plex-mono"');
-    expect(layout).toContain("Cormorant_Garamond");
+    expect([...layout.matchAll(/(\w+)\(\{\s*variable/g)].map((match) => match[1])).toEqual(["Manrope", "IBM_Plex_Mono"]);
+    for (const first of ["Cormorant_Garamond", "Jost", "Parisienne"]) expect(layout).not.toContain(first);
   });
 
   it("names them font-ui and font-ref", () => {

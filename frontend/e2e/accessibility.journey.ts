@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { appendFileSync } from "node:fs";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
-import { OWNER_STATE, SITE, ownerApi, placeGuestOrder, requestConsultationAsGuest, runTag } from "./support";
+import { OWNER_STATE, SITE, ownerApi, phoneFor, placeGuestOrder, requestConsultationAsGuest, runTag } from "./support";
 
 // The accessibility pass: every page of the public site and of the owner's dashboard is checked by axe against WCAG 2.0, 2.1 and
 // 2.2 level A and AA (contrast, names for every button, link and field, headings, landmarks, tap target size and so on), at a
@@ -15,9 +15,12 @@ import { OWNER_STATE, SITE, ownerApi, placeGuestOrder, requestConsultationAsGues
 // person (docs/04 has the checklist).
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+// The four widths the boards are checked at (docs/redesign/build-plan.md): the desktop board, a laptop, a tablet and a phone.
 const VIEWPORTS = [
-  { name: "1280 px", width: 1280, height: 900 },
-  { name: "360 px", width: 360, height: 780 },
+  { name: "1440 px", width: 1440, height: 900 },
+  { name: "1024 px", width: 1024, height: 800 },
+  { name: "768 px", width: 768, height: 1024 },
+  { name: "390 px", width: 390, height: 844 },
 ];
 
 type Found = { id: string; impact?: string | null; help: string; nodes: { target: unknown[]; html: string }[] };
@@ -74,17 +77,30 @@ async function check(page: Page, path: string, ready: () => Promise<unknown>, vi
   await settled(page);
   expect(await violations(page), `accessibility problems on ${path} at ${viewport.width} px`).toEqual([]);
   if (touch) expect(await smallTargets(page), `${path} has controls smaller than 44 px on a touch screen`).toEqual([]);
-  const sideways = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-  expect(sideways, `${path} scrolls sideways at ${viewport.width} px`).toBe(false);
+  // A page that scrolls sideways names the elements that run past the right edge, so the failure says what to fix.
+  const past = await page.evaluate(() => {
+    const edge = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth <= edge) return [];
+    const found: string[] = [];
+    for (const element of document.querySelectorAll<HTMLElement>("body *")) {
+      const box = element.getBoundingClientRect();
+      if (box.width > 0 && box.right > edge + 0.5) found.push(`${element.tagName.toLowerCase()} ${String(element.className).slice(0, 80)} right=${Math.round(box.right)}`);
+    }
+    return found.slice(0, 12);
+  });
+  expect(past, `${path} scrolls sideways at ${viewport.width} px`).toEqual([]);
 }
 
-const ids: { order?: number; invoice?: number; appointment?: number; customer?: number; product?: number; service?: number } = {};
+const ids: { order?: number; invoice?: number; appointment?: number; customer?: number; product?: number; service?: number; lastOrder?: unknown; lastBooking?: unknown } = {};
 
 test.beforeAll(async () => {
   // The data the dashboard's detail pages need: an order with an invoice, a consultation request, their customer.
   const tag = runTag();
   const order = await placeGuestOrder(tag);
   const consultation = await requestConsultationAsGuest(tag);
+  // What the website keeps in the tab after an order or a request is sent, so the two pages that show it can be drawn with something to show.
+  ids.lastOrder = order.body;
+  ids.lastBooking = consultation.body;
   const { api, post } = await ownerApi();
 
   const orders = (await (await api.get(`/api/v1/admin/orders?q=${order.reference}`)).json()) as { items: { id: number }[] };
@@ -133,8 +149,37 @@ for (const viewport of VIEWPORTS) {
       ["the customer's log in", "/account/login", () => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],
       ["creating an account", "/account/register", () => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],
       ["the owner's sign in", "/admin/login", () => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],
+      ["the treatment request, as a guest meets its gate", "/treatments/2/request", () => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],
       ["a page that does not exist", "/no-such-page", () => expect(page.getByRole("heading", { level: 1 })).toBeVisible()],
     ];
+
+    // The two pages that show what was just sent read it from the tab's session storage, so each is drawn with an order or a request in it.
+    for (const [name, path, key, value] of [
+      ["the order confirmation", "/checkout/confirmed", "hale-last-order-v1", () => ids.lastOrder],
+      ["the request received page", "/consultation/sent", "hale-last-booking-v1", () => ids.lastBooking],
+    ] as const) {
+      test(`${name} (${path})`, async () => {
+        const seeded = await context.newPage();
+        await seeded.addInitScript(([storageKey, text]) => sessionStorage.setItem(storageKey, text), [key, JSON.stringify(value())] as const);
+        await check(seeded, path, () => expect(seeded.getByRole("heading", { level: 1 })).toBeVisible(), viewport, viewport.width < 768);
+        await seeded.close();
+      });
+    }
+
+    // The customer's own page, after the customer has made an account (the account is new on every run).
+    test("the customer's account (/account)", async () => {
+      const tag = runTag();
+      const signedIn = await context.newPage();
+      await signedIn.goto("/account/register");
+      await signedIn.getByLabel("Full name").fill(`Journey Account ${tag}`);
+      await signedIn.getByLabel("Email").fill(`account-${tag}@example.test`);
+      await signedIn.getByLabel("Phone number").fill(phoneFor(tag));
+      await signedIn.getByLabel("Password", { exact: true }).fill("journey-password-123");
+      await signedIn.getByRole("button", { name: "Create account" }).click();
+      await expect(signedIn).toHaveURL(/\/account$/);
+      await check(signedIn, "/account", () => expect(signedIn.getByRole("heading", { level: 1 })).toBeVisible(), viewport, viewport.width < 768);
+      await signedIn.close();
+    });
 
     // The cart drawer, open over the landing page (the cart has a product in it, from beforeAll).
     test("the open cart drawer", async () => {
@@ -180,6 +225,7 @@ for (const viewport of VIEWPORTS) {
       ["a new product", () => "/admin/products/new"],
       ["a product", () => `/admin/products/${ids.product}`],
       ["the services", () => "/admin/services"],
+      ["a new service", () => "/admin/services/new"],
       ["a service", () => `/admin/services/${ids.service}`],
       ["raw materials", () => "/admin/materials"],
       ["the purchases", () => "/admin/materials?tab=purchases&month=all"],
@@ -190,6 +236,7 @@ for (const viewport of VIEWPORTS) {
       ["an invoice", () => `/admin/invoices/${ids.invoice}`],
       ["the customers", () => "/admin/customers"],
       ["a customer", () => `/admin/customers/${ids.customer}`],
+      ["the dashboard's not found page", () => "/admin/no-such-page"],
     ];
 
     for (const [name, path] of pages) {

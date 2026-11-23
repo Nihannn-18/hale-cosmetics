@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 import { CartContent } from "@/components/cart-content";
 import { DateTimePicker } from "@/components/date-time-picker";
 import { VisitUs } from "@/components/home-sections";
-import { QuantityStepper } from "@/components/quantity-stepper";
 import { ShopCategories, ShopSearch } from "@/components/shop-filter-bar";
 import { SiteFooter } from "@/components/site-footer";
 
@@ -29,17 +28,6 @@ describe("touch targets", () => {
       expect(link, text).toContain(TOUCH);
       expect(link, `${text} (a short word is narrow, so it is 44 px wide as well)`).toContain("pointer-coarse:min-w-11");
     }
-  });
-
-  it("make the cart's plus and minus 44 px square on a touch screen", () => {
-    const html = renderToStaticMarkup(<QuantityStepper size="small" value={2} onChange={() => {}} label="Alpha Arbutin Serum" />);
-
-    expect(html.match(/pointer-coarse:size-11/g)).toHaveLength(2);
-    expect(html).toContain("pointer-coarse:h-11");
-  });
-
-  it("do not change the large stepper of the product page, which is big enough already", () => {
-    expect(renderToStaticMarkup(<QuantityStepper size="large" value={1} onChange={() => {}} label="x" />)).not.toContain("pointer-coarse");
   });
 
   it("make the cart page's stepper 44 px on every line (it takes the line out by going down to nothing, so there is no Remove)", () => {

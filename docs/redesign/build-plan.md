@@ -16,7 +16,7 @@ Nothing in the backend changes: no migration, no endpoint. The photo description
 
 ## The steps
 
-Sizes: S under a day of work, M about a day, L two days or more. Old tokens, old fonts and old design tests stay in place until step 20, so the site keeps working between steps (it is a mix of old and new until the end; that is why `main` waits).
+Sizes: S under a day of work, M about a day, L two days or more. Old tokens, old fonts and old design tests stayed in place until step 20, so the site kept working between steps (it was a mix of old and new until the end; that is why `main` waited). Step 20 removed them.
 
 | Step | Branch | What | Size |
 | --- | --- | --- | --- |

@@ -67,7 +67,7 @@ export async function ownerApi(): Promise<{ api: APIRequestContext; post: (path:
 
 // Places an order the way the website does (POST /orders as a guest, with the CSRF header), for the journeys that start from
 // an order that already exists. Returns the reference and the phone to look it up with.
-export async function placeGuestOrder(tag: string): Promise<{ reference: string; phone: string }> {
+export async function placeGuestOrder(tag: string): Promise<{ reference: string; phone: string; body: unknown }> {
   const api = await request.newContext({ baseURL: API });
   await api.get("/api/v1/categories");
   const csrf = (await api.storageState()).cookies.find((cookie) => cookie.name === "XSRF-TOKEN")?.value ?? "";
@@ -88,7 +88,7 @@ export async function placeGuestOrder(tag: string): Promise<{ reference: string;
   });
   if (!response.ok()) throw new Error(`POST /orders answered ${response.status()}: ${await response.text()}`);
   const order = (await response.json()) as { orderNo: string };
-  return { reference: order.orderNo, phone };
+  return { reference: order.orderNo, phone, body: order };
 }
 
 // A day far enough ahead (a month to a year) and different on every run, so the appointments one run confirms never meet the ones
@@ -104,7 +104,7 @@ export function daysAhead(days: number): string {
 
 // Asks for a consultation the way the website does (POST /appointments/consultation as a guest), for the journeys that need
 // a second request to exist. Returns the reference to find it by.
-export async function requestConsultationAsGuest(tag: string): Promise<{ reference: string; phone: string }> {
+export async function requestConsultationAsGuest(tag: string): Promise<{ reference: string; phone: string; body: unknown }> {
   const api = await request.newContext({ baseURL: API });
   await api.get("/api/v1/categories");
   const csrf = (await api.storageState()).cookies.find((cookie) => cookie.name === "XSRF-TOKEN")?.value ?? "";
@@ -120,7 +120,7 @@ export async function requestConsultationAsGuest(tag: string): Promise<{ referen
   });
   if (!response.ok()) throw new Error(`POST /appointments/consultation answered ${response.status()}: ${await response.text()}`);
   const booking = (await response.json()) as { refNo: string };
-  return { reference: booking.refNo, phone };
+  return { reference: booking.refNo, phone, body: booking };
 }
 
 // The landing page's splash covers the page for four seconds on a visitor's first visit of the session, and a click anywhere under it
