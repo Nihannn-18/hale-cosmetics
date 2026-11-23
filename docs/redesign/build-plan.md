@@ -39,7 +39,7 @@ Sizes: S under a day of work, M about a day, L two days or more. Old tokens, old
 | 16 | `feature/v2-admin-orders` | Orders list (with the search the API already has) and detail, Cancel order and Create invoice dialogs. Removes the order stepper and the first-round confirm dialog. | M |
 | 17 | `feature/v2-admin-invoices` | Invoices list and detail, Record a payment, Void this invoice (R4), Customers list and detail. Removes `EligibilityChip`, `InvoiceStatusBadge`, the first-round `StatusBadge` and `SearchForm`. | M |
 | 18 | `feature/v2-admin-catalogue` | Products and Services lists and forms; the photo field with the 3:4 preview, the round and square crops, the required description, the advisory for a photograph that is not 3:4, and the owner's shooting guide. Adds the boxed dashboard field (`boxed`) and `SwitchRow`; removes `SwitchButton`. | L |
-| 19 | `feature/v2-admin-materials` | Five tabs, five dialogs, "Raw material purchase expenditure" report (R5, R6). | M |
+| 19 | `feature/v2-admin-materials` | Five tabs, five dialogs, "Raw material purchase expenditure" report (R5, R6). Adds the Purchases tab and the year chart; removes `LowStockBox`, `PurchaseReportView` and the first-round `DialogShell`. | M |
 | 20 | `chore/v2-sweep` | Delete the old tokens, fonts (Cormorant, Jost, Parisienne) and old-design tests; guard tests that fail on any leftover; axe on all 36 routes at four widths; `docs/06`, `docs/08`; page weight and first paint; decide the old `design/claude-design/` folder. | M |
 | 21 | development into main | One pull request; you merge. | S |
 

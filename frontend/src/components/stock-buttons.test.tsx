@@ -1,66 +1,82 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import { StockButtonsView } from "@/components/stock-buttons";
+import { AddButtonView, ADD_WORDS, type AddKind } from "@/components/stock-buttons";
+import { MaterialDialog, PurchaseDialog, SupplierDialog } from "@/components/stock-dialogs";
 import { aMaterial, aSupplier } from "@/lib/inventory-fixtures";
-import type { StockTab } from "@/lib/inventory";
 import { findAll } from "@/lib/test-tree";
 
-type Props = Parameters<typeof StockButtonsView>[0];
+type Props = Parameters<typeof AddButtonView>[0];
 
-function props(overrides: Partial<Props> = {}): Props {
-  return { tab: "materials", materials: [aMaterial()], suppliers: [aSupplier()], open: null, onOpen: () => {}, onClose: () => {}, ...overrides };
+function props(kind: AddKind, overrides: Partial<Props> = {}): Props {
+  return { kind, materials: [aMaterial()], suppliers: [aSupplier()], open: false, onOpen: () => {}, onClose: () => {}, ...overrides };
 }
 
-const labels = (tab: StockTab) => [...renderToStaticMarkup(<StockButtonsView {...props({ tab })} />).matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map((match) => match[1]);
-
-// The buttons in the header: the design's two, and where something can be added, a third.
-describe("StockButtonsView", () => {
-  it("has the design's Manual adjustment and Record purchase on every tab, in that order", () => {
-    for (const tab of ["materials", "movements", "low-stock", "report", "suppliers"] as const) {
-      const shown = labels(tab);
-
-      expect(shown.slice(-2), tab).toEqual(["Manual adjustment", "Record purchase"]);
+// The button at the right of a tab's first row (Admin-v2-Materials): an ink pill 38 px high, with the dialog it opens.
+describe("AddButtonView", () => {
+  it("says the board's words for each tab: Add a material, Record a purchase, Add a supplier", () => {
+    expect(ADD_WORDS).toEqual({ material: "Add a material", purchase: "Record a purchase", supplier: "Add a supplier" });
+    for (const kind of ["material", "purchase", "supplier"] as const) {
+      expect(renderToStaticMarkup(<AddButtonView {...props(kind)} />)).toMatch(new RegExp(`<button [^>]*>${ADD_WORDS[kind]}</button>`));
     }
   });
 
-  it("adds New material on the Materials tab only", () => {
-    expect(labels("materials")).toEqual(["New material", "Manual adjustment", "Record purchase"]);
-    expect(labels("movements")).toEqual(["Manual adjustment", "Record purchase"]);
-    expect(labels("low-stock")).toEqual(["Manual adjustment", "Record purchase"]);
-    expect(labels("report")).toEqual(["Manual adjustment", "Record purchase"]);
+  it("draws the ink pill, 38 px high", () => {
+    const html = renderToStaticMarkup(<AddButtonView {...props("material")} />);
+
+    expect(html).toContain("h-quiet");
+    expect(html).toContain("bg-ink");
+    expect(html).toContain("rounded-pill");
+    expect(html).toContain("text-paper");
   });
 
-  it("adds New supplier on the Suppliers tab only", () => {
-    expect(labels("suppliers")).toEqual(["New supplier", "Manual adjustment", "Record purchase"]);
-    expect(labels("materials")).not.toContain("New supplier");
-  });
-
-  it("draws Record purchase dark and the others as outlines, as the design does", () => {
-    const html = renderToStaticMarkup(<StockButtonsView {...props()} />);
-
-    expect(html).toMatch(/bg-espresso-900[^>]*>Record purchase</);
-    expect(html).toMatch(/border-espresso-900\/30[^>]*>Manual adjustment</);
-    expect(html).toMatch(/border-espresso-900\/30[^>]*>New material</);
-  });
-
-  it("opens the dialog of the button that was pressed", () => {
+  it("opens its dialog when it is pressed", () => {
     const onOpen = vi.fn();
-    const tree = StockButtonsView(props({ tab: "materials", onOpen }));
-    const press = (text: string) => findAll(tree, (element) => element.type === "button" && element.props.children === text)[0].props.onClick as () => void;
+    const tree = AddButtonView(props("purchase", { onOpen }));
+    const button = findAll(tree, (element) => element.type === "button")[0];
 
-    press("New material")();
-    press("Manual adjustment")();
-    press("Record purchase")();
-
-    expect(onOpen.mock.calls.map((call) => call[0])).toEqual(["material", "adjustment", "purchase"]);
-
-    const suppliers = StockButtonsView(props({ tab: "suppliers", onOpen }));
-    (findAll(suppliers, (element) => element.type === "button" && element.props.children === "New supplier")[0].props.onClick as () => void)();
-    expect(onOpen).toHaveBeenLastCalledWith("supplier");
+    (button.props.onClick as () => void)();
+    expect(onOpen).toHaveBeenCalledTimes(1);
   });
 
-  it("draws no dialog while none is open", () => {
-    expect(renderToStaticMarkup(<StockButtonsView {...props()} />)).not.toContain("<dialog");
+  it("draws no dialog while it is not open", () => {
+    for (const kind of ["material", "purchase", "supplier"] as const) {
+      expect(renderToStaticMarkup(<AddButtonView {...props(kind)} />), kind).not.toContain("<dialog");
+    }
+  });
+
+  it("draws the dialog of its own kind, and only that one, once it is open", () => {
+    const dialogs = (kind: AddKind) => {
+      const tree = AddButtonView(props(kind, { open: true }));
+      return {
+        purchase: findAll(tree, (element) => element.type === PurchaseDialog).length,
+        material: findAll(tree, (element) => element.type === MaterialDialog).length,
+        supplier: findAll(tree, (element) => element.type === SupplierDialog).length,
+      };
+    };
+
+    expect(dialogs("purchase")).toEqual({ purchase: 1, material: 0, supplier: 0 });
+    expect(dialogs("material")).toEqual({ purchase: 0, material: 1, supplier: 0 });
+    expect(dialogs("supplier")).toEqual({ purchase: 0, material: 0, supplier: 1 });
+  });
+
+  it("gives the purchase dialog the materials and suppliers to choose from, and a new material and supplier none of their own", () => {
+    const material = aMaterial();
+    const supplier = aSupplier();
+    const purchase = findAll(AddButtonView(props("purchase", { open: true })), (element) => element.type === PurchaseDialog)[0];
+    const newMaterial = findAll(AddButtonView(props("material", { open: true })), (element) => element.type === MaterialDialog)[0];
+    const newSupplier = findAll(AddButtonView(props("supplier", { open: true })), (element) => element.type === SupplierDialog)[0];
+
+    expect(purchase.props).toMatchObject({ materials: [material], suppliers: [supplier] });
+    expect(newMaterial.props).toMatchObject({ mode: "new", material: null, suppliers: [supplier] });
+    expect(newSupplier.props).toMatchObject({ mode: "new", supplier: null });
+  });
+
+  it("closes through the handler it is given", () => {
+    const onClose = vi.fn();
+    const dialog = findAll(AddButtonView(props("purchase", { open: true, onClose })), (element) => element.type === PurchaseDialog)[0];
+
+    (dialog.props.onClose as () => void)();
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

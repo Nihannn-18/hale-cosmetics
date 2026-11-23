@@ -4,17 +4,19 @@ import { describe, expect, it } from "vitest";
 import { StockWorkspaceView } from "@/components/stock-workspace";
 
 describe("StockWorkspaceView", () => {
-  it("shows what was done above the page, as a status the way the other saved notices are", () => {
-    const html = renderToStaticMarkup(<StockWorkspaceView message="Purchase recorded">the page</StockWorkspaceView>);
+  it("shows what was done as the dashboard's notice, glass at the top centre, with a status line for a screen reader", () => {
+    const html = renderToStaticMarkup(<StockWorkspaceView notice={{ message: "Purchase recorded", visible: true }}>the page</StockWorkspaceView>);
 
     expect(html).toMatch(/role="status"[^>]*>Purchase recorded</);
+    expect(html).toContain("glass-app");
+    expect(html).toContain("left-1/2");
     expect(html.indexOf("Purchase recorded")).toBeLessThan(html.indexOf("the page"));
   });
 
-  it("shows no notice when nothing was done", () => {
-    const html = renderToStaticMarkup(<StockWorkspaceView message={null}>the page</StockWorkspaceView>);
+  it("says nothing aloud when nothing was done, and still shows the page", () => {
+    const html = renderToStaticMarkup(<StockWorkspaceView notice={{ message: "", visible: false }}>the page</StockWorkspaceView>);
 
-    expect(html).not.toContain('role="status"');
+    expect(html).not.toMatch(/role="status"[^>]*>[^<]/);
     expect(html).toContain("the page");
   });
 });

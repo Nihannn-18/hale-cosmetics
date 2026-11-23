@@ -1,5 +1,5 @@
-import { colomboDate } from "@/lib/booking-time";
-import { formatDate, formatDay } from "@/lib/order-status";
+import { clockStamp } from "@/lib/admin-appointments";
+import { formatDate } from "@/lib/order-status";
 
 // What the owner's inventory endpoints return (docs/02-api-design.md, section 10). Quantities are strings with three decimals
 // and money has two (a unit cost four): they are shown as the API sent them and never added up here.
@@ -95,13 +95,6 @@ export function formatPurchaseDate(date: string | undefined): string {
   return `${day} ${MONTHS[Number(month) - 1]} ${year}`;
 }
 
-// The Date column of the movements: "04 Nov" as the design has it, in Colombo time. A movement of another year also says the
-// year, so an old one is not mistaken for this year's. A time that cannot be read is a dash (formatDay and formatDate say so).
-export function formatMovementDate(createdAt: string, now: Date): string {
-  const year = colomboDate(createdAt).slice(0, 4);
-  return year === colomboDate(now.toISOString()).slice(0, 4) ? formatDay(createdAt) : formatDate(createdAt);
-}
-
 // A signed change as the design writes it: "+ 10 l", "− 1.8 kg" (a real minus sign, not a hyphen).
 export function formatMovementChange(change: string, unit: Unit): string {
   const negative = change.startsWith("-");
@@ -113,16 +106,42 @@ export function movementTone(change: string): "gain" | "loss" {
   return change.startsWith("-") ? "loss" : "gain";
 }
 
-export function movementTypeWord(type: MovementType): string {
-  return type === "PURCHASE" ? "Purchase" : "Adjustment";
+// What happened, in the board's column: a purchase says so, and an adjustment says why it was made (the reason the owner wrote, which the API
+// requires). The board's "Used in a batch" is not recorded (rule R5: nothing records consumption).
+export function movementWhat(movement: Pick<StockMovement, "type" | "reason">): string {
+  return movement.type === "PURCHASE" ? "Purchase recorded" : (movement.reason ?? "Adjustment");
 }
 
-const NUMBER_WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+// "02 Dec 2026 11.20": a movement's day and time on Colombo's clock, the day whole and the hour with two digits, as the board writes it.
+export function formatMovementWhen(createdAt: string): string {
+  const day = formatDate(createdAt);
+  return day === "—" ? day : `${day} ${clockStamp(createdAt)}`;
+}
 
-// The heading of the low stock box: "Four materials are at or below their minimum". Words up to ten, digits after that.
-export function lowStockHeading(count: number): string {
-  const number = count >= 1 && count <= 10 ? NUMBER_WORDS[count] : String(count);
-  return count === 1 ? `${number} material is at or below its minimum` : `${number} materials are at or below their minimum`;
+const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+
+// The line above the materials, from the API's own `low` flags: "Two are below the level you set." Words up to ten, digits after that.
+export function lowLine(count: number): string {
+  if (count === 0) return "Nothing is below the level you set.";
+  if (count === 1) return "One is below the level you set.";
+  return `${count <= 10 ? NUMBER_WORDS[count] : String(count)} are below the level you set.`;
+}
+
+// The chip at the end of a material's row: Low when the API says so (it is active and at or below its minimum), Switched off for one that is
+// not in use, otherwise Fine. The board's "Getting low" is a threshold of its own making (one and a half times the minimum) that the app has
+// no rule for, so it is not drawn.
+export function materialChip(material: Pick<RawMaterial, "active" | "low">): { word: string; tone: "stopped" | "done" | "neutral" } {
+  if (!material.active) return { word: "Switched off", tone: "neutral" };
+  return material.low ? { word: "Low", tone: "stopped" } : { word: "Fine", tone: "done" };
+}
+
+// How full the level bar is, from what is in hand against three times the minimum, never under 4 percent so a bar is always seen and
+// never over 100: the board's own rule. It is a picture of the quantities, so it is the one place they are turned into numbers.
+export function levelPercent(currentStock: string, lowStockThreshold: string): number {
+  const stock = Number(currentStock);
+  const threshold = Number(lowStockThreshold);
+  if (!(threshold > 0)) return stock > 0 ? 100 : 4;
+  return Math.max(4, Math.min(100, Math.round((stock / (threshold * 3)) * 100)));
 }
 
 // How a material is named in a select: with its unit, so a quantity is never typed against the wrong one.
@@ -130,27 +149,51 @@ export function materialOption(material: RawMaterial): string {
   return `${material.name} (${material.unit})${material.active ? "" : ", switched off"}`;
 }
 
+// The five tabs of the Raw materials board, in its order.
 export const STOCK_TABS = [
   { key: "materials", label: "Materials" },
-  { key: "movements", label: "Movements" },
-  { key: "low-stock", label: "Low stock" },
-  { key: "report", label: "Monthly report" },
+  { key: "purchases", label: "Purchases" },
   { key: "suppliers", label: "Suppliers" },
+  { key: "movements", label: "Stock movements" },
+  { key: "reports", label: "Reports" },
 ] as const;
 
 export type StockTab = (typeof STOCK_TABS)[number]["key"];
 
-// ?tab=movements in the address: one of the keys exactly, or the Materials tab. The first is taken when the address repeats it.
+// What an address that was made before the board's tabs still means: the Low stock tab is now a chip on each material, and the Monthly report
+// is the Reports tab.
+const OLD_TABS: Record<string, StockTab> = { "low-stock": "materials", report: "reports" };
+
+// ?tab=movements in the address: one of the keys exactly (or an old name), or the Materials tab. The first is taken when the address repeats it.
 export function parseStockTab(value: string | string[] | undefined): StockTab {
   const first = Array.isArray(value) ? value[0] : value;
   const found = STOCK_TABS.find((tab) => tab.key === first);
-  return found ? found.key : "materials";
+  return found ? found.key : (OLD_TABS[first ?? ""] ?? "materials");
 }
 
-// The address of a tab. Only the movements have pages, counted from 1; the first page's address has no page in it.
-export function stockHref(tab: StockTab, page?: number): string {
+// The address of a tab. The purchases and the movements have pages, counted from 1 (the first page's address has none in it); the purchases and
+// the report have a month ("2026-11", or "all" for every purchase).
+export function stockHref(tab: StockTab, options: { page?: number; month?: string } = {}): string {
   if (tab === "materials") return "/admin/materials";
   const query = new URLSearchParams({ tab });
-  if (tab === "movements" && page !== undefined && page > 1) query.set("page", String(page));
+  if (options.month !== undefined && (tab === "purchases" || tab === "reports")) query.set("month", options.month);
+  if (options.page !== undefined && options.page > 1 && (tab === "purchases" || tab === "movements")) query.set("page", String(options.page));
   return `/admin/materials?${query.toString()}`;
 }
+
+// A purchase as the API sends it (docs/02-api-design.md, section 10): the unit cost is the API's own division of the total by the quantity.
+export type Purchase = {
+  id: number;
+  materialId: number;
+  material: string;
+  unit: Unit;
+  supplier?: SupplierRef;
+  purchaseDate: string;
+  quantity: string;
+  unitCost: string;
+  totalCost: string;
+  createdAt: string;
+};
+
+// A page of 20, like the movements. The API allows up to 100.
+export const PURCHASES_PAGE_SIZE = 20;

@@ -37,7 +37,7 @@ describe("AdminOverview tiles", () => {
       "/admin/calendar?view=day",
       "/admin/orders?status=PLACED",
       "/admin/invoices",
-      "/admin/materials?tab=low-stock",
+      "/admin/materials",
     ]);
   });
 

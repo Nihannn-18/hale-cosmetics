@@ -5,6 +5,7 @@ import {
   ADJUSTMENT_DIALOG,
   DONE,
   materialDialog,
+  NOTES,
   prepareAdjustment,
   preparePurchase,
   prepareMaterial,
@@ -38,22 +39,40 @@ const SUPPLIER: SupplierForm = { name: "Colombo Botanicals", phone: "0112345678"
 const TODAY = "2026-11-18";
 
 describe("the dialogs' words", () => {
-  it("keeps the design's titles and buttons for the two stock dialogs", () => {
-    expect(PURCHASE_DIALOG).toMatchObject({ title: "Record a purchase", confirmLabel: "Record purchase" });
-    expect(PURCHASE_DIALOG.body).toBe("Add what you bought, how much, and what it cost. This feeds the monthly expenditure report.");
-    expect(ADJUSTMENT_DIALOG).toMatchObject({ title: "Manual stock adjustment", confirmLabel: "Save adjustment" });
+  it("are the board's for the two stock dialogs (Admin-v2-Materials)", () => {
+    expect(PURCHASE_DIALOG).toEqual({
+      title: "Record a purchase",
+      body: "This adds to stock and to the monthly expenditure report in one step.",
+      confirmLabel: "Record it",
+    });
+    expect(ADJUSTMENT_DIALOG).toEqual({
+      title: "Adjust stock",
+      body: "For a recount, a spill or damaged stock. The old figure is kept; this is recorded as a change, not an overwrite.",
+      confirmLabel: "Save the adjustment",
+    });
   });
 
-  it("does not say adjustments are 'logged against your name', because a movement keeps no author in v1", () => {
+  it("do not say adjustments carry the owner's name, because a movement keeps no author in v1, or that a batch was used (rule R5)", () => {
     expect(ADJUSTMENT_DIALOG.body).not.toMatch(/your name/i);
-    expect(ADJUSTMENT_DIALOG.body).toContain("A reason is required.");
+    expect(ADJUSTMENT_DIALOG.body).not.toMatch(/batch/i);
+    expect(NOTES.adjustment).toBe("Stock movements keeps every adjustment with its reason. Nothing in that table can be edited later.");
+    expect(NOTES.adjustment).not.toMatch(/your name/i);
   });
 
-  it("words the material and supplier dialogs for adding and for editing", () => {
-    expect(materialDialog("new")).toMatchObject({ title: "New material", confirmLabel: "Add material" });
-    expect(materialDialog("edit")).toMatchObject({ title: "Edit material", confirmLabel: "Save material" });
-    expect(supplierDialog("new")).toMatchObject({ title: "New supplier", confirmLabel: "Add supplier" });
-    expect(supplierDialog("edit")).toMatchObject({ title: "Edit supplier", confirmLabel: "Save supplier" });
+  it("have a grey note for the purchase and the material, from the board", () => {
+    expect(NOTES.purchase).toBe("It appears in Stock movements as a purchase, and in the report under the month of the date above.");
+    expect(NOTES.material).toBe("The low level is what puts a material on the Overview page. Set it to the point where you would want to re-order, not to zero.");
+  });
+
+  it("word the material and supplier dialogs for adding and for editing", () => {
+    expect(materialDialog("new")).toEqual({
+      title: "Add a material",
+      body: "A material is anything you buy to make a product. Choose the unit its stock is counted in.",
+      confirmLabel: "Add it",
+    });
+    expect(materialDialog("edit")).toMatchObject({ title: "Edit material", confirmLabel: "Save changes" });
+    expect(supplierDialog("new")).toEqual({ title: "Add a supplier", body: "Only what you need to re-order: who they are and how to reach them.", confirmLabel: "Add them" });
+    expect(supplierDialog("edit")).toMatchObject({ title: "Edit supplier", confirmLabel: "Save changes" });
   });
 });
 

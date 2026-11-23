@@ -1,31 +1,47 @@
-import { EditSupplierButton } from "@/components/stock-buttons";
-import type { Supplier } from "@/lib/inventory";
+import { AddButton, EditSupplierButton } from "@/components/stock-buttons";
+import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
+import type { RawMaterial, Supplier } from "@/lib/inventory";
 
-const ROW = "grid grid-cols-[1.8fr_1fr] gap-[14px] px-[18px]";
-
-// The Suppliers tab (not in the designs: the owner needs somewhere to keep who they buy from). A name and a phone; a supplier
-// is chosen on a material and on a purchase.
-export function SupplierList({ suppliers }: { suppliers: Supplier[] }) {
-  if (suppliers.length === 0) {
-    return <p className="text-[14px] text-espresso-900/68">There are no suppliers yet. Choose New supplier to add the first.</p>;
-  }
-
+// The Suppliers tab (Admin-v2-Materials): Add a supplier, then a card with the shared table: the name (the button that edits the supplier), the
+// phone as it was typed (a supplier may be a landline or a number abroad), and how many materials have this supplier as their usual one (counted from the materials the page already has). The
+// board's "Bought this year" and "Last order" are not drawn: the API sends a supplier's name and phone only, and the page would have to add up
+// purchases to make them (rule R7).
+export function SupplierList({ suppliers, materials }: { suppliers: Supplier[]; materials: RawMaterial[] }) {
   return (
-    <div className="overflow-x-auto rounded-md border border-hairline">
-      <div className="min-w-[420px]">
-        <div className={`${ROW} border-b border-hairline py-3 text-[10px] uppercase tracking-[0.14em] text-espresso-900/68`}>
-          <div>Supplier</div>
-          <div>Phone</div>
-        </div>
-        {suppliers.map((supplier) => (
-          <div key={supplier.id} className={`${ROW} border-b border-espresso-900/8 py-[15px] text-[14px] last:border-b-0`}>
-            <div className="min-w-0">
-              <EditSupplierButton supplier={supplier} />
-            </div>
-            <div className="text-espresso-900/68">{supplier.phone ?? "—"}</div>
-          </div>
-        ))}
+    <div>
+      <div className="flex justify-end">
+        <AddButton kind="supplier" materials={materials} suppliers={suppliers} />
       </div>
+
+      {suppliers.length === 0 ? (
+        <div className="mt-3.5 rounded-card border border-line-1 bg-paper px-8 py-16 text-center">
+          <div className="text-[17px] font-semibold">No suppliers yet</div>
+          <div className="mt-2 text-[14px] text-ink-3">Add who you buy from. A supplier can be chosen on a material and on a purchase.</div>
+        </div>
+      ) : (
+        <div className="mt-3.5 overflow-hidden rounded-card border border-line-1 bg-paper">
+          <Table className="text-[14px]!">
+            <THead>
+              <tr>
+                <Th>Supplier</Th>
+                <Th>Phone</Th>
+                <Th className="text-right">Materials</Th>
+              </tr>
+            </THead>
+            <TBody>
+              {suppliers.map((supplier) => (
+                <Tr key={supplier.id}>
+                  <Td>
+                    <EditSupplierButton supplier={supplier} />
+                  </Td>
+                  <Td className="whitespace-nowrap text-ink-2">{supplier.phone ?? "—"}</Td>
+                  <Td className="text-right">{materials.filter((material) => material.supplier?.id === supplier.id).length}</Td>
+                </Tr>
+              ))}
+            </TBody>
+          </Table>
+        </div>
+      )}
     </div>
   );
 }

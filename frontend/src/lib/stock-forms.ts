@@ -8,40 +8,48 @@ import { UNITS } from "@/lib/inventory";
 
 export type Dialog = { title: string; body: string; confirmLabel: string };
 
-// The design's two stock dialogs. The adjustment's "logged against your name" is not said, because a stock movement keeps no
-// author in v1: it keeps the reason.
+// The board's five dialogs (Admin-v2-Materials), in its words. Where the board says something the app does not do the words differ: "New count" is
+// a signed change (the API takes the change, and keeps the old figure), "Unit cost" is the total on the supplier's invoice (the server works the
+// unit cost out), a batch used is not recorded (rule R5), and nothing keeps who made an adjustment, only why.
 export const PURCHASE_DIALOG: Dialog = {
   title: "Record a purchase",
-  body: "Add what you bought, how much, and what it cost. This feeds the monthly expenditure report.",
-  confirmLabel: "Record purchase",
+  body: "This adds to stock and to the monthly expenditure report in one step.",
+  confirmLabel: "Record it",
 };
 
 export const ADJUSTMENT_DIALOG: Dialog = {
-  title: "Manual stock adjustment",
-  body: "Adjustments stay in the movement history with their reason. A reason is required.",
-  confirmLabel: "Save adjustment",
+  title: "Adjust stock",
+  body: "For a recount, a spill or damaged stock. The old figure is kept; this is recorded as a change, not an overwrite.",
+  confirmLabel: "Save the adjustment",
 };
+
+// The grey notes under the fields.
+export const NOTES = {
+  purchase: "It appears in Stock movements as a purchase, and in the report under the month of the date above.",
+  adjustment: "Stock movements keeps every adjustment with its reason. Nothing in that table can be edited later.",
+  material: "The low level is what puts a material on the Overview page. Set it to the point where you would want to re-order, not to zero.",
+} as const;
 
 export type Mode = "new" | "edit";
 
 export function materialDialog(mode: Mode): Dialog {
   return mode === "new"
     ? {
-        title: "New material",
-        body: "Add a raw material you buy. Stock starts at nothing: record a purchase, or give what is already in hand as the opening stock.",
-        confirmLabel: "Add material",
+        title: "Add a material",
+        body: "A material is anything you buy to make a product. Choose the unit its stock is counted in.",
+        confirmLabel: "Add it",
       }
     : {
         title: "Edit material",
         body: "Change how the material is listed. The quantity in hand changes only through purchases and adjustments.",
-        confirmLabel: "Save material",
+        confirmLabel: "Save changes",
       };
 }
 
 export function supplierDialog(mode: Mode): Dialog {
   return mode === "new"
-    ? { title: "New supplier", body: "Who you buy from. A supplier can be chosen on a material and on a purchase.", confirmLabel: "Add supplier" }
-    : { title: "Edit supplier", body: "Change the supplier's name or phone.", confirmLabel: "Save supplier" };
+    ? { title: "Add a supplier", body: "Only what you need to re-order: who they are and how to reach them.", confirmLabel: "Add them" }
+    : { title: "Edit supplier", body: "Change the supplier's name or phone.", confirmLabel: "Save changes" };
 }
 
 // What the page says once something has been saved, in the same words as the button.

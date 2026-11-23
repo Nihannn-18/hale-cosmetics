@@ -4,69 +4,89 @@ import { describe, expect, it } from "vitest";
 import { MovementList } from "@/components/movement-list";
 import { aMovement } from "@/lib/inventory-fixtures";
 
-const NOW = new Date("2026-11-18T06:00:00Z");
-const view = (movements = [aMovement()]) => renderToStaticMarkup(<MovementList movements={movements} now={NOW} />);
+const movements = [
+  aMovement({ id: 4, material: "Vitamin C powder", unit: "g", type: "PURCHASE", quantityChange: "200.000", reason: undefined, createdAt: "2026-12-02T05:50:00Z" }),
+  aMovement({ id: 3, material: "Printed boxes, serum", unit: "units", type: "ADJUSTMENT", quantityChange: "-14.000", reason: "Counted and corrected", createdAt: "2026-11-26T09:42:00Z" }),
+  aMovement({ id: 2, material: "Soap base, white", unit: "kg", type: "ADJUSTMENT", quantityChange: "1.500", reason: "Opening stock", createdAt: "2026-11-18T07:00:00Z" }),
+];
 
-// The Movements tab: date, material, type, change and reason.
+const list = (items = movements) => renderToStaticMarkup(<MovementList movements={items} />);
+
+// The Stock movements tab (Admin-v2-Materials): every change to what is in hand, newest first, in a card with the shared table.
 describe("MovementList", () => {
-  it("says there are none, and how one appears, when the list is empty", () => {
-    const html = view([]);
+  it("has the columns the API can fill, in the board's order: When, Material, What happened, Change", () => {
+    const html = list();
+    const headings = ["When", "Material", "What happened", "Change"].map((heading) => html.indexOf(`>${heading}</th>`));
 
-    expect(html).toContain("There are no stock movements yet. Record a purchase or an adjustment and it appears here.");
-    expect(html).not.toContain(">Date<");
-  });
-
-  it("has the design's five columns in its order", () => {
-    const html = view();
-
-    const headings = ["Date", "Material", "Type", "Change", "Reason"].map((heading) => html.indexOf(`>${heading}<`));
     expect(headings.every((position) => position > -1)).toBe(true);
     expect([...headings].sort((a, b) => a - b)).toEqual(headings);
-    expect(html).toContain("grid-cols-[1fr_1.6fr_1fr_1fr_1.4fr]");
   });
 
-  it("shows an adjustment as the design does: date, material, type, a minus and the reason", () => {
-    const html = view([aMovement({ createdAt: "2026-10-31T10:00:00Z", material: "Alpha arbutin powder", quantityChange: "-50.000", reason: "Spillage during filling" })]);
+  it("draws no Left or By: a movement carries neither the quantity left nor who made it", () => {
+    const html = list();
 
-    expect(html).toContain(">31 Oct<");
-    expect(html).toContain(">Alpha arbutin powder<");
-    expect(html).toContain(">Adjustment<");
-    expect(html).toContain(">− 50 g<");
-    expect(html).toContain(">Spillage during filling<");
+    expect(html).not.toContain(">Left<");
+    expect(html).not.toContain(">By<");
+    expect(html).not.toContain("[OWNER NAME]");
   });
 
-  it("shows a purchase as a gain in forest green, with a dash for the reason it has none of", () => {
-    const html = view([aMovement({ type: "PURCHASE", material: "Virgin coconut oil", unit: "l", quantityChange: "10.000", reason: undefined, purchaseId: 5, createdAt: "2026-11-04T05:00:00Z" })]);
+  it("sits in a card, in the shared table", () => {
+    const html = list();
 
-    expect(html).toContain(">Purchase<");
-    expect(html).toMatch(/text-forest-700[^>]*>\+ 10 l</);
-    expect(html).toContain(">04 Nov<");
-    expect(html).toMatch(/>—<\/div>/);
+    expect(html).toContain("overflow-hidden rounded-card border border-line-1 bg-paper");
+    expect(html).toContain("<table");
   });
 
-  it("draws a loss in clay and a gain in forest, whatever the type", () => {
-    const html = view([aMovement({ id: 1, quantityChange: "-1.800", unit: "kg" }), aMovement({ id: 2, quantityChange: "20.000", unit: "g" })]);
+  it("writes when in the mono face, the whole day and the time on Colombo's clock", () => {
+    const html = list();
 
-    expect(html).toMatch(/text-clay-700[^>]*>− 1.8 kg</);
-    expect(html).toMatch(/text-forest-700[^>]*>\+ 20 g</);
+    expect(html).toMatch(/font-ref text-\[12px\] text-ink-3">02 Dec 2026 11\.20</);
+    expect(html).toContain(">26 Nov 2026 15.12<");
   });
 
-  it("adds the year to a movement of another year", () => {
-    const html = view([aMovement({ createdAt: "2025-11-04T05:00:00Z" })]);
+  it("says a purchase was recorded and, for an adjustment, why it was made", () => {
+    const html = list();
 
-    expect(html).toContain(">04 Nov 2025<");
+    expect(html).toContain(">Purchase recorded<");
+    expect(html).toContain(">Counted and corrected<");
+    expect(html).toContain(">Opening stock<");
+    expect(html).not.toContain("Used in a batch");
   });
 
-  it("never shows a movement as used in a batch (rule R5): only purchases and adjustments exist", () => {
-    const html = view([aMovement({ type: "PURCHASE", quantityChange: "5.000" }), aMovement({ id: 10, type: "ADJUSTMENT" })]);
+  it("draws a gain in green and a loss in clay, bold, with a real minus sign and the unit", () => {
+    const html = list();
 
-    expect(html).not.toMatch(/Used in batch/i);
-    expect(html).not.toMatch(/consum|usage/i);
+    expect(html).toMatch(/text-right font-semibold text-green">\+ 200 g</);
+    expect(html).toMatch(/text-right font-semibold text-clay">− 14 units</);
+    expect(html).toMatch(/text-green">\+ 1\.5 kg</);
   });
 
-  it("lists the movements in the order the API sent them, newest first", () => {
-    const html = view([aMovement({ id: 2, reason: "Second" }), aMovement({ id: 1, reason: "First" })]);
+  it("keeps the order the API sent: newest first", () => {
+    const html = list();
 
-    expect(html.indexOf("Second")).toBeLessThan(html.indexOf("First"));
+    expect(html.indexOf("Vitamin C powder")).toBeLessThan(html.indexOf("Printed boxes"));
+    expect(html.indexOf("Printed boxes")).toBeLessThan(html.indexOf("Soap base"));
+  });
+
+  it("says under the table that nothing in it can be edited, as the board does", () => {
+    expect(list()).toContain(
+      "Every change to a quantity lands here, including the ones made by recording a purchase. Nothing in this table can be edited — a mistake is corrected with another adjustment, so the history stays true.",
+    );
+  });
+
+  it("says there are none, and how one appears, when the list is empty, with no table and no note", () => {
+    const html = list([]);
+
+    expect(html).toContain("No stock movements yet");
+    expect(html).toContain("Record a purchase or an adjustment and it appears here.");
+    expect(html).not.toContain("<table");
+    expect(html).not.toContain("Nothing in this table can be edited");
+  });
+
+  it("prints a reason as text, never as markup", () => {
+    const html = list([aMovement({ reason: "<script>alert(1)</script>" })]);
+
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("&lt;script&gt;");
   });
 });

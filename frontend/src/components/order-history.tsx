@@ -49,6 +49,7 @@ const PAGER_WORDS = {
   orders: { newer: "Newer orders", older: "Older orders", label: "Order pages" },
   bookings: { newer: "Newer bookings", older: "Older bookings", label: "Booking pages" },
   movements: { newer: "Newer movements", older: "Older movements", label: "Movement pages" },
+  purchases: { newer: "Newer purchases", older: "Older purchases", label: "Purchase pages" },
   invoices: { newer: "Newer invoices", older: "Older invoices", label: "Invoice pages" },
   customers: { newer: "Previous customers", older: "Next customers", label: "Customer pages" },
 } as const;
@@ -63,7 +64,7 @@ export function OrderPager({
 }: {
   newer: string | null;
   older: string | null;
-  noun?: "orders" | "bookings" | "movements" | "invoices" | "customers";
+  noun?: "orders" | "bookings" | "movements" | "purchases" | "invoices" | "customers";
 }) {
   if (!newer && !older) return null;
   const words = PAGER_WORDS[noun];

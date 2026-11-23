@@ -3,8 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { ActionDialog } from "@/components/action-dialog";
-import { ActionDialog as ActionDialogV2, type DialogIcon } from "@/components/ui/dialog";
+import { ActionDialog as ActionDialogV2, type DialogIcon, type DialogWidth } from "@/components/ui/dialog";
 import { submitForm, type Dialog, type SaveResult } from "@/lib/stock-forms";
 
 // What a dialog that saves a form has in common, wherever it is used (the Raw materials page, an invoice): the form's state and
@@ -25,43 +24,16 @@ export type Shell<Form, Field extends string> = {
 
 export type ShellProps<Form, Field extends string> = Shell<Form, Field> & { words: Dialog };
 
-// `tone` is clay for a move that says no (Void), as the designs draw it; every other dialog is dark.
-export function DialogShell<Form, Field extends string>({
-  words,
-  tone = "dark",
-  busy,
-  error,
-  onConfirm,
-  onClose,
-  children,
-}: Pick<ShellProps<Form, Field>, "words" | "busy" | "error" | "onConfirm" | "onClose"> & { tone?: "dark" | "clay"; children: React.ReactNode }) {
-  return (
-    <ActionDialog
-      open
-      title={words.title}
-      body={words.body}
-      confirmLabel={words.confirmLabel}
-      keepLabel="Cancel"
-      tone={tone}
-      busy={busy}
-      clash={null}
-      error={error}
-      onConfirm={onConfirm}
-      onCancel={onClose}
-    >
-      {children}
-    </ActionDialog>
-  );
-}
-
-// The v2 shell (Admin-v2-Core, Admin-v2-Billing): the dialog of the redesigned screens, with the round icon before the title, "Leave it" beside
-// the move and, for a move that cannot be undone, a clay warning. The Raw materials dialogs stay on the first-round shell above until
-// their own step (19), so a screen is never half one look and half the other.
+// The dialog of the owner's dashboard (Admin-v2-Core, Admin-v2-Billing, Admin-v2-Materials): the round icon before the title, "Leave it" beside
+// the move and, for a move that cannot be undone, a clay warning (or a grey note for one that can). Every dashboard dialog that saves a form
+// sits in it.
 export function DialogShellV2<Form, Field extends string>({
   words,
   tone = "ink",
   icon,
   warn,
+  warnTone,
+  width,
   busy,
   error,
   onConfirm,
@@ -71,6 +43,8 @@ export function DialogShellV2<Form, Field extends string>({
   tone?: "ink" | "clay";
   icon: DialogIcon;
   warn?: string;
+  warnTone?: "clay" | "grey";
+  width?: DialogWidth;
   children?: React.ReactNode;
 }) {
   return (
@@ -83,6 +57,8 @@ export function DialogShellV2<Form, Field extends string>({
       tone={tone}
       icon={icon}
       warn={warn}
+      warnTone={warnTone}
+      width={width}
       busy={busy}
       clash={null}
       error={error}

@@ -67,7 +67,7 @@ export function attentionTiles(summary: Summary): Tile[] {
       count: summary.lowStockMaterials,
       note: "Raw materials at or below minimum",
       tone: "clay",
-      href: stockHref("low-stock"),
+      href: stockHref("materials"),
     },
   ];
 }
