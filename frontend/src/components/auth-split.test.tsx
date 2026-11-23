@@ -2,12 +2,14 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { AuthSplit } from "@/components/auth-split";
+import { SLOGAN } from "@/lib/auth-showcase";
 
-// Log in and Create an account (Public-v2-SignIn): the form on the left on white, a photograph on the right with a line of words in dark
-// glass at its foot, and below 900 px of the page a short banner above the form instead. The 3D bottle of the first round is gone.
+// Log in and Create an account: the form on the left on white, and on the right (the banner above the form on a phone) the showcase, the
+// shop's photographs in a slow slideshow with the shop's line and three glass cards (components/auth-showcase.tsx). The form's own words
+// come in one after another. The 3D bottle of the first round is gone.
 describe("AuthSplit", () => {
   const html = renderToStaticMarkup(
-    <AuthSplit title="Create an account" sub="It takes a minute." caption="Your orders and requests, in one place.">
+    <AuthSplit title="Create an account" sub="It takes a minute." note="A short note under the form." first={1}>
       <form>THE FORM</form>
     </AuthSplit>,
   );
@@ -21,39 +23,63 @@ describe("AuthSplit", () => {
     expect(html.indexOf("It takes a minute.")).toBeLessThan(html.indexOf("THE FORM"));
   });
 
-  it("leaves the sub line out when there is none", () => {
+  it("leaves the sub line and the note out when there are none", () => {
     const plain = renderToStaticMarkup(
-      <AuthSplit title="Log in" caption="Words">
+      <AuthSplit title="Log in">
         <form>THE FORM</form>
       </AuthSplit>,
     );
 
-    // The caption is drawn twice (on the banner and on the photograph, one of them hidden), so two paragraphs; the sub line makes a third.
-    expect(plain.match(/<p/g)).toHaveLength(2);
-    expect(html.match(/<p/g)).toHaveLength(3);
+    expect(plain).not.toContain("t-body text-ink-3");
+    expect(plain).not.toContain("A short note");
+    expect(html).toContain("A short note under the form.");
   });
 
-  it("says its words in dark glass over the photograph, as real text, on the banner and on the wide photograph", () => {
-    expect(html.match(/Your orders and requests, in one place\./g)).toHaveLength(2);
-    expect(html.match(/glass-photo/g)).toHaveLength(2);
+  it("puts the note after the form, quietly", () => {
+    expect(html.indexOf("THE FORM")).toBeLessThan(html.indexOf("A short note under the form."));
+    expect(html).toMatch(/<p[^>]*class="[^"]*t-small text-ink-3[^"]*"[^>]*>A short note under the form\./);
   });
 
-  it("shows the banner only below 900 px of the page and the wide photograph only above it", () => {
-    expect(html).toContain("@min-[900px]/page:hidden");
-    expect(html).toContain("@max-[900px]/page:hidden");
-    expect(html).toContain("@max-[900px]/page:grid-cols-1");
+  it("draws the showcase once, with the shop's line, the three cards and the controls", () => {
+    expect(html.match(new RegExp(SLOGAN, "g"))).toHaveLength(1);
+    expect(html).toContain("Track your orders");
+    expect(html).toContain('aria-label="Slideshow controls"');
+  });
+
+  it("opens the showcase on the photograph the page chose", () => {
+    expect(html).toContain("intro-mask");
+    expect(html).not.toContain("hero-leaf-shadow");
+  });
+
+  it("puts the form before the showcase in the page, so a screen reader and the Tab key reach it first, and brings the showcase above it on a phone", () => {
+    expect(html.indexOf("THE FORM")).toBeLessThan(html.indexOf(SLOGAN));
+    expect(html).toContain("@max-[900px]/page:order-first");
+  });
+
+  it("fills the screen, so the photograph reaches the foot of a tall window, and is never shorter than 760 px", () => {
+    expect(html).toContain("min-h-[max(760px,100dvh)]");
+  });
+
+  it("is two columns above 900 px of the page and one below, with no banner hidden inside the form's column any more", () => {
     expect(html).toContain("grid-cols-2");
+    expect(html).toContain("@max-[900px]/page:grid-cols-1");
+    expect(html).not.toContain("-mx-6");
   });
 
-  it("puts the form before the wide photograph in the page, so a screen reader and the Tab key reach it first", () => {
-    expect(html.indexOf("THE FORM")).toBeLessThan(html.lastIndexOf("Your orders and requests, in one place."));
+  it("brings the form's words in one after another, each a little later than the one before", () => {
+    const values = [...html.matchAll(/--delay:(\d+)ms[^>]*class="enter-in(?! glass)[^"]*(?:mt-|flex)/g)].map((match) => Number(match[1]));
+
+    expect(values.length).toBeGreaterThanOrEqual(4);
+    expect(values).toEqual([...values].sort((a, b) => a - b));
+    expect(values[0]).toBe(0);
   });
 
-  it("shows the owner's logo above the title, linked home, and takes the photographs as decoration", () => {
+  it("shows the owner's logo above the title, linked home, and the photographs are decoration", () => {
     expect(html).toContain('href="/"');
     expect(html).toContain('alt="Hale Cosmetics"');
     expect(html.indexOf('alt="Hale Cosmetics"')).toBeLessThan(html.indexOf("<h1"));
-    expect(html.match(/alt=""/g)).toHaveLength(2);
+    expect(html).toContain('alt=""');
+    expect(html).not.toContain("Clay mask");
   });
 
   it("makes the logo link 44 px high on a touch screen, where the 26 px picture alone would be too small to press", () => {

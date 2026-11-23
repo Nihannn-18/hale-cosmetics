@@ -647,6 +647,82 @@
   }
 }
 
+/* ===== The customer auth pages' showcase (components/auth-showcase.tsx; docs/04) ===== */
+
+/* Words and cards come in with a 14 px rise over 800 ms, each after its own --delay. For reduced motion they are simply there: nothing is
+   ever left half faded, and nothing waits to be revealed. */
+@keyframes hale-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@utility enter-in {
+  animation: hale-enter var(--motion-reveal) var(--ease-hale) both;
+  animation-delay: var(--delay, 0ms);
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A photograph of the slideshow: it fades in over 1.2 s and drifts outwards by 5 percent for the time it is shown (plus the fade out).
+   Leaving, it keeps its size until it is gone, then snaps back, so nothing jumps while it fades. The pace is --showcase-ms, set once by
+   the component. For reduced motion there is no drift, and a change of photograph is a quick fade. */
+@utility showcase-slide {
+  opacity: 0;
+  scale: 1;
+  transition:
+    opacity 1200ms var(--ease-hale),
+    scale 0s linear 1200ms;
+
+  &[data-active] {
+    opacity: 1;
+    scale: 1.05;
+    transition:
+      opacity 1200ms var(--ease-hale),
+      scale calc(var(--showcase-ms, 7000ms) + 1200ms) linear;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &[data-active] {
+      scale: 1;
+      transition: opacity 200ms linear;
+    }
+  }
+}
+
+/* The line in the dot of the photograph on show. It fills over --showcase-ms, and its animationend is what moves the slideshow on.
+   While the slideshow is held (data-paused on its root) the line stops where it is. Reduced motion draws it full and still, and as no
+   animation ends, the slideshow never moves on by itself. */
+@keyframes hale-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@utility showcase-progress {
+  transform-origin: left;
+  animation: hale-progress var(--showcase-ms, 7000ms) linear both;
+
+  :where([data-paused]) & {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 /* ===== v2 overlays and feedback (DS-v2-Components.dc.html) ===== */
 
 /* A native <dialog> that scales from 0.96 and fades in over 320 ms, over a page dimmed and blurred 6 px, and does the same backwards when

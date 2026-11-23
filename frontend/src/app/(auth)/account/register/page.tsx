@@ -16,7 +16,7 @@ export default async function RegisterPage({ searchParams }: PageProps<"/account
     <AuthSplit
       title="Create an account"
       sub="It takes a minute, and it keeps your orders and your requests in one place."
-      caption="Your orders and requests, in one place."
+      first={1}
     >
       <RegisterForm next={next} />
     </AuthSplit>

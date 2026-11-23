@@ -10,7 +10,7 @@ import { FormMessage, toneFor } from "@/components/ui/form-message";
 import { TextField } from "@/components/ui/fields";
 import { PasswordField } from "@/components/ui/password-field";
 import { PillButton } from "@/components/ui/pill-button";
-import { describeFailure } from "@/lib/auth-messages";
+import { ACCOUNT_CREATED_STATUS, SIGNED_IN_STATUS, describeFailure, loginWord, registerWord } from "@/lib/auth-messages";
 import { loginSchema, registerSchema, type LoginValues, type RegisterValues } from "@/lib/auth-schemas";
 import { postJson } from "@/lib/browser-api";
 import type { Session } from "@/lib/session";
@@ -26,6 +26,8 @@ const SWAP = "link-draw inline-flex items-center font-semibold text-ink focus-vi
 export function LoginForm({ variant, next }: { variant: "owner" | "customer"; next: string }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string>();
+  // The customer's button keeps holding after a good answer, until the next page arrives (the owner's form is as the board draws it).
+  const [redirecting, setRedirecting] = useState(false);
   const {
     register,
     handleSubmit,
@@ -45,6 +47,7 @@ export function LoginForm({ variant, next }: { variant: "owner" | "customer"; ne
       setFormError(NOT_AN_OWNER);
       return;
     }
+    if (variant === "customer") setRedirecting(true);
     router.replace(next);
     router.refresh();
   }
@@ -67,10 +70,13 @@ export function LoginForm({ variant, next }: { variant: "owner" | "customer"; ne
           <PasswordField label="Password" autoComplete="current-password" onDark={onDark} error={errors.password?.message} {...register("password")} />
         </div>
         <div className="mt-[34px]">
-          <PillButton type="submit" fullWidth tone={onDark ? "onDark" : "onLight"} loading={isSubmitting}>
-            {isSubmitting ? "Signing in" : "Sign in"}
+          <PillButton type="submit" fullWidth tone={onDark ? "onDark" : "onLight"} loading={isSubmitting || redirecting}>
+            {loginWord({ submitting: isSubmitting, redirecting })}
           </PillButton>
         </div>
+        <p role="status" className="sr-only">
+          {redirecting ? SIGNED_IN_STATUS : ""}
+        </p>
         {variant === "customer" ? (
           <p className="mt-6 t-body text-ink-2">
             New here?{" "}
@@ -87,6 +93,7 @@ export function LoginForm({ variant, next }: { variant: "owner" | "customer"; ne
 export function RegisterForm({ next }: { next: string }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string>();
+  const [redirecting, setRedirecting] = useState(false);
   const {
     register,
     handleSubmit,
@@ -106,6 +113,7 @@ export function RegisterForm({ next }: { next: string }) {
       setFormError(failure.formError);
       return;
     }
+    setRedirecting(true);
     router.replace(next);
     router.refresh();
   }
@@ -125,10 +133,13 @@ export function RegisterForm({ next }: { next: string }) {
           <PasswordField label="Password" autoComplete="new-password" hint="At least 10 characters." error={errors.password?.message} {...register("password")} />
         </div>
         <div className="mt-[34px]">
-          <PillButton type="submit" fullWidth loading={isSubmitting}>
-            {isSubmitting ? "Creating your account" : "Create account"}
+          <PillButton type="submit" fullWidth loading={isSubmitting || redirecting}>
+            {registerWord({ submitting: isSubmitting, redirecting })}
           </PillButton>
         </div>
+        <p role="status" className="sr-only">
+          {redirecting ? ACCOUNT_CREATED_STATUS : ""}
+        </p>
         <p className="mt-6 t-body text-ink-2">
           Already have an account?{" "}
           <Link href={`/account/login?next=${encodeURIComponent(next)}`} className={SWAP}>
