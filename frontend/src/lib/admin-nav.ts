@@ -72,6 +72,9 @@ export function adminSubtitle(pathname: string, today: string): string {
   if (pathname === "/admin/calendar") return "Confirmed appointments";
   if (pathname === "/admin/customers") return "Everyone who has ordered or asked for an appointment";
   if (pathname === "/admin/materials") return "What you buy to make what you sell";
+  if (pathname === "/admin/products") return "What your shop sells";
+  if (pathname === "/admin/services") return "Treatments and consultations you offer";
+  if (pathname === "/admin/invoices") return "Raised from orders and appointments";
   return "";
 }
 

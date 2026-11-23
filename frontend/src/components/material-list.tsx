@@ -1,4 +1,4 @@
-import { AddButton, AdjustMaterialButton, EditMaterialButton } from "@/components/stock-buttons";
+import { AddButton, AdjustMaterialButton, BuyMaterialButton, EditMaterialButton } from "@/components/stock-buttons";
 import { Chip } from "@/components/ui/status-chip";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/table";
 import { formatPurchaseDate, formatQuantity, levelPercent, lowLine, materialChip, type RawMaterial, type Supplier } from "@/lib/inventory";
@@ -6,7 +6,7 @@ import { formatPurchaseDate, formatQuantity, levelPercent, lowLine, materialChip
 // The Materials tab (Admin-v2-Materials): a line saying how many are below the level the owner set, Add a material, then a card with the shared
 // table: the name (the button that adjusts its stock, stretched over its row) with its unit, the supplier, what is in stock, the level it is
 // "Low at", a bar of one against the other, when it was last bought, and a chip. A material the API says is low (`low`: active and at or below its
-// minimum, so no page holds that rule) has its quantity in clay and bold and a clay bar. The board's "Getting low" is not drawn (no rule gives
+// minimum, so no page holds that rule) has its quantity in clay and bold and a clay bar, its row tinted as a waiting row with a white chip, and **Record a purchase** beside the chip (decided with the developer on 2026-11-23), which opens the purchase dialog on that material. The board's "Getting low" is not drawn (no rule gives
 // it a meaning); a switched-off material says so. The bar is hidden when the rows stack.
 export function MaterialList({ materials, suppliers }: { materials: RawMaterial[]; suppliers: Supplier[] }) {
   const low = materials.filter((material) => material.low).length;
@@ -43,7 +43,7 @@ export function MaterialList({ materials, suppliers }: { materials: RawMaterial[
               {materials.map((material) => {
                 const chip = materialChip(material);
                 return (
-                  <Tr key={material.id} className="relative cursor-pointer">
+                  <Tr key={material.id} waiting={material.low} className="relative cursor-pointer">
                     <Td>
                       <AdjustMaterialButton material={material} materials={materials} />
                       <div className="text-[12px] text-ink-3">
@@ -63,9 +63,12 @@ export function MaterialList({ materials, suppliers }: { materials: RawMaterial[
                     </Td>
                     <Td className="whitespace-nowrap text-right text-ink-3">{formatPurchaseDate(material.lastPurchase?.purchaseDate)}</Td>
                     <Td className="text-right">
-                      <Chip tone={chip.tone} size="sm">
-                        {chip.word}
-                      </Chip>
+                      <span className="inline-flex items-center gap-2.5">
+                        {material.low ? <BuyMaterialButton material={material} materials={materials} suppliers={suppliers} /> : null}
+                        <Chip tone={chip.tone} size="sm" onTint={material.low}>
+                          {chip.word}
+                        </Chip>
+                      </span>
                     </Td>
                   </Tr>
                 );

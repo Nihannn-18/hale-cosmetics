@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { ADD_BUTTON } from "@/components/admin-buttons";
+import { ADD_BUTTON, ROW_BUTTON } from "@/components/admin-buttons";
 import { AdjustmentDialog, MaterialDialog, PurchaseDialog, SupplierDialog } from "@/components/stock-dialogs";
 import type { RawMaterial, Supplier } from "@/lib/inventory";
 
@@ -61,6 +61,22 @@ export function AdjustMaterialButton({ material, materials }: { material: RawMat
         {material.name}
       </button>
       {open ? <AdjustmentDialog materials={materials} material={material} onClose={() => setOpen(false)} /> : null}
+    </>
+  );
+}
+
+// "Record a purchase" from the row of a material that is running low (decided with the developer on 2026-11-23): the purchase dialog, starting on that
+// material and its usual supplier, so the owner only enters the quantity and the cost. A purchase is still recorded by her (R5: it adds stock and is
+// the report's figure; nothing here is use). It sits above the row's stretched button.
+export function BuyMaterialButton({ material, materials, suppliers }: { material: RawMaterial; materials: RawMaterial[]; suppliers: Supplier[] }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button type="button" aria-label={`Record a purchase of ${material.name}`} onClick={() => setOpen(true)} className={ROW_BUTTON}>
+        Record a purchase
+      </button>
+      {open ? <PurchaseDialog materials={materials} suppliers={suppliers} material={material} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }

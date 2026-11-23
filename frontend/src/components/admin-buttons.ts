@@ -29,3 +29,9 @@ export const FORM_CANCEL =
 // the action and pressing anywhere else on the row opens the record.
 export const ROW_BUTTON =
   "press relative z-10 inline-flex h-8 items-center justify-center whitespace-nowrap rounded-pill bg-ink px-3.5 text-[13px] font-medium text-paper transition-colors duration-(--t-state) ease-linear hover:bg-graphite focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:min-h-11";
+
+// The quiet twin of ROW_BUTTON, for a change that is not the row's main step (marking a product out of stock): white with a hairline that turns ink
+// when the pointer is on it.
+export const ROW_BUTTON_QUIET =
+  "press relative z-10 inline-flex h-8 items-center justify-center whitespace-nowrap rounded-pill border border-line-1 bg-paper px-3.5 text-[13px] font-medium text-ink transition-colors duration-(--t-state) ease-linear hover:border-ink focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60 pointer-coarse:min-h-11";
+

@@ -124,7 +124,8 @@ describe("AdminShell", () => {
   it("shows the grey line under the title where the board has one, and hides it on a phone", () => {
     expect(render("/admin")).toMatch(/<p class="[^"]*@max-\[560px\]\/page:hidden[^"]*">Tuesday 8 December 2026<\/p>/);
     expect(render("/admin/orders")).toContain("Everything placed through the shop");
-    expect(render("/admin/products")).not.toMatch(/<p class="text-\[13px\] text-ink-3/);
+    expect(render("/admin/products")).toContain("What your shop sells");
+    expect(render("/admin/products/4")).not.toMatch(/<p class="text-\[13px\] text-ink-3/);
   });
 
   it("draws no 'N waiting' chip: the frame is a layout, so a count here would go stale after every Confirm", () => {
