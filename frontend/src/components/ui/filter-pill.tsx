@@ -7,7 +7,8 @@ import type { ComponentProps, ReactNode } from "react";
 // a 1 px line that turns ink on hover. 34 px high, 38 px for the shop's categories, and 44 px on a touch screen.
 type Shared = {
   selected: boolean;
-  // How many are in this view. Set at 60 percent opacity inside the pill.
+  // How many are in this view. On the ink pill it is the label at 60 percent opacity; on a white pill the quieter ink-3, because the label's ink-2
+  // at 60 percent would be about 3.4 to 1 on white and a muted word must hold 4.5 to 1 (axe found it on the products list).
   count?: number;
   size?: "default" | "category";
   children: ReactNode;
@@ -28,7 +29,7 @@ export function FilterPill(props: AsButton | AsLink) {
   const content = (
     <>
       {children}
-      {count === undefined ? null : <span className="font-medium opacity-60">{count}</span>}
+      {count === undefined ? null : <span className={selected ? "font-medium opacity-60" : "font-medium text-ink-3"}>{count}</span>}
     </>
   );
 

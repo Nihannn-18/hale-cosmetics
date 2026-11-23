@@ -39,7 +39,7 @@ async function load<T, R>(what: string, read: () => Promise<R>, ready: (value: R
 
 // The catalogue is small, so one page of up to 100 (the API maximum) holds all of it.
 export const loadAdminProducts = () =>
-  load("the products", () => adminGet<PageResponse<AdminProduct>>("/products", { size: 100 }), (page) => ({ products: page.items }));
+  load("the products", () => adminGet<PageResponse<AdminProduct>>("/products", { size: 100 }), (page) => ({ products: page.items, totalItems: page.totalItems }));
 
 export const loadAdminProduct = (id: number) =>
   load(`product ${id}`, () => adminGet<AdminProduct>(`/products/${id}`), (product) => ({ product }));

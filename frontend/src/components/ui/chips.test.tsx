@@ -106,10 +106,21 @@ describe("FilterPill", () => {
     expect(renderToStaticMarkup(<FilterPill selected={false}>Serums</FilterPill>)).toContain("pointer-coarse:min-h-11");
   });
 
-  it("shows a count at 60 percent opacity inside the pill", () => {
-    const html = renderToStaticMarkup(<FilterPill selected={false} count={12}>All</FilterPill>);
+  it("shows a count inside the pill: the label at 60 percent opacity on the ink pill, and the quiet ink-3 on a white one", () => {
+    const chosen = renderToStaticMarkup(<FilterPill selected count={12}>All</FilterPill>);
+    const other = renderToStaticMarkup(<FilterPill selected={false} count={12}>All</FilterPill>);
 
-    expect(html).toMatch(/<span[^>]*opacity-60[^>]*>12</);
+    expect(chosen).toMatch(/<span class="font-medium opacity-60">12<\/span>/);
+    expect(other).toMatch(/<span class="font-medium text-ink-3">12<\/span>/);
+  });
+
+  it("draws no opacity on a white pill's count, which would drop it below 4.5 to 1 on white", () => {
+    expect(renderToStaticMarkup(<FilterPill selected={false} count={12}>All</FilterPill>)).not.toContain("opacity-60");
+  });
+
+  it("draws no count when it is not given one, even a count of nothing is drawn", () => {
+    expect(renderToStaticMarkup(<FilterPill selected={false}>All</FilterPill>)).not.toContain("</span>");
+    expect(renderToStaticMarkup(<FilterPill selected={false} count={0}>All</FilterPill>)).toContain(">0</span>");
   });
 
   it("is a link when it has an address (a filter that lives in the address), and says which one is chosen", () => {

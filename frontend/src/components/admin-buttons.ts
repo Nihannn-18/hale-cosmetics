@@ -13,3 +13,13 @@ export const MOVE_BUTTON = {
 // The two buttons on a customer's card (Message on WhatsApp, Open the customer): 44 px, centred, with an ink line or a hairline.
 export const SIDE_BUTTON =
   "press inline-flex h-action w-full items-center justify-center gap-[9px] rounded-pill border bg-paper text-[14px] font-medium text-ink transition-colors duration-(--t-state) ease-linear focus-visible:focus-ring";
+
+// The button at the right of a list's filter row (Admin-v2-Catalogue, "Add a product"): an ink pill 38 px high.
+export const ADD_BUTTON =
+  "press inline-flex h-quiet items-center justify-center rounded-pill bg-ink px-[18px] text-[14px] font-medium text-paper transition-colors duration-(--t-state) ease-linear hover:bg-graphite focus-visible:focus-ring pointer-coarse:min-h-11";
+
+// The two buttons at the foot of a form (Admin-v2-Catalogue): "Save changes" fills the row, Cancel is white with a hairline; both 44 px.
+export const FORM_SAVE =
+  "press inline-flex h-action flex-1 items-center justify-center rounded-pill bg-ink text-[15px] font-medium text-paper transition-colors duration-(--t-state) ease-linear hover:bg-graphite focus-visible:focus-ring disabled:cursor-not-allowed disabled:opacity-60";
+export const FORM_CANCEL =
+  "press inline-flex h-action shrink-0 items-center justify-center rounded-pill border border-line-1 bg-paper px-5 text-[15px] font-medium text-ink transition-colors duration-(--t-state) ease-linear hover:border-ink focus-visible:focus-ring";

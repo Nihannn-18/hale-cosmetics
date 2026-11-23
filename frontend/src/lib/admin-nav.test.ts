@@ -83,10 +83,10 @@ describe("adminTitle", () => {
 
   it("titles the catalogue pages as the design does", () => {
     expect(adminTitle("/admin/products")).toBe("Products");
-    expect(adminTitle("/admin/products/new")).toBe("Product");
+    expect(adminTitle("/admin/products/new")).toBe("A new product");
     expect(adminTitle("/admin/products/4")).toBe("Product");
     expect(adminTitle("/admin/services")).toBe("Services");
-    expect(adminTitle("/admin/services/new")).toBe("Service");
+    expect(adminTitle("/admin/services/new")).toBe("A new service");
     expect(adminTitle("/admin/services/2")).toBe("Service");
   });
 

@@ -139,6 +139,8 @@ Phase 2 is built as eight pull requests: 0 test foundation, 1 catalogue read API
 | Categories | The API manages them, but the designs have no category screen, so the dashboard has none yet | The owner picks from the existing seven; adding one needs the API for now |
 | Saved message | After a save the list shows "Product saved" or "Service saved" in the design's dark toast style | |
 
+Superseded in redesign step 18: the owner's product and service pages follow the v2 boards (`docs/04` section 8, "v2 catalogue"). The list's In stock and Active switches are gone (the board's rows only open the form, where both are switches), the service form now has a board, and the saved message is the dashboard's notice ("Product added", "Product saved", "Service added", "Service saved").
+
 ### Decision log, phase 2 review fixes, pull request 1 (customer auth screens), 2026-11-12
 
 Superseded in redesign step 12: the customer pages follow the v2 boards (`docs/04` section 8), and the sand scene, the scene panel and the hero's drop loop are gone. The splash alone keeps the 3D bottle (and `chooseSceneMode`). The first round's account follows, for the history.

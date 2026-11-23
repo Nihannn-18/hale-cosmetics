@@ -1,3 +1,4 @@
+import { deflateSync } from "node:zlib";
 import { type APIRequestContext, type Browser, type BrowserContext, type Page, request } from "@playwright/test";
 
 // What the journeys share: where the throwaway system listens, the test owner it was started with, and small helpers.
@@ -127,4 +128,44 @@ export async function requestConsultationAsGuest(tag: string): Promise<{ referen
 // visitor would be.
 export async function skipSplash(context: BrowserContext): Promise<void> {
   await context.addCookies([{ name: "hale-splash-seen", value: "1", url: SITE }]);
+}
+
+// A real PNG of the given size, made in memory, for a journey that uploads a photograph (the API reads the file's own bytes, so a name or a
+// content type alone would not do). It is a flat grey picture: only its shape matters to the form's 3:4 check.
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+  let c = n;
+  for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+  return c >>> 0;
+});
+
+function crc32(bytes: Buffer): number {
+  let c = 0xffffffff;
+  for (const byte of bytes) c = CRC_TABLE[(c ^ byte) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type: string, data: Buffer): Buffer {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(body));
+  return Buffer.concat([length, body, crc]);
+}
+
+export function pngFile(width: number, height: number): { name: string; mimeType: string; buffer: Buffer } {
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8; // 8 bits a channel
+  header[9] = 2; // RGB
+  const row = Buffer.concat([Buffer.from([0]), Buffer.alloc(width * 3, 0x9a)]);
+  const raw = Buffer.concat(Array.from({ length: height }, () => row));
+  const buffer = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk("IHDR", header),
+    pngChunk("IDAT", deflateSync(raw)),
+    pngChunk("IEND", Buffer.alloc(0)),
+  ]);
+  return { name: `photo-${width}x${height}.png`, mimeType: "image/png", buffer };
 }

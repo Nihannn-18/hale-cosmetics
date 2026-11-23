@@ -29,12 +29,13 @@ import {
 
 type PaymentViewProps = Shell<PaymentForm, PaymentField>;
 
-// The board's four fields in two columns: the amount received, the date, how, and the bank's reference. The amount starts as the whole
+// The board's four boxed fields in two columns: the amount received, the date, how, and the bank's reference. The amount starts as the whole
 // balance, as the board pre-fills it. A payment above what is owed is the API's to refuse, and it says how much is owed (R4).
 export function PaymentFields({ form, errors, onField }: Pick<PaymentViewProps, "form" | "errors" | "onField">) {
   return (
     <div className="grid gap-3.5 min-[420px]:grid-cols-2">
       <TextField
+        boxed
         label="Amount received (Rs.)"
         name="amount"
         inputMode="decimal"
@@ -44,13 +45,14 @@ export function PaymentFields({ form, errors, onField }: Pick<PaymentViewProps, 
         hint="Less than the full amount makes it Partially paid."
         error={errors.amount}
       />
-      <TextField label="Date" name="date" type="date" value={form.date} onChange={(event) => onField("date", event.target.value)} error={errors.paidOn} />
-      <SelectField label="How" name="method" value={form.method} onChange={(event) => onField("method", event.target.value as PaymentForm["method"])} error={errors.method}>
+      <TextField boxed label="Date" name="date" type="date" value={form.date} onChange={(event) => onField("date", event.target.value)} error={errors.paidOn} />
+      <SelectField boxed label="How" name="method" value={form.method} onChange={(event) => onField("method", event.target.value as PaymentForm["method"])} error={errors.method}>
         <option value="">Choose how it was paid</option>
         <option value="CASH">Cash</option>
         <option value="BANK_TRANSFER">Bank transfer</option>
       </SelectField>
       <TextField
+        boxed
         label="Reference"
         name="reference"
         autoComplete="off"
@@ -79,6 +81,7 @@ type VoidViewProps = Shell<VoidForm, VoidField>;
 export function VoidFields({ form, errors, onField }: Pick<VoidViewProps, "form" | "errors" | "onField">) {
   return (
     <TextAreaField
+      boxed
       label="Why, for your own records (required)"
       name="reason"
       rows={3}

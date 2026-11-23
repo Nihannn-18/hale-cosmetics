@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
-import { Switch } from "@/components/ui/switch";
+import { Switch, SwitchRow } from "@/components/ui/switch";
 
 // The quantity stepper and the switch of the v2 design (DS-v2-Components.dc.html).
 function stepper(props: Partial<Parameters<typeof QuantityStepper>[0]> = {}) {
@@ -137,5 +137,55 @@ describe("the v2 controls", () => {
     const offenders = files.filter((name) => pattern.test(readFileSync(join(folder, name), "utf8")));
 
     expect(offenders).toEqual([]);
+  });
+});
+
+// The switch of a dashboard form's row (Admin-v2-Catalogue): the words and their help at the left, a small track at the right.
+describe("SwitchRow", () => {
+  const row = (props: Partial<Parameters<typeof SwitchRow>[0]> = {}) =>
+    renderToStaticMarkup(<SwitchRow label="Show on the shop" hint="Off hides it from customers without deleting it." checked onChange={() => {}} {...props} />);
+
+  it("says its words and its help at the left of the track, which is a real switch named by the words and described by the help", () => {
+    const html = row();
+
+    expect(html).toContain('<div class="text-[14px] font-medium">Show on the shop</div>');
+    expect(html).toMatch(/<div id="([^"]+)" class="text-\[12px\] leading-\[18px\] text-ink-3">Off hides it from customers without deleting it\.<\/div>/);
+    expect(html).toMatch(/<button [^>]*role="switch"[^>]*aria-checked="true"[^>]*aria-label="Show on the shop"/);
+    const id = html.match(/<div id="([^"]+)"/)?.[1];
+    expect(html).toContain(`aria-describedby="${id}"`);
+  });
+
+  it("is a 42 by 24 px track with an 18 px knob, green with the knob at the right when on", () => {
+    const html = row();
+
+    expect(html).toContain("h-6 w-[42px]");
+    expect(html).toContain("size-[18px]");
+    expect(html).toContain("bg-green");
+    expect(html).toContain("left-[21px]");
+    expect(html).not.toContain("bg-line-2");
+  });
+
+  it("is grey with the knob at the left when off", () => {
+    const html = row({ checked: false });
+
+    expect(html).toContain('aria-checked="false"');
+    expect(html).toContain("bg-line-2");
+    expect(html).toContain("left-[3px]");
+    expect(html).not.toContain("left-[21px]");
+  });
+
+  it("is at least 44 px to hit, whatever the track's size", () => {
+    expect(row()).toContain("min-h-11 min-w-11");
+  });
+
+  it("has no help line and no description when it is given none", () => {
+    const html = row({ hint: undefined });
+
+    expect(html).not.toContain("aria-describedby");
+    expect(html).not.toContain("text-ink-3");
+  });
+
+  it("can be switched off for good", () => {
+    expect(row({ disabled: true })).toMatch(/<button [^>]*disabled=""/);
   });
 });

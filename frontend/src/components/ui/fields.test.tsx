@@ -185,3 +185,97 @@ describe("TextField on dark glass", () => {
     expect(html).not.toContain("field-line-focus");
   });
 });
+
+// The dashboard's form field (Admin-v2-Catalogue, Admin-v2-Materials): a 42 px box with an 8 px corner, its hairline turning ink on focus, a 12 px
+// label and a 12 px hint, where the shop's field is underlined and 48 px.
+describe("boxed fields", () => {
+  it("make a text field a 42 px box with a hairline that turns ink on focus, and no underline", () => {
+    const html = renderToStaticMarkup(<TextField boxed label="Name" name="name" />);
+
+    expect(html).toContain("h-[42px] px-3 text-[15px]");
+    expect(html).toContain("rounded-card border");
+    expect(html).toContain("border-line-2 focus-within:border-ink");
+    expect(html).not.toContain("field-line");
+    expect(html).not.toContain("border-b border-line-2");
+    expect(html).not.toContain("h-12");
+  });
+
+  it("are 72 percent white, so they lie on a glass dialog as the board draws them", () => {
+    expect(renderToStaticMarkup(<TextField boxed label="Name" name="name" />)).toContain("bg-paper/72");
+    expect(renderToStaticMarkup(<TextAreaField boxed label="Name" name="name" />)).toContain("bg-paper/72");
+    expect(
+      renderToStaticMarkup(
+        <SelectField boxed label="Name" name="name">
+          <option>x</option>
+        </SelectField>,
+      ),
+    ).toContain("bg-paper/72");
+    expect(renderToStaticMarkup(<TextField label="Name" name="name" />)).not.toContain("bg-paper/72");
+  });
+
+  it("have a 12 px label in the second ink, 5 px above the box", () => {
+    const html = renderToStaticMarkup(<TextField boxed label="Name" name="name" />);
+
+    expect(html).toMatch(/<label for="name" class="block text-\[12px\] font-semibold leading-\[18px\] text-ink-2">Name<\/label>/);
+    expect(html).toContain("mt-[5px]");
+  });
+
+  it("say a hint at 12 px and a problem at 13 px in clay, turning the box and the label clay", () => {
+    const hint = renderToStaticMarkup(<TextField boxed label="Name" name="name" hint="As on the shop." />);
+    const problem = renderToStaticMarkup(<TextField boxed label="Name" name="name" error="Enter the name." />);
+
+    expect(hint).toMatch(/<p id="name-message" class="mt-\[5px\] text-\[12px\] leading-\[18px\] text-ink-3">As on the shop\.<\/p>/);
+    expect(problem).toMatch(/<p id="name-message" role="alert" class="[^"]*mt-1\.5 text-\[13px\] leading-5 text-clay">Enter the name\.<\/p>/);
+    expect(problem).toContain("border-clay");
+    expect(problem).toMatch(/<label[^>]*text-clay/);
+    expect(problem).toContain('aria-invalid="true"');
+  });
+
+  it("take a label with markup, for a word set apart in the label", () => {
+    const html = renderToStaticMarkup(
+      <TextField
+        boxed
+        label={
+          <>
+            Photo description <span className="text-clay">· required</span>
+          </>
+        }
+        name="alt"
+      />,
+    );
+
+    expect(html).toContain('Photo description <span class="text-clay">· required</span>');
+  });
+
+  it("make a text area a box with the same hairline, a 15 px value and no underline", () => {
+    const html = renderToStaticMarkup(<TextAreaField boxed label="How to use" name="use" />);
+
+    expect(html).toContain("rounded-card border bg-paper/72 px-3 py-2.5");
+    expect(html).toContain("border-line-2 focus-within:border-ink");
+    expect(html).toContain("text-[15px] leading-[23px]");
+    expect(html).not.toContain("field-line");
+    expect(html).toMatch(/<label[^>]*text-\[12px\]/);
+  });
+
+  it("make a select a 42 px box with room for the chevron", () => {
+    const html = renderToStaticMarkup(
+      <SelectField boxed label="Category" name="category">
+        <option value="1">Serums</option>
+      </SelectField>,
+    );
+
+    expect(html).toContain("h-[42px]");
+    expect(html).toContain("pl-3 pr-10 text-[15px]");
+    expect(html).toContain("border-line-2 focus-within:border-ink");
+    expect(html).not.toContain("field-line");
+    expect(html).not.toContain("h-12");
+  });
+
+  it("leave the shop's fields as they were when not asked for", () => {
+    const html = renderToStaticMarkup(<TextField label="Name" name="name" />);
+
+    expect(html).toContain("field-line");
+    expect(html).toContain("h-12");
+    expect(html).not.toContain("h-[42px]");
+  });
+});

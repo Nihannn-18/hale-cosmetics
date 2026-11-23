@@ -72,7 +72,7 @@ describe("the owner dashboard", () => {
   it("is checked from its real pages: the walk reaches the pages and the shared form pieces", () => {
     expect(relative).toContain("app/admin/login/page");
     expect(relative).toContain("components/auth-forms");
-    expect(relative).toContain("components/product-plate");
+    expect(relative).toContain("components/ui/product-frame");
     expect(files.size).toBeGreaterThan(20);
   });
 

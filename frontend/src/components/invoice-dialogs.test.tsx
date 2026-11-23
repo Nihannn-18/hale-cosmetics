@@ -53,6 +53,14 @@ describe("PaymentDialogView", () => {
     expect(controls(html)).toBe(4);
   });
 
+  it("draws the four fields as the board's boxed 42 px inputs, which the other dialogs' underlined fields are not", () => {
+    const html = view();
+
+    expect(html.match(/h-\[42px\]/g)?.length).toBeGreaterThanOrEqual(4);
+    expect(html).toContain("rounded-card border bg-paper/72");
+    expect(html).not.toContain("field-line");
+  });
+
   it("sits the fields in two columns, one when the dialog is narrow", () => {
     expect(view()).toContain("grid gap-3.5 min-[420px]:grid-cols-2");
   });
@@ -168,6 +176,13 @@ describe("VoidDialogView", () => {
     expect(html).toMatch(
       /<div class="[^"]*bg-clay-tint[^"]*text-clay[^"]*">Voiding cannot be undone\. The invoice stays in the list with a Void chip so the numbering has no gaps, and no payment can be recorded against it afterwards\.<\/div>/,
     );
+  });
+
+  it("draws the reason as the board's boxed field, 72 percent white on the glass", () => {
+    const html = view();
+
+    expect(html).toContain("rounded-card border bg-paper/72 px-3 py-2.5");
+    expect(html).not.toContain("field-line");
   });
 
   it("has one field, the reason, and says it is required where the board says Optional, because the API requires it", () => {

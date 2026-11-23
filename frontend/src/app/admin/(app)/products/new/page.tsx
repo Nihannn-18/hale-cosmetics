@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { LoadError } from "@/components/load-error";
+import { AdminLoadError } from "@/components/admin-load-error";
 import { ProductForm } from "@/components/product-form";
 import { loadAdminCategories } from "@/lib/admin-load";
 
@@ -10,7 +10,7 @@ export default async function NewProductPage() {
   const categories = await loadAdminCategories();
 
   if (categories.status !== "ready") {
-    return <LoadError title="We could not load the categories.">Check your connection and try again.</LoadError>;
+    return <AdminLoadError title="We could not load the categories" />;
   }
   return <ProductForm categories={categories.categories} />;
 }
