@@ -722,7 +722,7 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | --- | --- | --- |
 | Why | The team wanted a modern, neutral, liquid-glass look close to a chosen template. Claude Design (project "Hale Cosmetics v2") produced Design System v2, 18 boards covering all 36 routes, and a Handover page | `design/claude-design-v2/` is the source of truth; the first round in `design/claude-design/` is superseded |
 | Build order | 21 steps, each a pull request into `development`: tokens, controls, surfaces, pictures, site chrome, landing, splash handover, shop, checkout, booking, account, dashboard shell, appointments, calendar, orders, invoices and customers, catalogue, materials, the sweep, then `development` into `main` (`docs/redesign/build-plan.md`) | `main` keeps the first-round look until the last step |
-| Old and new side by side | The first-round tokens, fonts and tests stay until step 20; a screen built to v2 uses only v2 tokens | Between steps `development` is a mix; the sweep fails the build on any first-round token left |
+| Old and new side by side | The first-round tokens, fonts and tests stayed until step 20; a screen built to v2 used only v2 tokens. **Done in step 20 (2026-11-23):** all of it is removed, and `no-first-round.test.ts` fails the build on any first-round token, font, class or deleted component left | Between steps `development` was a mix; it no longer is |
 | Palette and type | Neutral ink, grey and white with no coloured accent; Manrope, and IBM Plex Mono only for reference numbers; no serif and no script | Replaces ivory, espresso and champagne, and the Cormorant, Jost and Parisienne fonts |
 | Photographs | The Vitamin C Serum standard: portrait 3:4 on a cream set, the frame is the photograph, plates redrawn on the same set, stock photographs as stand-ins under one shared tone, the owner's photographs never graded, people allowed in stock photographs | Replaces the white packshot frame and the "no faces" rule; the Alpha Arbutin sample on white is withdrawn |
 | Hero | A photograph only, no 3D bottle; only the splash keeps its bottle and opens onto the photograph | The hero's scene, its loop code and tests are removed in step 7 |
@@ -730,6 +730,17 @@ Phase 7 is the landing page, motion polish, the accessibility pass, browser test
 | Where the designs lose | The Cancel appointment dialog's "the customer is told it is off" is not built (v1 sends no notifications); the invented calendar hours, consultation times, tab counts and shop pager give way to what the app does | CLAUDE.md: the rules and the v1 scope win over the designs |
 | Backend | No change: `image_alt` already exists and the upload endpoint already rejects a blank description | No migration |
 | Not redesigned | The printed A4 invoice (a PDF made by the backend) | The first-round invoice design stays its reference |
+
+### Decision log, frontend redesign (v2), step 20 (the sweep), 2026-11-23
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| What was removed | Every first-round colour (ivory, sand, blush, champagne, espresso, forest, the old clay shades, the warm line), the first-round type scale, radii and shadow, the Cormorant, Jost and Parisienne fonts, the sand panel, drift and shimmer helpers, and the first-round components (`button-styles`, `text-field`, `form-controls`, `load-error`, `retry-button`, `quantity-stepper`, `product-plate`) with their tests, `design-tokens.test.ts`, `contrast.test.ts` and `plate-colours.test.ts` | The base layer is white with ink text in Manrope; the layout loads two fonts |
+| The guard | `no-first-round.test.ts` fails on a first-round token in `globals.css`, a first-round font anywhere, a first-round class (colours, `uppercase`, wide tracking, the old radii and type names), or an import of a deleted component; 13 deliberate leftovers were each caught | Nothing of the first round can come back unseen |
+| Accessibility | The axe journey draws every route at 1440, 1024, 768 and 390 px, with the two pages that need something to show (the order confirmation, the request received page) and the customer's account drawn with real data, and the dashboard's not found page | A contrast or sideways-scroll problem at any of the four widths fails the build; a page that scrolls sideways names the elements past the edge |
+| A real finding at 1024 px | Orders, appointments and invoices ran 80 to 95 px past the right edge: the dashboard's page container was the whole screen (1024 px), so their tables kept every column, but with the 248 px menu the page has 776 px | The column beside the menu is a page container of its own (same name, so the nearest wins): from 900 to 1148 px of screen the tables and columns measure the column and stack when it is narrow. At 1440, 768 and 390 px nothing changes |
+| Page weight and first paint | `performance.journey.ts` loads six pages cold at 390 px and reads bytes (by kind), first contentful paint and largest contentful paint from the browser. Measured: landing 409 KB, shop 271, a product 260, treatments 268, owner's overview 322, owner's products 335 (scripts 158 to 226, styles 19, fonts 44, pictures 46 to 168) | Budgets about half as much again; the times are a floor on localhost, the bytes are the fair measure |
+| The first-round designs | `design/claude-design/` is not touched (the designs are the team's, and the invoice PDF's reference `Hale Invoice.dc.html` is in it). No code reads it | The team decides whether to keep it as history or remove it; nothing depends on the answer |
 
 ## 3. Development workflow
 
@@ -798,7 +809,7 @@ Operations requirements regardless of provider: environment variables for secret
 | Personal data and consultation notes leak | Owner-only access, hashed passwords, HTTPS, no unnecessary fields |
 | Product photos look inconsistent | Product plate system, photo guide for the owner |
 | Product claims (whitening, hair growth) create compliance issues | Neutral wording; confirm every claim with the owner |
-| The redesign leaves the site half old and half new for weeks | Built on `development` only; `main` is merged once, at the last step; a screen built to v2 uses only v2 tokens, and the sweep fails the build on any first-round token left |
+| The redesign leaves the site half old and half new for weeks | Built on `development` only; `main` is merged once, at the last step; a screen built to v2 uses only v2 tokens, and the sweep fails the build on any first-round token left (done in step 20: `no-first-round.test.ts`) |
 | The owner has not seen the neutral v2 look (her own look was warm cream) | Show her the landing board before the last step; her own photographs keep the warmth |
 | Glass is unreadable or slow on some phones | Every glass surface has a tested opaque fallback; at most three layers on screen; blur at most 28 px; text measured against the worst pixel |
 

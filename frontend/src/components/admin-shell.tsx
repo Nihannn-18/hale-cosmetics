@@ -7,9 +7,12 @@ import { LogoutButton } from "@/components/auth-forms";
 // The owner dashboard's frame (Admin-v2-Core): a dark side menu with the logo, the pages and Sign out; a white top bar with the page's
 // title and who is signed in; and the page on a near-white ground, denser than the shop's (28 px of padding, 20 below 900 px of the page
 // and 14 below 560). It reflows on its own container, as the boards do: below 900 px the menu is a strip above the page, with Sign out at
-// its right end. The menu stays in view beside a long page. The board's "N waiting" chip in the top bar is not drawn: this frame is a layout,
-// which Next does not run again when the owner moves between pages, so the number would go stale after every Confirm; the Overview's first
-// tile carries it. The board's [OWNER NAME] is the email the owner signed in with: the owner has no name on record.
+// its right end. The menu stays in view beside a long page. The column beside the menu is a page container of its own (the same name, so
+// the nearest one wins): from 900 to 1148 px of screen the menu takes 248 px and the page has less than 900 left, so the tables and columns
+// inside it measure the column they sit in, not the screen, and stack when the column is narrow. The board's "N waiting" chip in the top
+// bar is not drawn: this frame is a layout, which Next does not run again when the owner moves between pages, so the number would go stale
+// after every Confirm; the Overview's first tile carries it. The board's [OWNER NAME] is the email the owner signed in with: the owner has
+// no name on record.
 export function AdminShell({ today, owner, children }: { today: string; owner: string; children: ReactNode }) {
   return (
     <div className="@container/page min-h-dvh bg-paper-2 font-ui text-ink">
@@ -36,7 +39,7 @@ export function AdminShell({ today, owner, children }: { today: string; owner: s
           </div>
         </aside>
 
-        <div className="min-w-0">
+        <div className="@container/page min-w-0">
           <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b border-line-1 bg-paper px-7 @max-[900px]/page:px-5 @max-[560px]/page:h-auto @max-[560px]/page:min-h-[54px] @max-[560px]/page:px-3.5 @max-[560px]/page:py-[9px]">
             <div className="min-w-0 flex-1">
               <AdminTitle today={today} />

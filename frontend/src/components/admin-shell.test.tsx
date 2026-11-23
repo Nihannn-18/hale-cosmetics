@@ -140,6 +140,16 @@ describe("AdminShell", () => {
     expect(render()).toContain("@container/page");
   });
 
+  // From 900 to 1148 px of screen the menu takes 248 px and the page has less than 900 px left; a table measured against the whole screen
+  // kept its columns there and ran past the right edge (orders, appointments and invoices at 1024 px). The same name on the column beside the
+  // menu makes the nearest container, the column, the one they measure; the menu and the grid still measure the screen.
+  it("makes the column beside the menu a page container too, so a table measures the room it has and not the screen", () => {
+    const html = render();
+
+    expect(html).toMatch(/<div class="@container\/page min-w-0"><header/);
+    expect(html.match(/@container\/page(?![-\w])/g)?.length).toBe(2);
+  });
+
   it("uses only the v2 look: no first-round token, font or capitals", () => {
     const html = render();
 
