@@ -121,6 +121,10 @@ describe("adminSubtitle", () => {
     expect(adminSubtitle("/admin/orders", "x")).toBe("Everything placed through the shop");
   });
 
+  it("says the Calendar holds confirmed appointments", () => {
+    expect(adminSubtitle("/admin/calendar", "x")).toBe("Confirmed appointments");
+  });
+
   it("is empty on a page whose board has none, and on the 404", () => {
     expect(adminSubtitle("/admin/products", "x")).toBe("");
     expect(adminSubtitle("/admin/appointments/17", "x")).toBe("");

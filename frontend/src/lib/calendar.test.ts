@@ -4,11 +4,13 @@ import {
   CALENDAR_VIEWS,
   addDays,
   calendarHref,
-  hoursToShow,
+  HOUR_PX,
+  eventsByDay,
+  gridHours,
+  layoutDay,
   mondayOf,
   parseCalendarDate,
   parseCalendarView,
-  placeEvents,
   rangeHeading,
   splitTitle,
   stepDate,
@@ -32,11 +34,11 @@ const entry = (overrides: Partial<CalendarEntry> = {}): CalendarEntry => ({
 });
 
 describe("CALENDAR_VIEWS", () => {
-  it("are the design's three, Week first, written as its pills are", () => {
+  it("are the board's three, Week first, written as its pills are", () => {
     expect(CALENDAR_VIEWS).toEqual([
-      { view: "week", label: "Week view" },
-      { view: "day", label: "Day view" },
-      { view: "month", label: "Month view" },
+      { view: "week", label: "Week" },
+      { view: "day", label: "Day" },
+      { view: "month", label: "Month" },
     ]);
   });
 });
@@ -191,57 +193,128 @@ describe("splitTitle", () => {
   });
 });
 
-describe("hoursToShow", () => {
-  it("is the design's nine rows, 9.00 to 17.00, when nothing falls outside them", () => {
-    expect(hoursToShow([])).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17]);
-    expect(hoursToShow([entry()])).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17]);
+describe("the time grid's scale", () => {
+  it("is 48 px an hour, as the board draws it, so a minute is 0.8 px", () => {
+    expect(HOUR_PX).toBe(48);
+    expect(layoutDay([entry({ start: "2026-11-20T05:30:00Z", end: "2026-11-20T06:30:00Z" })], 9)[0]).toMatchObject({ top: 96, height: 48 });
+  });
+});
+
+describe("gridHours", () => {
+  it("is the board's nine rows, 9.00 to 17.00 (the last runs to 18.00), when nothing falls outside them", () => {
+    expect(gridHours([])).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    expect(gridHours([entry()])).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    // ends exactly at 18.00: the 17.00 row holds it
+    expect(gridHours([entry({ start: "2026-11-20T11:30:00Z", end: "2026-11-20T12:30:00Z" })])).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17]);
   });
 
-  it("grows to hold an appointment that starts before 9 or after 17, so none is left off the calendar", () => {
-    expect(hoursToShow([entry({ start: "2026-11-20T02:30:00Z" })])).toEqual([8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
-    expect(hoursToShow([entry({ start: "2026-11-20T13:00:00Z", end: "2026-11-20T13:30:00Z" })])).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
+  it("grows at the top for an appointment that starts before 9, so none is left off the calendar", () => {
+    expect(gridHours([entry({ start: "2026-11-20T02:30:00Z", end: "2026-11-20T03:30:00Z" })])).toEqual([8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
   });
 
-  it("adds only the hours that have an appointment, not every hour between, so the grid stays as short as the design's", () => {
-    const hours = hoursToShow([
+  it("grows at the bottom for one that ends after 18.00", () => {
+    expect(gridHours([entry({ start: "2026-11-20T12:00:00Z", end: "2026-11-20T13:00:00Z" })])).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
+  });
+
+  it("is one unbroken run of hours, because an appointment is drawn at its minute and a gap would put it in the wrong place", () => {
+    const hours = gridHours([
       entry({ start: "2026-11-20T19:00:00Z", end: "2026-11-20T19:30:00Z" }),
       entry({ start: "2026-11-20T13:00:00Z", end: "2026-11-20T13:30:00Z" }),
     ]);
 
-    expect(hours).toEqual([0, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]);
+    expect(hours[0]).toBe(0);
+    expect(hours.at(-1)).toBe(18);
+    expect(hours).toHaveLength(19);
+    hours.forEach((hour, index) => expect(hour).toBe(index));
   });
 
-  it("lists each hour once, in order", () => {
-    const hours = hoursToShow([entry(), entry(), entry({ start: "2026-11-20T02:30:00Z" })]);
+  it("stops at midnight for an appointment that runs past it", () => {
+    const hours = gridHours([entry({ start: "2026-11-20T16:30:00Z", end: "2026-11-20T20:30:00Z" })]);
 
-    expect(hours).toEqual([8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
+    expect(hours.at(-1)).toBe(23);
   });
 });
 
-describe("placeEvents", () => {
-  it("puts each appointment under the day and the hour it starts, in Colombo time", () => {
-    const placed = placeEvents([entry({ start: "2026-11-20T05:30:00Z", end: "2026-11-20T06:30:00Z" })]);
+describe("eventsByDay", () => {
+  it("groups the appointments under Colombo's days, earliest first", () => {
+    const late = entry({ id: 2, refNo: "BKG-000002", start: "2026-11-20T08:00:00Z", end: "2026-11-20T09:00:00Z" });
+    const early = entry({ id: 1, refNo: "BKG-000001", start: "2026-11-20T05:30:00Z", end: "2026-11-20T06:00:00Z" });
+    const grouped = eventsByDay([late, early]);
 
-    expect(placed.get("2026-11-20")?.get(11)?.map((item) => item.refNo)).toEqual(["BKG-000045"]);
+    expect(grouped.get("2026-11-20")?.map((item) => item.refNo)).toEqual(["BKG-000001", "BKG-000002"]);
   });
 
   it("uses the day in Colombo, not in UTC", () => {
-    const placed = placeEvents([entry({ start: "2026-11-20T19:00:00Z", end: "2026-11-20T19:30:00Z" })]);
+    const grouped = eventsByDay([entry({ start: "2026-11-20T19:00:00Z", end: "2026-11-20T19:30:00Z" })]);
 
-    expect(placed.get("2026-11-21")?.get(0)?.length).toBe(1);
-    expect(placed.has("2026-11-20")).toBe(false);
-  });
-
-  it("keeps two appointments of one hour together, earliest first", () => {
-    const early = entry({ id: 1, refNo: "BKG-000001", start: "2026-11-20T05:30:00Z", end: "2026-11-20T06:00:00Z" });
-    const late = entry({ id: 2, refNo: "BKG-000002", start: "2026-11-20T05:45:00Z", end: "2026-11-20T06:15:00Z" });
-
-    const placed = placeEvents([late, early]);
-
-    expect(placed.get("2026-11-20")?.get(11)?.map((item) => item.refNo)).toEqual(["BKG-000001", "BKG-000002"]);
+    expect(grouped.get("2026-11-21")?.length).toBe(1);
+    expect(grouped.has("2026-11-20")).toBe(false);
   });
 
   it("has nothing for an empty diary", () => {
-    expect(placeEvents([]).size).toBe(0);
+    expect(eventsByDay([]).size).toBe(0);
+  });
+});
+
+describe("layoutDay", () => {
+  it("puts an appointment at the minute it starts, 48 px an hour, and gives it its length", () => {
+    // 11.00 to 12.00 in Colombo; the grid starts at 9
+    const [placed] = layoutDay([entry({ start: "2026-11-20T05:30:00Z", end: "2026-11-20T06:30:00Z" })], 9);
+
+    expect(placed.top).toBe(2 * HOUR_PX);
+    expect(placed.height).toBe(HOUR_PX);
+    expect(placed).toMatchObject({ lane: 0, lanes: 1 });
+  });
+
+  it("places half hours and 45 minutes exactly: 0.8 px a minute", () => {
+    const [half] = layoutDay([entry({ start: "2026-11-20T04:30:00Z", end: "2026-11-20T05:00:00Z" })], 9); // 10.00 to 10.30
+    const [quarter] = layoutDay([entry({ start: "2026-11-20T05:15:00Z", end: "2026-11-20T06:00:00Z" })], 9); // 10.45 to 11.30
+
+    expect(half.top).toBe(HOUR_PX);
+    expect(half.height).toBe(HOUR_PX / 2);
+    expect(quarter.top).toBeCloseTo(1.75 * HOUR_PX, 5);
+    expect(quarter.height).toBeCloseTo(0.75 * HOUR_PX, 5);
+  });
+
+  it("measures from the grid's first row, which can be earlier than 9", () => {
+    const [placed] = layoutDay([entry({ start: "2026-11-20T03:30:00Z", end: "2026-11-20T04:00:00Z" })], 8); // 09.00 to 09.30
+
+    expect(placed.top).toBe(HOUR_PX);
+  });
+
+  it("never draws a block shorter than a line of text, whatever the appointment's length", () => {
+    const [placed] = layoutDay([entry({ start: "2026-11-20T04:30:00Z", end: "2026-11-20T04:40:00Z" })], 9);
+
+    expect(placed.height).toBe(24);
+  });
+
+  it("puts appointments that overlap side by side in lanes, and those that only touch one above the other", () => {
+    const a = entry({ id: 1, start: "2026-11-20T04:30:00Z", end: "2026-11-20T05:30:00Z" }); // 10.00 to 11.00
+    const b = entry({ id: 2, start: "2026-11-20T05:00:00Z", end: "2026-11-20T06:00:00Z" }); // 10.30 to 11.30 (overlaps a)
+    const c = entry({ id: 3, start: "2026-11-20T05:30:00Z", end: "2026-11-20T06:30:00Z" }); // 11.00 to 12.00 (starts when a ends, overlaps b)
+    const d = entry({ id: 4, start: "2026-11-20T09:00:00Z", end: "2026-11-20T10:00:00Z" }); // 14.30 to 15.30 (alone)
+    const placed = layoutDay([d, c, b, a], 9);
+    const by = (id: number) => placed.find((item) => item.entry.id === id)!;
+
+    expect([by(1).lane, by(2).lane, by(3).lane]).toEqual([0, 1, 0]);
+    expect(by(1).lanes).toBe(2);
+    expect(by(2).lanes).toBe(2);
+    expect(by(3).lanes).toBe(2);
+    expect(by(4)).toMatchObject({ lane: 0, lanes: 1 });
+  });
+
+  it("does not narrow an appointment because of ones it does not overlap: a chain that only touches keeps its full width", () => {
+    const a = entry({ id: 1, start: "2026-11-20T04:30:00Z", end: "2026-11-20T05:30:00Z" }); // 10.00 to 11.00
+    const c = entry({ id: 3, start: "2026-11-20T05:30:00Z", end: "2026-11-20T06:30:00Z" }); // 11.00 to 12.00
+    const d = entry({ id: 4, start: "2026-11-20T06:00:00Z", end: "2026-11-20T07:00:00Z" }); // 11.30 to 12.30 (overlaps c, not a)
+    const placed = layoutDay([a, c, d], 9);
+
+    expect(placed.find((item) => item.entry.id === 1)).toMatchObject({ lane: 0, lanes: 1 });
+    expect(placed.find((item) => item.entry.id === 3)?.lanes).toBe(2);
+    expect(placed.find((item) => item.entry.id === 4)?.lanes).toBe(2);
+  });
+
+  it("has nothing for an empty day", () => {
+    expect(layoutDay([], 9)).toEqual([]);
   });
 });
