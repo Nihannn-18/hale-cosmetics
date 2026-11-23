@@ -36,7 +36,7 @@ export function describeFailure(failure: Failure, formFields: string[]): Failure
   return { formError: error.message, fieldErrors: {} };
 }
 
-// The words on the customer's button while it works and after it has worked. After a good answer the button keeps holding (a spinner and
+// The words on the sign in and create account buttons (the customer's and the owner's) while they work and after they have worked. After a good answer the button keeps holding (a spinner and
 // "Signed in") until the next page arrives, instead of going back to "Sign in" for the moment the page takes to change.
 export function loginWord({ submitting, redirecting }: { submitting: boolean; redirecting: boolean }): string {
   if (redirecting) return "Signed in";

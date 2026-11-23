@@ -1,31 +1,24 @@
-import Image from "next/image";
-
+import { AuthSplit } from "@/components/auth-split";
 import { LoginForm } from "@/components/auth-forms";
-import { Photo } from "@/components/ui/photo";
 
-// The owner's sign in (Admin-v2-SignIn): a card of dark glass, centred over a photograph of ferns in low light. The card is the only thing on
-// the page, so the page's one h1 is its title. Below 560 px of the page the card is the whole width with square corners, and the photograph
-// shows only above and below it. Customers do not sign in here, and the card says so. The words under the heading and at the foot are the
-// board's.
+// The owner's sign in: the same frame as the customer's pages (components/auth-split.tsx), so the whole site speaks one language, but with the
+// form on the dashboard's dark and the showcase's own photographs (the ferns, the leaf-shadow wall and the facial, darkened) and words
+// (what the dashboard is for). Redesigned on 2026-11-23 at the developer's wish; the approved board (Admin-v2-SignIn) drew one dark glass card
+// over the ferns, and docs/04 records the change. Customers do not sign in here, and the page says so, with a way back to the shop. The page's one
+// h1 is its title. No live figure is shown before sign in.
 export function OwnerSignIn({ next }: { next: string }) {
   return (
-    <main className="@container/page min-h-dvh bg-paper font-ui text-paper">
-      <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-slot-dark px-6 py-14 @max-[560px]/page:min-h-0 @max-[560px]/page:px-0 @max-[560px]/page:py-6">
-        <Photo slot="ctaFerns" decorative preload />
-        <div aria-hidden="true" className="absolute inset-0 bg-(--scrim)" />
-
-        <section className="glass-photo relative w-full max-w-[424px] rounded-glass px-10 py-11 @max-[560px]/page:max-w-none @max-[560px]/page:rounded-none @max-[560px]/page:px-6 @max-[560px]/page:py-9">
-          <Image src="/logo-white.png" alt="Hale Cosmetics" width={368} height={138} priority className="h-[26px] w-auto" />
-          <h1 className="mt-[34px] text-[34px] font-medium leading-[42px] tracking-[-0.015em]">Owner sign in</h1>
-          <p className="mt-2.5 text-[15px] leading-6 text-paper/76">This area is for the owner and staff.</p>
-          <div className="mt-[30px]">
-            <LoginForm variant="owner" next={next} />
-          </div>
-          <p className="mt-[26px] text-[14px] leading-[22px] text-paper/74">
-            Customers do not sign in here. The shop and the booking pages have their own log in.
-          </p>
-        </section>
-      </div>
-    </main>
+    <div className="@container/page min-h-dvh bg-menu font-ui text-paper">
+      <AuthSplit
+        tone="dark"
+        kind="owner"
+        title="Owner sign in"
+        sub="This area is for the owner and staff."
+        note="Customers do not sign in here. The shop and the booking pages have their own log in."
+        backLink={{ href: "/", label: "Back to the shop" }}
+      >
+        <LoginForm variant="owner" next={next} />
+      </AuthSplit>
+    </div>
   );
 }

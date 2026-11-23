@@ -49,10 +49,12 @@ describe("LoginForm", () => {
     expect(customer).toMatch(/<button[^>]*type="submit"[^>]*class="[^"]*bg-ink text-paper/);
   });
 
-  it("has a quiet status line for a screen reader, empty until the sign in has worked", () => {
-    const html = renderToStaticMarkup(<LoginForm variant="customer" next="/account" />);
+  it("has a quiet status line for a screen reader, empty until the sign in has worked, on the owner's form as on the customer's", () => {
+    for (const variant of ["customer", "owner"] as const) {
+      const html = renderToStaticMarkup(<LoginForm variant={variant} next="/account" />);
 
-    expect(html).toMatch(/<p role="status" class="sr-only"><\/p>/);
+      expect(html, variant).toMatch(/<p role="status" class="sr-only"><\/p>/);
+    }
   });
 
   it("shows no message above the form until something goes wrong", () => {

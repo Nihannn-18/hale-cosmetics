@@ -26,7 +26,7 @@ const SWAP = "link-draw inline-flex items-center font-semibold text-ink focus-vi
 export function LoginForm({ variant, next }: { variant: "owner" | "customer"; next: string }) {
   const router = useRouter();
   const [formError, setFormError] = useState<string>();
-  // The customer's button keeps holding after a good answer, until the next page arrives (the owner's form is as the board draws it).
+  // The button keeps holding after a good answer, until the next page arrives (the customer's and the owner's alike).
   const [redirecting, setRedirecting] = useState(false);
   const {
     register,
@@ -47,7 +47,7 @@ export function LoginForm({ variant, next }: { variant: "owner" | "customer"; ne
       setFormError(NOT_AN_OWNER);
       return;
     }
-    if (variant === "customer") setRedirecting(true);
+    setRedirecting(true);
     router.replace(next);
     router.refresh();
   }

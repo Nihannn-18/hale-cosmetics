@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BENEFITS, FADE_MS, SLIDE_MS, SLIDE_SLOTS, SLOGAN, benefitFor, dotLabel, isHeld, nextIndex, slotsFrom } from "@/lib/auth-showcase";
+import { BENEFITS, FADE_MS, OWNER_CARDS, OWNER_SLIDE_SLOTS, SHOWCASES, SLIDE_MS, SLIDE_SLOTS, SLOGAN, cardFor, dotLabel, isHeld, nextIndex, slotsFrom } from "@/lib/auth-showcase";
 import { PHOTOS } from "@/lib/photos";
 
 describe("the shop's line", () => {
@@ -30,6 +30,21 @@ describe("the slideshow's photographs", () => {
   });
 });
 
+describe("the owner's photographs", () => {
+  it("are the ferns first, then the leaf-shadow wall and the facial, as the developer chose", () => {
+    expect(OWNER_SLIDE_SLOTS).toEqual(["ctaFerns", "hero", "treatmentFacial"]);
+  });
+
+  it("are darkened, the customer's are not", () => {
+    expect(SHOWCASES.owner.darken).toBe(true);
+    expect(SHOWCASES.customer.darken).toBe(false);
+  });
+
+  it("belong to the registry, each with its own file", () => {
+    expect(new Set(OWNER_SLIDE_SLOTS.map((slot) => PHOTOS[slot].file)).size).toBe(3);
+  });
+});
+
 describe("slotsFrom", () => {
   it("keeps the order when it starts at the first photograph", () => {
     expect(slotsFrom(0)).toEqual([...SLIDE_SLOTS]);
@@ -42,6 +57,11 @@ describe("slotsFrom", () => {
 
   it("starts at the first for anything that is not a slide", () => {
     for (const first of [-1, 4, 99, 1.5, Number.NaN]) expect(slotsFrom(first)).toEqual([...SLIDE_SLOTS]);
+  });
+
+  it("works on the owner's three photographs too, and counts against three, not four", () => {
+    expect(slotsFrom(1, OWNER_SLIDE_SLOTS)).toEqual(["hero", "treatmentFacial", "ctaFerns"]);
+    expect(slotsFrom(3, OWNER_SLIDE_SLOTS)).toEqual([...OWNER_SLIDE_SLOTS]);
   });
 });
 
@@ -69,7 +89,33 @@ describe("the three cards", () => {
   });
 
   it("go round on a phone, one card a photograph", () => {
-    expect([0, 1, 2, 3, 4, 5].map((index) => benefitFor(index).key)).toEqual(["orders", "treatments", "bookings", "orders", "treatments", "bookings"]);
+    expect([0, 1, 2, 3, 4, 5].map((index) => cardFor(BENEFITS, index).key)).toEqual(["orders", "treatments", "bookings", "orders", "treatments", "bookings"]);
+  });
+});
+
+describe("the owner's three cards", () => {
+  it("say what the dashboard is for, in the words the developer approved", () => {
+    expect(OWNER_CARDS.map((card) => [card.title, card.line])).toEqual([
+      ["Confirm appointments", "Requests wait for you until you press Confirm."],
+      ["Handle orders and invoices", "From placed to paid, in one place."],
+      ["Watch your raw materials", "See what is running low."],
+    ]);
+  });
+
+  it("show nothing private before sign in: no figure, name or count, and no promise of a message or a profit", () => {
+    const words = OWNER_CARDS.map((card) => `${card.title} ${card.line}`).join(" ");
+
+    for (const out of [/\d/, /profit/i, /email/i, /sms/i, /notif/i, /customer/i]) expect(words).not.toMatch(out);
+  });
+
+  it("go round on a phone, one card a photograph, and the three icons are different", () => {
+    expect([0, 1, 2, 3].map((index) => cardFor(OWNER_CARDS, index).key)).toEqual(["appointments", "orders", "materials", "appointments"]);
+    expect(new Set(OWNER_CARDS.map((card) => card.icon)).size).toBe(3);
+  });
+
+  it("are labelled for a screen reader as what the dashboard is for, the customer's as what an account gives", () => {
+    expect(SHOWCASES.owner.cardsLabel).toBe("What the dashboard is for");
+    expect(SHOWCASES.customer.cardsLabel).toBe("What an account gives you");
   });
 });
 
@@ -81,13 +127,12 @@ describe("dotLabel", () => {
 });
 
 describe("isHeld", () => {
-  it("holds the slideshow when the visitor paused it, rests the pointer on it or has the keyboard on a control", () => {
-    expect(isHeld({ user: true, pointer: false, keyboard: false })).toBe(true);
-    expect(isHeld({ user: false, pointer: true, keyboard: false })).toBe(true);
-    expect(isHeld({ user: false, pointer: false, keyboard: true })).toBe(true);
+  it("holds the slideshow when the pointer rests on it or the keyboard is on a dot", () => {
+    expect(isHeld({ pointer: true, keyboard: false })).toBe(true);
+    expect(isHeld({ pointer: false, keyboard: true })).toBe(true);
   });
 
-  it("lets it run when none of those is so", () => {
-    expect(isHeld({ user: false, pointer: false, keyboard: false })).toBe(false);
+  it("lets it run when neither is so", () => {
+    expect(isHeld({ pointer: false, keyboard: false })).toBe(false);
   });
 });

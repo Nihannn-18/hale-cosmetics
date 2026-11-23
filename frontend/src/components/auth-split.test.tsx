@@ -40,10 +40,10 @@ describe("AuthSplit", () => {
     expect(html).toMatch(/<p[^>]*class="[^"]*t-small text-ink-3[^"]*"[^>]*>A short note under the form\./);
   });
 
-  it("draws the showcase once, with the shop's line, the three cards and the controls", () => {
+  it("draws the showcase once, with the shop's line, the three cards and the dots", () => {
     expect(html.match(new RegExp(SLOGAN, "g"))).toHaveLength(1);
     expect(html).toContain("Track your orders");
-    expect(html).toContain('aria-label="Slideshow controls"');
+    expect(html).toContain('aria-label="Choose a photograph"');
   });
 
   it("opens the showcase on the photograph the page chose", () => {
@@ -64,6 +64,40 @@ describe("AuthSplit", () => {
     expect(html).toContain("grid-cols-2");
     expect(html).toContain("@max-[900px]/page:grid-cols-1");
     expect(html).not.toContain("-mx-6");
+  });
+
+  it("is on white with the dark logo by default, as the customer's pages are, and has no way back link unless it is given one", () => {
+    expect(html).toContain("bg-paper");
+    expect(html).not.toContain("bg-menu");
+    expect(html).toContain("%2Flogo.png");
+    expect(html).not.toContain("logo-white.png");
+    expect(html).not.toContain("Back to the shop");
+  });
+
+  const dark = renderToStaticMarkup(
+    <AuthSplit tone="dark" kind="owner" title="Owner sign in" sub="A sub line." note="A short note." backLink={{ href: "/", label: "Back to the shop" }}>
+      <form>THE FORM</form>
+    </AuthSplit>,
+  );
+
+  it("puts the form on the dashboard's dark in the dark tone, with the white logo and words in white", () => {
+    expect(dark).toContain("bg-menu text-paper");
+    expect(dark).toContain("logo-white.png");
+    expect(dark).toContain("text-paper/76");
+    expect(dark).toContain("text-paper/74");
+    expect(dark).not.toContain("text-ink-3");
+  });
+
+  it("draws the owner's showcase when it is told it is the owner's, and the customer's otherwise", () => {
+    expect(dark).toContain("What the dashboard is for");
+    expect(dark).not.toContain("Track your orders");
+    expect(html).toContain("What an account gives you");
+  });
+
+  it("gives the way back to the shop as the last thing under the form, after the note, a little after it", () => {
+    expect(dark.indexOf("A short note.")).toBeLessThan(dark.indexOf("Back to the shop"));
+    expect(dark).toMatch(/--delay:380ms[^>]*class="enter-in mt-3"/);
+    expect(dark).toMatch(/<a[^>]*>Back to the shop<\/a>/);
   });
 
   it("brings the form's words in one after another, each a little later than the one before", () => {
