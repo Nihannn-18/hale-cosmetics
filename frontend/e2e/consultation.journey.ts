@@ -116,6 +116,15 @@ test("a Suitable consultation unlocks a treatment, and the owner cannot double b
   await confirmAt(dash, day, "11:00");
   await expect(dash.getByRole("status").filter({ hasText: "Appointment confirmed" })).toBeVisible();
 
+  // The calendar draws the treatment at its minute (11:00, an hour long), 48 px an hour from 9.00. The consultation was completed, so it has left
+  // the calendar: only confirmed appointments are on it.
+  await dash.goto(`/admin/calendar?view=day&date=${day}`);
+  const column = dash.locator(`[data-day="${day}"]`);
+  await expect(column.getByRole("link", { name: /Hydra Facial/ })).toHaveCSS("top", "96px");
+  await expect(column.getByRole("link", { name: /Hydra Facial/ })).toHaveCSS("height", "48px");
+  await expect(column.getByRole("link", { name: /Consultation/ })).toHaveCount(0);
+  await dash.goto("/admin/appointments");
+
   // A second request cannot be confirmed on top of it: 11:30 overlaps the treatment, and the appointment stays Requested.
   const second = await requestConsultationAsGuest(tag);
   await dash.goto("/admin/appointments");

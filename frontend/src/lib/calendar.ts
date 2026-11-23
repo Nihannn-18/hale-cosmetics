@@ -16,11 +16,11 @@ export type CalendarEntry = {
 
 export type CalendarView = "week" | "day" | "month";
 
-// The three pills of the design. Only the week is drawn there; the day and the month are made from the same pieces.
+// The three pills of the board (Admin-v2-Calendar): Week, Day and Month.
 export const CALENDAR_VIEWS: { view: CalendarView; label: string }[] = [
-  { view: "week", label: "Week view" },
-  { view: "day", label: "Day view" },
-  { view: "month", label: "Month view" },
+  { view: "week", label: "Week" },
+  { view: "day", label: "Day" },
+  { view: "month", label: "Month" },
 ];
 
 function first(value: string | string[] | undefined): string | undefined {
@@ -148,25 +148,91 @@ export function splitTitle(title: string): { who: string; what: string } {
 
 const FIRST_HOUR = 9;
 const LAST_HOUR = 17;
+const MINUTES_IN_DAY = 24 * 60;
 
-// The rows of the grid: the design's 9.00 to 17.00, with a row added for each hour outside them that has an appointment, so none
-// is ever left off the calendar. Only those hours are added, not every hour between, so the grid stays as short as the design's.
-export function hoursToShow(entries: CalendarEntry[]): number[] {
-  const hours = new Set<number>(Array.from({ length: LAST_HOUR - FIRST_HOUR + 1 }, (_, index) => FIRST_HOUR + index));
-  for (const entry of entries) hours.add(Number(colomboClock(entry.start).slice(0, 2)));
-  return [...hours].sort((a, b) => a - b);
+// One hour of the time grid is 48 px high (Admin-v2-Calendar), so a minute is 0.8 px.
+export const HOUR_PX = 48;
+const MIN_BLOCK_PX = 24;
+
+function minutesOfDay(iso: string): number {
+  const [hour, minute] = colomboClock(iso).split(":").map(Number);
+  return hour * 60 + minute;
 }
 
-// Each appointment under the day and the hour it starts, in Colombo time, earliest first within an hour.
-export function placeEvents(entries: CalendarEntry[]): Map<string, Map<number, CalendarEntry[]>> {
-  const placed = new Map<string, Map<number, CalendarEntry[]>>();
-  const ordered = [...entries].sort((a, b) => a.start.localeCompare(b.start));
-  for (const entry of ordered) {
-    const date = colomboDate(entry.start);
-    const hour = Number(colomboClock(entry.start).slice(0, 2));
-    const day = placed.get(date) ?? new Map<number, CalendarEntry[]>();
-    day.set(hour, [...(day.get(hour) ?? []), entry]);
-    placed.set(date, day);
+// An appointment as minutes of its own day: when it starts and when it ends, cut off at midnight (an appointment that runs past it is
+// shown to the end of the day it starts on).
+function spanOf(entry: CalendarEntry): { start: number; end: number } {
+  const start = minutesOfDay(entry.start);
+  const length = Math.max(1, Math.round((Date.parse(entry.end) - Date.parse(entry.start)) / 60000));
+  return { start, end: Math.min(start + length, MINUTES_IN_DAY) };
+}
+
+// The rows of the time grid: the board's 9.00 to 17.00 (nine rows, the last running to 18.00), grown to hold every appointment that starts
+// before 9 or ends after 18, so none is left off the calendar. The rows are one unbroken run of hours, because an appointment is drawn
+// at the minute it starts and a gap in the hours would put it in the wrong place.
+export function gridHours(entries: CalendarEntry[]): number[] {
+  let first = FIRST_HOUR;
+  let last = LAST_HOUR;
+  for (const entry of entries) {
+    const { start, end } = spanOf(entry);
+    first = Math.min(first, Math.floor(start / 60));
+    last = Math.max(last, Math.ceil(end / 60) - 1);
   }
+  return Array.from({ length: last - first + 1 }, (_, index) => first + index);
+}
+
+// The appointments of each day, in Colombo's days, earliest first.
+export function eventsByDay(entries: CalendarEntry[]): Map<string, CalendarEntry[]> {
+  const days = new Map<string, CalendarEntry[]>();
+  for (const entry of [...entries].sort((a, b) => a.start.localeCompare(b.start))) {
+    const date = colomboDate(entry.start);
+    days.set(date, [...(days.get(date) ?? []), entry]);
+  }
+  return days;
+}
+
+export type PlacedEvent = {
+  entry: CalendarEntry;
+  // Pixels from the top of the day's column, and its height.
+  top: number;
+  height: number;
+  // Appointments that overlap in time (two people or rooms at once) share the column side by side: this one is `lane` of `lanes`.
+  lane: number;
+  lanes: number;
+};
+
+// Where a day's appointments go in its column of the time grid. The grid's first row is `firstHour`.
+export function layoutDay(entries: CalendarEntry[], firstHour: number): PlacedEvent[] {
+  const spans = entries.map((entry) => ({ entry, ...spanOf(entry) })).sort((a, b) => a.start - b.start || a.end - b.end);
+  const placed: PlacedEvent[] = [];
+  let cluster: typeof spans = [];
+  let clusterEnd = -1;
+
+  const flush = () => {
+    const laneEnds: number[] = [];
+    const lanes = cluster.map((item) => {
+      let lane = laneEnds.findIndex((end) => end <= item.start);
+      if (lane === -1) lane = laneEnds.length;
+      laneEnds[lane] = item.end;
+      return lane;
+    });
+    cluster.forEach((item, index) =>
+      placed.push({
+        entry: item.entry,
+        top: ((item.start - firstHour * 60) * HOUR_PX) / 60,
+        height: Math.max(MIN_BLOCK_PX, ((item.end - item.start) * HOUR_PX) / 60),
+        lane: lanes[index],
+        lanes: laneEnds.length,
+      }),
+    );
+    cluster = [];
+  };
+
+  for (const item of spans) {
+    if (cluster.length > 0 && item.start >= clusterEnd) flush();
+    cluster.push(item);
+    clusterEnd = Math.max(clusterEnd, item.end);
+  }
+  if (cluster.length > 0) flush();
   return placed;
 }

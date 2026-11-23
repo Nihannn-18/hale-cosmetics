@@ -38,12 +38,13 @@ export function adminTitle(pathname: string): string {
   return pathname === "/admin" ? "Overview" : "Not found";
 }
 
-// The grey line under the title in the top bar. The Overview has today's date; the two lists the board draws say what they hold; the
+// The grey line under the title in the top bar. The Overview has today's date; the lists the board draws say what they hold; the
 // rest have none yet (their boards come with their steps).
 export function adminSubtitle(pathname: string, today: string): string {
   if (pathname === "/admin") return today;
   if (pathname === "/admin/appointments") return "Requests, confirmations and what has already happened";
   if (pathname === "/admin/orders") return "Everything placed through the shop";
+  if (pathname === "/admin/calendar") return "Confirmed appointments";
   return "";
 }
 
