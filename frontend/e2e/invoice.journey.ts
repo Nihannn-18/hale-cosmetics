@@ -31,7 +31,8 @@ test("the owner invoices an order, records a part payment and then the rest", as
   await viewInvoice.click();
 
   // The invoice: Rs. 2,000 for the serum and Rs. 450 delivery, less the discount: Rs. 2,200, and nothing paid yet.
-  await expect(page.getByText("Unpaid").first()).toBeVisible();
+  // In the page itself: the menu's "N unpaid" is a hidden description of its link, which a text search over the whole page would find first.
+  await expect(page.getByRole("main").getByText("Unpaid").first()).toBeVisible();
   await expect(page.getByText("Rs. 2,200").first()).toBeVisible();
   await expect(page.getByText("Nothing received against this invoice yet.")).toBeVisible();
 

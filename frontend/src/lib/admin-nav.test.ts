@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { adminNav, adminSubtitle, adminTitle, formatToday, isAdminNavActive } from "@/lib/admin-nav";
+import { adminNav, adminSubtitle, adminTitle, countLabel, formatToday, isAdminNavActive, menuCounts } from "@/lib/admin-nav";
+import { aSummary } from "@/lib/overview-fixtures";
 
 // Only pages that exist are listed, in the design's order.
 describe("adminNav", () => {
@@ -153,5 +154,40 @@ describe("formatToday", () => {
 
   it("uses the date in Colombo, which is ahead of UTC by 5 hours 30 minutes", () => {
     expect(formatToday(new Date("2026-11-08T20:00:00Z"))).toBe("Monday 9 November 2026");
+  });
+});
+
+describe("menuCounts", () => {
+  it("counts what waits on four pages: the requests, the new orders, the low materials and the unpaid invoices, from the API's own summary", () => {
+    const summary = { ...aSummary(), appointmentsAwaitingConfirmation: 2, ordersAwaitingConfirmation: 3, lowStockMaterials: 1, unpaidInvoices: { count: 4, amountOutstanding: "9000.00" } };
+
+    expect(menuCounts(summary)).toEqual([
+      { href: "/admin/appointments", count: 2, word: "waiting for you", tone: "amber" },
+      { href: "/admin/orders", count: 3, word: "to confirm", tone: "amber" },
+      { href: "/admin/materials", count: 1, word: "running low", tone: "clay" },
+      { href: "/admin/invoices", count: 4, word: "unpaid", tone: "amber" },
+    ]);
+  });
+
+  it("only names pages that are in the menu", () => {
+    const hrefs = adminNav.map((item) => item.href) as string[];
+
+    for (const entry of menuCounts(aSummary())) expect(hrefs).toContain(entry.href);
+  });
+});
+
+describe("countLabel", () => {
+  it("writes a count as it is up to 99 and 99+ above", () => {
+    expect(countLabel(1)).toBe("1");
+    expect(countLabel(99)).toBe("99");
+    expect(countLabel(100)).toBe("99+");
+    expect(countLabel(4000)).toBe("99+");
+  });
+});
+
+describe("the search page's title", () => {
+  it("is Search, and has no grey line", () => {
+    expect(adminTitle("/admin/search")).toBe("Search");
+    expect(adminSubtitle("/admin/search", "x")).toBe("");
   });
 });

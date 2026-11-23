@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
-import { adminNav, adminSubtitle, adminTitle, isAdminNavActive } from "@/lib/admin-nav";
+import { adminNav, adminSubtitle, adminTitle, countLabel, isAdminNavActive, menuCounts, type MenuCount } from "@/lib/admin-nav";
+import type { Summary } from "@/lib/overview";
+import { useMenuSummary } from "@/lib/use-menu-summary";
 
 // The icons of the side menu (Admin-v2-Core): 17 px outlines, one for each page, in the menu's own order.
 const ICONS: Record<(typeof adminNav)[number]["href"], ReactNode> = {
@@ -72,8 +74,15 @@ const GAP = 2;
 // The dashboard's side menu (Admin-v2-Core). Dark, with a pane of glass, the lens, that glides behind the page you are on (420 ms, and not
 // at all for reduced motion). Below 900 px of the page the menu is a row, where items of different widths cannot be reached by one pane
 // sliding, so the same glass settles on the active item itself. A page that is not in the menu (the dashboard's 404) has no lens.
-export function AdminNav() {
+// A count beside a menu item: a small pill on the dark, amber for what waits on the owner and clay for stock, only when there is something
+// to count. The count is read to a screen reader as a description of the link, so the link's own name stays the page's name: the words are
+// `hidden` (a description may point at hidden words; a name built from the link's content leaves them out), where `sr-only` text would be read twice.
+const BADGE: Record<MenuCount["tone"], string> = { amber: "bg-amber-tint text-amber", clay: "bg-clay-tint text-clay" };
+
+export function AdminNav({ summary: initial = null }: { summary?: Summary | null }) {
   const pathname = usePathname();
+  const summary = useMenuSummary(initial);
+  const counts = summary ? menuCounts(summary) : [];
   const active = adminNav.findIndex((item) => isAdminNavActive(pathname, item.href));
 
   return (
@@ -88,21 +97,35 @@ export function AdminNav() {
       />
       {adminNav.map((item) => {
         const on = isAdminNavActive(pathname, item.href);
+        const badge = counts.find((entry) => entry.href === item.href && entry.count > 0);
         return (
           <Link
             key={item.href}
             href={item.href}
             aria-current={on ? "page" : undefined}
+            aria-describedby={badge ? `menu-count-${item.label}` : undefined}
             className={`relative z-10 flex h-[42px] w-full items-center gap-[11px] rounded-card px-3 text-[15px] transition-colors duration-(--t-state) ease-linear focus-visible:focus-ring hover:text-paper @max-[900px]/page:h-[38px] @max-[900px]/page:w-auto @max-[900px]/page:flex-none @max-[900px]/page:whitespace-nowrap @max-[900px]/page:aria-[current=page]:glass-lens pointer-coarse:min-h-11 ${
-              on ? "font-semibold text-paper" : "font-medium text-paper/68"
+              on
+                ? "font-semibold text-paper @min-[900px]/page:before:absolute @min-[900px]/page:before:left-0 @min-[900px]/page:before:top-[11px] @min-[900px]/page:before:h-5 @min-[900px]/page:before:w-[3px] @min-[900px]/page:before:rounded-pill @min-[900px]/page:before:bg-fern-2"
+                : "font-medium text-paper/68"
             }`}
           >
-            <span aria-hidden="true" className={`inline-flex size-[18px] flex-none items-center justify-center ${on ? "opacity-100" : "opacity-72"}`}>
+            <span aria-hidden="true" className={`inline-flex size-[18px] flex-none items-center justify-center ${on ? "text-fern-2 opacity-100" : "opacity-72"}`}>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                 {ICONS[item.href]}
               </svg>
             </span>
             {item.label}
+            {badge ? (
+              <>
+                <span aria-hidden="true" className={`ml-auto inline-flex h-5 min-w-5 flex-none items-center justify-center rounded-pill px-1.5 text-[12px] font-semibold tabular-nums @max-[900px]/page:ml-1 ${BADGE[badge.tone]}`}>
+                  {countLabel(badge.count)}
+                </span>
+                <span id={`menu-count-${item.label}`} hidden>
+                  {badge.count} {badge.word}
+                </span>
+              </>
+            ) : null}
           </Link>
         );
       })}

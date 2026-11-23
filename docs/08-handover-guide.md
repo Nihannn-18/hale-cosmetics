@@ -19,6 +19,10 @@ Start every day here.
 
 The menu has: **Overview, Appointments, Calendar, Orders, Products, Services, Raw materials, Invoices, Customers**.
 
+A small number beside **Appointments**, **Orders**, **Raw materials** or **Invoices** is what is waiting there: requests for you to answer, orders to confirm, materials running low, invoices not yet paid. It goes away when nothing waits, and it updates itself.
+
+**Finding something:** type an order or invoice number (like ORD-000012 or HC-0007), a customer's name, a phone number (any way you write it) or an email in the box at the top. On a phone, press the magnifying glass at the top first. You get the orders, invoices and customers that match, and pressing one opens it.
+
 ## Four things the system never does for you
 
 Knowing these avoids most surprises.

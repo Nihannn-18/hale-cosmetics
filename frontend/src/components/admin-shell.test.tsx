@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { AdminShell } from "@/components/admin-shell";
+import { aSummary } from "@/lib/overview-fixtures";
 
 let pathname = "/admin";
 
@@ -11,10 +12,10 @@ vi.mock("next/navigation", async (importOriginal) => ({
   useRouter: () => ({ replace: () => {}, refresh: () => {} }),
 }));
 
-function render(path = "/admin") {
+function render(path = "/admin", summary: Parameters<typeof AdminShell>[0]["summary"] = null) {
   pathname = path;
   return renderToStaticMarkup(
-    <AdminShell today="Tuesday 8 December 2026" owner="owner@halecosmetics.lk">
+    <AdminShell today="Tuesday 8 December 2026" owner="owner@halecosmetics.lk" summary={summary}>
       <p>The page</p>
     </AdminShell>,
   );
@@ -54,7 +55,7 @@ describe("AdminShell", () => {
     const html = render("/admin/orders");
 
     expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html).toMatch(/aria-current="page"[^>]*class="[^"]*font-semibold text-paper"[^>]*>|class="[^"]*font-semibold text-paper"[^>]*aria-current="page"/);
+    expect(html).toMatch(/class="[^"]*font-semibold text-paper[^"]*"[^>]*>|class="[^"]*font-semibold text-paper[^"]*"[^>]*aria-current="page"/);
     expect(html.match(/font-medium text-paper\/68/g)).toHaveLength(MENU.length - 1);
   });
 
@@ -154,5 +155,74 @@ describe("AdminShell", () => {
     const html = render();
 
     for (const old of ["espresso", "champagne", "ivory", "sand-", "font-display", "uppercase", "hairline"]) expect(html, old).not.toContain(old);
+  });
+});
+
+// The menu's counts, the active item's accent and the search box in the top bar (decided with the developer on 2026-11-23).
+describe("AdminShell: the counts, the accent and the search", () => {
+  const summary = () => ({ ...aSummary(), appointmentsAwaitingConfirmation: 2, ordersAwaitingConfirmation: 3, lowStockMaterials: 1, unpaidInvoices: { count: 4, amountOutstanding: "9000.00" } });
+
+  it("draws a count beside the four pages that have something waiting, in a pill, and not beside the others", () => {
+    const html = render("/admin", summary());
+
+    for (const [word, count] of [["waiting for you", 2], ["to confirm", 3], ["running low", 1], ["unpaid", 4]] as const) {
+      expect(html, word).toContain(`>${count} ${word}</span>`);
+      expect(html, word).toMatch(new RegExp(`aria-hidden="true" class="ml-auto[^"]*"[^>]*>${count}</span>`));
+    }
+    expect(html.match(/ml-auto inline-flex/g)).toHaveLength(4);
+  });
+
+  it("draws no count for a page with nothing waiting, or when the counts could not be read", () => {
+    expect(render("/admin", { ...summary(), lowStockMaterials: 0 }).match(/ml-auto inline-flex/g)).toHaveLength(3);
+    expect(render("/admin", null)).not.toContain("ml-auto inline-flex");
+  });
+
+  it("describes the link by its count for a screen reader and leaves the link's own name as the page's name", () => {
+    const html = render("/admin", summary());
+
+    expect(html).toMatch(/<a [^>]*href="\/admin\/orders"[^>]*aria-describedby="menu-count-Orders"[^>]*>|<a [^>]*aria-describedby="menu-count-Orders"[^>]*href="\/admin\/orders"/);
+    expect(html).toContain('id="menu-count-Orders" hidden="">3 to confirm');
+    expect(html).toMatch(/<\/svg><\/span>Orders<span aria-hidden="true"/);
+  });
+
+  it("colours the count amber for what waits on the owner and clay for the stock running low", () => {
+    const html = render("/admin", summary());
+
+    expect(html).toMatch(/bg-clay-tint text-clay[^>]*>1<\/span>/);
+    expect(html.match(/bg-amber-tint text-amber/g)).toHaveLength(3);
+  });
+
+  it("writes a big count as 99+ so it never widens the menu", () => {
+    expect(render("/admin", { ...summary(), ordersAwaitingConfirmation: 120 })).toContain(">99+</span>");
+  });
+
+  it("marks the current page with a fern bar and a fern icon, on a wide page", () => {
+    const html = render("/admin/orders");
+
+    expect(html).toContain("@min-[900px]/page:before:bg-fern-2");
+    expect(html.match(/before:bg-fern-2/g)).toHaveLength(1);
+    expect(html.match(/text-fern-2 opacity-100/g)).toHaveLength(1);
+  });
+
+  it("has a search box in the top bar on a wide page and a search button on a narrow one, both going to the search page", () => {
+    const html = render();
+
+    expect(html).toMatch(/<form role="search"[^>]*action="\/admin\/search" method="get">/);
+    expect(html).toContain('aria-label="Search the dashboard"');
+    expect(html).toContain('placeholder="Search orders, invoices, customers"');
+    expect(html).toMatch(/<a [^>]*aria-label="Search the dashboard"[^>]*href="\/admin\/search"|<a [^>]*href="\/admin\/search"[^>]*aria-label="Search the dashboard"/);
+    expect(html).toContain("hidden w-[300px] flex-none @min-[900px]/page:block");
+    expect(html).toContain("@min-[900px]/page:hidden");
+  });
+
+  it("makes the search button 44 px on a touch screen", () => {
+    expect(render()).toContain("pointer-coarse:size-11");
+  });
+
+  it("titles the search page Search and has no page lit in the menu for it", () => {
+    const html = render("/admin/search");
+
+    expect(html).toContain(">Search</h1>");
+    expect(html).not.toContain('aria-current="page"');
   });
 });
