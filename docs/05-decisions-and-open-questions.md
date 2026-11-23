@@ -769,6 +769,21 @@ Asked for by the developer straight after the customer pages merged: "the owner 
 | **The pause button** | Removed from **both** pages, at the developer's wish ("there's no need for a pause button"). The slideshow still holds while a mouse rests on it or the keyboard is on a dot, and reduced motion runs no animation | **Decided by the developer on 2026-11-23, knowingly: keep it without a pause control.** WCAG 2.2.2 (level A) asks for a way to pause moving content that starts by itself and lasts over five seconds beside other content; without a button only the hold on hover and keyboard focus and reduced motion remain (a person on a touch screen cannot stop it). If the project's WCAG AA aim is ever meant strictly, a pause control, or a slideshow that stops after one round (which needs no button), should come back |
 | Replaces | The single dark glass card of redesign step 13 (`Admin-v2-SignIn`) | Recorded in `docs/04` and `CLAUDE.md`; `design/` is not edited |
 
+### Decision log, owner overview and dashboard redesign, 2026-11-23
+
+Asked for by the developer as the project nears hand-over: "the owner is one person running the whole shop, so everything must be easy to spot and easy to manage", with an Overview that shows at a glance what needs her and how the shop is doing, including her revenue. Settled in two rounds of questions.
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Who uses it, and where | One owner, no staff, on a laptop and on her phone equally | One design that reads top to bottom on a phone and in columns on a laptop, with big tap targets |
+| What the Overview puts first | "Needs you now", then today, then how the shop is doing | The first thing she sees is what waits for her, each with a way to act |
+| What needs her | New appointment requests and orders; appointments that have passed but are not marked completed; orders Ready or Dispatched but not completed; unpaid invoices with their age; completed work with no invoice yet; low raw materials; products out of stock but still on the shop | `GET /admin/overview/attention` (docs/02, section 14b) |
+| Revenue | **Invoiced sales**, split products (invoices from orders) and treatments (invoices from appointments), with **received** (payments she recorded) and **outstanding** beside it | R4 and R6 hold: an invoice is a sale and not a payment, and no profit figure exists. Completed work with no invoice is listed under "needs you now", so the sales figures are never quietly incomplete |
+| Graphs | This month against last month; sales by month for the year (products and treatments stacked); best sellers this month; what she spent on raw materials by month (the existing report, titled purchases only and kept apart from sales so it is never read as profit); orders and bookings per week; where every order stands | New read-only endpoints; the chart components are plain SVG, so no runtime dependency is added |
+| Colours | Neutral base plus one deep fern green (taken from the fern photograph), for charts, highlights and the active menu; the status colours stay (green done, amber waiting, clay trouble) | Recorded in `docs/04`; replaces the "no coloured accent" rule for the dashboard only |
+| Helpers | Quick-action buttons in the lists, live count badges on the menu, a search box at the top. Not chosen: a grouped menu | Later pull requests |
+| Spec | A19 added to `docs/01`. The earlier reading of R6, "no sales endpoint", was too strict: R6 says only sales totals and purchase totals may be shown, never profit; the purchase report stays purchases only | `ReportRuleTests` still forbids `/admin/reports/sales` and every profit, margin and usage endpoint; the sales figures live under `/admin/overview` |
+
 ## 3. Development workflow
 
 | Topic | Decision |

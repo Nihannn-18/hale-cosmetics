@@ -78,4 +78,95 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long>,
 	@Query(value = "SELECT nextval('appointment_ref_seq')", nativeQuery = true)
 	long nextRefNumber();
 
+	// ---- What the owner's overview reads (read-only) ------------------------------------------------------------------------------------
+
+	// An appointment as a row of the "needs you now" lists: who it is for, what it is, and the times that matter.
+	interface WaitingAppointment {
+
+		Long getId();
+
+		String getRefNo();
+
+		String getCustomerName();
+
+		String getType();
+
+		String getServiceName();
+
+		Instant getRequestedStart();
+
+		Instant getConfirmedStart();
+
+		Instant getConfirmedEnd();
+
+		Instant getSince();
+
+	}
+
+	// The requests nobody has answered, the longest waiting first.
+	@Query(value = """
+			SELECT a.id AS id, a.ref_no AS refNo, c.full_name AS customerName, a.type AS type, s.name AS serviceName,
+			       a.requested_start AS requestedStart, a.confirmed_start AS confirmedStart, a.confirmed_end AS confirmedEnd,
+			       a.created_at AS since
+			FROM appointments a
+			JOIN customers c ON c.id = a.customer_id
+			LEFT JOIN services s ON s.id = a.service_id
+			WHERE a.status = 'REQUESTED'
+			ORDER BY a.created_at, a.id
+			LIMIT :limit""", nativeQuery = true)
+	List<WaitingAppointment> oldestRequested(@Param("limit") int limit);
+
+	// The confirmed appointments whose time has passed and that nobody has marked completed, the longest ago first.
+	@Query(value = """
+			SELECT a.id AS id, a.ref_no AS refNo, c.full_name AS customerName, a.type AS type, s.name AS serviceName,
+			       a.requested_start AS requestedStart, a.confirmed_start AS confirmedStart, a.confirmed_end AS confirmedEnd,
+			       a.confirmed_end AS since
+			FROM appointments a
+			JOIN customers c ON c.id = a.customer_id
+			LEFT JOIN services s ON s.id = a.service_id
+			WHERE a.status = 'CONFIRMED' AND a.confirmed_end < :now
+			ORDER BY a.confirmed_end, a.id
+			LIMIT :limit""", nativeQuery = true)
+	List<WaitingAppointment> oldestPassedConfirmed(@Param("now") Instant now, @Param("limit") int limit);
+
+	@Query("select count(a) from Appointment a where a.status = :confirmed and a.confirmedEnd < :now")
+	long countPassedConfirmed(@Param("now") Instant now, @Param("confirmed") AppointmentStatus confirmed);
+
+	// Completed appointments that have no live (not void) invoice, so the sales figures would leave them out.
+	@Query(value = """
+			SELECT a.id AS id, a.ref_no AS refNo, c.full_name AS customerName, a.type AS type, s.name AS serviceName,
+			       a.requested_start AS requestedStart, a.confirmed_start AS confirmedStart, a.confirmed_end AS confirmedEnd,
+			       COALESCE(a.confirmed_end, a.updated_at) AS since
+			FROM appointments a
+			JOIN customers c ON c.id = a.customer_id
+			LEFT JOIN services s ON s.id = a.service_id
+			WHERE a.status = 'COMPLETED'
+			  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.appointment_id = a.id AND i.status <> 'VOID')
+			ORDER BY COALESCE(a.confirmed_end, a.updated_at), a.id
+			LIMIT :limit""", nativeQuery = true)
+	List<WaitingAppointment> oldestCompletedWithoutInvoice(@Param("limit") int limit);
+
+	@Query(value = """
+			SELECT count(*) FROM appointments a
+			WHERE a.status = 'COMPLETED'
+			  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.appointment_id = a.id AND i.status <> 'VOID')""", nativeQuery = true)
+	long countCompletedWithoutInvoice();
+
+	// How many appointments were held (confirmed or completed) in each week (Monday to Sunday in Colombo) from `from` up to but not
+	// including `to`. Weeks with none are not rows.
+	interface WeekCount {
+
+		java.time.LocalDate getWeek();
+
+		long getTotal();
+
+	}
+
+	@Query(value = """
+			SELECT CAST(date_trunc('week', a.confirmed_start AT TIME ZONE 'Asia/Colombo') AS date) AS week, count(*) AS total
+			FROM appointments a
+			WHERE a.status IN ('CONFIRMED', 'COMPLETED') AND a.confirmed_start >= :from AND a.confirmed_start < :to
+			GROUP BY 1 ORDER BY 1""", nativeQuery = true)
+	List<WeekCount> heldByWeek(@Param("from") Instant from, @Param("to") Instant to);
+
 }

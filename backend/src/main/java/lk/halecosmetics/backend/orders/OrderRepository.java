@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
+import java.util.List;
+import org.springframework.data.repository.query.Param;
 
 public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecificationExecutor<Order> {
 
@@ -50,5 +52,101 @@ public interface OrderRepository extends JpaRepository<Order, Long>, JpaSpecific
 	// two customers order at the same moment, and never takes one back. That is why order numbers are unique.
 	@Query(value = "SELECT nextval('order_no_seq')", nativeQuery = true)
 	long nextOrderNumber();
+
+	// ---- What the owner's overview reads (read-only) ------------------------------------------------------------------------------------
+
+	// An order as a row of the "needs you now" lists: who it is for, what it comes to, and since when it has been in this step.
+	interface WaitingOrder {
+
+		Long getId();
+
+		String getOrderNo();
+
+		String getCustomerName();
+
+		java.math.BigDecimal getTotal();
+
+		String getFulfilment();
+
+		String getStatus();
+
+		java.time.Instant getSince();
+
+	}
+
+	// The orders in one status, the longest waiting first (placed, for a new order).
+	@Query(value = """
+			SELECT o.id AS id, o.order_no AS orderNo, c.full_name AS customerName, o.total AS total, o.fulfilment_type AS fulfilment,
+			       o.status AS status, o.created_at AS since
+			FROM orders o JOIN customers c ON c.id = o.customer_id
+			WHERE o.status = :status
+			ORDER BY o.created_at, o.id
+			LIMIT :limit""", nativeQuery = true)
+	List<WaitingOrder> oldestWithStatus(@Param("status") String status, @Param("limit") int limit);
+
+	// The orders that are Ready or Dispatched and not yet Completed, the longest in that step first.
+	@Query(value = """
+			SELECT o.id AS id, o.order_no AS orderNo, c.full_name AS customerName, o.total AS total, o.fulfilment_type AS fulfilment,
+			       o.status AS status, COALESCE(o.ready_at, o.dispatched_at, o.created_at) AS since
+			FROM orders o JOIN customers c ON c.id = o.customer_id
+			WHERE o.status IN ('READY', 'DISPATCHED')
+			ORDER BY COALESCE(o.ready_at, o.dispatched_at, o.created_at), o.id
+			LIMIT :limit""", nativeQuery = true)
+	List<WaitingOrder> oldestInProgress(@Param("limit") int limit);
+
+	@Query(value = "SELECT count(*) FROM orders WHERE status IN ('READY', 'DISPATCHED')", nativeQuery = true)
+	long countInProgress();
+
+	// Completed orders that have no live (not void) invoice, so the sales figures would leave them out.
+	@Query(value = """
+			SELECT o.id AS id, o.order_no AS orderNo, c.full_name AS customerName, o.total AS total, o.fulfilment_type AS fulfilment,
+			       o.status AS status, COALESCE(o.completed_at, o.updated_at) AS since
+			FROM orders o JOIN customers c ON c.id = o.customer_id
+			WHERE o.status = 'COMPLETED'
+			  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.order_id = o.id AND i.status <> 'VOID')
+			ORDER BY COALESCE(o.completed_at, o.updated_at), o.id
+			LIMIT :limit""", nativeQuery = true)
+	List<WaitingOrder> oldestCompletedWithoutInvoice(@Param("limit") int limit);
+
+	@Query(value = """
+			SELECT count(*) FROM orders o
+			WHERE o.status = 'COMPLETED'
+			  AND NOT EXISTS (SELECT 1 FROM invoices i WHERE i.order_id = o.id AND i.status <> 'VOID')""", nativeQuery = true)
+	long countCompletedWithoutInvoice();
+
+	// How many orders were placed in each week (Monday to Sunday in Colombo) from `from` up to but not including `to`; cancelled orders
+	// are not counted. Weeks with none are not rows.
+	interface WeekCount {
+
+		java.time.LocalDate getWeek();
+
+		long getTotal();
+
+	}
+
+	@Query(value = """
+			SELECT CAST(date_trunc('week', o.created_at AT TIME ZONE 'Asia/Colombo') AS date) AS week, count(*) AS total
+			FROM orders o
+			WHERE o.status <> 'CANCELLED' AND o.created_at >= :from AND o.created_at < :to
+			GROUP BY 1 ORDER BY 1""", nativeQuery = true)
+	List<WeekCount> placedByWeek(@Param("from") java.time.Instant from, @Param("to") java.time.Instant to);
+
+	// Where the orders stand: every order that is still open (Placed, Confirmed, Ready, Dispatched), and the ones finished (Completed or
+	// Cancelled) since `since`, counted by status.
+	interface StatusCount {
+
+		String getStatus();
+
+		long getTotal();
+
+	}
+
+	@Query(value = """
+			SELECT o.status AS status, count(*) AS total
+			FROM orders o
+			WHERE o.status IN ('PLACED', 'CONFIRMED', 'READY', 'DISPATCHED')
+			   OR COALESCE(o.completed_at, o.cancelled_at, o.created_at) >= :since
+			GROUP BY o.status""", nativeQuery = true)
+	List<StatusCount> countByStatusSince(@Param("since") java.time.Instant since);
 
 }

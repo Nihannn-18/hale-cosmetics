@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 // The owner's reports. Everything under /api/v1/admin/** needs the OWNER role (see SecurityConfig). Thin on purpose: read the
 // parameters, call ReportService. Read-only, and there are only purchase reports: no endpoint for usage, cost of goods, sales or
-// profit exists (rules R5 and R6).
+// profit exists here (rules R5 and R6). The sales figures are the overview's (OverviewController, /api/v1/admin/overview).
 @RestController
 @RequestMapping("/api/v1/admin/reports")
 public class AdminReportController {

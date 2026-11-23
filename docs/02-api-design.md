@@ -604,6 +604,25 @@ Decided 2026-11-19 (phase 6, pull request 8, the overview). Owner only (a guest 
 - **Counts and one amount, nothing more**: no profit, cost or sales figure (R6), and no list. The page reads the details from the endpoints that already exist: the calendar for today, the low-stock list, and the order, appointment and invoice lists.
 - **Five small queries**, however much the shop holds; a test checks the number does not grow.
 
+## 14b. Overview figures (Owner)
+
+Decided 2026-11-23 (the owner asked for her revenue and for everything that needs her, on the Overview). Five read-only endpoints under `/api/v1/admin/overview`, owner only (a guest gets `401`, a customer `403`), nothing can be changed through them. Every figure is a count or a total worked out by the database from the tables themselves, in a fixed number of queries; money is a string with two decimals. No profit, margin, cost-of-goods or usage figure exists in any of them (R5, R6); sales are the totals stored on the invoices (R7).
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /admin/overview/attention` | What needs the owner now: eight groups, each `{ count, items }` with the first five, the longest waiting first |
+| `GET /admin/overview/sales?year=` | Invoiced sales by month for a year (this one when left out), split products and treatments, with what was received; and this month and last month |
+| `GET /admin/overview/best-sellers?month=YYYY-MM&size=` | The lines that sold best in a month (5 by default, 1 to 10) |
+| `GET /admin/overview/activity?weeks=` | Orders placed and appointments held per week, 8 weeks by default (1 to 26), the current week last |
+| `GET /admin/overview/order-status` | Orders counted by status |
+
+- **Attention** (`appointmentRequests`, `ordersToConfirm`, `appointmentsToComplete`, `ordersInProgress`, `unpaidInvoices`, `notInvoiced`, `lowMaterials`, `outOfStockProducts`). Requests are `REQUESTED` appointments (waiting since they were sent); new orders are `PLACED` ones; appointments to complete are `CONFIRMED` ones whose end has passed (so a consultation's outcome is never forgotten, R1); orders in progress are `READY` or `DISPATCHED` (since they reached that step); `unpaidInvoices` is `{ count, amountOutstanding, items }` of the live invoices that still owe something, oldest issue date first, each with its `balance` (the same count and amount as the summary, R4); `notInvoiced` is completed orders and completed appointments that have no live (not void) invoice, so the sales figures are never quietly incomplete; `lowMaterials` is the low-stock list; `outOfStockProducts` is products on the shop (`active`) that are out of stock. A group's `count` is how many there are in all, `items` is cut at five.
+- **Sales.** A sale is a live (not `VOID`) invoice, counted in the month of its issue date: `products` are invoices raised from an order, `treatments` invoices raised from an appointment (a consultation or a treatment), `total` their sum. An invoice is a sale and not a payment (R4), so `received` is separate: the payments the owner recorded, by the day they were made, on live invoices. `thisMonth` and `lastMonth` are always the current and previous months in Colombo, whatever `year` is.
+- **Best sellers.** The lines of live invoices issued in the month, added up by the name copied onto the line (R7), biggest amount first; `kind` is `PRODUCT` or `TREATMENT`. An order's delivery fee is a line of its own on the invoice and is left out.
+- **Activity.** Weeks run Monday to Sunday in Colombo. `orders` are placed orders that were not cancelled, `appointments` are `CONFIRMED` or `COMPLETED` ones by the time they were confirmed for. Weeks with none are there with zeros.
+- **Order status.** Every order still open (`PLACED`, `CONFIRMED`, `READY`, `DISPATCHED`) whatever its age, and the finished ones (`COMPLETED`, `CANCELLED`) only for the last 30 days (`finishedDays`).
+- A year outside 2000 to 2100, a month that is not `YYYY-MM`, a `size` outside 1 to 10 and `weeks` outside 1 to 26 are `400`, never guessed.
+
 ## 15. Operations
 
 | Path | Purpose |
@@ -623,8 +642,8 @@ Decided 2026-11-19 (phase 7, pull request 4). springdoc-openapi 3.2.0 writes the
 | R3 | `POST /admin/appointments/{id}/confirm`, `/reschedule` | Overlap fails, adjacent times pass, concurrent confirms cannot both succeed |
 | R4 | `POST /admin/invoices/{id}/payments` | Partial then full payment; overpayment rejected |
 | R5 | `GET /admin/reports/purchases*` | Totals equal the sum of purchases by month and material; no usage data |
-| R6 | All report and dashboard endpoints | No endpoint returns profit |
-| R7 | `POST /orders`, `POST /admin/invoices` | Tampered client total ignored; later price change does not alter existing orders or invoices |
+| R6 | All report and dashboard endpoints, `GET /admin/overview/*` | No endpoint returns profit; the overview's sales are invoiced totals, never margin or net |
+| R7 | `POST /orders`, `POST /admin/invoices`, `GET /admin/overview/sales`, `/best-sellers` | Tampered client total ignored; later price change does not alter existing orders or invoices, nor the sales already counted |
 
 ## 17. Security matrix
 
