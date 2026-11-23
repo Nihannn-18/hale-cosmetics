@@ -29,13 +29,13 @@ Knowing these avoids most surprises.
 
 ## Adding a product
 
-1. **Products**, then **New product**.
-2. Fill in **Name**, **Size** (for example `15 ml`), **Category**, **Packaging**, **Price (LKR)** (just the number, for example `2400`), **Description** and **How to use**.
-3. To add a photo, choose the file (JPG, PNG or WebP, up to 5 MB) and write a short **Photo description** (it is read out to people who cannot see the picture). Without a photo, the website draws a neat bottle for the product.
-4. **In stock** is on when you can sell it; switch it off when you run out and the website shows "Out of stock". **Active on the website** is on when customers can see the product; switch it off to hide it without deleting it.
-5. **Save product**. It is on the shop straight away.
+1. **Products**, then **Add a product**.
+2. Fill in **Name**, **Category**, **Size** (for example `15 ml`), **Price (Rs.)** (just the number, for example `2400`), **Packaging**, **Benefit line** (one plain sentence about what it is, with no promise of a result) and **How to use**.
+3. Under **The photograph**, choose the file (JPG, PNG or WebP, up to 5 MB; portrait, 3 wide to 4 tall, at least 1200 px on the short side) and write the **Photo description**: it is read out to people who cannot see the picture, and the form will not save a photograph without one. The preview shows how the shop will cut it, and if the picture is not 3:4 the page says so (you can still save it). **Shooting the photograph** is the short guide. Without a photograph, the website draws a neat bottle for the product. To change a photograph, press **Replace the photograph**; its description is saved with the file, so it changes then.
+4. **In stock** is on when you can sell it; switch it off when you run out and the website shows "Out of stock". **Show on the shop** is on when customers can see the product; switch it off to hide it without deleting it.
+5. **Add the product**. It is on the shop straight away.
 
-To change a product (price, photo, wording), open it from **Products**, change it and **Save product** again.
+To change a product (price, photo, wording), open it from **Products**, change it and **Save changes**. The pills above the list (**All**, **On the shop**, **Hidden**, **Out of stock**) show each group, and **Photo** says which products have your own photograph (**Yours**) and which still have the drawn bottle (**Missing**).
 
 ## Handling an order
 
@@ -102,7 +102,7 @@ You can invoice an order and a completed appointment (a consultation or treatmen
 
 ## Services (treatments)
 
-**Services** is the list on the website's Treatments page. **New service** or open one to change its **Name**, **Description**, **Price (LKR)**, **Duration (minutes)** and **Kind** (treatment or consultation); **Active on the website** hides one without deleting it. The consultation is also a service: change its price here.
+**Services** is the list on the website's Treatments page. **Add a service** or open one to change its **Name**, **Duration (minutes)**, **Price (Rs.)** and **What this treatment is**. **Kind** says whether it is a treatment (a consultation always comes first) or the consultation itself; **Offer this treatment** takes one off the site without deleting it (its page then shows the withdrawn state, and appointments already booked stay as they are). The consultation is also a service: change its price here.
 
 ## Customers
 

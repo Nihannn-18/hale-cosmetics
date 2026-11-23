@@ -269,5 +269,17 @@ describe("ProductFrame", () => {
       expect(failed).toMatch(/<span[^>]*glass-photo[^>]*>Picture could not load<\/span>/);
       expect(failed).toContain("bottom-3 left-3");
     });
+
+    it("leaves the chips to the main frame when it is only a preview crop, which is too small to hold them", () => {
+      const crop = (props: Partial<Parameters<typeof ProductFrameView>[0]>) =>
+        renderToStaticMarkup(
+          <ProductFrameView name="Charcoal Soap" packaging="SOAP" imageUrl="/uploads/gone.jpg" failed onFail={() => {}} ratio="1:1" outOfStock {...props} />,
+        );
+
+      expect(crop({})).toContain("Picture could not load");
+      expect(crop({})).toContain("Out of stock");
+      expect(crop({ chips: false })).not.toContain("Picture could not load");
+      expect(crop({ chips: false })).not.toContain("Out of stock");
+    });
   });
 });

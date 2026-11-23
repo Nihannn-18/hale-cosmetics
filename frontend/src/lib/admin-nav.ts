@@ -26,8 +26,10 @@ export function adminTitle(pathname: string): string {
   if (pathname === "/admin/orders") return "Orders";
   if (pathname.startsWith("/admin/orders/")) return "Order";
   if (pathname === "/admin/products") return "Products";
+  if (pathname === "/admin/products/new") return "A new product";
   if (pathname.startsWith("/admin/products/")) return "Product";
   if (pathname === "/admin/services") return "Services";
+  if (pathname === "/admin/services/new") return "A new service";
   if (pathname.startsWith("/admin/services/")) return "Service";
   if (pathname === "/admin/materials") return "Raw materials";
   if (pathname === "/admin/invoices") return "Invoices";

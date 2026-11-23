@@ -66,7 +66,7 @@ describe("the dashboard's loaders", () => {
 
     const result = await loadAdminProducts();
 
-    expect(result).toEqual({ status: "ready", products: [product] });
+    expect(result).toEqual({ status: "ready", products: [product], totalItems: 1 });
     expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8080/api/v1/admin/products?size=100");
     expect((fetchMock.mock.calls[0][1]?.headers as Record<string, string>).Cookie).toBe("hale_session=the-token");
   });

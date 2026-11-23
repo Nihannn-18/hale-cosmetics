@@ -85,7 +85,7 @@ start() {
       SITE_ORIGIN="http://localhost:$SITE_PORT" \
       JWT_SECRET="e2e-only-signing-key-e2e-only-signing-key-e2e-only" \
       OWNER_EMAIL="owner@e2e.test" OWNER_PASSWORD="e2e-owner-pass-123" \
-      DELIVERY_FLAT_FEE="450" \
+      DELIVERY_FLAT_FEE="450" IMAGES_PUBLIC_BASE_URL="http://localhost:$API_PORT/media" \
       BANK_NAME="E2E Test Bank" BANK_ACCOUNT_NAME="HALE E2E Account" BANK_ACCOUNT_NUMBER="000 111 2222" \
       BUSINESS_ADDRESS="No. 12, Galle Road | Colombo 03" BUSINESS_EMAIL="hello@e2e.test" \
       BUSINESS_HOURS="Monday - Friday = 9.00 - 18.00 | Sunday = Closed" \

@@ -27,6 +27,9 @@ type ViewProps = {
   outOfStock?: boolean;
   // The name is written beside the picture, so a screen reader does not need it said again.
   decorative?: boolean;
+  // The chips in its corners (Out of stock, Picture could not load). A crop that is only a preview, such as the round and square ones beside
+  // the dashboard's photograph field, is too small to hold them and leaves them to the main frame.
+  chips?: boolean;
   // Carries the name that morphs into the product page's picture. Only a real photograph has anything to morph.
   morph?: boolean;
   // The picture could not load, so the plate stands in.
@@ -53,6 +56,7 @@ export function ProductFrameView({
   thumb,
   outOfStock = false,
   decorative = false,
+  chips = true,
   morph = false,
   failed,
   onFail,
@@ -92,7 +96,7 @@ export function ProductFrameView({
         </div>
       )}
 
-      {thumb ? null : (
+      {thumb || !chips ? null : (
         <>
           {outOfStock ? <span className={`${CHIP} left-3 top-3 h-[30px] px-3.5 text-[12px]`}>Out of stock</span> : null}
           {imageUrl && failed ? <span className={`${CHIP} bottom-3 left-3 h-7 px-3 text-[12px]`}>Picture could not load</span> : null}

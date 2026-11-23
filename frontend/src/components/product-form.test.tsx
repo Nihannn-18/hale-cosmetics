@@ -2,9 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { ProductForm } from "@/components/product-form";
-import { ServiceForm } from "@/components/service-form";
-import { SelectField, TextAreaField, Toggle } from "@/components/form-controls";
-import type { AdminCategory, AdminProduct, AdminService } from "@/lib/admin-types";
+import type { AdminCategory } from "@/lib/admin-types";
+import { aProduct } from "@/lib/catalogue-fixtures";
 
 vi.mock("next/navigation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/navigation")>()),
@@ -16,124 +15,185 @@ const categories: AdminCategory[] = [
   { id: 2, name: "Hair", sortOrder: 6 },
 ];
 
-const product: AdminProduct = {
-  id: 4, name: "Alpha Arbutin Serum", description: "A light serum.", howToUse: "Two drops.", sizeLabel: "15 ml",
-  price: "2000.00", categoryId: 1, categoryName: "Serums", packagingType: "DROPPER", imageUrl: null, imageAlt: null,
-  inStock: true, active: false,
-};
+const form = (product?: Parameters<typeof aProduct>[0] | null) =>
+  renderToStaticMarkup(<ProductForm categories={categories} product={product === undefined || product === null ? undefined : aProduct(product)} />);
 
-describe("ProductForm", () => {
-  it("asks for the design's fields, plus packaging and how to use, with the category choices", () => {
-    const html = renderToStaticMarkup(<ProductForm categories={categories} />);
+// The owner's product form (Admin-v2-Catalogue): what it is and the photograph on the left, stock and the shop, the shooting guide and the buttons on
+// the right.
+describe("ProductForm, the page", () => {
+  it("has a way back to the list", () => {
+    expect(form()).toMatch(/<a [^>]*href="\/admin\/products"[^>]*><svg[^>]*aria-hidden="true"[^>]*><path[^>]*><\/path><\/svg>Products<\/a>/);
+  });
 
-    for (const label of ["Name", "Size", "Category", "Packaging", "Price (LKR)", "Description", "How to use", "Product photo"]) {
-      expect(html).toContain(`>${label}<`);
-    }
+  // The dashboard's top bar already has the page's h1, so the record's name is an h2 and the cards' titles h3: one h1 per page.
+  it("titles a new product A new product with an h2, never a second h1", () => {
+    const html = form();
+
+    expect(html).toMatch(/<h2 class="[^"]*text-\[26px\][^"]*font-semibold[^"]*">A new product<\/h2>/);
+    expect(html).not.toContain("<h1");
+  });
+
+  it("titles an existing product by its name", () => {
+    expect(form({ name: "Alpha Arbutin Serum" })).toMatch(/<h2 [^>]*>Alpha Arbutin Serum<\/h2>/);
+  });
+
+  it("has the four cards in the board's order, each titled with an h3", () => {
+    const html = form();
+    const titles = ["What it is", "The photograph", "Stock and the shop", "Shooting the photograph"].map((title) => html.indexOf(`<h3 class="text-[15px] font-semibold">${title}</h3>`));
+
+    expect(titles.every((position) => position > -1)).toBe(true);
+    expect([...titles].sort((a, b) => a - b)).toEqual(titles);
+  });
+
+  it("has two columns that become one below 1100 px of the page", () => {
+    const html = form();
+
+    expect(html).toContain("grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]");
+    expect(html).toContain("@max-[1100px]/page:grid-cols-1");
+  });
+});
+
+describe("ProductForm, What it is", () => {
+  it("asks for the board's fields, plus the packaging the API needs, in boxed 42 px fields", () => {
+    const html = form();
+
+    for (const label of ["Name", "Category", "Size", "Price (Rs.)", "Packaging", "Benefit line", "How to use"]) expect(html, label).toContain(`>${label}</label>`);
+    expect(html).toContain('placeholder="As it appears on the shop"');
+    expect(html).toContain('placeholder="15 ml, 50 g"');
+    expect(html).toContain('placeholder="One plain sentence. No result and no medical claim."');
+    expect(html).toContain('placeholder="Two or three short lines."');
+    expect(html).toContain("h-[42px]");
+    expect(html).not.toContain(">Description</label>");
+  });
+
+  it("explains the benefit line, the price and the packaging", () => {
+    const html = form();
+
+    expect(html).toContain("This is the line under the price on the product page. Keep it factual: what it is, not what it will do.");
+    expect(html).toContain("In rupees, for example 2000 or 1750.50.");
+    expect(html).toContain("Draws the product plate until a photograph is added.");
+  });
+
+  it("offers the categories and the packaging types", () => {
+    const html = form();
+
     expect(html).toContain(">Serums<");
     expect(html).toContain(">Hair<");
+    expect(html).toContain(">Choose a category<");
     expect(html).toContain(">Dropper bottle (serums)<");
-    expect(html).toContain(">Save product<");
-    expect(html).toContain(">Cancel<");
+    expect(html).toContain(">Choose how it is packaged<");
   });
 
-  it("starts a new product titled New product, in stock and active", () => {
-    const html = renderToStaticMarkup(<ProductForm categories={categories} />);
+  it("opens an existing product with its own values", () => {
+    const html = form({ name: "Alpha Arbutin Serum", price: "2000.00", sizeLabel: "15 ml", description: "A light serum.", howToUse: "Two drops." });
 
-    expect(html).toContain(">New product<");
-    expect(html.match(/role="switch" aria-checked="true"/g)).toHaveLength(2);
-  });
-
-  // The dashboard's top bar already has the page's h1 ("Product"), so the form's own title is an h2: one h1 per page.
-  it("titles the form with an h2, never a second h1", () => {
-    const html = renderToStaticMarkup(<ProductForm categories={categories} />);
-
-    expect(html).toMatch(/<h2 [^>]*>New product<\/h2>/);
-    expect(html).not.toContain("<h1");
-  });
-
-  it("opens an existing product with its own values, switched off where it is", () => {
-    const html = renderToStaticMarkup(<ProductForm categories={categories} product={product} />);
-
-    expect(html).toContain(">Alpha Arbutin Serum<");
+    expect(html).toContain('value="Alpha Arbutin Serum"');
     expect(html).toContain('value="2000.00"');
     expect(html).toContain('value="15 ml"');
-    expect(html).toContain('aria-checked="false"');
+    expect(html).toContain('value="A light serum."');
+    expect(html).toContain(">Two drops.</textarea>");
+  });
+});
+
+describe("ProductForm, Stock and the shop", () => {
+  it("has two switches, In stock and Show on the shop, both on for a new product", () => {
+    const html = form();
+
+    expect(html.match(/role="switch" aria-checked="true"/g)).toHaveLength(2);
+    expect(html).toContain('aria-label="In stock"');
+    expect(html).toContain('aria-label="Show on the shop"');
   });
 
-  it("shows the photo guidance, the accepted types and the plate until a photo is uploaded", () => {
-    const html = renderToStaticMarkup(<ProductForm categories={categories} />);
+  it("keeps the two switches apart: In stock off with the product still on the shop, and the other way round", () => {
+    const state = (html: string, label: string) => html.match(new RegExp(`aria-checked="(true|false)"[^>]*aria-label="${label}"`))?.[1];
+    const soldOut = form({ inStock: false, active: true });
+    const hiddenButInStock = form({ inStock: true, active: false });
 
-    expect(html).toContain("Drop a photo here, or browse");
-    expect(html).toContain("Square, at least 1200 × 1200.");
-    expect(html).toContain("JPG, PNG or WebP, up to 5 MB.");
-    expect(html).toContain("Until");
-    expect(html).toContain('data-packaging="jar"');
+    expect([state(soldOut, "In stock"), state(soldOut, "Show on the shop")]).toEqual(["false", "true"]);
+    expect([state(hiddenButInStock, "In stock"), state(hiddenButInStock, "Show on the shop")]).toEqual(["true", "false"]);
+  });
+
+  it("shows a switch off where the product is", () => {
+    const html = form({ inStock: false, active: false });
+
+    expect(html.match(/role="switch" aria-checked="false"/g)).toHaveLength(2);
+  });
+
+  it("says what each switch does, and what the shop does with a product that is not in stock", () => {
+    const html = form();
+
+    expect(html).toContain("On when you can sell it. Off shows it with an Out of stock chip.");
+    expect(html).toContain("Off hides it from customers without deleting it.");
+    expect(html).toContain("When a product is not in stock the shop shows it with an Out of stock chip rather than hiding it, so customers can still see it exists.");
+  });
+
+  it("asks for no stock count: v1 keeps only whether a product is in stock", () => {
+    const html = form();
+
+    expect(html).not.toContain("In stock</label>");
+    expect(html).not.toMatch(/name="stock/);
+  });
+});
+
+describe("ProductForm, the photograph", () => {
+  it("is the drop box for a product with no photograph, and Missing", () => {
+    const html = form();
+
+    expect(html).toContain("Drop a photograph here, or choose a file");
+    expect(html).toContain(">Missing<");
     expect(html).toContain('accept="image/jpeg,image/png,image/webp"');
-    expect(html).toContain("Photo description");
   });
 
-  it("shows the product's current photo, not the plate, when it has one", () => {
-    const withPhoto = { ...product, imageUrl: "http://localhost:8080/media/products/a.png", imageAlt: "An amber bottle" };
-
-    const html = renderToStaticMarkup(<ProductForm categories={categories} product={withPhoto} />);
+  it("shows the product's own photograph in the shop's crops, with its description locked until it is replaced", () => {
+    const html = form({ imageUrl: "http://localhost:8080/media/products/a.png", imageAlt: "An amber bottle" });
 
     expect(html).toContain('src="http://localhost:8080/media/products/a.png"');
-    expect(html).toContain('alt="An amber bottle"');
+    expect(html).toContain("3:4 — the shop frame");
+    expect(html).toContain('value="An amber bottle"');
+    expect(html).toMatch(/<input [^>]*readOnly=""/);
+    expect(html).toContain("Replace the photograph");
+    expect(html).not.toContain("Drop a photograph here");
   });
 });
 
-describe("ServiceForm", () => {
-  const service: AdminService = {
-    id: 2, name: "Hydra Facial", description: "A treatment.", price: "15000.00", durationMinutes: 60, kind: "TREATMENT", active: true,
-  };
+describe("ProductForm, Shooting the photograph", () => {
+  it("has the board's five lines and its note about stock photographs", () => {
+    const html = form();
 
-  it("asks for name, description, price, minutes, kind and whether it is active", () => {
-    const html = renderToStaticMarkup(<ServiceForm />);
-
-    for (const label of ["Name", "Description", "Price (LKR)", "Duration (minutes)", "Kind"]) {
-      expect(html).toContain(`>${label}<`);
+    for (const line of [
+      "Portrait, 3 wide to 4 tall. Turn the phone upright.",
+      "Daylight from one side. No flash, no ring light.",
+      "The cream set, with the bottle left and the box right.",
+      "Leave a hand’s width of space above and below the product.",
+      "Do not add text, borders, stickers or a logo in the picture.",
+    ]) {
+      expect(html, line).toContain(`<li>${line}</li>`);
     }
-    expect(html).toContain(">Treatment<");
-    expect(html).toContain(">Consultation<");
-    expect(html).toContain("Active on the website");
-    expect(html).toContain(">New service<");
-    expect(html).toMatch(/<h2 [^>]*>New service<\/h2>/);
-    expect(html).not.toContain("<h1");
-    expect(html).toContain(">Save service<");
-  });
-
-  it("opens an existing service with its values", () => {
-    const html = renderToStaticMarkup(<ServiceForm service={service} />);
-
-    expect(html).toContain(">Hydra Facial<");
-    expect(html).toContain('value="60"');
-    expect(html).toContain('value="15000.00"');
+    expect(html).toContain("The shop grades every stock photograph it holds, but never yours. What you shoot is what customers see.");
   });
 });
 
-describe("form controls", () => {
-  it("a switch says whether it is on to a screen reader", () => {
-    const on = renderToStaticMarkup(<Toggle label="In stock" checked onChange={() => {}} />);
-    const off = renderToStaticMarkup(<Toggle label="In stock" checked={false} onChange={() => {}} />);
+describe("ProductForm, the buttons", () => {
+  it("says Add the product for a new one and Save changes for an existing one, both beside Cancel", () => {
+    const fresh = form();
+    const existing = form({ id: 9 });
 
-    expect(on).toContain('role="switch"');
-    expect(on).toContain('aria-checked="true"');
-    expect(off).toContain('aria-checked="false"');
-    expect(on).toContain("bg-forest-500");
-    expect(off).not.toContain("bg-forest-500");
+    expect(fresh).toMatch(/<button [^>]*type="submit"[^>]*>Add the product<\/button>/);
+    expect(existing).toMatch(/<button [^>]*type="submit"[^>]*>Save changes<\/button>/);
+    for (const html of [fresh, existing]) expect(html).toMatch(/<a [^>]*href="\/admin\/products"[^>]*>Cancel<\/a>/);
   });
 
-  it("a select and a text area show a problem next to the field and tell a screen reader", () => {
-    const select = renderToStaticMarkup(
-      <SelectField label="Category" name="categoryId" error="Choose a category.">
-        <option value="">Choose</option>
-      </SelectField>,
-    );
-    const area = renderToStaticMarkup(<TextAreaField label="Description" name="description" error="Use 4000 characters or fewer." />);
+  it("draws Save as the ink pill that fills the row and Cancel white with a hairline, both 44 px", () => {
+    const html = form();
 
-    for (const html of [select, area]) {
-      expect(html).toContain('aria-invalid="true"');
-      expect(html).toContain('role="alert"');
-    }
+    const save = html.match(/<button [^>]*>Add the product<\/button>/)?.[0] ?? "";
+    const cancel = html.match(/<a [^>]*>Cancel<\/a>/)?.[0] ?? "";
+
+    for (const classes of ["h-action", "flex-1", "bg-ink", "text-paper"]) expect(save, classes).toContain(classes);
+    for (const classes of ["h-action", "border border-line-1", "bg-paper"]) expect(cancel, classes).toContain(classes);
+  });
+
+  it("shows no problem until the API or the form has one", () => {
+    expect(form()).not.toContain('role="alert"');
   });
 });

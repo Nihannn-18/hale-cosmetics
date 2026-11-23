@@ -4,28 +4,47 @@ import type { ComponentProps, ReactNode } from "react";
 // glass, a 2 px line grows from the centre of the field's edge when it has focus (that line is its focus indicator), and an error
 // fades in beneath the field and rises 4 px; nothing ever shakes. Each field takes the props of its HTML element, plus a label, an
 // optional hint and an error. A problem turns the label and the line clay, and a screen reader hears the message with the field.
-type Common = { label: string; error?: string; hint?: string };
+type Common = { label: ReactNode; error?: string; hint?: string };
 // `onDark` is for a field on dark glass (the owner's sign in card, Admin-v2-SignIn): white label, line and text, and the error in the pale
 // clay that holds 4.5 to 1 on the glass.
 type Dark = { onDark?: boolean };
+// `boxed` is the dashboard's form field (Admin-v2-Catalogue, Admin-v2-Materials, and the Record a payment dialog of Admin-v2-Billing): a 42 px box
+// with an 8 px corner, 72 percent white (so it lies on a glass dialog as the board draws it) and a hairline that turns ink on focus, a 12 px label
+// and a 12 px hint. The shop and the other dialogs keep the design system's underlined field.
+type Boxed = { boxed?: boolean };
 
-function labelClass(error: unknown, disabled: boolean | undefined, onDark = false): string {
+function labelClass(error: unknown, disabled: boolean | undefined, onDark = false, boxed = false): string {
+  if (boxed) return `block text-[12px] font-semibold leading-[18px] ${error ? "text-clay" : disabled ? "text-ink-disabled" : "text-ink-2"}`;
   if (onDark) return `block text-[13px] leading-[18px] font-semibold ${error ? "text-clay-glass" : "text-paper/80"}`;
   const colour = error ? "text-clay" : disabled ? "text-ink-disabled" : "text-ink-2";
   return `block t-label ${colour}`;
 }
 
-function Message({ id, error, hint, aside, onDark = false }: { id: string; error?: string; hint?: string; aside?: ReactNode; onDark?: boolean }) {
+function Message({
+  id,
+  error,
+  hint,
+  aside,
+  onDark = false,
+  boxed = false,
+}: {
+  id: string;
+  error?: string;
+  hint?: string;
+  aside?: ReactNode;
+  onDark?: boolean;
+  boxed?: boolean;
+}) {
   if (error) {
     return (
-      <p id={id} role="alert" className={`animate-rise mt-2 t-small ${onDark ? "text-clay-glass" : "text-clay"}`}>
+      <p id={id} role="alert" className={`animate-rise ${boxed ? "mt-1.5 text-[13px] leading-5" : "mt-2 t-small"} ${onDark ? "text-clay-glass" : "text-clay"}`}>
         {error}
       </p>
     );
   }
   if (!aside) {
     return hint ? (
-      <p id={id} className={`mt-2 t-small ${onDark ? "text-paper/74" : "text-ink-3"}`}>
+      <p id={id} className={`${boxed ? "mt-[5px] text-[12px] leading-[18px]" : "mt-2 t-small"} ${onDark ? "text-paper/74" : "text-ink-3"}`}>
         {hint}
       </p>
     ) : null;
@@ -52,9 +71,10 @@ export function TextField({
   flagged,
   mono = false,
   onDark = false,
+  boxed = false,
   id,
   ...input
-}: ComponentProps<"input"> & Common & Dark & { flagged?: boolean; mono?: boolean }) {
+}: ComponentProps<"input"> & Common & Dark & Boxed & { flagged?: boolean; mono?: boolean }) {
   const inputId = id ?? input.name;
   const invalid = Boolean(error) || Boolean(flagged);
   const line = onDark
@@ -65,21 +85,27 @@ export function TextField({
 
   return (
     <div>
-      <label htmlFor={inputId} className={labelClass(invalid, input.disabled, onDark)}>
+      <label htmlFor={inputId} className={labelClass(invalid, input.disabled, onDark, boxed)}>
         {label}
       </label>
-      <div className={`field-line mt-1.5 ${line}`}>
+      <div
+        className={
+          boxed
+            ? `mt-[5px] rounded-card border bg-paper/72 transition-colors duration-(--t-state) ease-linear ${invalid ? "border-clay" : "border-line-2 focus-within:border-ink"}`
+            : `field-line mt-1.5 ${line}`
+        }
+      >
         <input
           id={inputId}
           aria-invalid={invalid ? true : undefined}
           aria-describedby={describedBy(inputId ?? "", error, hint)}
-          className={`h-12 w-full bg-transparent t-body outline-none disabled:text-ink-disabled ${
+          className={`w-full bg-transparent outline-none disabled:text-ink-disabled ${boxed ? "h-[42px] px-3 text-[15px]" : "h-12 t-body"} ${
             onDark ? "text-paper placeholder:text-paper/60" : "text-ink placeholder:text-ink-3"
           } ${mono ? "font-ref [letter-spacing:0.02em]" : ""}`}
           {...input}
         />
       </div>
-      <Message id={`${inputId}-message`} error={error} hint={hint} onDark={onDark} />
+      <Message id={`${inputId}-message`} error={error} hint={hint} onDark={onDark} boxed={boxed} />
     </div>
   );
 }
@@ -90,23 +116,30 @@ export function TextAreaField({
   error,
   hint,
   counter,
+  boxed = false,
   id,
   ...area
-}: ComponentProps<"textarea"> & Common & { counter?: { length: number; max: number } }) {
+}: ComponentProps<"textarea"> & Common & Boxed & { counter?: { length: number; max: number } }) {
   const areaId = id ?? area.name;
 
   return (
     <div>
-      <label htmlFor={areaId} className={labelClass(error, area.disabled)}>
+      <label htmlFor={areaId} className={labelClass(error, area.disabled, false, boxed)}>
         {label}
       </label>
-      <div className={`field-line mt-1.5 rounded-card border ${error ? "border-clay" : "border-line-2"} px-3.5 py-3`}>
+      <div
+        className={
+          boxed
+            ? `mt-[5px] rounded-card border bg-paper/72 px-3 py-2.5 transition-colors duration-(--t-state) ease-linear ${error ? "border-clay" : "border-line-2 focus-within:border-ink"}`
+            : `field-line mt-1.5 rounded-card border ${error ? "border-clay" : "border-line-2"} px-3.5 py-3`
+        }
+      >
         <textarea
           id={areaId}
           rows={5}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(areaId ?? "", error, hint)}
-          className="w-full resize-y bg-transparent t-body text-ink outline-none placeholder:text-ink-3 disabled:text-ink-disabled"
+          className={`w-full resize-y bg-transparent text-ink outline-none placeholder:text-ink-3 disabled:text-ink-disabled ${boxed ? "text-[15px] leading-[23px]" : "t-body"}`}
           {...area}
         />
       </div>
@@ -114,6 +147,7 @@ export function TextAreaField({
         id={`${areaId}-message`}
         error={error}
         hint={hint}
+        boxed={boxed}
         aside={counter ? <span className="tabular-nums">{`${counter.length} / ${counter.max}`}</span> : undefined}
       />
     </div>
@@ -125,23 +159,30 @@ export function SelectField({
   label,
   error,
   hint,
+  boxed = false,
   id,
   children,
   ...select
-}: ComponentProps<"select"> & Common & { children: ReactNode }) {
+}: ComponentProps<"select"> & Common & Boxed & { children: ReactNode }) {
   const selectId = id ?? select.name;
 
   return (
     <div>
-      <label htmlFor={selectId} className={labelClass(error, select.disabled)}>
+      <label htmlFor={selectId} className={labelClass(error, select.disabled, false, boxed)}>
         {label}
       </label>
-      <div className={`field-line relative mt-1.5 h-12 rounded-card border ${error ? "border-clay" : "border-line-2"}`}>
+      <div
+        className={
+          boxed
+            ? `relative mt-[5px] h-[42px] rounded-card border bg-paper/72 transition-colors duration-(--t-state) ease-linear ${error ? "border-clay" : "border-line-2 focus-within:border-ink"}`
+            : `field-line relative mt-1.5 h-12 rounded-card border ${error ? "border-clay" : "border-line-2"}`
+        }
+      >
         <select
           id={selectId}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(selectId ?? "", error, hint)}
-          className="absolute inset-0 size-full appearance-none bg-transparent pl-3.5 pr-11 t-body text-ink outline-none disabled:text-ink-disabled"
+          className={`absolute inset-0 size-full appearance-none bg-transparent text-ink outline-none disabled:text-ink-disabled ${boxed ? "pl-3 pr-10 text-[15px]" : "pl-3.5 pr-11 t-body"}`}
           {...select}
         >
           {children}
@@ -161,7 +202,7 @@ export function SelectField({
           <path d="M6 9.5 12 15.5 18 9.5" />
         </svg>
       </div>
-      <Message id={`${selectId}-message`} error={error} hint={hint} />
+      <Message id={`${selectId}-message`} error={error} hint={hint} boxed={boxed} />
     </div>
   );
 }

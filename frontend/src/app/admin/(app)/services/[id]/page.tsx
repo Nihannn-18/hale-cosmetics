@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { LoadError } from "@/components/load-error";
+import { AdminLoadError } from "@/components/admin-load-error";
 import { ServiceForm } from "@/components/service-form";
 import { loadAdminService } from "@/lib/admin-load";
 import { parseProductId } from "@/lib/catalogue";
@@ -16,7 +16,7 @@ export default async function EditServicePage({ params }: PageProps<"/admin/serv
   const service = await loadAdminService(id);
   if (service.status === "missing") notFound();
   if (service.status !== "ready") {
-    return <LoadError title="We could not load this service.">Check your connection and try again.</LoadError>;
+    return <AdminLoadError title="We could not load this service" />;
   }
   return <ServiceForm service={service.service} />;
 }
