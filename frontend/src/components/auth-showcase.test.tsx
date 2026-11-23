@@ -3,21 +3,20 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { AuthShowcase, AuthShowcaseView } from "@/components/auth-showcase";
-import { BENEFITS, SLIDE_MS, SLOGAN, benefitFor, slotsFrom } from "@/lib/auth-showcase";
+import { BENEFITS, OWNER_CARDS, OWNER_SLIDE_SLOTS, SLIDE_MS, SLOGAN, cardFor, slotsFrom } from "@/lib/auth-showcase";
 import { findAll, type TreeElement } from "@/lib/test-tree";
 
-// The right-hand side of the customer's Log in and Create an account pages: the shop's photographs in a slow slideshow, the shop's line
-// over them, three glass cards (what an account is for) and the controls. The view is a plain function of what it is told, so these tests
-// walk it without a browser; the wrapper that keeps the state is checked in its first, server-drawn state.
-function view(overrides: Partial<Parameters<typeof AuthShowcaseView>[0]> = {}) {
+// The right-hand side of the customer's Log in and Create an account pages and of the owner's sign in: the shop's photographs in a slow
+// slideshow, the shop's line over them, three glass cards (what the page's door is for) and the dots. The view is a plain function of what
+// it is told, so these tests walk it without a browser; the wrapper that keeps the state is checked in its first, server-drawn state.
+function view(overrides: Partial<Parameters<typeof AuthShowcaseView>[0]> = {}): Parameters<typeof AuthShowcaseView>[0] {
   return {
+    kind: "customer",
     slots: slotsFrom(0),
     active: 0,
     loaded: 1,
     held: false,
-    userPaused: false,
     onSelect: () => {},
-    onTogglePause: () => {},
     onProgressEnd: () => {},
     ...overrides,
   };
@@ -134,12 +133,22 @@ describe("the three cards", () => {
 
   it("are dark glass, one each, and come in one after another 250 ms apart from 700 ms", () => {
     const out = html();
-    const list = out.slice(out.indexOf('aria-label="What an account gives you"'), out.indexOf('aria-label="Slideshow controls"'));
+    const list = out.slice(out.indexOf('aria-label="What an account gives you"'), out.indexOf('aria-label="Choose a photograph"'));
 
     expect(list.match(/glass-photo/g)).toHaveLength(3);
     expect(list).toContain("--delay:700ms");
     expect(list).toContain("--delay:950ms");
     expect(list).toContain("--delay:1200ms");
+  });
+
+  it("draw each of the customer's cards with its own icon: a box, a sparkle and a calendar", () => {
+    const out = html();
+    const list = out.slice(out.indexOf('aria-label="What an account gives you"'));
+    const [first, second, third] = list.split("<li").slice(1);
+
+    expect(first).toContain("M12 3 4 7.2v9.6L12 21l8-4.2V7.2L12 3Z");
+    expect(second).toContain("M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.3l-1.9-5.5L4.5 10.9 10.1 9 12 3.5Z");
+    expect(third).toContain("m9.2 15 2 2 3.8-3.8");
   });
 
   it("bring the phone's card in afresh with each photograph, by giving it a new key", () => {
@@ -164,9 +173,9 @@ describe("the three cards", () => {
 
     expect(out).toMatch(/<ul[^>]*class="[^"]*@max-\[900px\]\/page:hidden/);
     expect(phoneOut).toContain("@min-[900px]/page:hidden");
-    expect(phoneOut).toContain(benefitFor(1).title);
-    expect(phoneOut).not.toContain(benefitFor(0).title);
-    expect(renderToStaticMarkup(findAll(AuthShowcaseView(view({ active: 3 })) as unknown as TreeElement, (element) => element.props["data-phone-card"] !== undefined)[0])).toContain(benefitFor(0).title);
+    expect(phoneOut).toContain(cardFor(BENEFITS, 1).title);
+    expect(phoneOut).not.toContain(cardFor(BENEFITS, 0).title);
+    expect(renderToStaticMarkup(findAll(AuthShowcaseView(view({ active: 3 })) as unknown as TreeElement, (element) => element.props["data-phone-card"] !== undefined)[0])).toContain(cardFor(BENEFITS, 0).title);
   });
 
   it("never put more than three layers of glass on a screen: the phone's card and the wide cards are never both shown", () => {
@@ -178,8 +187,8 @@ describe("the three cards", () => {
     expect(out.match(/@min-\[900px\]\/page:hidden/g)!.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("are not glass over the controls: the dots and the pause button are plain, so the cards keep the three layers", () => {
-    const controls = labelled(AuthShowcaseView(view()) as unknown as TreeElement, "Slideshow controls");
+  it("are not glass over the dots: they are plain, so the cards keep the three layers", () => {
+    const controls = labelled(AuthShowcaseView(view()) as unknown as TreeElement, "Choose a photograph");
 
     expect(controls).toHaveLength(1);
     const out = renderToStaticMarkup(controls[0]);
@@ -196,13 +205,14 @@ describe("the controls", () => {
     const groups = findAll(AuthShowcaseView(view()) as unknown as TreeElement, (element) => element.props.role === "group");
 
     expect(groups).toHaveLength(1);
-    expect(groups[0].props["aria-label"]).toBe("Slideshow controls");
+    expect(groups[0].props["aria-label"]).toBe("Choose a photograph");
   });
 
-  it("are a pause button and one dot for each photograph, with names that say what they do", () => {
+  it("are one dot for each photograph with a name that says what it does, and no pause button", () => {
     const names = buttons().map((button) => button.props["aria-label"]);
 
-    expect(names).toEqual(["Pause the slideshow", "Show photograph 1 of 4", "Show photograph 2 of 4", "Show photograph 3 of 4", "Show photograph 4 of 4"]);
+    expect(names).toEqual(["Show photograph 1 of 4", "Show photograph 2 of 4", "Show photograph 3 of 4", "Show photograph 4 of 4"]);
+    expect(html()).not.toMatch(/[Pp]ause|[Pp]lay the slideshow/);
   });
 
   it("mark the dot of the photograph on show as current, and only that one", () => {
@@ -219,17 +229,6 @@ describe("the controls", () => {
     (dots[3].props.onClick as () => void)();
 
     expect(onSelect).toHaveBeenCalledWith(3);
-  });
-
-  it("pause and play the slideshow with one button whose name says which it will do", () => {
-    const onTogglePause = vi.fn();
-    const running = findAll(AuthShowcaseView(view({ onTogglePause })) as unknown as TreeElement, (element) => element.props["aria-label"] === "Pause the slideshow");
-    const paused = findAll(AuthShowcaseView(view({ userPaused: true })) as unknown as TreeElement, (element) => element.props["aria-label"] === "Play the slideshow");
-
-    (running[0].props.onClick as () => void)();
-
-    expect(onTogglePause).toHaveBeenCalledTimes(1);
-    expect(paused).toHaveLength(1);
   });
 
   it("draw a progress line in the dot on show only, which is what moves the slideshow on when it ends", () => {
@@ -253,7 +252,7 @@ describe("the controls", () => {
     expect(onProgressEnd).toHaveBeenCalledTimes(1);
   });
 
-  it("hold the line (and so the slideshow) while the visitor is reading, through a data attribute the line's CSS reads", () => {
+  it("hold the line (and so the slideshow) while the pointer rests on it or the keyboard is on a dot, through a data attribute the line's CSS reads", () => {
     expect(html({ held: true })).toContain('data-paused=""');
     expect(html({ held: false })).not.toContain("data-paused");
     const css = readFileSync("src/app/globals.css", "utf8");
@@ -262,11 +261,11 @@ describe("the controls", () => {
     expect(block).toContain("animation-play-state: paused");
   });
 
-  it("are 44 px across on a touch screen, which the 2 px line and the small pause button alone would not be", () => {
-    const out = renderToStaticMarkup(labelled(AuthShowcaseView(view()) as unknown as TreeElement, "Slideshow controls")[0]);
+  it("are 44 px across on a touch screen, which the 2 px line alone would not be", () => {
+    const out = renderToStaticMarkup(labelled(AuthShowcaseView(view()) as unknown as TreeElement, "Choose a photograph")[0]);
 
-    expect(out.match(/pointer-coarse:min-h-11/g)!.length).toBeGreaterThanOrEqual(5);
-    expect(out.match(/pointer-coarse:min-w-11/g)!.length).toBeGreaterThanOrEqual(5);
+    expect(out.match(/pointer-coarse:min-h-11/g)!.length).toBeGreaterThanOrEqual(4);
+    expect(out.match(/pointer-coarse:min-w-11/g)!.length).toBeGreaterThanOrEqual(4);
   });
 
   it("keep the pace the developer chose: 7 seconds a photograph", () => {
@@ -287,7 +286,7 @@ describe("the words stay readable over every photograph", () => {
   });
 
   it("draws the dots' lines at 70 percent white, which stays 3 to 1 against the darkened photograph", () => {
-    const controls = renderToStaticMarkup(labelled(AuthShowcaseView(view()) as unknown as TreeElement, "Slideshow controls")[0]);
+    const controls = renderToStaticMarkup(labelled(AuthShowcaseView(view()) as unknown as TreeElement, "Choose a photograph")[0]);
 
     expect(controls.match(/bg-paper\/70/g)).toHaveLength(4);
     expect(controls).not.toContain("bg-paper/50");
@@ -298,6 +297,66 @@ describe("the words stay readable over every photograph", () => {
 
     expect(out.match(/text-paper\/86/g)).toHaveLength(4);
     expect(out).not.toMatch(/text-paper\/(?:[1-7]\d|8[0-5])[ "]/);
+  });
+});
+
+describe("the owner's sign in", () => {
+  const owner = (overrides = {}) => renderToStaticMarkup(<AuthShowcaseView {...view({ kind: "owner", slots: slotsFrom(0, OWNER_SLIDE_SLOTS), ...overrides })} />);
+
+  it("shows the shop's line and the owner's three cards, in the developer's words, as a list named for what the dashboard is for", () => {
+    const out = owner();
+    const list = out.slice(out.indexOf('aria-label="What the dashboard is for"'));
+
+    expect(out).toContain(SLOGAN);
+    expect(list.match(/<li/g)).toHaveLength(3);
+    for (const card of OWNER_CARDS) {
+      expect(list).toContain(card.title);
+      expect(list).toContain(card.line);
+    }
+    expect(out).not.toContain("What an account gives you");
+    expect(out).not.toContain("Track your orders");
+  });
+
+  it("draws the three photographs, the ferns first, and three dots", () => {
+    const out = owner({ loaded: 3 });
+
+    expect(out.match(/data-slide=/g)).toHaveLength(3);
+    expect(out.indexOf("cta-ferns")).toBeLessThan(out.indexOf("hero-leaf-shadow"));
+    expect(out.indexOf("hero-leaf-shadow")).toBeLessThan(out.indexOf("treatment-facial"));
+    expect(out).not.toContain("intro-mask");
+    expect(out.match(/aria-label="Show photograph \d of 3"/g)).toHaveLength(3);
+  });
+
+  it("darkens the photographs under their words, to match the dark form beside them, and the customer's are not", () => {
+    expect(owner()).toContain('data-darken=""');
+    expect(owner()).toContain("bg-ink/40");
+    expect(html()).not.toContain("data-darken");
+  });
+
+  it("draws each of the owner's cards with its own icon: a calendar, a box and a flask", () => {
+    const out = owner();
+    const list = out.slice(out.indexOf('aria-label="What the dashboard is for"'));
+    const [first, second, third] = list.split("<li").slice(1);
+
+    expect(first).toContain("m9.2 15 2 2 3.8-3.8");
+    expect(second).toContain("M12 3 4 7.2v9.6L12 21l8-4.2V7.2L12 3Z");
+    expect(third).toContain("M9 3h6");
+    expect(third).not.toContain("m9.2 15");
+  });
+
+  it("changes the phone's one card with the photograph, going round the owner's three", () => {
+    const phone = (active: number) => renderToStaticMarkup(findAll(AuthShowcaseView(view({ kind: "owner", slots: slotsFrom(0, OWNER_SLIDE_SLOTS), active })) as unknown as TreeElement, (element) => element.props["data-phone-card"] !== undefined)[0]);
+
+    expect(phone(0)).toContain(OWNER_CARDS[0].title);
+    expect(phone(2)).toContain(OWNER_CARDS[2].title);
+    expect(phone(0)).not.toContain(OWNER_CARDS[1].title);
+  });
+
+  it("keeps three layers of glass at most and no pause button, as the customer's", () => {
+    const out = owner();
+
+    expect(out.match(/glass-photo/g)).toHaveLength(4);
+    expect(out).not.toMatch(/[Pp]ause/);
   });
 });
 
@@ -321,12 +380,12 @@ describe("the motion", () => {
 });
 
 describe("AuthShowcase, as the server draws it", () => {
-  it("opens on the first photograph, with the slogan, the cards and the controls, and nothing paused", () => {
+  it("opens on the first photograph, with the slogan, the cards and the dots, and nothing held", () => {
     const out = renderToStaticMarkup(<AuthShowcase />);
 
     expect(out).toContain(SLOGAN);
     expect(out).toContain("Track your orders");
-    expect(out).toContain('aria-label="Pause the slideshow"');
+    expect(out).toContain('aria-label="Show photograph 1 of 4"');
     expect(out).not.toContain("data-paused");
     expect(out.match(/data-slide=/g)).toHaveLength(1);
   });

@@ -751,11 +751,23 @@ Asked for by the developer after the redesign was merged: the right-hand side of
 | What it is | A slideshow of four stock photographs with the shop's line at the top and three floating glass cards telling a customer what an account gives them | Replaces the board's one still photograph and one line (`Public-v2-SignIn`), a team decision recorded here and in `docs/04` and `CLAUDE.md`; `design/` is not edited |
 | The words | The shop's line (the landing page's headline) and three cards: Track your orders, Request treatments, See every booking, each with a true second line (R1: a consultation recorded as suitable; R2: confirmed yet) | Nothing the app does not do is promised |
 | The photographs | The leaf-shadow wall, the clay mask, the facial and the ferns. Not the amber dropper (the developer's choice), the close-up of a face or the consultation room | Four pictures, calm behind words |
-| Motion | Calm and slow: 7 s a photograph, a 1.2 s cross-fade, a 5 percent drift, the words and cards rising in 800 ms. Reduced motion: none of it moves and every word is there at once | A 2.2.2 pause control (a button, and holding while a mouse rests on it or the keyboard is on a control) |
+| Motion | Calm and slow: 7 s a photograph, a 1.2 s cross-fade, a 5 percent drift, the words and cards rising in 800 ms. Reduced motion: none of it moves and every word is there at once | Held while a mouse rests on it or the keyboard is on a dot; **the pause button was removed on the same day at the developer's wish, from both pages** (see the owner's entry below for what that leaves open) |
 | Scope | Both pages, the form side's entrance and success moment, the phone banner (one card that changes with the photograph) and a pause button with dots | The old log in caption "A treatment request needs an account. A consultation does not." moves under the form |
 | Contrast | Measured over the brightest pixel of every photograph at three widths: the line 5.6 to 1 or better, the cards' words 5.5 or better, the dots' lines 3 or better. The first try (a weaker fade) measured 1.9 to 2.9 to 1 on the leaf-shadow wall, so the fade was strengthened and the dots made brighter | The journey measures it again (axe cannot read text over a photograph) |
 | Page weight | `performance.journey.ts` now loads both pages cold at 390 px after the slideshow has settled: 416 and 413 KB (scripts 224, styles 20, the four photographs 144, fonts 44), first paint about 50 ms on localhost; budgets 620 KB in all and 220 KB of pictures. Only the first photograph is fetched at first; the other three come 1.5 s after the page settles. A preload on the first photograph was tried and added 32 and 99 KB of pictures to the two pages, so it is left to the browser's own loading (Next's development warning about the largest paint remains in development only) | The slideshow costs about as much as the landing page's hero |
 | Not built | A "Forgot password" link (v1 sends no email), a count of anything, a testimonial | Out of v1 scope |
+
+### Decision log, owner sign in redesign, 2026-11-23
+
+Asked for by the developer straight after the customer pages merged: "the owner should also get a nice-looking UI consistent with the entire website". Settled in one round of questions.
+
+| Topic | Decision | Effect |
+| --- | --- | --- |
+| Layout | The customer pages' split frame, with the form on the dashboard's dark (#1A1A1A) | One family, and the owner's door cannot be taken for the customers' |
+| The showcase | The ferns, the leaf-shadow wall and the facial, darkened; the shop's line; three cards about the dashboard (Confirm appointments, Handle orders and invoices, Watch your raw materials) | No live figure is shown before sign in |
+| Extras | The entrance and the "Signed in" moment on the owner's button too, and a quiet "Back to the shop" link. Not chosen: a line about the two-hour session (the length is a server setting the page cannot read) | The owner's form has the customer form's button states |
+| **The pause button** | Removed from **both** pages, at the developer's wish ("there's no need for a pause button"). The slideshow still holds while a mouse rests on it or the keyboard is on a dot, and reduced motion runs no animation | **Decided by the developer on 2026-11-23, knowingly: keep it without a pause control.** WCAG 2.2.2 (level A) asks for a way to pause moving content that starts by itself and lasts over five seconds beside other content; without a button only the hold on hover and keyboard focus and reduced motion remain (a person on a touch screen cannot stop it). If the project's WCAG AA aim is ever meant strictly, a pause control, or a slideshow that stops after one round (which needs no button), should come back |
+| Replaces | The single dark glass card of redesign step 13 (`Admin-v2-SignIn`) | Recorded in `docs/04` and `CLAUDE.md`; `design/` is not edited |
 
 ## 3. Development workflow
 

@@ -65,6 +65,8 @@ const BUDGETS: Record<string, { total: number; script: number; image: number; fc
   // Measured on 2026-11-23 at 390 px: 416 and 413 KB (scripts 224, styles 20, pictures 144, fonts 44).
   "the customer's log in": { total: 620, script: 280, image: 220, fcp: 1000, lcp: 1500 },
   "creating an account": { total: 620, script: 280, image: 220, fcp: 1000, lcp: 1500 },
+  // The owner's sign in has three photographs and the dark frame. Measured on 2026-11-23 at 390 px: 385 KB (scripts 224, styles 20, pictures 116, fonts 44).
+  "the owner's sign in": { total: 580, script: 280, image: 180, fcp: 1000, lcp: 1500 },
 };
 
 const PAGES: [string, string, "public" | "owner", number?][] = [
@@ -76,6 +78,7 @@ const PAGES: [string, string, "public" | "owner", number?][] = [
   ["the owner's products", "/admin/products", "owner"],
   ["the customer's log in", "/account/login", "public", 2500],
   ["creating an account", "/account/register", "public", 2500],
+  ["the owner's sign in", "/admin/login", "public", 2500],
 ];
 
 let productId = 1;

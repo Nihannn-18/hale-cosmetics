@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { guestContext, phoneFor, runTag } from "./support";
+import { guestContext, phoneFor, runTag, signInAsOwner } from "./support";
 
-// The customer's Log in and Create an account pages: the form beside the showcase, a slow slideshow of the shop's photographs with the
-// shop's line at the top and three glass cards (components/auth-showcase.tsx, docs/04). This journey drives the real page: the slideshow
-// moves on by itself and holds when it is paused, when a mouse rests on it and when the keyboard is on a control; it does not move for
-// reduced motion and is still all there without scripts; on a phone it is the banner above the form with one card; and the words are
-// readable over every photograph. A person can still create an account and log in beside it.
+// The customer's Log in and Create an account pages and the owner's sign in: the form beside the showcase, a slow slideshow of the shop's
+// photographs with the shop's line at the top and three glass cards (components/auth-showcase.tsx, docs/04). This journey drives the real
+// pages: the slideshow moves on by itself and holds when a mouse rests on it and when the keyboard is on a dot (there is no pause button);
+// it does not move for reduced motion and is still all there without scripts; on a phone it is the banner above the form with one card; and
+// the words are readable over every photograph. A person can still create an account and log in beside it, and the owner can still sign in.
 //
 // The contrast is measured here because axe cannot read it: text over a photograph is "incomplete" to axe, never a failure. The words
 // are hidden, a picture is taken of the place where they sit, and the brightest pixel of it is compared with the colour of the words.
@@ -71,7 +71,7 @@ async function placesOfWords(page: Page) {
       slogan: around(root.querySelector("p")!),
       title: cards.map((card) => around(card.querySelectorAll("span.block")[0])),
       line: cards.map((card) => around(card.querySelectorAll("span.block")[1])),
-      dots: [...root.querySelectorAll('[role="group"] button')].slice(1).map((button) => {
+      dots: [...root.querySelectorAll('[role="group"] button')].map((button) => {
         const track = button.querySelector("span")!.getBoundingClientRect();
         return { x: track.left, y: track.top, width: track.width, height: track.height };
       }),
@@ -114,41 +114,37 @@ test("Create an account opens on another photograph than Log in, and keeps the c
   await context.close();
 });
 
-test("the slideshow holds when it is paused, when a mouse rests on it and when the keyboard is on a control", async ({ browser }) => {
+test("the slideshow holds while a mouse rests on it and while the keyboard is on a dot, and there is no pause button", async ({ browser }) => {
   const context = await guestContext(browser);
   const page = await context.newPage();
   await page.goto("/account/login");
   await expect(page.locator("[data-slide]")).toHaveCount(4);
 
-  // Running: the progress line's animation runs.
+  // Running: the progress line's animation runs, and nothing on the page says pause.
   expect((await progress(page)).playState).toBe("running");
-
-  // Paused by the button, which then says it will play; the line stands where it is, and runs again on Play.
-  await page.getByRole("button", { name: "Pause the slideshow" }).click();
-  await page.mouse.move(5, 5);
-  await expect(page.getByRole("button", { name: "Play the slideshow" })).toBeVisible();
-  const held = await progress(page);
-  expect(held.playState).toBe("paused");
-  await page.waitForTimeout(1200);
-  expect((await progress(page)).transform).toBe(held.transform);
-  await page.getByRole("button", { name: "Play the slideshow" }).click();
-  await page.mouse.move(5, 5);
-  await expect.poll(async () => (await progress(page)).playState).toBe("running");
+  await expect(page.getByRole("button", { name: /pause|play the slideshow/i })).toHaveCount(0);
 
   // Held while the mouse rests on the panel, and running again when it leaves.
   await page.locator('[style*="--showcase-ms"]').hover();
   await expect.poll(async () => (await progress(page)).playState).toBe("paused");
+  // A moment for the last frame before the pause to be drawn, then the line must stand still.
+  await page.waitForTimeout(300);
+  const held = await progress(page);
+  await page.waitForTimeout(1200);
+  expect((await progress(page)).transform).toBe(held.transform);
   await page.mouse.move(5, 5);
   await expect.poll(async () => (await progress(page)).playState).toBe("running");
 
-  // Held while the keyboard is on one of its controls.
+  // Held while the keyboard is on one of the dots, and running again when it leaves them.
   await page.getByLabel("Email").focus();
   for (let press = 0; press < 20; press++) {
     await page.keyboard.press("Tab");
-    if ((await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))) === "Pause the slideshow") break;
+    if (((await page.evaluate(() => document.activeElement?.getAttribute("aria-label"))) ?? "").startsWith("Show photograph")) break;
   }
-  await expect(page.getByRole("button", { name: "Pause the slideshow" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Show photograph 1 of 4" })).toBeFocused();
   await expect.poll(async () => (await progress(page)).playState).toBe("paused");
+  await page.getByLabel("Email").focus();
+  await expect.poll(async () => (await progress(page)).playState).toBe("running");
   await context.close();
 });
 
@@ -198,37 +194,45 @@ test("without scripts the first photograph, the line, the cards and the form are
   await context.close();
 });
 
-test("the words stay readable over every photograph, on a desktop and on a phone", async ({ browser }) => {
-  for (const viewport of [
-    { width: 1440, height: 900 },
-    { width: 1024, height: 800 },
-    { width: 390, height: 844 },
-  ]) {
-    const context = await browser.newContext({ baseURL: process.env.E2E_SITE_URL ?? "http://localhost:3200", reducedMotion: "reduce", viewport });
-    const page = await context.newPage();
-    await page.goto("/account/login");
-    await expect(page.locator("[data-slide]")).toHaveCount(4);
-    // The words and the dots' lines are taken away, to see only the picture and the glass behind them.
-    await page.addStyleTag({
-      content:
-        '[style*="--showcase-ms"] p, [style*="--showcase-ms"] li *, [style*="--showcase-ms"] [data-phone-card] * { color: transparent !important; } [style*="--showcase-ms"] [role="group"] button span { background: transparent !important; }',
-    });
+// The three pages that carry the showcase, with how many photographs each has.
+const PAGES = [
+  { name: "the customer's log in", path: "/account/login", photographs: 4 },
+  { name: "the owner's sign in", path: "/admin/login", photographs: 3 },
+];
 
-    for (let slide = 0; slide < 4; slide++) {
-      await page.getByRole("button", { name: `Show photograph ${slide + 1} of 4` }).click();
-      await page.mouse.move(2, 2);
-      await page.waitForTimeout(450);
-      const places = await placesOfWords(page);
-      const where = `at ${viewport.width} px on photograph ${slide + 1}`;
+for (const { name, path, photographs } of PAGES) {
+  test(`the words stay readable over every photograph of ${name}, on a desktop and on a phone`, async ({ browser }) => {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 1024, height: 800 },
+      { width: 390, height: 844 },
+    ]) {
+      const context = await browser.newContext({ baseURL: process.env.E2E_SITE_URL ?? "http://localhost:3200", reducedMotion: "reduce", viewport });
+      const page = await context.newPage();
+      await page.goto(path);
+      await expect(page.locator("[data-slide]")).toHaveCount(photographs);
+      // The words and the dots' lines are taken away, to see only the picture and the glass behind them.
+      await page.addStyleTag({
+        content:
+          '[style*="--showcase-ms"] p, [style*="--showcase-ms"] li *, [style*="--showcase-ms"] [data-phone-card] * { color: transparent !important; } [style*="--showcase-ms"] [role="group"] button span { background: transparent !important; }',
+      });
 
-      expect(await lowestContrast(page, places.slogan, 1), `the shop's line ${where}`).toBeGreaterThanOrEqual(4.5);
-      for (const title of places.title) expect(await lowestContrast(page, title, 1), `a card's title ${where}`).toBeGreaterThanOrEqual(4.5);
-      for (const line of places.line) expect(await lowestContrast(page, line, 0.86), `a card's second line ${where}`).toBeGreaterThanOrEqual(4.5);
-      for (const dot of places.dots) expect(await lowestContrast(page, dot, 0.7), `a dot's line ${where}`).toBeGreaterThanOrEqual(3);
+      for (let slide = 0; slide < photographs; slide++) {
+        await page.getByRole("button", { name: `Show photograph ${slide + 1} of ${photographs}` }).click();
+        await page.mouse.move(2, 2);
+        await page.waitForTimeout(450);
+        const places = await placesOfWords(page);
+        const where = `${name} at ${viewport.width} px on photograph ${slide + 1}`;
+
+        expect(await lowestContrast(page, places.slogan, 1), `the shop's line on ${where}`).toBeGreaterThanOrEqual(4.5);
+        for (const title of places.title) expect(await lowestContrast(page, title, 1), `a card's title on ${where}`).toBeGreaterThanOrEqual(4.5);
+        for (const line of places.line) expect(await lowestContrast(page, line, 0.86), `a card's second line on ${where}`).toBeGreaterThanOrEqual(4.5);
+        for (const dot of places.dots) expect(await lowestContrast(page, dot, 0.7), `a dot's line on ${where}`).toBeGreaterThanOrEqual(3);
+      }
+      await context.close();
     }
-    await context.close();
-  }
-});
+  });
+}
 
 test("on a phone the showcase is the banner above the form, with one card that changes with the photograph", async ({ browser }) => {
   for (const viewport of [
@@ -256,6 +260,63 @@ test("on a phone the showcase is the banner above the form, with one card that c
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await context.close();
   }
+});
+
+test("the owner's sign in is the dark half of the same frame: three photographs, three cards about the dashboard, a way back to the shop", async ({ browser }) => {
+  const context = await guestContext(browser);
+  const page = await context.newPage();
+  await page.goto("/admin/login");
+
+  await expect(page.getByRole("heading", { level: 1, name: "Owner sign in" })).toBeVisible();
+  await expect(page.getByText("Elevating your natural beauty with expert care")).toBeVisible();
+  const cards = page.getByRole("list", { name: "What the dashboard is for" }).getByRole("listitem");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(0)).toContainText("Confirm appointments");
+  await expect(cards.nth(1)).toContainText("Handle orders and invoices");
+  await expect(cards.nth(2)).toContainText("Watch your raw materials");
+  await expect(page.locator("[data-slide]")).toHaveCount(3);
+  await expect(page.locator(`${ACTIVE} img`)).toHaveAttribute("src", /cta-ferns/);
+  await expect(page.getByRole("button", { name: /pause|play the slideshow/i })).toHaveCount(0);
+  // The form side is the dashboard's dark.
+  const ground = await page.getByRole("heading", { level: 1, name: "Owner sign in" }).evaluate((heading) => getComputedStyle(heading.closest("div.flex")!).backgroundColor);
+  expect(ground).toBe("rgb(26, 26, 26)");
+  // A way back to the shop, for someone who landed here by mistake.
+  await page.getByRole("link", { name: "Back to the shop" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await context.close();
+});
+
+test("the owner can still sign in beside the showcase, and a customer's login is refused with the same words as a wrong password", async ({ browser }) => {
+  const tag = runTag();
+  const email = `refused-${tag}@example.test`;
+  const password = `Refused-${tag}-pass`;
+
+  // A customer makes an account, then tries the owner's form with it.
+  const customer = await guestContext(browser);
+  const page = await customer.newPage();
+  await page.goto("/account/register");
+  await page.getByLabel("Full name").fill(`Refused Customer ${tag}`);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Phone number").fill(phoneFor(tag));
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  await page.getByRole("button", { name: "Sign out" }).click();
+
+  await page.goto("/admin/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Email or password is incorrect.")).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/login/);
+  await customer.close();
+
+  // The owner signs in through the same form and lands on the dashboard.
+  const owner = await guestContext(browser);
+  const ownerPage = await owner.newPage();
+  await signInAsOwner(ownerPage);
+  await expect(ownerPage).toHaveURL(/\/admin/);
+  await owner.close();
 });
 
 test("a customer can still create an account and log in beside the showcase", async ({ browser }) => {
