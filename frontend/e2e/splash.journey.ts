@@ -19,6 +19,12 @@ async function visitor(browser: import("@playwright/test").Browser, options: { r
 
 test("the splash covers the page on a first visit, any key skips it, and it is not shown again this session", async ({ browser }) => {
   const { context, page } = await visitor(browser);
+  // The page's clock is held still until the cover has been checked, then moved by hand: the cover ends by itself 4 s after it starts, and on
+  // a slow runner (software drawing of the 3D scene) the real four seconds can pass before the first check, so a check made in real time
+  // would sometimes find the splash already over (it failed twice in a row on CI that way).
+  const start = Date.now();
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(start + 1000);
 
   await page.goto("/");
   await expect(page.locator(SPLASH)).toBeVisible();
@@ -27,12 +33,16 @@ test("the splash covers the page on a first visit, any key skips it, and it is n
 
   // It is decoration: hidden from a screen reader, and the page behind it does not scroll meanwhile.
   await expect(page.locator(SPLASH)).toHaveAttribute("aria-hidden", "true");
+  // The cover's own script has started when it has locked the page's scrolling; its key handler is on from then.
+  await page.waitForFunction(() => document.documentElement.style.overflow === "hidden", null, { polling: 50, timeout: 30_000 });
   expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("hidden");
 
-  // Any key skips it: it splits open and is gone in about a second.
+  // Any key skips it: it splits open and is gone in about a second (a skip takes 0.9 s).
   await page.keyboard.press("Space");
+  await page.clock.runFor(1000);
   await expect(page.locator(SPLASH)).toHaveCount(0, { timeout: ENDS });
   expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+  await page.clock.resume();
 
   // The page was under it all the time.
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
